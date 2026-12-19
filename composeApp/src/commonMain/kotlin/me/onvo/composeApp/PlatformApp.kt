@@ -1,6 +1,7 @@
 package me.onvo.composeApp
 
 import androidx.lifecycle.ViewModelProvider
+import me.onvo.platform.fingerprint.DeviceFingerprintProvider
 
 /**
  * Platform fallback ViewModel factory. JVM (Android/Desktop) uses
@@ -15,3 +16,6 @@ internal expect fun platformDefaultViewModelFactory(): ViewModelProvider.Factory
  * iOS is a no-op (no JVM `Thread`/`System`).
  */
 internal expect fun installPlatformUncaughtHandler(onError: (String) -> Unit): () -> Unit
+
+/** Instantiates platform [DeviceFingerprintProvider] (its `expect` lacks a common default ctor). */
+internal expect fun createDeviceFingerprintProvider(): DeviceFingerprintProvider

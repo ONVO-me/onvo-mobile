@@ -3,6 +3,7 @@ package me.onvo.composeApp.di
 import io.ktor.client.engine.HttpClientEngineFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import me.onvo.composeApp.createDeviceFingerprintProvider
 import me.onvo.core.crash.CrashReporter
 import me.onvo.core.crash.CrashReporting
 import me.onvo.core.crash.NoOpCrashReporter
@@ -162,7 +163,7 @@ fun platformModule(demoMode: Boolean = false): Module =
         }
         single { LocalFileReader() }
         single { LegacyIosSessionMigrator() }
-        single<DeviceFingerprintProvider> { DeviceFingerprintProvider() }
+        single<DeviceFingerprintProvider> { createDeviceFingerprintProvider() }
         single<DatabaseFilePathProvider> { DatabaseFilePathProvider() }
         single<WebOAuthLauncher> { WebOAuthLauncherFactory().create() }
         single<AppleSignInLauncher> { AppleSignInLauncherFactory().create() }

@@ -1,6 +1,7 @@
 package me.onvo.composeApp
 
 import androidx.lifecycle.ViewModelProvider
+import me.onvo.platform.fingerprint.DeviceFingerprintProvider
 
 internal actual fun platformDefaultViewModelFactory(): ViewModelProvider.Factory = ViewModelProvider.NewInstanceFactory.instance
 
@@ -14,3 +15,5 @@ internal actual fun installPlatformUncaughtHandler(onError: (String) -> Unit): (
     }
     return { Thread.setDefaultUncaughtExceptionHandler(previous) }
 }
+
+internal actual fun createDeviceFingerprintProvider(): DeviceFingerprintProvider = DeviceFingerprintProvider()
