@@ -532,5 +532,6 @@ class EndpointsParityContractTest {
         override fun clear() {
             map.clear()
         }
+        override fun contains(key: String): Boolean = map.containsKey(key)
     }
 }
