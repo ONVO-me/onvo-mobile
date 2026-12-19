@@ -180,22 +180,22 @@ fun AuthRoot(
                             .widthIn(max = 440.dp)
                             .fillMaxWidth()
                             .padding(horizontal = OnvoSpacing.xl)
-                            .padding(top = 8.dp, bottom = OnvoSpacing.xl)
+                            .padding(top = 4.dp, bottom = OnvoSpacing.lg)
                             .animateContentSize(
                                 animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                             ),
-                    verticalArrangement = Arrangement.spacedBy(OnvoSpacing.xl),
+                    verticalArrangement = Arrangement.spacedBy(OnvoSpacing.lg),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     AuthHeader(mode = state.mode)
 
                     GlassContainer(
                         modifier = Modifier.fillMaxWidth(),
-                        spacing = 14.dp,
+                        spacing = 12.dp,
                     ) {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(OnvoSpacing.md),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             AuthProviders(
@@ -232,8 +232,7 @@ fun AuthRoot(
                                 Box(
                                     modifier =
                                         Modifier
-                                            .padding(top = 2.dp)
-                                            .heightIn(min = 44.dp)
+                                            .heightIn(min = 36.dp)
                                             .clip(CircleShape)
                                             .clickable(
                                                 enabled = !state.isBusy,
@@ -277,7 +276,7 @@ fun AuthRoot(
                             .fillMaxWidth()
                             .navigationBarsPadding()
                             .padding(horizontal = OnvoSpacing.xl)
-                            .padding(bottom = OnvoSpacing.sm),
+                            .padding(top = OnvoSpacing.xs, bottom = OnvoSpacing.sm),
                 )
             }
         }
@@ -309,12 +308,12 @@ private fun AuthHeader(mode: AuthMode) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(top = OnvoSpacing.lg),
-        verticalArrangement = Arrangement.spacedBy(OnvoSpacing.md),
+                .padding(top = OnvoSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(OnvoSpacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         OnvoWordmark(
-            modifier = Modifier.height(54.dp),
+            modifier = Modifier.height(44.dp),
             tint = OnvoColor.primary,
             contentDescription = BRAND_APP_NAME,
         )
@@ -499,7 +498,7 @@ private fun AuthProviders(
     } else {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FullWidthProviderButton(
                 title = appleLabel,
@@ -549,7 +548,7 @@ private fun FullWidthProviderButton(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 54.dp)
+                .heightIn(min = 46.dp)
                 .alpha(if (dimmed) 0.5f else 1f)
                 .pressScale(interactionSource)
                 .onvoGlass(variant = GlassVariant.Regular, shape = CircleShape)
@@ -560,7 +559,7 @@ private fun FullWidthProviderButton(
                     indication = null,
                     role = Role.Button,
                     onClick = onClick,
-                ).padding(horizontal = OnvoSpacing.lg, vertical = OnvoSpacing.md),
+                ).padding(horizontal = OnvoSpacing.lg, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(
@@ -681,7 +680,7 @@ private fun AuthFields(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(OnvoSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (state.mode == AuthMode.Signup) {
             GlassTextField(
