@@ -21,6 +21,7 @@ import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.utils.unwrapCancellationException
 import io.ktor.http.ContentType
+import io.ktor.http.DEFAULT_PORT
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -185,11 +186,13 @@ private fun isUnauthenticatedAuthRoute(encodedPath: String): Boolean {
         rel == "auth/reset/submit"
 }
 
-private fun HttpRequestBuilder.isSameApiOrigin(base: Url): Boolean =
-    url.host == base.host &&
+private fun HttpRequestBuilder.isSameApiOrigin(base: Url): Boolean {
+    val effectivePort = if (url.port == DEFAULT_PORT) url.protocol.defaultPort else url.port
+    return url.host == base.host &&
         url.protocol == base.protocol &&
-        url.port == base.port &&
+        effectivePort == base.port &&
         url.encodedPath.startsWith(base.encodedPath.trimEnd('/') + "/v3/")
+}
 
 /**
  * Adds `Authorization: Bearer <access_token>` (or `<anon_token>` for anon-allowed routes when
