@@ -15,12 +15,6 @@ fun OnvoTheme(
     val colors = if (useDark) DarkPalette else LightPalette
     val materialScheme = if (useDark) materialDarkScheme() else materialLightScheme()
     PlatformThemeAppearance(useDark)
-    // RN parity (`contexts/Fonts.js:6-9`): the brand font (Onvo's Arabic-supporting
-    // `arabic.ttf` loaded under family name `'main'` in RN) is applied app-wide.
-    // OnvoTheme reads the family from LocalArabicFontFamily — provided by `composeApp`
-    // via `Font(Res.font.arabic).toFontFamily()` — and binds it into every TextStyle.
-    // When the local is null (tests/previews) the base typography is used so text
-    // still renders with the system default. Task #142 / audit §16.9.
     val arabicFamily = LocalArabicFontFamily.current
     val typography =
         OnvoTypography().let { base ->
@@ -28,6 +22,7 @@ fun OnvoTheme(
         }
 
     CompositionLocalProvider(
+        LocalOnvoIsDark provides useDark,
         LocalOnvoColors provides colors,
         LocalOnvoSpacing provides OnvoSpacing(),
         LocalOnvoIconSizes provides OnvoIconSizes(),
@@ -43,22 +38,45 @@ fun OnvoTheme(
     }
 }
 
-internal fun resolveDarkTheme(preference: ThemePreference, systemDark: Boolean): Boolean =
+internal fun resolveDarkTheme(
+    preference: ThemePreference,
+    systemDark: Boolean,
+): Boolean =
     when (preference) {
         ThemePreference.System -> systemDark
         ThemePreference.Light -> false
         ThemePreference.Dark -> true
     }
 
-/** Type-safe theme accessor — preferred over [MaterialTheme] throughout the app. */
+/**
+ * Legacy theme accessor preserved for RN-era screens during migration.
+ * New iOS-aligned features should read [OnvoColor], [OnvoRadius], [OnvoSpacing] companion
+ * constants, and [OnvoFont] directly.
+ */
 object OnvoTheme {
-    val colors: OnvoColors @Composable get() =
-        androidx.compose.runtime
-            .remember(LocalOnvoColors) { LocalOnvoColors }
-            .let { it.current }
+    @Deprecated(
+        message = "Use OnvoColor semantic tokens instead of the legacy RN palette.",
+        replaceWith = ReplaceWith("OnvoColor"),
+    )
+    val colors: OnvoColors
+        @Composable get() =
+            androidx.compose.runtime
+                .remember(LocalOnvoColors) { LocalOnvoColors }
+                .let { it.current }
+
+    @Deprecated(
+        message = "Use OnvoSpacing companion tokens (xs/sm/md/lg/xl/xxl).",
+        replaceWith = ReplaceWith("OnvoSpacing"),
+    )
     val spacing: OnvoSpacing @Composable get() = LocalOnvoSpacing.current
+
     val iconSizes: OnvoIconSizes @Composable get() = LocalOnvoIconSizes.current
     val elevations: OnvoElevations @Composable get() = LocalOnvoElevations.current
     val shapes: OnvoShapes @Composable get() = LocalOnvoShapes.current
+
+    @Deprecated(
+        message = "Use OnvoFont semantic text styles instead of legacy RN typography.",
+        replaceWith = ReplaceWith("OnvoFont"),
+    )
     val typography: OnvoTypography @Composable get() = LocalOnvoTypography.current
 }
