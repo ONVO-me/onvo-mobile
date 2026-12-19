@@ -183,6 +183,11 @@ fun DirectThreadRoot(
             ),
             iosTrailingItems = listOf(
                 UIKitUIBarButtonItem(
+                    image = UIKitImage.SystemName("person"),
+                    onClick = { onOpenProfile(resolvedUsername.ifBlank { userId }) },
+                    accessibilityLabel = profileLabel,
+                ),
+                UIKitUIBarButtonItem(
                     image = UIKitImage.SystemName("arrow.clockwise"),
                     enabled = refreshEnabled,
                     onClick = viewModel::refresh,

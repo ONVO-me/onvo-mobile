@@ -173,11 +173,13 @@ class DirectThreadViewModel(
         val current = _state.value
         val peerId = current.peerUserId
         if (peerId.isBlank()) return
-        if ((!reset && !current.hasMore) || current.isLoading || current.isLoadingEarlier) return
-        val requestCursor = if (reset) PageCursor.FirstPage else (nextCursor ?: return)
         if (reset) {
+            if (current.isLoading) return
             loadJob?.cancel()
+        } else {
+            if (!current.hasMore || current.isLoading || current.isLoadingEarlier) return
         }
+        val requestCursor = if (reset) PageCursor.FirstPage else (nextCursor ?: return)
         val token = ++generation
         _state.update { state ->
             state.copy(

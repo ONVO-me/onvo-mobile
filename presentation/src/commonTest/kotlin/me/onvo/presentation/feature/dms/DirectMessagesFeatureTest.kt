@@ -215,6 +215,36 @@ class DirectMessagesFeatureTest {
         vm.refresh()
         assertEquals(listOf("m-img", "sent-1"), vm.state.value.messages.map { it.id })
     }
+
+    @Test
+    fun refreshSupersedesInFlightLoadEarlierAndDiscardsStaleOlderPage() = runTest {
+        val repo = FakeDirectMessagesRepository()
+        val olderCursor = PageCursor.IdRange(lastId = "older")
+        repo.threadPages += AppResult.success(
+            PagedResult(persistentListOf(dm("m2", "two")), nextCursor = olderCursor, hasMore = true),
+        )
+        val deferredEarlier = CompletableDeferred<AppResult<PagedResult<Message>, AppError>>()
+        repo.nextThreadDeferred = deferredEarlier
+        repo.threadPages += AppResult.success(
+            PagedResult(persistentListOf(dm("m3", "fresh")), nextCursor = null, hasMore = false),
+        )
+        val store = DirectMessagesUnreadStore(repo, CollectionDispatchers(dispatcher))
+        val vm = DirectThreadViewModel(repo, store, CollectionDispatchers(dispatcher))
+
+        vm.open("42", "sara")
+        vm.loadEarlier()
+        assertTrue(vm.state.value.isLoadingEarlier)
+
+        vm.refresh()
+        assertFalse(vm.state.value.isLoadingEarlier)
+        assertEquals(listOf("m3"), vm.state.value.messages.map { it.id })
+
+        // Completing the cancelled earlier request must not corrupt the refreshed thread.
+        deferredEarlier.complete(
+            AppResult.success(PagedResult(persistentListOf(dm("m1", "stale")), nextCursor = null, hasMore = false)),
+        )
+        assertEquals(listOf("m3"), vm.state.value.messages.map { it.id })
+    }
 }
 
 private class FakeDirectMessagesRepository(
@@ -225,14 +255,20 @@ private class FakeDirectMessagesRepository(
     val readPeers = mutableListOf<String>()
     val sentMessages = mutableListOf<Pair<String, String>>()
     var unreadCountCalls = 0
+    var nextThreadDeferred: CompletableDeferred<AppResult<PagedResult<Message>, AppError>>? = null
     var nextSendDeferred: CompletableDeferred<AppResult<String, AppError>>? = null
     private var nextId = 1
 
     override suspend fun conversations(cursor: PageCursor): AppResult<PagedResult<DirectConversation>, AppError> =
         conversationPages.removeFirstOrNull() ?: AppResult.success(PagedResult.empty())
 
-    override suspend fun fetchConversation(id: String, cursor: PageCursor): AppResult<PagedResult<Message>, AppError> =
-        threadPages.removeFirstOrNull() ?: AppResult.success(PagedResult.empty())
+    override suspend fun fetchConversation(id: String, cursor: PageCursor): AppResult<PagedResult<Message>, AppError> {
+        nextThreadDeferred?.let { deferred ->
+            nextThreadDeferred = null
+            return deferred.await()
+        }
+        return threadPages.removeFirstOrNull() ?: AppResult.success(PagedResult.empty())
+    }
 
     override suspend fun sendPrivateMessage(peerId: String, text: String): AppResult<String, AppError> {
         sentMessages += peerId to text
