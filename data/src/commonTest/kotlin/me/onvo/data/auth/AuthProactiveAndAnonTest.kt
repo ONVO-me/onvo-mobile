@@ -163,7 +163,7 @@ class AuthProactiveAndAnonTest {
         assertEquals(HttpStatusCode.OK, res.status)
         assertEquals(2, tokenMintCalls)
         assertEquals(2, postsCalls)
-        assertEquals(listOf("Bearer ANON_1", "Bearer ANON_2"), seenHeaders)
+        assertEquals(listOf<String?>("Bearer ANON_1", "Bearer ANON_2"), seenHeaders)
         assertEquals("ANON_2", storage.getString(StorageKeys.ANON_TOKEN))
         assertEquals("av_2", storage.getString(StorageKeys.ANON_VUSE))
         client.close()
