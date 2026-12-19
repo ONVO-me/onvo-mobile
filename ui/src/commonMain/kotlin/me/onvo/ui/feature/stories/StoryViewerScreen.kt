@@ -29,9 +29,10 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -825,10 +826,22 @@ private fun StoryViewerContent(
                 ),
             ),
         ) {
-            AlertDialog(
-                onDismissRequest = { showCaptionEdit = false },
-                title = { Text(text = editTitle, style = OnvoFont.headline) },
-                text = {
+            Surface(
+                shape = AlertDialogDefaults.shape,
+                color = AlertDialogDefaults.containerColor,
+                tonalElevation = AlertDialogDefaults.TonalElevation,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(OnvoSpacing.xl),
+                    verticalArrangement = Arrangement.spacedBy(OnvoSpacing.md),
+                ) {
+                    Text(
+                        text = editTitle,
+                        style = OnvoFont.headline,
+                        color = AlertDialogDefaults.titleContentColor,
+                    )
                     Column(verticalArrangement = Arrangement.spacedBy(OnvoSpacing.xs)) {
                         OutlinedTextField(
                             value = captionDraft,
@@ -850,18 +863,19 @@ private fun StoryViewerContent(
                             )
                         }
                     }
-                },
-                confirmButton = {
-                    TextButton(onClick = saveAction) {
-                        Text(saveLabel)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.sm, Alignment.End),
+                    ) {
+                        TextButton(onClick = { showCaptionEdit = false }) {
+                            Text(cancelLabel)
+                        }
+                        TextButton(onClick = saveAction) {
+                            Text(saveLabel)
+                        }
                     }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showCaptionEdit = false }) {
-                        Text(cancelLabel)
-                    }
-                },
-            )
+                }
+            }
         }
     }
 

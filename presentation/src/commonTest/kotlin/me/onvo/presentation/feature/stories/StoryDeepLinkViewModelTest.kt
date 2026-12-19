@@ -1,16 +1,33 @@
 package me.onvo.presentation.feature.stories
 
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class StoryDeepLinkViewModelTest {
+    private val mainDispatcher = UnconfinedTestDispatcher()
+
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(mainDispatcher)
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
     @Test
     fun loadsFoundStoryIntoReadyState() = runTest {
         val story = sampleStory(id = "42", authorId = "u1", authorUsername = "me")

@@ -1,5 +1,7 @@
 package me.onvo.presentation.feature.stories
 
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -9,11 +11,14 @@ import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import me.onvo.core.dispatcher.DispatcherProvider
 import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
@@ -39,6 +44,18 @@ import me.onvo.domain.repository.UserRepository
 
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalTime::class)
 class StoriesViewModelTest {
+    private val mainDispatcher = UnconfinedTestDispatcher()
+
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(mainDispatcher)
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
     @Test
     fun loadPopulatesGroupsAndEnrichesSelfStory() = runTest {
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
