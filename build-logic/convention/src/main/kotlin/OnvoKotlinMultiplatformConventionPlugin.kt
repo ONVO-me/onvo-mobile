@@ -37,9 +37,8 @@ class OnvoKotlinMultiplatformConventionPlugin : Plugin<Project> {
 
                 iosArm64()
                 iosSimulatorArm64()
-                // iosX64 dropped: compose-webview-multiplatform 2.0.3 transitively pins
-                // org.jetbrains.compose.runtime:runtime:1.8.0 which has no iosX64 variant.
-                // Apple-silicon hosts use iosSimulatorArm64 for the simulator.
+                // Only arm64 device + simulator targets are supported; iosX64 and armv7 are
+                // dropped (Apple Silicon simulators and darwinkit x86sim run iosSimulatorArm64).
 
                 sourceSets.apply {
                     commonMain.dependencies {

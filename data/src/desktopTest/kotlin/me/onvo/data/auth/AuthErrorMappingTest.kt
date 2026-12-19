@@ -73,7 +73,7 @@ class AuthErrorMappingTest {
             AuthRepositoryImpl(
                 http = http,
                 secureStorage = MapSecureStorage(),
-                passwordHasher = Md5PasswordHasher(),
+                passwordHasher = NoOpPasswordHasher(),
                 webOAuth = NoWebOAuth(),
                 appleSignIn = NoAppleSignIn(),
                 dispatchers = ImmediateDispatchers(),

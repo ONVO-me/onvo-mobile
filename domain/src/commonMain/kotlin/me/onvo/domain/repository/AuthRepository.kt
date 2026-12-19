@@ -47,9 +47,18 @@ interface AuthRepository {
 
     suspend fun logout(): EmptyResult<AppError>
 
+    suspend fun logout(allDevices: Boolean): EmptyResult<AppError> = logout()
+
     suspend fun requestPasswordReset(identifier: String): EmptyResult<AppError>
 
     suspend fun submitResetCode(code: String): EmptyResult<AppError>
 
     suspend fun changePassword(newPassword: String): EmptyResult<AppError>
+
+    /** Direct 2-step `/v3/auth/reset/submit` call without intermediate stashed state. */
+    suspend fun submitPasswordReset(
+        identifier: String,
+        code: String,
+        newPassword: String,
+    ): EmptyResult<AppError> = AppResult.failure(AppError.Network.ClientError(501, "Password reset unavailable"))
 }

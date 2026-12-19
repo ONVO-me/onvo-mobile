@@ -1,7 +1,8 @@
 package me.onvo.platform.auth
 
 /**
- * Native Apple Sign-In. iOS only — Android + Desktop return `NotSupportedOnPlatform`.
+ * Native Apple Sign-In. iOS uses `ASAuthorizationController` with a SHA-256
+ * hashed nonce; Android + Desktop return [AppleSignInResult.NotSupportedOnPlatform].
  */
 interface AppleSignInLauncher {
     suspend fun launch(): AppleSignInResult
@@ -12,6 +13,7 @@ sealed interface AppleSignInResult {
         val identityToken: String,
         val email: String?,
         val fullName: String?,
+        val rawNonce: String? = null,
     ) : AppleSignInResult
 
     data object Cancelled : AppleSignInResult
