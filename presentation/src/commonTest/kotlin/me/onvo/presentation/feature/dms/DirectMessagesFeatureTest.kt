@@ -224,7 +224,6 @@ class DirectMessagesFeatureTest {
             PagedResult(persistentListOf(dm("m2", "two")), nextCursor = olderCursor, hasMore = true),
         )
         val deferredEarlier = CompletableDeferred<AppResult<PagedResult<Message>, AppError>>()
-        repo.nextThreadDeferred = deferredEarlier
         repo.threadPages += AppResult.success(
             PagedResult(persistentListOf(dm("m3", "fresh")), nextCursor = null, hasMore = false),
         )
@@ -232,6 +231,7 @@ class DirectMessagesFeatureTest {
         val vm = DirectThreadViewModel(repo, store, CollectionDispatchers(dispatcher))
 
         vm.open("42", "sara")
+        repo.nextThreadDeferred = deferredEarlier
         vm.loadEarlier()
         assertTrue(vm.state.value.isLoadingEarlier)
 
