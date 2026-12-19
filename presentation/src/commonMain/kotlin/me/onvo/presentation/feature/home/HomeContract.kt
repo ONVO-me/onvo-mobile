@@ -13,18 +13,35 @@ interface HomeContract {
         val posts: ImmutableList<Post> = persistentListOf(),
         val hasMore: Boolean = false,
         val error: UiText? = null,
+        val loadMoreError: UiText? = null,
         val isTrending: Boolean = false,
+        val usingExplore: Boolean = false,
+        val hasLoadedOnce: Boolean = false,
     )
 
     sealed interface Intent {
-        data class VisiblePosts(val ids: Set<String>) : Intent
+        data class VisiblePosts(
+            val ids: Set<String>,
+        ) : Intent
+
+        /** Records that a feed card entered the viewport (batches seen/impression at 8). */
+        data class CardAppeared(
+            val postId: String,
+        ) : Intent
+
+        /** Flushes any buffered seen/impression post IDs (called on screen leave/dispose). */
+        data object FlushSeen : Intent
 
         data object Refresh : Intent
 
         data object LoadMore : Intent
 
+        /** Explicitly retries a failed pagination page without losing cursor position. */
+        data object RetryLoadMore : Intent
+
         data class PostClicked(
             val postId: String,
+            val messageId: String? = null,
         ) : Intent
 
         data class AuthorClicked(
@@ -39,13 +56,27 @@ interface HomeContract {
             val postId: String,
         ) : Intent
 
-        /** RN parity (`RepostMenu.jsx`): the "Repost"/"Undo repost" row in the repost menu. */
         data class RepostToggled(
             val postId: String,
         ) : Intent
 
-        /** RN parity (`PostFooter.jsx:121-128`): tap on the send-message icon opens the share sheet. */
         data class ShareClicked(
+            val postId: String,
+        ) : Intent
+
+        data class PostDeleted(
+            val postId: String,
+        ) : Intent
+
+        data class PostUpdated(
+            val post: Post,
+        ) : Intent
+
+        data class AuthorMuted(
+            val authorId: String,
+        ) : Intent
+
+        data class ReplyAdded(
             val postId: String,
         ) : Intent
 
@@ -55,6 +86,7 @@ interface HomeContract {
     sealed interface Effect {
         data class NavigateToPostDetails(
             val postId: String,
+            val messageId: String? = null,
         ) : Effect
 
         data class NavigateToProfile(
@@ -63,8 +95,6 @@ interface HomeContract {
 
         data object NavigateToCompose : Effect
 
-        /** RN's share-sheet doesn't have a KMP destination yet — surfaced as an effect so the
-         *  navigator can wire it later (no-op or `ShowShareSheet`) without a contract change. */
         data class ShowShareSheet(
             val postId: String,
         ) : Effect

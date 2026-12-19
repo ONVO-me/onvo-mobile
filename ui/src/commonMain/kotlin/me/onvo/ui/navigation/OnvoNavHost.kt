@@ -226,7 +226,7 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
     // Nav3-native multi-tab back stack (official `nav3-recipes` TopLevelBackStack model): one flattened
     // back stack across all visited tabs, so a single NavDisplay renders everything, per-tab history is
     // independent, and per-entry ViewModelStores survive tab switches (only cleared on a real pop).
-    val topLevel = remember { TopLevelBackStack<OnvoRoute>(Home) }
+    val topLevel = rememberSavedTopLevelBackStack(Home)
     // The BottomTab the user is on, derived from the active top-level key so the header/badge/bottom-bar
     // `when (activeTab)` logic below stays unchanged.
     val pushHandler = koinInject<me.onvo.platform.push.PushHandler>()
@@ -493,11 +493,18 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
                             NavDisplay(
                                 backStack = topLevel.backStack,
                                 modifier =
-                                    if (isModalRoute(currentRoute)) {
-                                        rememberSwipeBackModifier(enabled = topLevel.backStack.size > 1, onSwipeBack = pop)
-                                    } else {
-                                        Modifier
-                                    },
+                                    Modifier
+                                        .platformEdgeSwipeBack(
+                                            enabled = topLevel.activeStackDepth > 1 && !isModalRoute(currentRoute),
+                                            onSwipeBack = pop,
+                                        )
+                                        .then(
+                                            if (isModalRoute(currentRoute)) {
+                                                rememberSwipeBackModifier(enabled = topLevel.backStack.size > 1, onSwipeBack = pop)
+                                            } else {
+                                                Modifier
+                                            },
+                                        ),
                                 onBack = onSystemBack,
                                 // Per-entry decorators (order matters: saveable-state outer, ViewModelStore
                                 // inner). The ViewModelStore decorator scopes each screen's ViewModel to its
@@ -519,6 +526,34 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
                                 },
                                 entryProvider =
                                     entryProvider {
+                                        // ── Canonical iOS 5 tabs + 7 core routes + settings/modals ──
+                                        entry<Timeline> { render(it) }
+                                        entry<Discover> { render(it) }
+                                        entry<Inbox> { render(it) }
+                                        entry<ProfileTab> { render(it) }
+                                        entry<Thread> { render(it) }
+                                        entry<Category> { render(it) }
+                                        entry<Question> { render(it) }
+                                        entry<SettingsEditProfile> { render(it) }
+                                        entry<SettingsAccount> { render(it) }
+                                        entry<SettingsBlockedWords> { render(it) }
+                                        entry<SettingsBlockedAccounts> { render(it) }
+                                        entry<SettingsQuietHours> { render(it) }
+                                        entry<SettingsAutoArchive> { render(it) }
+                                        entry<SettingsSessions> { render(it) }
+                                        entry<SettingsOgLinkCard> { render(it) }
+                                        entry<ProfileTheme> { render(it) }
+                                        entry<ProfileCharm> { render(it) }
+                                        entry<Subscription> { render(it) }
+                                        entry<SettingsChangePassword> { render(it) }
+                                        entry<SettingsDeleteAccount> { render(it) }
+                                        entry<OnvoLink> { render(it) }
+                                        entry<Compose>(metadata = modalEnterTransition) { render(it) }
+                                        entry<AnswerQuestion>(metadata = modalEnterTransition) { render(it) }
+                                        entry<QuotePost>(metadata = modalEnterTransition) { render(it) }
+                                        entry<AskQuestion>(metadata = modalEnterTransition) { render(it) }
+                                        entry<StoryDeepLink>(metadata = modalEnterTransition) { render(it) }
+                                        entry<Auth> { }
                                         // ── Tab roots + non-modal pushes (fade) ──
                                         entry<Home> { render(it) }
                                         entry<Discovery> { render(it) }
@@ -1259,8 +1294,180 @@ private fun RenderRoute(
         is Browser -> BrowserRoot(url = route.url, onClose = pop)
         is Report -> ReportRoot(targetId = route.targetId, targetType = route.targetType, onClose = pop)
         Coder -> CoderRoot(onClose = pop)
-        Onboarding, Login, Signup, ForgotPassword -> Unit
+        Auth, Onboarding, Login, Signup, ForgotPassword -> Unit
         is LoginPassword -> Unit // SignedOutGraph handles this — never appears in SignedIn back stack
+        // Canonical iOS routes — wired to existing screens until the 5-tab iOS shell PR lands.
+        Timeline ->
+            RenderRoute(
+                Home,
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                musicPlayerViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        Discover ->
+            RenderRoute(
+                Discovery,
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                musicPlayerViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        Inbox ->
+            RenderRoute(
+                Messages,
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                musicPlayerViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        ProfileTab ->
+            RenderRoute(
+                Profile(),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                musicPlayerViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        is Thread ->
+            RenderRoute(
+                PostDetails(postId = route.messageId, threadId = route.postId),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                musicPlayerViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        is Category -> PlaceholderScreen(route.slug, onBack = pop)
+        is Question ->
+            RenderRoute(
+                NotificationInboxMessage(route.messageId),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                musicPlayerViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        SettingsEditProfile -> ProfileEditRoot(onBack = pop)
+        SettingsAccount ->
+            RenderRoute(
+                SettingsYourAccount,
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                musicPlayerViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        SettingsBlockedWords,
+        SettingsBlockedAccounts,
+        -> SafetyRoot(onBack = pop)
+        SettingsQuietHours -> NotificationPrefsRoot(onBack = pop)
+        SettingsAutoArchive -> InboxRulesRoot(onBack = pop)
+        SettingsSessions,
+        SettingsOgLinkCard,
+        SettingsDeleteAccount,
+        ProfileTheme,
+        ProfileCharm,
+        ->
+            RenderRoute(
+                Settings,
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                musicPlayerViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        Subscription -> PremiumRoot(onClose = pop)
+        SettingsChangePassword -> PasswordEditRoot(onBack = pop)
+        OnvoLink -> QrCardRoot(onClose = pop)
+        Compose ->
+            RenderRoute(
+                SendBox(),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                musicPlayerViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        is AnswerQuestion ->
+            RenderRoute(
+                SendBox(inboxMessageId = route.messageId),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                musicPlayerViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        is QuotePost ->
+            RenderRoute(
+                SendBox(quotePostId = route.postId),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                musicPlayerViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        is AskQuestion ->
+            RenderRoute(
+                SendBox(toUserId = route.recipientId),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                musicPlayerViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        is StoryDeepLink ->
+            RenderRoute(
+                NotificationStory(route.storyId),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                musicPlayerViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
     }
 }
 
@@ -1295,6 +1502,11 @@ private fun PlaceholderScreen(
  * the home composer.
  */
 private fun isModalRoute(route: OnvoRoute): Boolean = when (route) {
+    Compose,
+    is AnswerQuestion,
+    is QuotePost,
+    is AskQuestion,
+    is StoryDeepLink,
     is Conversation,
     is Reply,
     is SendBox,

@@ -1,0 +1,220 @@
+name: ONVO Apple-on-Linux setup
+description: >-
+  Prepare an ubuntu-24.04 runner for ONVO iOS builds and headless x86sim E2E without macOS:
+  safety swap + LLVM 20, darwinkit v1.1.10 AppImage (xtool + x86sim) via actions/setup-toolchain,
+  secret-backed licensed Apple SDKs via actions/setup-apple-sdk (sdk_mode xcode-archive),
+  darwinkit's kotlin-linux-apple overlay, and prepared Kotlin/Native Apple targets.
+  NEVER caches or uploads Apple SDKs or secrets. See docs/ci-secrets.md.
+inputs:
+  targets:
+    description: Space-separated Konan targets to prepare (ios_simulator_arm64, ios_arm64).
+    required: false
+    default: ios_simulator_arm64
+  simulator:
+    description: Also install x86sim, stage XcodeSystemResources.pkg, and darwinkit's crash collector.
+    required: false
+    default: "false"
+  app:
+    description: Build an xtool app bundle (compiles/restores darwinkit's actool).
+    required: false
+    default: "true"
+  swap-gib:
+    description: Extra disk-backed swap file size in GiB for Kotlin/Native link memory hygiene.
+    required: false
+    default: "8"
+  apple-inputs-ref:
+    description: Mode A — private GHCR OCI digest reference (APPLE_INPUTS_REF secret).
+    required: false
+    default: ""
+  age-identity:
+    description: Mode A — age private identity (APPLE_INPUTS_AGE_IDENTITY secret).
+    required: false
+    default: ""
+  ghcr-token:
+    description: Mode A — token with packages:read (APPLE_INPUTS_GHCR_TOKEN or github.token).
+    required: false
+    default: ""
+  ciphertext-sha256:
+    description: Optional SHA-256 pin for apple-inputs.zip.age.
+    required: false
+    default: ""
+  sdk-sha256:
+    description: Optional SHA-256 pin for xcode-sdk-input.tar.zst.
+    required: false
+    default: ""
+  package-sha256:
+    description: Optional SHA-256 pin for XcodeSystemResources.pkg.
+    required: false
+    default: ""
+  xcode-sdk-url:
+    description: Mode B — direct private HTTPS URL for xcode-sdk-input.tar.zst.
+    required: false
+    default: ""
+  system-resources-url:
+    description: Mode B — direct private HTTPS URL for XcodeSystemResources.pkg.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # Strictly public, SHA-256/commit-pinned tool caches only (NEVER Apple SDKs or secrets).
+    - name: Restore cached bundled actool binary
+      if: inputs.app == 'true' || inputs.simulator == 'true'
+      id: actool-cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/apple-actool
+        key: onvo-apple-actool-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci/apple-linux/tools.lock') }}
+
+    - name: Restore cached public Apple-on-Linux tools and Konan archives
+      id: public-cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ runner.temp }}/apple-tools
+          ${{ runner.temp }}/apple-public-cache
+        key: onvo-apple-public-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci/apple-linux/tools.lock', 'scripts/ci/apple-linux/kotlin-linux-apple.sha256', 'gradle/libs.versions.toml') }}
+        restore-keys: |
+          onvo-apple-public-v1-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Prepare the Linux runner
+      id: runner
+      shell: bash
+      env:
+        SIMULATOR: ${{ inputs.simulator }}
+        APP: ${{ inputs.app }}
+        SWAP_GIB: ${{ inputs.swap-gib }}
+        TARGETS: ${{ inputs.targets }}
+      run: |
+        set -euo pipefail
+        source scripts/ci/apple-linux/tools.lock
+        actool_ready=false
+        if [[ $APP == true || $SIMULATOR == true ]]; then
+          if [[ -x "$RUNNER_TEMP/apple-actool/bin/actool" && -x "$RUNNER_TEMP/apple-actool/libexec/actool" && -f "$RUNNER_TEMP/apple-actool/.actool-bundle-stamp" ]] &&
+             [[ "$(cat "$RUNNER_TEMP/apple-actool/.actool-bundle-stamp")" == "$DARWINKIT_COMMIT:$SWIFT_VERSION" ]] &&
+             ! LD_LIBRARY_PATH="$RUNNER_TEMP/apple-actool/lib" ldd "$RUNNER_TEMP/apple-actool/libexec/actool" 2>/dev/null | grep -q 'not found'; then
+            actool_ready=true
+            echo "$RUNNER_TEMP/apple-actool/bin" >> "$GITHUB_PATH"
+            echo "Using cached self-contained actool bundle ($DARWINKIT_COMMIT:$SWIFT_VERSION)."
+          fi
+        fi
+        steps=(free-disk "swap=$SWAP_GIB" llvm)
+        if [[ ( $APP == true || $SIMULATOR == true ) && $actool_ready != true ]]; then
+          steps+=(swift)
+        fi
+        if [[ $SIMULATOR == true ]]; then
+          steps+=(x86sim-host)
+        fi
+        bash scripts/ci/apple-linux/setup-runner.sh "${steps[@]}"
+
+        apple_root="$RUNNER_TEMP/apple-linux-work"
+        public_cache="$RUNNER_TEMP/apple-public-cache"
+        xdg_config="$apple_root/xdg-config"
+        mkdir -p "$apple_root/bin" "$public_cache" "$xdg_config"
+        {
+          echo "APPLE_LINUX_ROOT=$apple_root"
+          echo "APPLE_PUBLIC_CACHE=$public_cache"
+          echo "XDG_CONFIG_HOME=$xdg_config"
+          echo "LLVM_HOME=/usr/lib/llvm-20"
+        } >> "$GITHUB_ENV"
+
+        ios_min=$(python3 -I scripts/ci/apple-linux/ios_settings.py --field floor)
+        {
+          echo "actool_ready=$actool_ready"
+          echo "ios_min=$ios_min"
+          echo "platform=$([[ -n $TARGETS ]] && echo ios-simulator || echo macos)"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Install pinned public CLI tools (age, oras)
+      if: inputs.apple-inputs-ref != '' && inputs.age-identity != ''
+      shell: bash
+      run: bash scripts/ci/apple-linux/install-tools.sh "$RUNNER_TEMP/apple-tools" age oras
+
+    - name: Install darwinkit v1.1.10 toolchain (xtool + x86sim)
+      uses: ios-linux/darwinkit/actions/setup-toolchain@7aeb3aec0f2c71bc880bfdb3f8019395b745ce2b # v1.1.10
+      with:
+        install_xtool: ${{ inputs.targets != '' || inputs.app == 'true' }}
+        install_x86sim: ${{ inputs.simulator }}
+        install_rcodesign: "true"
+
+    - name: Build darwinkit actool (if not cached)
+      if: (inputs.app == 'true' || inputs.simulator == 'true') && steps.runner.outputs.actool_ready != 'true'
+      shell: bash
+      run: bash scripts/ci/apple-linux/build-actool.sh "$RUNNER_TEMP/apple-actool"
+
+    - name: Fetch licensed Apple inputs (job-private, never cached)
+      shell: bash
+      env:
+        APPLE_INPUTS_REF: ${{ inputs.apple-inputs-ref }}
+        APPLE_INPUTS_AGE_IDENTITY: ${{ inputs.age-identity }}
+        GH_TOKEN: ${{ inputs.ghcr-token }}
+        APPLE_INPUTS_CIPHERTEXT_SHA256: ${{ inputs.ciphertext-sha256 }}
+        APPLE_INPUTS_SDK_SHA256: ${{ inputs.sdk-sha256 }}
+        APPLE_INPUTS_PACKAGE_SHA256: ${{ inputs.package-sha256 }}
+        APPLE_XCODE_SDK_URL: ${{ inputs.xcode-sdk-url }}
+        APPLE_SYSTEM_RESOURCES_URL: ${{ inputs.system-resources-url }}
+        SIMULATOR: ${{ inputs.simulator }}
+        TARGETS: ${{ inputs.targets }}
+      run: |
+        set -euo pipefail
+        parts=(sdk)
+        if [[ -n $TARGETS ]]; then parts+=(toolchain); fi
+        if [[ $SIMULATOR == true ]]; then parts+=(simulator-resources); fi
+        bash scripts/ci/apple-linux/fetch-apple-inputs.sh "$RUNNER_TEMP/apple-inputs" "${parts[@]}"
+
+    - name: Provision Apple SDKs (darwinkit setup-apple-sdk, xcode-archive)
+      uses: ios-linux/darwinkit/actions/setup-apple-sdk@7aeb3aec0f2c71bc880bfdb3f8019395b745ce2b # v1.1.10
+      with:
+        platform: all
+        sdk_mode: xcode-archive
+        # Runner-private archive; deleted in the next step and scrubbed in if: always().
+        xcode_sdk_url: file://${{ env.APPLE_XCODE_SDK_ARCHIVE }}
+        macos_deployment_target: "15.0"
+        ios_deployment_target: ${{ steps.runner.outputs.ios_min }}
+
+    - name: Verify provisioned SDKs and drop archive immediately
+      shell: bash
+      env:
+        TARGETS: ${{ inputs.targets }}
+      run: |
+        set -euo pipefail
+        rm -f -- "$APPLE_XCODE_SDK_ARCHIVE"
+        if [[ -n $TARGETS ]]; then
+          test -f "${IPHONEOS_SDKROOT:?darwinkit did not export IPHONEOS_SDKROOT}/SDKSettings.json"
+          test -f "${IPHONESIMULATOR_SDKROOT:?darwinkit did not export IPHONESIMULATOR_SDKROOT}/SDKSettings.json"
+        fi
+        df -h / /mnt | sed 's/^/disk: /'
+
+    - name: Stage darwinkit x86sim crash collector
+      if: inputs.simulator == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        source scripts/ci/apple-linux/tools.lock
+        cached="$APPLE_PUBLIC_CACHE/collect-x86sim-crashes.sh"
+        collector="$APPLE_LINUX_ROOT/bin/collect-x86sim-crashes.sh"
+        if [[ ! -f "$cached" ]] || ! printf '%s  %s\n' "$DARWINKIT_CRASH_COLLECTOR_SHA256" "$cached" | sha256sum -c - >/dev/null 2>&1; then
+          curl -fsSL --proto '=https' --retry 4 --retry-all-errors -o "$cached.part" \
+            "https://raw.githubusercontent.com/$DARWINKIT_REPOSITORY/$DARWINKIT_COMMIT/skills/ios-build-and-run-on-linux/scripts/collect-x86sim-crashes.sh"
+          printf '%s  %s\n' "$DARWINKIT_CRASH_COLLECTOR_SHA256" "$cached.part" | sha256sum -c - >/dev/null
+          mv -f "$cached.part" "$cached"
+        fi
+        install -m 755 "$cached" "$collector"
+        echo "DARWINKIT_CRASH_COLLECTOR=$collector" >> "$GITHUB_ENV"
+
+    - name: Fetch darwinkit kotlin-linux-apple overlay
+      if: inputs.targets != ''
+      shell: bash
+      run: bash scripts/ci/apple-linux/fetch-kotlin-linux-apple.sh "$APPLE_PUBLIC_CACHE/kotlin-linux-apple"
+
+    - name: Prepare Kotlin/Native Apple targets
+      if: inputs.targets != ''
+      shell: bash
+      env:
+        TARGETS: ${{ inputs.targets }}
+      run: |
+        set -euo pipefail
+        for target in $TARGETS; do
+          bash scripts/ci/apple-linux/prepare-kotlin-target.sh "$target"
+        done
