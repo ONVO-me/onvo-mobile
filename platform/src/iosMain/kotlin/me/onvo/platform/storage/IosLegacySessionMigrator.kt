@@ -11,14 +11,15 @@ private const val TARGET_THEME_KEY = "theme"
 private const val TARGET_LANG_KEY = "lang"
 private const val TARGET_REFRESH_TOKEN_KEY = "refreshToken"
 
-private val LEGACY_KEY_MAP = listOf(
-    "onvo.access_token" to "accessToken",
-    "onvo.refresh_token" to TARGET_REFRESH_TOKEN_KEY,
-    "onvo.vuse" to "vuse",
-    "onvo.anon_token" to "anonToken",
-    "onvo.anon_vuse" to "anonVuse",
-    "onvo.access_expiry" to "accessExpiry",
-)
+private val LEGACY_KEY_MAP =
+    listOf(
+        "onvo.access_token" to "accessToken",
+        "onvo.refresh_token" to TARGET_REFRESH_TOKEN_KEY,
+        "onvo.vuse" to "vuse",
+        "onvo.anon_token" to "anonToken",
+        "onvo.anon_vuse" to "anonVuse",
+        "onvo.access_expiry" to "accessExpiry",
+    )
 
 actual class LegacyIosSessionMigrator {
     actual fun migrateIfNeeded(): LegacyMigrationResult {

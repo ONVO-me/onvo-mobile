@@ -125,9 +125,8 @@ class IosWebOAuthLauncher : WebOAuthLauncher {
 private class WebAuthPresentationProvider :
     NSObject(),
     ASWebAuthenticationPresentationContextProvidingProtocol {
-    override fun presentationAnchorForWebAuthenticationSession(
-        session: ASWebAuthenticationSession,
-    ): ASPresentationAnchor = activeKeyWindow()
+    override fun presentationAnchorForWebAuthenticationSession(session: ASWebAuthenticationSession): ASPresentationAnchor =
+        activeKeyWindow()
 }
 
 /**
@@ -141,10 +140,11 @@ class IosAppleSignInLauncher : AppleSignInLauncher {
 
         suspendCancellableCoroutine { cont ->
             val provider = ASAuthorizationAppleIDProvider()
-            val request = provider.createRequest().apply {
-                requestedScopes = listOf(ASAuthorizationScopeFullName, ASAuthorizationScopeEmail)
-                nonce = hashedNonce
-            }
+            val request =
+                provider.createRequest().apply {
+                    requestedScopes = listOf(ASAuthorizationScopeFullName, ASAuthorizationScopeEmail)
+                    nonce = hashedNonce
+                }
 
             var retainedDelegate: AppleAuthDelegate? = null
             val delegate =
@@ -192,8 +192,9 @@ private class AppleAuthDelegate(
             onComplete(AppleSignInResult.Failed("Apple Sign-In identity token was empty"))
             return
         }
-        val given = credential.fullName?.givenName?.trim().orEmpty()
-        val family = credential.fullName?.familyName?.trim().orEmpty()
+        val nameParts = credential.fullName
+        val given = (nameParts?.givenName ?: "").trim()
+        val family = (nameParts?.familyName ?: "").trim()
         val fullName = listOf(given, family).filter(String::isNotEmpty).joinToString(" ").ifEmpty { null }
         onComplete(
             AppleSignInResult.Success(
@@ -219,9 +220,8 @@ private class AppleAuthDelegate(
         onComplete(result)
     }
 
-    override fun presentationAnchorForAuthorizationController(
-        controller: ASAuthorizationController,
-    ): ASPresentationAnchor = activeKeyWindow()
+    override fun presentationAnchorForAuthorizationController(controller: ASAuthorizationController): ASPresentationAnchor =
+        activeKeyWindow()
 }
 
 private fun activeKeyWindow(): UIWindow {

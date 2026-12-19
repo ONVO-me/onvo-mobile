@@ -156,8 +156,9 @@ class IosBillingManager : BillingManager {
         productId: String,
         userId: String?,
     ): BillingPurchaseResult {
-        val host = IosBillingBridge.host
-            ?: return BillingPurchaseResult.Failed("StoreKit host is not registered")
+        val host =
+            IosBillingBridge.host
+                ?: return BillingPurchaseResult.Failed("StoreKit host is not registered")
         return suspendCancellableCoroutine { cont ->
             host.purchase(
                 productId = productId,

@@ -15,7 +15,7 @@ import platform.Foundation.dataWithContentsOfURL
 import platform.posix.memcpy
 
 /** Upper safety bound for local file reads (24 MiB) so oversized media never OOMs the process. */
-private const val MAX_LOCAL_FILE_BYTES: ULong = 24uL * 1024uL * 1024uL
+private const val MAX_LOCAL_FILE_BYTES: Long = 24L * 1024L * 1024L
 
 actual class LocalFileReader {
     actual suspend fun readBytes(localUri: String): ByteArray? = withContext(Dispatchers.IO) {
@@ -26,7 +26,7 @@ actual class LocalFileReader {
                 NSURL.fileURLWithPath(localUri)
             } ?: return@withContext null
         val data: NSData = NSData.dataWithContentsOfURL(url) ?: return@withContext null
-        if (data.length > MAX_LOCAL_FILE_BYTES) return@withContext null
+        if (data.length.toLong() > MAX_LOCAL_FILE_BYTES) return@withContext null
         val length = data.length.toInt()
         if (length == 0) return@withContext ByteArray(0)
         val bytes = ByteArray(length)

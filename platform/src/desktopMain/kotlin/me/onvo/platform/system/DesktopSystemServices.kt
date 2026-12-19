@@ -1,8 +1,10 @@
 package me.onvo.platform.system
 
+import java.awt.Desktop
 import java.awt.Toolkit
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.StringSelection
+import java.net.URI
 import java.util.concurrent.atomic.AtomicReference
 import javax.swing.JFileChooser
 import javax.swing.SwingUtilities
@@ -96,12 +98,12 @@ class DesktopDeepLinkHandler : DeepLinkHandler {
 
 class DesktopInAppBrowser : InAppBrowser {
     override fun open(url: String): Boolean {
-        val uri = runCatching { java.net.URI(url) }.getOrNull() ?: return false
+        val uri = runCatching { URI(url) }.getOrNull() ?: return false
         val scheme = uri.scheme?.lowercase()
         if (scheme != "http" && scheme != "https") return false
         return runCatching {
-            if (!java.awt.Desktop.isDesktopSupported()) return@runCatching false
-            java.awt.Desktop.getDesktop().browse(uri)
+            if (!Desktop.isDesktopSupported()) return@runCatching false
+            Desktop.getDesktop().browse(uri)
             true
         }.getOrDefault(false)
     }

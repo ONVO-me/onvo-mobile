@@ -49,9 +49,10 @@ object IosPushBridge {
         data: Map<String, String>,
     ) {
         val type = data["type"]?.takeIf(String::isNotBlank)
-        val entityId = data["post_id"]?.takeIf(String::isNotBlank)
-            ?: data["target_id"]?.takeIf(String::isNotBlank)
-            ?: data["message_id"]?.takeIf(String::isNotBlank)
+        val entityId =
+            data["post_id"]?.takeIf(String::isNotBlank)
+                ?: data["target_id"]?.takeIf(String::isNotBlank)
+                ?: data["message_id"]?.takeIf(String::isNotBlank)
         val route = data["destination_type"]?.takeIf(String::isNotBlank)
         val notification =
             PushNotification(

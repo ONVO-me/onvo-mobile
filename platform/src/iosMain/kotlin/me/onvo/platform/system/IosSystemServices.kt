@@ -76,6 +76,7 @@ import platform.UIKit.UIViewController
 import platform.UIKit.UIWindow
 import platform.UIKit.UIWindowScene
 import platform.UIKit.popoverPresentationController
+import platform.UIKit.presentationController
 import platform.UniformTypeIdentifiers.UTTypeImage
 import platform.darwin.NSObject
 import platform.darwin.dispatch_async
@@ -210,8 +211,9 @@ class IosShareSheet : ShareSheet {
             sourceApplication?.trim()?.takeIf(String::isNotEmpty)
                 ?: providePlatformConfig().facebookAppId
                 ?: return@withContext false
-        val url = NSURL.URLWithString("instagram-stories://share?source_application=$appId")
-            ?: return@withContext false
+        val url =
+            NSURL.URLWithString("instagram-stories://share?source_application=$appId")
+                ?: return@withContext false
         if (!UIApplication.sharedApplication.canOpenURL(url)) return@withContext false
 
         val pngData = pngBytes.toNSData()
