@@ -465,7 +465,7 @@ private fun AnswerRow(
 internal fun PostMediaSection(
     content: PostContent,
     maxHeight: Dp,
-    inAppBrowser: InAppBrowser = koinInject(),
+    inAppBrowser: InAppBrowser? = koinOrNull(),
 ) {
     when (content) {
         is PostContent.Media -> {
@@ -479,7 +479,7 @@ internal fun PostMediaSection(
                 url = item.url,
                 type = wireType,
                 maxHeight = maxHeight,
-                onOpenUrl = { inAppBrowser.open(it) },
+                onOpenUrl = { inAppBrowser?.open(it) },
             )
         }
         is PostContent.Drawing -> {
@@ -487,7 +487,7 @@ internal fun PostMediaSection(
                 url = content.imageUrl,
                 type = "draw",
                 maxHeight = maxHeight,
-                onOpenUrl = { inAppBrowser.open(it) },
+                onOpenUrl = { inAppBrowser?.open(it) },
             )
         }
         is PostContent.Music -> {
@@ -500,7 +500,7 @@ internal fun PostMediaSection(
                 catalogSubtitle = track.artist,
                 catalogArtworkUrl = track.artworkUrl,
                 externalUrl = track.trackId.takeIf { it.isNotBlank() }?.let { "https://open.spotify.com/track/$it" },
-                onOpenUrl = { inAppBrowser.open(it) },
+                onOpenUrl = { inAppBrowser?.open(it) },
             )
         }
         is PostContent.Movie -> {
@@ -512,7 +512,7 @@ internal fun PostMediaSection(
                 catalogTitle = movie.title,
                 catalogSubtitle = movie.overview.takeIf { it.isNotBlank() },
                 catalogArtworkUrl = movie.posterUrl ?: movie.backdropUrl,
-                onOpenUrl = { inAppBrowser.open(it) },
+                onOpenUrl = { inAppBrowser?.open(it) },
             )
         }
         is PostContent.Text,

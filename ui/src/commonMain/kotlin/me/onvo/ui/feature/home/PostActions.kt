@@ -29,10 +29,12 @@ import io.github.nativra.ui.dropdown.AdaptiveDropDown
 import io.github.nativra.ui.dropdown.AdaptiveDropDownItem
 import io.github.nativra.ui.dropdown.AdaptiveDropDownSection
 import io.github.nativra.ui.uikit.UIKitImage
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import me.onvo.core.result.AppResult
 import me.onvo.domain.feature.feed.Post
 import me.onvo.domain.feature.feed.PostInteractionStore
+import me.onvo.domain.repository.AppStatus
 import me.onvo.domain.repository.BlockingRepository
 import me.onvo.domain.repository.FeedRepository
 import me.onvo.domain.repository.ReportTarget
@@ -323,10 +325,11 @@ fun PostActionsHost(
     feedRepository: FeedRepository = koinInject(),
     blockingRepository: BlockingRepository = koinInject(),
     interactions: PostInteractionStore = koinInject(),
-    statusRepository: StatusRepository = koinInject(),
+    statusRepository: StatusRepository? = koinOrNull(),
 ) {
     val scope = rememberCoroutineScope()
-    val status by statusRepository.status.collectAsStateWithLifecycle()
+    val statusFlow = remember(statusRepository) { statusRepository?.status ?: MutableStateFlow<AppStatus?>(null) }
+    val status by statusFlow.collectAsStateWithLifecycle()
 
     state.reportPost?.let { target ->
         ReportSheet(

@@ -15,12 +15,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nativra.ui.progress.AdaptiveCircularProgressIndicator
+import kotlinx.coroutines.flow.MutableStateFlow
 import me.onvo.domain.events.AppEvent
 import me.onvo.domain.events.AppEvents
+import me.onvo.domain.repository.AppStatus
 import me.onvo.domain.repository.StatusRepository
 import me.onvo.presentation.feature.home.ThreadListContract
 import me.onvo.presentation.feature.home.ThreadListSource
@@ -38,7 +41,6 @@ import me.onvo.ui.common.tr
 import me.onvo.ui.theme.OnvoColor
 import me.onvo.ui.theme.OnvoFont
 import me.onvo.ui.theme.OnvoSpacing
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -55,11 +57,12 @@ fun ThreadFeed(
     emptyArt: EmptyArt = EmptyArt.Bookmarks,
     modifier: Modifier = Modifier,
     viewModel: ThreadListViewModel = koinViewModel(),
-    statusRepository: StatusRepository = koinInject(),
-    appEvents: AppEvents = koinInject(),
+    statusRepository: StatusRepository? = koinOrNull(),
+    appEvents: AppEvents? = koinOrNull(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val status by statusRepository.status.collectAsStateWithLifecycle()
+    val statusFlow = remember(statusRepository) { statusRepository?.status ?: MutableStateFlow<AppStatus?>(null) }
+    val status by statusFlow.collectAsStateWithLifecycle()
     val currentUserId = status?.user?.id
     val actionsState = rememberPostActionsState()
 
@@ -68,7 +71,7 @@ fun ThreadFeed(
     }
 
     LaunchedEffect(appEvents) {
-        appEvents.events.collect { event ->
+        appEvents?.events?.collect { event ->
             if (event is AppEvent.ReplyAdded) {
                 viewModel.onIntent(ThreadListContract.Intent.ReplyAdded(event.postId))
             }

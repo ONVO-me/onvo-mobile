@@ -1,8 +1,18 @@
 package me.onvo.ui.feature.home
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import me.onvo.domain.feature.feed.Post
 import me.onvo.domain.feature.feed.PostContent
 import me.onvo.domain.feature.feed.PostVisibility
+import org.koin.compose.getKoin
+
+/** Resolves an optional Koin binding without crashing legacy screenshot tests before final DI wiring. */
+@Composable
+internal inline fun <reified T : Any> koinOrNull(): T? {
+    val koin = getKoin()
+    return remember(koin) { koin.getOrNull<T>() }
+}
 
 /** Whether this post is publicly visible (shareable & copyable). */
 val Post.isPublic: Boolean

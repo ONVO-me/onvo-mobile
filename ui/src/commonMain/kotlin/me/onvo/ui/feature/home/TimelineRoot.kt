@@ -37,13 +37,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.nativra.cupertino.icons.CupertinoIcon
 import io.github.nativra.cupertino.icons.CupertinoIcons
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import me.onvo.domain.events.AppEvent
 import me.onvo.domain.events.AppEvents
+import me.onvo.domain.repository.AppStatus
 import me.onvo.domain.repository.ReportTarget
 import me.onvo.domain.repository.StatusRepository
 import me.onvo.presentation.feature.home.HomeContract
 import me.onvo.presentation.feature.home.HomeViewModel
+import me.onvo.presentation.feature.social.SuggestedUsersViewModel
 import me.onvo.presentation.feature.stories.StoriesViewModel
 import me.onvo.ui.common.EmptyArt
 import me.onvo.ui.common.EmptyStateView
@@ -67,7 +70,6 @@ import me.onvo.ui.theme.OnvoSpacing
 import me.onvo.ui.theme.onvoGlass
 import me.onvo.ui.theme.onvoGlassCircle
 import me.onvo.ui.theme.pressScale
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 private val ComposeFabSize = 58.dp
@@ -91,13 +93,15 @@ fun TimelineRoot(
     onOpenCompose: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = koinViewModel(),
-    storiesViewModel: StoriesViewModel = koinViewModel(),
-    statusRepository: StatusRepository = koinInject(),
-    appEvents: AppEvents = koinInject(),
+    storiesViewModel: StoriesViewModel? = koinOrNull(),
+    statusRepository: StatusRepository? = koinOrNull(),
+    appEvents: AppEvents? = koinOrNull(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val status by statusRepository.status.collectAsStateWithLifecycle()
+    val statusFlow = remember(statusRepository) { statusRepository?.status ?: MutableStateFlow<AppStatus?>(null) }
+    val status by statusFlow.collectAsStateWithLifecycle()
     val currentUserId = status?.user?.id
+    val suggestedViewModel: SuggestedUsersViewModel? = koinOrNull()
 
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -114,10 +118,10 @@ fun TimelineRoot(
     }
 
     LaunchedEffect(appEvents) {
-        appEvents.events.collect { event ->
+        appEvents?.events?.collect { event ->
             when (event) {
                 is AppEvent.ReplyAdded -> viewModel.onIntent(HomeContract.Intent.ReplyAdded(event.postId))
-                AppEvent.RelationshipChanged -> storiesViewModel.refresh()
+                AppEvent.RelationshipChanged -> storiesViewModel?.refresh()
                 is AppEvent.PostDeleted -> viewModel.onIntent(HomeContract.Intent.PostDeleted(event.postId))
                 else -> Unit
             }
@@ -158,7 +162,7 @@ fun TimelineRoot(
                 isRefreshing = state.isRefreshing,
                 onRefresh = {
                     viewModel.onIntent(HomeContract.Intent.Refresh)
-                    storiesViewModel.refresh()
+                    storiesViewModel?.refresh()
                 },
                 modifier = Modifier.weight(1f),
             ) {
@@ -171,12 +175,14 @@ fun TimelineRoot(
                     ),
                     verticalArrangement = Arrangement.spacedBy(OnvoSpacing.md),
                 ) {
-                    item(key = "timeline_stories_rail") {
-                        StoriesRow(
-                            onOpenProfile = onOpenProfile,
-                            onReportStory = { storyId -> reportStoryId = storyId },
-                            viewModel = storiesViewModel,
-                        )
+                    if (storiesViewModel != null) {
+                        item(key = "timeline_stories_rail") {
+                            StoriesRow(
+                                onOpenProfile = onOpenProfile,
+                                onReportStory = { storyId -> reportStoryId = storyId },
+                                viewModel = storiesViewModel,
+                            )
+                        }
                     }
 
                     if (state.posts.isNotEmpty()) {
@@ -192,10 +198,11 @@ fun TimelineRoot(
                             }
 
                             Column(verticalArrangement = Arrangement.spacedBy(OnvoSpacing.md)) {
-                                if (index == 3) {
+                                if (index == 3 && suggestedViewModel != null) {
                                     SuggestedCarousel(
                                         onOpenProfile = onOpenProfile,
                                         modifier = Modifier.padding(horizontal = OnvoSpacing.md),
+                                        viewModel = suggestedViewModel,
                                     )
                                 }
 
