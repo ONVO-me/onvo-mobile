@@ -116,7 +116,7 @@ class AuthViewModelTest {
 
         sut.onIntent(AuthIntent.SubmitClicked)
 
-        assertEquals(listOf(AuthStrategy.EmailPassword("alice", "password123")), repo.loginCalls)
+        assertEquals(listOf<AuthStrategy>(AuthStrategy.EmailPassword("alice", "password123")), repo.loginCalls)
         assertNull(sut.state.value.loading)
     }
 
@@ -221,7 +221,7 @@ class AuthViewModelTest {
                 AuthEffect.ShowErrorToast(AuthToastMessage.Key("toast.networkError")),
                 awaitItem(),
             )
-            assertEquals(listOf(AuthStrategy.Google, AuthStrategy.Twitter), repo.loginCalls)
+            assertEquals(listOf<AuthStrategy>(AuthStrategy.Google, AuthStrategy.Twitter), repo.loginCalls)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -248,7 +248,7 @@ class AuthViewModelTest {
         advanceUntilIdle()
 
         assertNull(sut.state.value.loading)
-        assertEquals(listOf(AuthStrategy.Google), repo.loginCalls)
+        assertEquals(listOf<AuthStrategy>(AuthStrategy.Google), repo.loginCalls)
         assertEquals(0, repo.appleCalls)
     }
 
