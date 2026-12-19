@@ -2,14 +2,13 @@ package me.onvo.data.auth
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
-import io.ktor.client.request.parameter
 import io.ktor.client.request.header
-import io.ktor.http.HttpHeaders
-import me.onvo.domain.session.SessionGeneration
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -40,6 +39,7 @@ import me.onvo.domain.feature.auth.LoginCandidate
 import me.onvo.domain.feature.auth.SignupPayload
 import me.onvo.domain.feature.profile.CurrentUser
 import me.onvo.domain.repository.AuthRepository
+import me.onvo.domain.session.SessionGeneration
 import me.onvo.domain.session.SessionScopedCache
 import me.onvo.platform.auth.AppleSignInLauncher
 import me.onvo.platform.auth.AppleSignInResult
@@ -235,7 +235,24 @@ class AuthRepositoryImpl(
     override suspend fun login(strategy: AuthStrategy): AppResult<CurrentUser, AppError> = try {
         when (strategy) {
             is AuthStrategy.EmailPassword -> loginWithPassword(strategy)
-            is AuthStrategy.Apple -> loginWithTokenPair(ApiV3.AuthApple, AppleSignInBody(strategy.identityToken), "apple")
+            is AuthStrategy.Apple -> {
+                val userBody =
+                    strategy.fullName?.trim()?.takeIf { it.isNotEmpty() }?.let { full ->
+                        val parts = full.split(Regex("\\s+"), limit = 2)
+                        AppleSignInUserBody(
+                            name =
+                                AppleSignInNameBody(
+                                    firstName = parts.firstOrNull().orEmpty(),
+                                    lastName = parts.getOrNull(1).orEmpty(),
+                                ),
+                        )
+                    }
+                loginWithTokenPair(
+                    ApiV3.AuthApple,
+                    AppleSignInBody(identityToken = strategy.identityToken, user = userBody),
+                    "apple",
+                )
+            }
             AuthStrategy.Google -> loginWithOAuth(ApiV3.AuthGoogleUrl, "google")
             AuthStrategy.Twitter -> loginWithOAuth(ApiV3.AuthTwitterUrl, "twitter")
         }
@@ -409,7 +426,9 @@ class AuthRepositoryImpl(
         return completeWithTokenPair(raw, providerName = "email", generation = generation)
     }
 
-    override suspend fun logout(): EmptyResult<AppError> {
+    override suspend fun logout(): EmptyResult<AppError> = logout(allDevices = false)
+
+    override suspend fun logout(allDevices: Boolean): EmptyResult<AppError> {
         val access = secureStorage.getString(StorageKeys.ACCESS_TOKEN)
         // Hide private state synchronously, before the best-effort revocation round-trip.
         clearLocalSession()
@@ -417,7 +436,7 @@ class AuthRepositoryImpl(
             if (!access.isNullOrBlank()) http.post {
                 url(ApiV3.AuthLogout)
                 header(HttpHeaders.Authorization, "Bearer $access")
-                setBody(LogoutBody())
+                setBody(LogoutBody(allDevices = allDevices.takeIf { it }))
             }
             AppResult.success(Unit)
         } catch (t: Throwable) {
@@ -470,13 +489,26 @@ class AuthRepositoryImpl(
         return AppResult.success(Unit)
     }
 
-    override suspend fun changePassword(newPassword: String): EmptyResult<AppError> = try {
+    override suspend fun changePassword(newPassword: String): EmptyResult<AppError> {
         val identifier =
             pendingResetIdentifier
                 ?: return AppResult.failure(AppError.Validation.Required("identifier"))
         val code =
             pendingResetCode
                 ?: return AppResult.failure(AppError.Validation.Required("code"))
+        return submitPasswordReset(identifier = identifier, code = code, newPassword = newPassword).also { result ->
+            if (result is AppResult.Success) {
+                pendingResetIdentifier = null
+                pendingResetCode = null
+            }
+        }
+    }
+
+    override suspend fun submitPasswordReset(
+        identifier: String,
+        code: String,
+        newPassword: String,
+    ): EmptyResult<AppError> = try {
         val res =
             http.post {
                 url(ApiV3.AuthResetSubmit)
@@ -491,8 +523,6 @@ class AuthRepositoryImpl(
                 AppResult.failure(err)
             }
         }
-        pendingResetIdentifier = null
-        pendingResetCode = null
         AppResult.success(Unit)
     } catch (t: Throwable) {
         AppResult.failure(t.toAppError())

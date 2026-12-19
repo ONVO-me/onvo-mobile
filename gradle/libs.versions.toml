@@ -1,26 +1,27 @@
 [versions]
 # Build foundation
-kotlin = "2.3.21"
-agp = "9.1.1"
-gradle = "9.4.1"
+kotlin = "2.4.21"
+agp = "9.4.0"
+gradle = "9.7.1"
 java = "17"
 android-minSdk = "24"
-android-compileSdk = "36"
+android-compileSdk = "37"
 android-targetSdk = "36"
 
 # Compose Multiplatform
-composeMultiplatform = "1.11.0"
+composeMultiplatform = "1.12.2"
+
+# Native UI / platform controls (iOS Liquid Glass & UIKit, Android M3, Desktop)
+nativra = "1.0.0"
 
 # AndroidX / KMP
-lifecycle = "2.10.0"
-# Navigation 3: navigation3-ui via JetBrains CMP fork (has iOS variants); navigation3-runtime is
-# Google's KMP artifact (resolved transitively). lifecycle-viewmodel-navigation3 via the JetBrains
-# fork at 2.10.0 — version-aligned with `lifecycle` above (no pre-release bump). See NAV3_MIGRATION.md.
-navigation3 = "1.1.1"
-lifecycleVmNavigation3 = "2.10.0"
-room = "2.8.4"
-sqlite = "2.6.2"
-activityCompose = "1.10.1"
+lifecycle = "2.11.0"
+# Navigation 3: navigation3-ui 1.2.0 + lifecycle-viewmodel-navigation3 2.11.0 ship proper
+# Kotlin 2.4 commonMain metadata + iosArm64/iosSimulatorArm64 klibs (2.10.0 only shipped legacy
+# uikitArm64/uikitSimArm64 metadata, breaking :ui:compileCommonMainKotlinMetadata on Kotlin 2.4.21).
+navigation3 = "1.2.0"
+lifecycleVmNavigation3 = "2.11.0"
+activityCompose = "1.13.0"
 androidxBrowser = "1.8.0"
 androidxSecurityCrypto = "1.1.0-alpha06"
 
@@ -28,13 +29,13 @@ androidxSecurityCrypto = "1.1.0-alpha06"
 ktor = "3.5.0"
 
 # Serialization
-kotlinxSerialization = "1.9.0"
+kotlinxSerialization = "1.13.0"
 
 # Coroutines + Flow
-kotlinxCoroutines = "1.10.2"
+kotlinxCoroutines = "1.11.0"
 
 # Immutable collections
-kotlinxCollectionsImmutable = "0.5.0-beta01"
+kotlinxCollectionsImmutable = "0.5.2"
 
 # Date/Time
 kotlinxDatetime = "0.8.0"
@@ -46,20 +47,19 @@ koin = "4.1.1"
 kermit = "2.0.8"
 
 # Image loading
-coil = "3.4.0"
+coil = "3.6.2"
 qrose = "1.0.1"   # Compose-Multiplatform QR encoder (rememberQrCodePainter), pure-common
 
 # Settings (KV storage)
 multiplatformSettings = "1.3.0"
 
-# WebView
+# Legacy WebView — scheduled for removal once :ui legacy drawing/browser migrate to nativra-webview
 composeWebview = "2.0.3"
 
-# Media player
-mediamp = "0.1.0-alpha"
+# Media player (Android ExoPlayer)
 media3 = "1.5.1"
 
-# Firebase (Android only; iOS uses CocoaPods)
+# Firebase (Android only; iOS uses Swift / CI-injected GoogleService-Info.plist)
 firebaseBom = "33.7.0"
 googleServices = "4.4.2"
 firebaseCrashlyticsPlugin = "3.0.2"
@@ -67,19 +67,13 @@ firebaseCrashlyticsPlugin = "3.0.2"
 # Ads
 playServicesAds = "23.6.0"
 
-
 # Testing
 turbine = "1.2.1"
-mockative = "2.2.2"
-mockk = "1.13.13"
 
 # Lint / Format
 ktlint = "1.5.0"
-ktlintGradle = "12.1.2"
-detekt = "1.23.7"
-
-# KSP (for Room + Mockative) — independent of Kotlin since 2.3.0
-ksp = "2.3.7"
+ktlintGradle = "15.0.1"
+detekt = "1.23.8"
 
 [libraries]
 # Kotlin standard
@@ -123,10 +117,18 @@ androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", ve
 androidx-browser = { group = "androidx.browser", name = "browser", version.ref = "androidxBrowser" }
 androidx-security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "androidxSecurityCrypto" }
 
-# Room KMP
-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
-sqlite-bundled = { group = "androidx.sqlite", name = "sqlite-bundled", version.ref = "sqlite" }
+# Nativra 1.0.0 (native iOS Liquid Glass / UIKit controls + platform bridges)
+nativra-core = { group = "io.github.nativra", name = "nativra-core", version.ref = "nativra" }
+nativra-io = { group = "io.github.nativra", name = "nativra-io", version.ref = "nativra" }
+nativra-ui = { group = "io.github.nativra", name = "nativra-ui", version.ref = "nativra" }
+nativra-navigation = { group = "io.github.nativra", name = "nativra-navigation", version.ref = "nativra" }
+nativra-cupertino-icons = { group = "io.github.nativra", name = "nativra-cupertino-icons", version.ref = "nativra" }
+nativra-share = { group = "io.github.nativra", name = "nativra-share", version.ref = "nativra" }
+nativra-file-picker = { group = "io.github.nativra", name = "nativra-file-picker", version.ref = "nativra" }
+nativra-file-picker-coil = { group = "io.github.nativra", name = "nativra-file-picker-coil", version.ref = "nativra" }
+nativra-camera-picker = { group = "io.github.nativra", name = "nativra-camera-picker", version.ref = "nativra" }
+nativra-webview = { group = "io.github.nativra", name = "nativra-webview", version.ref = "nativra" }
+nativra-permissions = { group = "io.github.nativra", name = "nativra-permissions", version.ref = "nativra" }
 
 # Ktor
 ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
@@ -164,13 +166,10 @@ multiplatform-settings-no-arg = { group = "com.russhwolf", name = "multiplatform
 multiplatform-settings-coroutines = { group = "com.russhwolf", name = "multiplatform-settings-coroutines", version.ref = "multiplatformSettings" }
 multiplatform-settings-test = { group = "com.russhwolf", name = "multiplatform-settings-test", version.ref = "multiplatformSettings" }
 
-# WebView
+# Legacy WebView (to be replaced by nativra-webview; coordinate with platform-ios)
 compose-webview = { group = "io.github.kevinnzou", name = "compose-webview-multiplatform", version.ref = "composeWebview" }
 
-# Media player
-mediamp-api = { group = "org.openani.mediamp", name = "mediamp-api", version.ref = "mediamp" }
-mediamp-compose = { group = "org.openani.mediamp", name = "mediamp-compose", version.ref = "mediamp" }
-# Media3 / ExoPlayer (Android audio playback)
+# Media3 / ExoPlayer (Android audio/video playback)
 media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
 media3-common = { group = "androidx.media3", name = "media3-common", version.ref = "media3" }
 media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
@@ -186,9 +185,6 @@ play-services-ads = { group = "com.google.android.gms", name = "play-services-ad
 
 # Testing
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
-mockative = { group = "io.mockative", name = "mockative", version.ref = "mockative" }
-mockative-processor = { group = "io.mockative", name = "mockative-processor", version.ref = "mockative" }
-mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 
 # Plugin classpaths (referenced by convention plugins)
 kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
@@ -196,11 +192,9 @@ kotlin-serialization-gradlePlugin = { group = "org.jetbrains.kotlin", name = "ko
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
 compose-gradlePlugin = { group = "org.jetbrains.compose", name = "compose-gradle-plugin", version.ref = "composeMultiplatform" }
 compose-compiler-gradlePlugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
-ksp-gradlePlugin = { group = "com.google.devtools.ksp", name = "com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
 detekt-gradlePlugin = { group = "io.gitlab.arturbosch.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
 detekt-formatting = { group = "io.gitlab.arturbosch.detekt", name = "detekt-formatting", version.ref = "detekt" }
 ktlint-gradlePlugin = { group = "org.jlleitschuh.gradle", name = "ktlint-gradle", version.ref = "ktlintGradle" }
-room-gradlePlugin = { group = "androidx.room", name = "room-gradle-plugin", version.ref = "room" }
 
 [plugins]
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
@@ -212,9 +206,6 @@ androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidLibrary = { id = "com.android.library", version.ref = "agp" }
 
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
-
-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-room = { id = "androidx.room", version.ref = "room" }
 
 googleServices = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 firebaseCrashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlyticsPlugin" }

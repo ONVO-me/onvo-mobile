@@ -1,7 +1,6 @@
 package me.onvo.ui.feature.misc
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -24,8 +23,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.CancellationException
@@ -40,8 +37,6 @@ import me.onvo.platform.system.ImagePicker
 import me.onvo.presentation.feature.misc.*
 import me.onvo.ui.common.ObserveAsEvents
 import me.onvo.ui.common.onvoText
-import me.onvo.ui.feature.drawing.rememberDrawingDocument
-import me.onvo.ui.feature.extras.DrawingBoardRoot
 import me.onvo.ui.feature.home.AudienceOptions
 import me.onvo.ui.feature.home.PostContentRender
 import me.onvo.ui.feature.home.PostHeader
@@ -76,8 +71,6 @@ fun SendBoxRoot(
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = remember { FocusRequester() }
     val snackbar = remember { SnackbarHostState() }
-    val drawing = rememberDrawingDocument()
-    var showDrawing by remember { mutableStateOf(false) }
     var showCatalog by remember { mutableStateOf(false) }
     var showTopics by remember { mutableStateOf(false) }
     var showAudience by remember { mutableStateOf(false) }
@@ -118,7 +111,6 @@ fun SendBoxRoot(
     LaunchedEffect(initialTool) {
         if (target.kind == ComposeKind.Comment) return@LaunchedEffect
         when (initialTool) {
-            "draw" -> { keyboard?.hide(); showDrawing = true }
             "photo" -> pickPhoto()
         }
     }
@@ -207,8 +199,7 @@ fun SendBoxRoot(
                         AsyncImage(model = state.mediaBytes ?: state.mediaPath, contentDescription =
                             if (state.isDrawing) onvoText("Your drawing", "رسمتك") else onvoText("Selected photo", "الصورة المختارة"),
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 280.dp).clip(RoundedCornerShape(16.dp))
-                                .clickable(enabled = state.isDrawing && !busy) { keyboard?.hide(); showDrawing = true })
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 280.dp).clip(RoundedCornerShape(16.dp)))
                         IconButton(onClick = { viewModel.onIntent(SendBoxContract.Intent.MediaCleared) }, enabled = !busy,
                             modifier = Modifier.align(Alignment.TopEnd).background(OnvoTheme.colors.background, CircleShape)) {
                             Icon(Icons.Filled.Close, onvoText("Remove attachment", "إزالة المرفق"))
@@ -266,9 +257,6 @@ fun SendBoxRoot(
                         if (preparingPhoto) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                         else Icon(Icons.Filled.AddPhotoAlternate, onvoText("Add photo", "إضافة صورة"), tint = OnvoTheme.colors.onSurfaceVariant)
                     }
-                    IconButton(enabled = !busy, onClick = { keyboard?.hide(); showDrawing = true }) {
-                        Icon(Icons.Filled.Brush, onvoText("Draw", "رسم"), tint = OnvoTheme.colors.onSurfaceVariant)
-                    }
                 }
                 IconButton(enabled = !busy, onClick = onCodeClicked) {
                     Icon(Icons.Filled.Code, onvoText("Attach code", "إرفاق كود"), tint = OnvoTheme.colors.onSurfaceVariant)
@@ -295,11 +283,5 @@ fun SendBoxRoot(
             Text(onvoText("Who can see this post?", "من يمكنه رؤية المنشور؟"), style = OnvoTheme.typography.titleMedium)
             AudienceOptions(state.visibility, allowFollowers = true, onSelected = { viewModel.onIntent(SendBoxContract.Intent.AudienceChanged(it)); showAudience = false })
         }
-    }
-    if (showDrawing) Dialog(onDismissRequest = { if (!drawing.requestBack()) showDrawing = false },
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
-        DrawingBoardRoot(onClose = { showDrawing = false }, document = drawing, onUseDrawing = { bytes ->
-            viewModel.onIntent(SendBoxContract.Intent.MediaBytesSelected(bytes, true)); showDrawing = false
-        })
     }
 }

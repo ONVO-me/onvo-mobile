@@ -32,6 +32,7 @@ import me.onvo.data.config.ApiV3
 import me.onvo.data.http.Envelope
 import me.onvo.data.http.toAppError
 import me.onvo.data.http.toAppErrorOrNull
+import me.onvo.domain.common.FeedSource
 import me.onvo.domain.common.PageCursor
 import me.onvo.domain.common.PagedResult
 import me.onvo.domain.feature.feed.MediaKind
@@ -41,18 +42,21 @@ import me.onvo.domain.feature.feed.PostCategory
 import me.onvo.domain.feature.feed.PostContent
 import me.onvo.domain.feature.feed.PostEngagement
 import me.onvo.domain.feature.feed.PostMedia
+import me.onvo.domain.feature.feed.PostPreview
 import me.onvo.domain.feature.feed.PostThread
+import me.onvo.domain.feature.feed.PostViewCount
+import me.onvo.domain.feature.feed.PostVisibility
+import me.onvo.domain.feature.feed.Reposter
 import me.onvo.domain.feature.feed.TrackPreview
 import me.onvo.domain.feature.feed.ViewerActions
+import me.onvo.domain.feature.media.UploadedMedia
+import me.onvo.domain.feature.messaging.InboxSenderHint
 import me.onvo.domain.feature.profile.SocialLink
 import me.onvo.domain.feature.profile.User
+import me.onvo.domain.repository.CatalogItem
+import me.onvo.domain.repository.CatalogKind
+import me.onvo.domain.repository.FeedEvent
 import me.onvo.domain.repository.FeedRepository
-import me.onvo.domain.common.FeedSource
-import me.onvo.domain.feature.feed.PostVisibility
-import me.onvo.domain.feature.feed.PostViewCount
-import me.onvo.domain.feature.feed.PostPreview
-import me.onvo.domain.feature.feed.Reposter
-import me.onvo.domain.feature.media.UploadedMedia
 
 /**
  * onvo-new-api (`/v3`) implementation of [FeedRepository].
@@ -88,6 +92,67 @@ class FeedRepositoryImpl(
 
     override suspend fun fetchTimeline(cursor: PageCursor): AppResult<PagedResult<Post>, AppError> = loadPage(ApiV3.FeedHome, cursor)
     override suspend fun fetchTimeline(cursor: PageCursor, refresh: Boolean): AppResult<PagedResult<Post>, AppError> = loadPage(ApiV3.FeedHome, cursor, refresh)
+    override suspend fun fetchExplore(cursor: PageCursor): AppResult<PagedResult<Post>, AppError> = loadPage(ApiV3.Posts, cursor)
+    override suspend fun markSeen(ids: List<String>): EmptyResult<AppError> = try {
+        val numericIds = ids.mapNotNull { it.trim().toLongOrNull()?.takeIf { id -> id > 0 } }.distinct().take(200)
+        if (numericIds.isEmpty()) return AppResult.success(Unit)
+        val res =
+            http.post {
+                url(ApiV3.FeedSeen)
+                setBody(buildJsonObject { put("ids", JsonArray(numericIds.map(::JsonPrimitive))) })
+            }
+        res.failureOrNull()?.let { return AppResult.failure(it) }
+        AppResult.success(Unit)
+    } catch (t: Throwable) {
+        AppResult.failure(t.toAppError())
+    }
+
+    override suspend fun recordFeedEvents(events: List<FeedEvent>): EmptyResult<AppError> = try {
+        val payloadEvents =
+            events.take(500).mapNotNull { event ->
+                val id = event.id.trim().toLongOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
+                val type = event.type.trim().takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                buildJsonObject {
+                    put("id", id)
+                    put("type", type)
+                    event.dwellMs?.let { put("dwell_ms", it) }
+                }
+            }
+        if (payloadEvents.isEmpty()) return AppResult.success(Unit)
+        when (
+            val result =
+                http.v3<EventReceipt>(
+                    ApiV3.FeedEvents,
+                    io.ktor.http.HttpMethod.Post,
+                    buildJsonObject { put("events", JsonArray(payloadEvents)) },
+                )
+        ) {
+            is AppResult.Failure -> result
+            is AppResult.Success -> AppResult.success(Unit)
+        }
+    } catch (t: Throwable) {
+        AppResult.failure(t.toAppError())
+    }
+
+    override suspend fun editMessage(messageId: String, body: String): AppResult<Post, AppError> = try {
+        if (messageId.trim().toLongOrNull()?.takeIf { it > 0 } == null) {
+            return AppResult.failure(AppError.Network.ClientError(422, "Invalid message ID"))
+        }
+        val res =
+            http.patch {
+                url(ApiV3.messageById(messageId))
+                setBody(buildJsonObject { put("body", body) })
+            }
+        val raw = res.bodyAsText()
+        res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
+        val edited =
+            json.decodeFromString<Envelope<EditMessageV3Dto>>(raw).data
+                ?: return AppResult.failure(AppError.Network.Serialization())
+        AppResult.success(PostContent.Text(body).toCreatedPost(id = edited.id.ifBlank { messageId }, threadId = ""))
+    } catch (t: Throwable) {
+        AppResult.failure(t.toAppError())
+    }
+
     override suspend fun fetchOwnComments(cursor: PageCursor): AppResult<PagedResult<Post>, AppError> = loadPage("posts/comments", cursor)
 
     override suspend fun fetchCategoryFeed(
@@ -182,11 +247,24 @@ class FeedRepositoryImpl(
         if (anonymous) AppResult.failure(AppError.Network.ClientError(422, "Originated posts require a named author"))
         else createPost(content, PostVisibility.Public, null)
 
-    override suspend fun createPost(content: PostContent, visibility: PostVisibility, attachment: UploadedMedia?, category: me.onvo.domain.feature.feed.PostCategory?): AppResult<Post, AppError> = try {
+    override suspend fun createPost(
+        content: PostContent,
+        visibility: PostVisibility,
+        attachment: UploadedMedia?,
+        category: me.onvo.domain.feature.feed.PostCategory?,
+    ): AppResult<Post, AppError> = createPost(content, visibility, attachment, category, catalog = null)
+
+    override suspend fun createPost(
+        content: PostContent,
+        visibility: PostVisibility,
+        attachment: UploadedMedia?,
+        category: me.onvo.domain.feature.feed.PostCategory?,
+        catalog: CatalogItem?,
+    ): AppResult<Post, AppError> = try {
         val res = http.post {
             url(ApiV3.Posts)
             setBody(buildJsonObject {
-                putContent(content, attachment)
+                putContent(content, attachment, catalog = catalog)
                 put("visibility", visibility.wireValue())
                 category?.let { put("category", it.slug) }
             })
@@ -463,6 +541,7 @@ internal data class MessageDtoV3(
     @SerialName("is_root") val isRoot: Boolean? = null,
     @SerialName("is_seen") val isSeen: Boolean = false,
     @SerialName("sender_vuse") val senderVuse: String? = null,
+    @SerialName("sender_hint") val senderHint: InboxSenderHintV3Dto? = null,
     val flagged: Boolean = false,
     @SerialName("flagged_reason") val flaggedReason: String? = null,
     val author: AuthorV3Dto? = null,
@@ -559,6 +638,17 @@ internal fun MessageDtoV3.toPost(): Post? {
         question = question?.toPost()?.copy(isRoot = false),
         repostedBy = repostedBy?.let { Reposter(it.id.orEmpty(), it.username.orEmpty(), it.avatarUrl, it.isVerified) },
         repostedAt = repostedAt?.let { runCatching { Instant.parse(it) }.getOrNull() },
+        senderHint = senderHint?.takeIf { isAnonymous }?.let { hint ->
+            when (hint.state) {
+                "locked" -> InboxSenderHint.Locked
+                "revealed" -> InboxSenderHint.Revealed(
+                    id = hint.id?.takeIf { it.isNotBlank() },
+                    country = hint.country?.takeIf { it.isNotBlank() },
+                    device = hint.device?.takeIf { it.isNotBlank() },
+                )
+                else -> null
+            }
+        },
     )
 }
 
@@ -842,6 +932,7 @@ private fun parsePostImage(
     return PostMedia(url = url, kind = kind, width = null, height = null)
 }
 
+@Serializable private data class EditMessageV3Dto(val id: String = "")
 @Serializable private data class QuoteCreatedV3Dto(val id: String, @SerialName("post_id") val postId: String)
 @Serializable private data class VisibilityV3Dto(val visibility: String)
 internal fun PostVisibility.wireValue(): String = name.lowercase()
@@ -850,8 +941,34 @@ internal fun parseVisibility(value: String): PostVisibility = when(value) {
     "followers" -> PostVisibility.Followers
     else -> PostVisibility.Private
 }
-internal fun kotlinx.serialization.json.JsonObjectBuilder.putContent(content: PostContent, attachment: UploadedMedia?) {
+internal fun kotlinx.serialization.json.JsonObjectBuilder.putContent(
+    content: PostContent,
+    attachment: UploadedMedia?,
+    catalog: CatalogItem? = null,
+    includeUploadId: Boolean = true,
+) {
     put("body", content.bodyText().orEmpty())
+    if (catalog != null) {
+        put("media", buildJsonObject {
+            when (catalog.kind) {
+                CatalogKind.Song -> {
+                    put("type", "song")
+                    put("id", catalog.id)
+                }
+                CatalogKind.Movie -> {
+                    put("type", "movie")
+                    put("id", catalog.id)
+                    put("kind", "movie")
+                }
+                CatalogKind.Television -> {
+                    put("type", "movie")
+                    put("id", catalog.id)
+                    put("kind", "tv")
+                }
+            }
+        })
+        return
+    }
     if (content is PostContent.Movie || content is PostContent.Music) {
         put("media", buildJsonObject {
             when (content) {
@@ -877,7 +994,9 @@ internal fun kotlinx.serialization.json.JsonObjectBuilder.putContent(content: Po
     if (!url.isNullOrBlank()) {
         put("media_url", url)
         put("media_type", attachment?.mediaType ?: content.mediaTypeOrNull().orEmpty())
-        attachment?.mediaUploadId?.let { put("media_upload_id", it) }
+        if (includeUploadId) {
+            attachment?.mediaUploadId?.let { put("media_upload_id", it) }
+        }
     }
 }
 

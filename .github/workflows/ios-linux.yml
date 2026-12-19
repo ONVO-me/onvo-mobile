@@ -1,0 +1,255 @@
+# Heavy CI: Build ONVO for iOS Simulator on Linux (darwinkit v1.1.10 + xtool)
+# and run headless UI E2E tests in x86sim driven by ui-test-actions v5.7.2.
+#
+# Runs on ubuntu-24.04 ONLY (no macOS runners).
+# Triggers: push to main, workflow_dispatch, and PRs carrying label `heavy-ci`
+# (and not `changes-requested`).
+#
+# PUBLIC REPO SAFETY:
+# - Licensed Apple SDK/Xcode inputs & XcodeSystemResources.pkg come ONLY from
+#   Actions secrets (Mode A encrypted private GHCR store or Mode B direct private URLs).
+# - When required Apple input secrets are missing (or on fork PRs), this workflow
+#   skips cleanly with a clear notice instead of failing. See docs/ci-secrets.md.
+# - All Apple inputs, simulator state, plists, and session tokens are scrubbed in
+#   `if: always()` and NEVER uploaded as artifacts or printed in logs.
+name: iOS on Linux (x86sim E2E)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: >-
+    ios-linux-${{ github.event.pull_request.number || github.ref }}-${{
+      (github.event_name != 'pull_request' || (
+        contains(github.event.pull_request.labels.*.name, 'heavy-ci') &&
+        !contains(github.event.pull_request.labels.*.name, 'changes-requested') &&
+        (github.event.action != 'labeled' || github.event.label.name == 'heavy-ci') &&
+        (github.event.action != 'unlabeled' || github.event.label.name == 'changes-requested')
+      )) && 'run' || format('noop-{0}', github.run_id)
+    }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gate:
+    name: Heavy CI & secret preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+      has_secrets: ${{ steps.decide.outputs.has_secrets }}
+    steps:
+      - name: Evaluate trigger and Apple input secrets
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+          HEAVY: ${{ contains(github.event.pull_request.labels.*.name, 'heavy-ci') }}
+          CHANGES: ${{ contains(github.event.pull_request.labels.*.name, 'changes-requested') }}
+          HAS_MODE_A: ${{ secrets.APPLE_INPUTS_REF != '' && secrets.APPLE_INPUTS_AGE_IDENTITY != '' }}
+          HAS_MODE_B: ${{ secrets.APPLE_XCODE_SDK_URL != '' && secrets.APPLE_SYSTEM_RESOURCES_URL != '' }}
+        run: |
+          run=false
+          if [ "$EVENT" != "pull_request" ]; then
+            run=true
+          elif [ "$HEAVY" = "true" ] && [ "$CHANGES" != "true" ]; then
+            if [ "$ACTION" = "labeled" ] && [ "$LABEL" != "heavy-ci" ]; then
+              echo "::notice title=iOS on Linux::Label '$LABEL' added does not affect heavy CI; skipping duplicate run."
+            elif [ "$ACTION" = "unlabeled" ] && [ "$LABEL" != "changes-requested" ]; then
+              echo "::notice title=iOS on Linux::Label '$LABEL' removed does not affect heavy CI; skipping duplicate run."
+            else
+              run=true
+            fi
+          else
+            echo "::notice title=iOS on Linux::Skipping heavy iOS job on PR (requires label heavy-ci without changes-requested)."
+          fi
+
+          has_secrets=false
+          if [ "$HAS_MODE_A" = "true" ] || [ "$HAS_MODE_B" = "true" ]; then
+            has_secrets=true
+          elif [ "$run" = "true" ]; then
+            echo "::notice title=iOS on Linux::Skipping ios-linux job because Apple input secrets are not configured (set APPLE_INPUTS_REF + APPLE_INPUTS_AGE_IDENTITY or APPLE_XCODE_SDK_URL + APPLE_SYSTEM_RESOURCES_URL). See docs/ci-secrets.md."
+          fi
+
+          {
+            echo "run=$run"
+            echo "has_secrets=$has_secrets"
+          } >> "$GITHUB_OUTPUT"
+          echo "### iOS on Linux preflight: run=$run, has_secrets=$has_secrets" >> "$GITHUB_STEP_SUMMARY"
+
+  ios-linux:
+    name: Build iOS (xtool) & E2E (x86sim)
+    needs: gate
+    if: needs.gate.outputs.run == 'true' && needs.gate.outputs.has_secrets == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      packages: read
+    env:
+      ONVO_ROW: ios
+      ONVO_DEVICE: onvo-sim
+      ONVO_APP: me.onvo.ONVO
+      X86SIM_DATA: /mnt/x86sim/data
+      X86SIM_CACHE: /mnt/x86sim/cache
+      X86SIM_APPLESIM: /mnt/x86sim/data/applesim
+      X86SIM_NO_AUTO_AOT: "1"
+      X86SIM_AOT_AUTOUPDATE: "0"
+      X86SIM_APP_AOT: "0"
+      X86SIM_OCR: "0"
+      A64_BOOTWATCH: "0"
+      A64_DROP: com.apple.PosterBoard
+      UI_TEST_IOS_X86SIM_TEXT_MODE: software-targeted
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout matching ui-test-actions client (v5.7.2)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ui-test-actions/ui-test-actions
+          ref: 4fb33dc7c6b4c746731b3f23d4aeb6d9e2f1d520 # v5.7.2
+          path: .ui-driver
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          add-job-summary-as-pr-comment: never
+
+      - name: Inject optional GoogleService-Info.plist (scrubbed in always)
+        env:
+          PLIST_B64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${PLIST_B64:-}" ]]; then
+            umask 077
+            printf '%s' "$PLIST_B64" | base64 --decode > iosApp/iosApp/GoogleService-Info.plist
+            unset PLIST_B64
+            echo "Injected GoogleService-Info.plist for this job (will be scrubbed in always())."
+          else
+            echo "GOOGLE_SERVICE_INFO_PLIST not set; building without Firebase config."
+          fi
+
+      - name: Prepare Apple-on-Linux toolchain, SDKs, kotlin-linux-apple, and x86sim
+        uses: ./.github/actions/apple-linux-setup
+        with:
+          targets: ios_simulator_arm64
+          simulator: "true"
+          app: "true"
+          apple-inputs-ref: ${{ secrets.APPLE_INPUTS_REF }}
+          age-identity: ${{ secrets.APPLE_INPUTS_AGE_IDENTITY }}
+          ghcr-token: ${{ secrets.APPLE_INPUTS_GHCR_TOKEN || github.token }}
+          ciphertext-sha256: ${{ secrets.APPLE_INPUTS_CIPHERTEXT_SHA256 }}
+          sdk-sha256: ${{ secrets.APPLE_INPUTS_SDK_SHA256 }}
+          package-sha256: ${{ secrets.APPLE_INPUTS_PACKAGE_SHA256 }}
+          xcode-sdk-url: ${{ secrets.APPLE_XCODE_SDK_URL }}
+          system-resources-url: ${{ secrets.APPLE_SYSTEM_RESOURCES_URL }}
+
+      - name: Build ONVO.app (arm64 simulator) and boot x86sim
+        run: |
+          set -euo pipefail
+          stage_pid=""
+          cleanup_stage() {
+            if [[ -n "$stage_pid" ]] && kill -0 "$stage_pid" 2>/dev/null; then
+              kill "$stage_pid" 2>/dev/null || true
+              wait "$stage_pid" 2>/dev/null || true
+            fi
+          }
+          trap cleanup_stage EXIT
+
+          # Overlap x86sim runtime/device staging with the Gradle + xtool simulator build.
+          scripts/ci/apple-linux/x86sim-boot.sh --stage-only "$ONVO_DEVICE" "$RUNNER_TEMP/ios-evidence" &
+          stage_pid=$!
+          scripts/ci/apple-linux/build-ios-app.sh simulator "$RUNNER_TEMP/ios-build"
+          wait "$stage_pid"
+          stage_pid=""
+
+          scripts/ci/apple-linux/x86sim-boot.sh "$ONVO_DEVICE" "$RUNNER_TEMP/ios-evidence"
+          bundle_id=$(python3 -I scripts/ci/apple-linux/ios_settings.py --field bundle_id)
+          {
+            echo "ONVO_APP=$bundle_id"
+            echo "ONVO_APP_BUNDLE=$RUNNER_TEMP/ios-build/ONVO.app"
+          } >> "$GITHUB_ENV"
+          touch "$RUNNER_TEMP/ios-evidence/ui-session.marker"
+
+      - name: Prepare E2E session and install ONVO.app
+        id: prepare
+        run: python3 -m e2e.prepare
+
+      - name: Start background E2E driver client
+        id: client
+        env:
+          ONVO_E2E_IDENTIFIER: ${{ secrets.ONVO_E2E_IDENTIFIER }}
+          ONVO_E2E_PASSWORD: ${{ secrets.ONVO_E2E_PASSWORD }}
+        run: python3 -m e2e.start_client
+
+      - name: Run ui-test-actions session (ios / x86sim / local)
+        uses: ui-test-actions/ui-test-actions@4fb33dc7c6b4c746731b3f23d4aeb6d9e2f1d520 # v5.7.2
+        with:
+          target: ios
+          ios-backend: x86sim
+          transport: local
+          device: ${{ env.ONVO_DEVICE }}
+          token-sha256: ${{ steps.prepare.outputs.digest }}
+          duration-minutes: "60"
+          startup-timeout-seconds: "600"
+          live-view: "false"
+          app-ids: ${{ env.ONVO_APP }}
+          launch: python3 -m e2e.launch
+          ready: python3 -m e2e.ready
+
+      - name: Validate E2E outcome
+        if: always() && steps.client.outcome == 'success'
+        run: python3 -m e2e.check_result
+
+      - name: Fail on ONVO crash reports from x86sim session
+        if: always() && steps.client.outcome == 'success' && env.DARWINKIT_CRASH_COLLECTOR != ''
+        run: |
+          bash "$DARWINKIT_CRASH_COLLECTOR" \
+            --since "$RUNNER_TEMP/ios-evidence/ui-session.marker" \
+            --bundle-id "$ONVO_APP" \
+            --out "$RUNNER_TEMP/ios-evidence" \
+            --fail-on-app-crash
+
+      - name: Upload sanitized JUnit report
+        if: always() && steps.client.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-e2e-junit
+          path: ${{ env.ONVO_WORK }}/junit.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload sanitized UI screenshots and evidence
+        if: always() && steps.client.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-e2e-screenshots
+          path: |
+            ${{ env.ONVO_WORK }}/evidence.json
+            ${{ env.ONVO_WORK }}/screenshots/*.png
+            ${{ runner.temp }}/ios-build/bundle-verification.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Scrub all licensed Apple inputs, simulator state, plists, and tokens
+        if: always()
+        run: bash scripts/ci/apple-linux/scrub-apple-inputs.sh

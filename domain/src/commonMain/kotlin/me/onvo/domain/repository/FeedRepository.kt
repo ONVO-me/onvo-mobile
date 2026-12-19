@@ -11,19 +11,52 @@ import me.onvo.domain.feature.feed.PostContent
 import me.onvo.domain.feature.feed.PostThread
 import me.onvo.domain.feature.profile.User
 
+/** Behavioral engagement event sent to `POST /v3/feed/events`. */
+data class FeedEvent(
+    val id: String,
+    val type: String,
+    val dwellMs: Long? = null,
+)
+
 interface FeedRepository {
     suspend fun fetchTimeline(cursor: PageCursor, refresh: Boolean): AppResult<PagedResult<Post>, AppError> = fetchTimeline(cursor)
+    suspend fun fetchExplore(cursor: PageCursor): AppResult<PagedResult<Post>, AppError> = AppResult.success(PagedResult.empty())
+    suspend fun markSeen(ids: List<String>): EmptyResult<AppError> = AppResult.success(Unit)
+    suspend fun recordFeedEvents(events: List<FeedEvent>): EmptyResult<AppError> = AppResult.success(Unit)
+    suspend fun editMessage(messageId: String, body: String): AppResult<Post, AppError> =
+        AppResult.failure(AppError.Network.ClientError(501, "Edit unavailable"))
     suspend fun fetchOwnComments(cursor: PageCursor): AppResult<PagedResult<Post>, AppError> = AppResult.success(PagedResult.empty())
-    suspend fun createPost(content: PostContent, visibility: me.onvo.domain.feature.feed.PostVisibility,
-        attachment: me.onvo.domain.feature.media.UploadedMedia? = null, category: PostCategory? = null): AppResult<Post, AppError> =
-        if (visibility == me.onvo.domain.feature.feed.PostVisibility.Public && attachment == null && category == null) createPost(content)
-        else AppResult.failure(AppError.Network.ClientError(501, "Audience/media publication unavailable"))
-    suspend fun quotePost(messageId: String, content: PostContent,
-        attachment: me.onvo.domain.feature.media.UploadedMedia? = null): AppResult<Post, AppError> =
+    suspend fun createPost(
+        content: PostContent,
+        visibility: me.onvo.domain.feature.feed.PostVisibility,
+        attachment: me.onvo.domain.feature.media.UploadedMedia? = null,
+        category: PostCategory? = null,
+    ): AppResult<Post, AppError> =
+        if (visibility == me.onvo.domain.feature.feed.PostVisibility.Public && attachment == null && category == null) {
+            createPost(content)
+        } else {
+            AppResult.failure(AppError.Network.ClientError(501, "Audience/media publication unavailable"))
+        }
+    suspend fun createPost(
+        content: PostContent,
+        visibility: me.onvo.domain.feature.feed.PostVisibility,
+        attachment: me.onvo.domain.feature.media.UploadedMedia? = null,
+        category: PostCategory? = null,
+        catalog: CatalogItem?,
+    ): AppResult<Post, AppError> = createPost(content, visibility, attachment, category)
+    suspend fun quotePost(
+        messageId: String,
+        content: PostContent,
+        attachment: me.onvo.domain.feature.media.UploadedMedia? = null,
+    ): AppResult<Post, AppError> =
         AppResult.failure(AppError.Network.ClientError(501, "Quote unavailable"))
-    suspend fun setVisibility(postId: String, visibility: me.onvo.domain.feature.feed.PostVisibility): AppResult<me.onvo.domain.feature.feed.PostVisibility, AppError> =
+    suspend fun setVisibility(
+        postId: String,
+        visibility: me.onvo.domain.feature.feed.PostVisibility,
+    ): AppResult<me.onvo.domain.feature.feed.PostVisibility, AppError> =
         AppResult.failure(AppError.Network.ClientError(501, "Audience change unavailable"))
-    suspend fun recordViews(ids: List<String>): AppResult<List<me.onvo.domain.feature.feed.PostViewCount>, AppError> = AppResult.success(emptyList())
+    suspend fun recordViews(ids: List<String>): AppResult<List<me.onvo.domain.feature.feed.PostViewCount>, AppError> =
+        AppResult.success(emptyList())
 
     suspend fun fetchTimeline(cursor: PageCursor): AppResult<PagedResult<Post>, AppError>
 

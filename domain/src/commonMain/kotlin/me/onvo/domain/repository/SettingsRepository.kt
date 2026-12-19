@@ -43,8 +43,21 @@ interface SettingsRepository {
     /** Fetch the five RN-canonical inbox rules. Empty defaults if backend omits any. */
     suspend fun fetchInboxPrefs(): AppResult<InboxPrefs, AppError>
 
-    /** Fetch the six RN-canonical notification preferences. */
+    /** Fetch the seven notification preferences. */
     suspend fun fetchNotificationPrefs(): AppResult<NotificationPrefs, AppError>
+
+    suspend fun fetchSettingsInfo(): AppResult<SettingsInfo, AppError> =
+        AppResult.failure(AppError.Network.ClientError(501, "Settings info unavailable"))
+
+    suspend fun setTheme(theme: String): EmptyResult<AppError> = AppResult.success(Unit)
+
+    suspend fun setLanguage(language: String): EmptyResult<AppError> = AppResult.success(Unit)
+
+    suspend fun setSafety(safety: SafetySettings): EmptyResult<AppError> = AppResult.success(Unit)
+
+    suspend fun setInbox(inbox: InboxPrefs): EmptyResult<AppError> = AppResult.success(Unit)
+
+    suspend fun setNotifications(notifications: NotificationPrefs): EmptyResult<AppError> = AppResult.success(Unit)
 }
 
 /**
@@ -73,9 +86,7 @@ data class InboxPrefs(
     val stopAll: Boolean = false,
 )
 
-/**
- * RN parity — `screens/settings/Notifications.jsx` (the six checkboxes), section `notifications`.
- */
+/** Notification preferences (`preferences.notifications` section). */
 data class NotificationPrefs(
     val notifyNewQuestion: Boolean = true,
     val notifyNewFollower: Boolean = true,
@@ -83,6 +94,41 @@ data class NotificationPrefs(
     val notifyRecommendation: Boolean = true,
     val notifyStoryLike: Boolean = true,
     val notifyStoryViews: Boolean = true,
+    val notifyNewLike: Boolean = true,
+)
+
+/** Editable account profile fields returned inside `GET /v3/settings`. */
+data class SettingsAccountInfo(
+    val id: String,
+    val username: String? = null,
+    val email: String? = null,
+    val phone: String? = null,
+    val displayName: String? = null,
+    val givenName: String? = null,
+    val gender: String? = null,
+    val avatarUrl: String? = null,
+    val bio: String? = null,
+    val country: String? = null,
+)
+
+/** Ordered profile link row from `GET /v3/settings`. */
+data class ProfileLinkItem(
+    val id: String = "",
+    val type: String,
+    val url: String,
+    val title: String? = null,
+)
+
+/** Complete `GET /v3/settings` payload matching iOS `SettingsInfo`. */
+data class SettingsInfo(
+    val user: SettingsAccountInfo,
+    val plusActive: Boolean = false,
+    val privacyStatus: String? = null,
+    val safety: SafetySettings = SafetySettings(profanityFilter = true),
+    val inbox: InboxPrefs = InboxPrefs(),
+    val notifications: NotificationPrefs = NotificationPrefs(),
+    val links: List<ProfileLinkItem> = emptyList(),
+    val og: LinkCard? = null,
 )
 
 /**
@@ -96,12 +142,25 @@ enum class AccountDeletionType(
     Delete("delete"),
 }
 
+/** One mute/block row from `GET /v3/settings/blocked` (covers both real users and guest vuse entries). */
+data class BlockedRow(
+    val id: String,
+    val targetUserId: String? = null,
+    val isGuest: Boolean = false,
+    val targetLabel: String,
+    val targetHandle: String? = null,
+    val targetAvatarUrl: String? = null,
+)
+
 interface BlockingRepository {
     suspend fun fetchBlocked(): AppResult<ImmutableList<User>, AppError>
 
+    suspend fun fetchBlockedRows(): AppResult<List<BlockedRow>, AppError> = AppResult.success(emptyList())
+
+    suspend fun unblockRow(rowId: String): EmptyResult<AppError> = AppResult.success(Unit)
+
     /**
-     * Block a user account (RN `handleBlock({user})` → `POST /v2/mute` with
-     * `{user, dir:'user', action:'mute'}`). Mirrors RN's profile/post "block".
+     * Block a user account (`POST /v3/mutes` with `{ target_user_id, action: "mute" }`).
      */
     suspend fun block(userId: String): EmptyResult<AppError>
 
@@ -128,6 +187,13 @@ interface ReportingRepository {
         targetId: String,
         reason: String,
     ): EmptyResult<AppError>
+
+    suspend fun report(
+        target: ReportTarget,
+        targetId: String,
+        reason: String,
+        note: String?,
+    ): EmptyResult<AppError> = report(target, targetId, reason)
 }
 
 interface LanguageRepository {
