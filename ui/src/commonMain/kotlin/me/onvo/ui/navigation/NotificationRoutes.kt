@@ -15,7 +15,7 @@ internal fun pushRoute(data: Map<String, String>, signedInUserId: String): OnvoR
     if (data.containsKey("recipient_id") && id("recipient_id") != signedInUserId) return null
     val target = id("target_id")
     return when (data["type"]) {
-        "reply", "like", "repost" -> (id("post_id") ?: target)?.let { PostDetails(id("message_id"), it) }
+        "reply", "like", "repost", "bookmark" -> (id("post_id") ?: target)?.let { PostDetails(id("message_id"), it) }
         "follow" -> id("actor_id")?.let { Profile(userId = it) }
         "story_like", "story_comment", "story_view" -> target?.let(::NotificationStory)
         "message" -> if (data["kind"] == "dm") {
