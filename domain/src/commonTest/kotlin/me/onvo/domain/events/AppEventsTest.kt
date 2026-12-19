@@ -51,10 +51,10 @@ class AppEventsTest {
             launch(UnconfinedTestDispatcher(testScheduler)) {
                 bus.events.collect { late.add(it) }
             }
-        assertEquals(emptyList(), late)
+        assertEquals(emptyList<AppEvent>(), late)
 
         bus.emit(AppEvent.BadgesChanged)
-        assertEquals(listOf(AppEvent.BadgesChanged), late)
+        assertEquals(listOf<AppEvent>(AppEvent.BadgesChanged), late)
 
         job1.cancel()
         job2.cancel()
