@@ -178,4 +178,22 @@ class ForgotPasswordViewModelTest {
             }
         }
     }
+
+    @Test
+    fun resetIntentRestoresInitialStateAfterDone() = runTest {
+        val repo = FakeAuthRepository()
+        val sut = createVm(repo)
+
+        sut.onIntent(ForgotPasswordIntent.IdentifierChanged("alice@example.com"))
+        sut.onIntent(ForgotPasswordIntent.RequestCodeClicked)
+        sut.onIntent(ForgotPasswordIntent.CodeChanged("ABCD1234"))
+        sut.onIntent(ForgotPasswordIntent.NewPasswordChanged("password123"))
+        sut.onIntent(ForgotPasswordIntent.ConfirmPasswordChanged("password123"))
+        sut.onIntent(ForgotPasswordIntent.SubmitResetClicked)
+        assertEquals(ForgotPasswordStep.Done, sut.state.value.step)
+
+        sut.onIntent(ForgotPasswordIntent.Reset)
+
+        assertEquals(ForgotPasswordUiState(), sut.state.value)
+    }
 }

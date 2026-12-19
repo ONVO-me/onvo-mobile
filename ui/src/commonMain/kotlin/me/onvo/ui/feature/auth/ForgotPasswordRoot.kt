@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -95,6 +96,12 @@ fun ForgotPasswordRoot(
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
             is ForgotPasswordEffect.ShowErrorToast -> ToastCenter.error(effect.message.resolve())
+        }
+    }
+
+    DisposableEffect(viewModel) {
+        onDispose {
+            viewModel.onIntent(ForgotPasswordIntent.Reset)
         }
     }
 

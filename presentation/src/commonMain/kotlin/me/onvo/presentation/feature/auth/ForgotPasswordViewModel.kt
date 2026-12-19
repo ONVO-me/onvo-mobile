@@ -2,6 +2,7 @@ package me.onvo.presentation.feature.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +33,8 @@ class ForgotPasswordViewModel(
     private val _effect = Channel<ForgotPasswordEffect>(Channel.BUFFERED)
     val effect: Flow<ForgotPasswordEffect> = _effect.receiveAsFlow()
 
+    private var activeJob: Job? = null
+
     fun onIntent(intent: ForgotPasswordIntent) {
         when (intent) {
             is ForgotPasswordIntent.IdentifierChanged -> {
@@ -50,7 +53,14 @@ class ForgotPasswordViewModel(
             ForgotPasswordIntent.RequestCodeClicked -> requestReset()
             ForgotPasswordIntent.SubmitResetClicked -> submitReset()
             ForgotPasswordIntent.DifferentAccountClicked -> resetToRequest()
+            ForgotPasswordIntent.Reset -> resetAll()
         }
+    }
+
+    private fun resetAll() {
+        activeJob?.cancel()
+        activeJob = null
+        _state.value = ForgotPasswordUiState()
     }
 
     private fun resetToRequest() {
@@ -71,7 +81,7 @@ class ForgotPasswordViewModel(
         if (current.working || account.isEmpty()) return
 
         _state.update { it.copy(working = true) }
-        viewModelScope.launch {
+        activeJob = viewModelScope.launch {
             try {
                 withContext(dispatchers.io) {
                     authRepository.requestPasswordReset(account)
@@ -104,7 +114,7 @@ class ForgotPasswordViewModel(
         }
 
         _state.update { it.copy(working = true) }
-        viewModelScope.launch {
+        activeJob = viewModelScope.launch {
             try {
                 withContext(dispatchers.io) {
                     authRepository.submitPasswordReset(

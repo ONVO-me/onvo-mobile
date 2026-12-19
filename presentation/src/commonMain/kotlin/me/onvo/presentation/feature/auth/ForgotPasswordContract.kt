@@ -72,6 +72,8 @@ sealed interface ForgotPasswordIntent {
     data object SubmitResetClicked : ForgotPasswordIntent
 
     data object DifferentAccountClicked : ForgotPasswordIntent
+
+    data object Reset : ForgotPasswordIntent
 }
 
 sealed interface ForgotPasswordEffect {
