@@ -1,11 +1,16 @@
 """End-to-end UI scenarios for ONVO via ui-test-actions v5.7.2.
 
-Covers:
-1. Launch & verify auth screen renders (+ screenshot 01-auth.png)
-2. Demo/guest entry (or optional CI credentials via ONVO_E2E_IDENTIFIER/ONVO_E2E_PASSWORD)
-3. Navigate all 5 tabs: timeline, discover, inbox, notifications, profile (+ screenshots)
-4. Open a thread on Timeline and verify thread detail (+ screenshot 07-thread-detail.png)
-5. Switch language to Arabic and verify Arabic strings + RTL layout (+ screenshot 08-arabic-rtl.png)
+Two-phase deterministic E2E flow (zero live credentials required):
+1. Phase 1 (`launch-auth`): normal launch -> verify Auth screen renders (+ 01-auth.png)
+2. Phase 2 (`demo-or-session-entry`): enter DemoMode (in-app demo button if present, or
+   debug-only relaunch with `--demo` on iOS / `--ez onvo_demo true` on Android via
+   `e2e.demo_harness`, or optional `ONVO_E2E_IDENTIFIER`/`ONVO_E2E_PASSWORD`)
+3. Phase 3 (`tabs-navigation`): navigate all 5 tabs (`timeline`, `discover`, `inbox`,
+   `notifications`, `profile`) verifying content and capturing screenshots
+4. Phase 4 (`open-thread`): open a DemoMode thread from Timeline, verify detail renders
+   (+ 07-thread-detail.png), and navigate back
+5. Phase 5 (`arabic-rtl`): switch language to Arabic (`العربية`), verify Arabic script
+   AND RTL tab-bar layout (`Timeline.x > Profile.x`) (+ 08-arabic-rtl.png)
 """
 import os
 import time
@@ -13,6 +18,12 @@ import uuid
 from pathlib import Path
 
 from e2e.config import row
+from e2e.demo_harness import (
+    demo_enabled,
+    find_demo_thread_card,
+    relaunch_demo,
+    tab_has_demo_content,
+)
 from e2e.selectors import (
     check_rtl_tab_order,
     find_by_candidates,
@@ -22,6 +33,17 @@ from e2e.selectors import (
     node_role,
     node_texts,
 )
+
+
+def _client_error_type():
+    try:
+        from agent import ClientError
+        return ClientError
+    except ImportError:
+        class _FallbackClientError(Exception):
+            code = None
+
+        return _FallbackClientError
 
 
 class UI:
@@ -35,14 +57,14 @@ class UI:
         self._ios_scope: str | None = None
 
     def cmd(self, command: str, **params) -> dict:
-        from agent import ClientError
+        client_error = _client_error_type()
 
         for attempt in range(4):
             try:
                 reply = self.client.command(command, params, uuid.uuid4().hex)
                 break
-            except ClientError as error:
-                if error.code == "driver_not_ready" and attempt < 3:
+            except client_error as error:
+                if getattr(error, "code", None) == "driver_not_ready" and attempt < 3:
                     self.diag.append(f"retry={command} code={error.code}")
                     time.sleep(1.0)
                     continue
@@ -80,12 +102,12 @@ class UI:
         return int(vp.get("height") or 844)
 
     def click_node(self, node: dict) -> None:
-        from agent import ClientError
+        client_error = _client_error_type()
 
         target = {"snapshot_id": self.snapshot_id, "id": node["id"]}
         try:
             self.cmd("element.click", **target)
-        except ClientError:
+        except client_error:
             bounds = node.get("bounds") or {}
             if "x" in bounds and "y" in bounds:
                 cx = int(bounds["x"] + bounds.get("width", 20) / 2)
@@ -102,7 +124,7 @@ class UI:
         time.sleep(0.3)
 
     def capture(self, evidence, folder: Path, name: str) -> None:
-        from agent import ClientError
+        client_error = _client_error_type()
 
         try:
             self.cmd("screenshot.capture", wait_stable_ms=250, timeout_ms=4000)
@@ -113,7 +135,7 @@ class UI:
                 self.diag.append(f"screenshot={name}.png bytes={len(png)}")
             else:
                 self.diag.append(f"screenshot_non_png={name}")
-        except (ClientError, RuntimeError) as exc:
+        except (client_error, RuntimeError) as exc:
             self.diag.append(f"screenshot_skip={name} err={type(exc).__name__}")
 
     def wait_for_any(self, predicate, timeout: float = 45.0):
@@ -136,7 +158,10 @@ def _is_tab_shell_visible(nodes: list[dict], viewport_height: int) -> bool:
 
 
 def _find_thread_candidate(nodes: list[dict], viewport_height: int) -> dict | None:
-    """Pick a visible post/thread element in the middle viewport band (excluding bottom bar/top chrome)."""
+    """Prefer canned DemoMode thread cards, else fall back to middle-viewport feed cards."""
+    demo_hit = find_demo_thread_card(nodes, viewport_height=viewport_height)
+    if demo_hit:
+        return demo_hit
     candidates: list[dict] = []
     for node in nodes:
         if not is_visible(node) or node.get("enabled", True) is False:
@@ -155,10 +180,10 @@ def _find_thread_candidate(nodes: list[dict], viewport_height: int) -> dict | No
     return candidates[0] if candidates else None
 
 
-def exercise(client, evidence, screenshots: Path, diag: list[str]) -> None:
+def exercise(client, evidence, screenshots: Path, diag: list[str], *, relaunch_fn=relaunch_demo) -> None:
     ui = UI(client, diag)
 
-    # 1. Launch & verify auth screen (or already signed-in shell) renders.
+    # 1. Phase 1: Launch & verify auth screen (or already signed-in shell) renders.
     evidence.begin("launch-auth")
     auth_or_shell = ui.wait_for_any(
         lambda ns: (
@@ -174,32 +199,44 @@ def exercise(client, evidence, screenshots: Path, diag: list[str]) -> None:
     ui.capture(evidence, screenshots, "01-auth")
     evidence.finish("pass")
 
-    # 2. Enter demo / guest session (or authenticate if optional CI demo credentials were provided).
+    # 2. Phase 2: Enter signed-in DemoMode (in-app demo button -> debug launch flag -> CI creds).
     evidence.begin("demo-or-session-entry")
     in_shell = _is_tab_shell_visible(ui.last_nodes, ui.viewport_height)
+    entry_mode = "already-signed-in" if in_shell else ""
     if not in_shell:
         demo_btn = find_label_key(ui.last_nodes, "demo_entry", "en")
         if demo_btn:
-            ui.diag.append("entering_demo_mode")
+            ui.diag.append("entering_in_app_demo_mode")
             ui.click_node(demo_btn)
             in_shell = bool(ui.wait_for_any(lambda ns: _is_tab_shell_visible(ns, ui.viewport_height), timeout=20.0))
-        elif os.environ.get("ONVO_E2E_IDENTIFIER") and os.environ.get("ONVO_E2E_PASSWORD"):
-            ui.diag.append("signing_in_with_ci_credentials")
-            id_field = find_label_key(ui.last_nodes, "identifier_field", "en")
-            pw_field = find_label_key(ui.last_nodes, "password_field", "en")
-            if id_field and pw_field:
-                ui.set_text(id_field, os.environ["ONVO_E2E_IDENTIFIER"])
-                ui.set_text(pw_field, os.environ["ONVO_E2E_PASSWORD"])
-                submit = find_label_key(ui.nodes(), "sign_in_submit", "en", roles={"button"})
-                if submit:
-                    ui.click_node(submit)
-                    in_shell = bool(ui.wait_for_any(lambda ns: _is_tab_shell_visible(ns, ui.viewport_height), timeout=25.0))
+            if in_shell:
+                entry_mode = "in-app-demo"
+    if not in_shell and demo_enabled():
+        if relaunch_fn(ui, screen="timeline"):
+            in_shell = bool(ui.wait_for_any(lambda ns: _is_tab_shell_visible(ns, ui.viewport_height), timeout=35.0))
+            if in_shell:
+                entry_mode = "demo-launch-flag"
+            else:
+                ui.diag.append("demo_relaunch_no_tab_shell")
+    if not in_shell and os.environ.get("ONVO_E2E_IDENTIFIER") and os.environ.get("ONVO_E2E_PASSWORD"):
+        ui.diag.append("signing_in_with_ci_credentials")
+        id_field = find_label_key(ui.nodes(), "identifier_field", "en")
+        pw_field = find_label_key(ui.last_nodes, "password_field", "en")
+        if id_field and pw_field:
+            ui.set_text(id_field, os.environ["ONVO_E2E_IDENTIFIER"])
+            ui.set_text(pw_field, os.environ["ONVO_E2E_PASSWORD"])
+            submit = find_label_key(ui.nodes(), "sign_in_submit", "en", roles={"button"})
+            if submit:
+                ui.click_node(submit)
+                in_shell = bool(ui.wait_for_any(lambda ns: _is_tab_shell_visible(ns, ui.viewport_height), timeout=25.0))
+                if in_shell:
+                    entry_mode = "ci-credentials"
     if in_shell:
-        evidence.finish("pass")
+        evidence.finish("pass", f"mode={entry_mode}")
     else:
-        evidence.finish("skipped", "Auth screen verified; no guest/demo button or CI credentials configured")
+        evidence.finish("skipped", "Auth screen verified; DemoMode launch flag not active in this build")
 
-    # 3. Navigate all 5 tabs: timeline, discover, inbox, notifications, profile.
+    # 3. Phase 3: Navigate all 5 tabs: timeline, discover, inbox, notifications, profile.
     evidence.begin("tabs-navigation")
     if not in_shell:
         evidence.finish("skipped", "Requires demo/authenticated session")
@@ -212,21 +249,27 @@ def exercise(client, evidence, screenshots: Path, diag: list[str]) -> None:
             ("tab_profile", "06-tab-profile"),
         )
         visited = 0
+        matched_content = 0
         for key, shot_name in tab_plan:
             tab = find_label_key(ui.nodes(), key, ui.language, prefer_bottom=True, viewport_height=ui.viewport_height)
             if tab:
                 ui.click_node(tab)
                 time.sleep(0.6)
+                tab_nodes = ui.nodes()
+                if tab_has_demo_content(tab_nodes, key, ui.viewport_height):
+                    matched_content += 1
                 ui.capture(evidence, screenshots, shot_name)
                 visited += 1
             else:
                 ui.diag.append(f"tab_missing={key}")
-        if visited >= 4:
-            evidence.finish("pass", f"visited {visited}/5 tabs")
+        if visited == 5:
+            evidence.finish("pass", f"visited=5/5 content_matched={matched_content}/5")
+        elif visited >= 4:
+            evidence.finish("pass", f"visited={visited}/5 content_matched={matched_content}/5")
         else:
             evidence.finish("fail", f"Only visited {visited}/5 tabs")
 
-    # 4. Open a thread from Timeline and capture detail screenshot.
+    # 4. Phase 4: Open a thread from Timeline and capture detail screenshot.
     evidence.begin("open-thread")
     if not in_shell:
         evidence.finish("skipped", "Requires demo/authenticated session")
@@ -247,24 +290,26 @@ def exercise(client, evidence, screenshots: Path, diag: list[str]) -> None:
         else:
             evidence.finish("skipped", "No thread cards rendered (offline/empty timeline)")
 
-    # 5. Switch language to Arabic and verify Arabic script + RTL layout.
+    # 5. Phase 5: Switch language to Arabic and verify Arabic script + RTL layout.
     evidence.begin("arabic-rtl")
     switched = False
     nodes = ui.nodes()
 
-    # Try navigating to Settings / Appearance & language from Profile or current screen.
     if in_shell:
         profile_tab = find_label_key(nodes, "tab_profile", ui.language, prefer_bottom=True, viewport_height=ui.viewport_height)
         if profile_tab:
             ui.click_node(profile_tab)
             nodes = ui.nodes()
 
+    # Open toolbar menu / settings -> Appearance & language -> العربية.
     for step_key in ("settings", "appearance"):
         btn = find_label_key(nodes, step_key, ui.language)
         if btn:
             ui.click_node(btn)
             time.sleep(0.5)
             nodes = ui.nodes()
+        if find_by_candidates(nodes, ("العربية", "Arabic")):
+            break
 
     arabic_btn = find_by_candidates(nodes, ("العربية", "Arabic"))
     if arabic_btn:
@@ -276,7 +321,6 @@ def exercise(client, evidence, screenshots: Path, diag: list[str]) -> None:
     post_nodes = ui.nodes()
     if switched:
         arabic_present = has_arabic_text(post_nodes)
-        # Return to tab shell if possible to inspect RTL tab ordering too.
         back_btn = find_label_key(post_nodes, "back", "ar")
         if back_btn:
             ui.click_node(back_btn)
