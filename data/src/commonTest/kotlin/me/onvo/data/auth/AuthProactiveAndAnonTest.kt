@@ -16,11 +16,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import me.onvo.core.dispatcher.DispatcherProvider
 import me.onvo.core.log.AppLogger
@@ -42,7 +40,6 @@ import me.onvo.platform.auth.WebOAuthLauncher
 import me.onvo.platform.fingerprint.DeviceFingerprintGenerator
 import me.onvo.platform.storage.SecureStorage
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class AuthProactiveAndAnonTest {
     @Test
     fun proactiveRefreshRunsBeforeRequestWhenAccessExpiryWithinMargin() = runTest {
@@ -237,7 +234,7 @@ class AuthProactiveAndAnonTest {
                 dispatchers = dispatchers,
                 responseCache = cache,
             )
-        runCurrent()
+        assertIs<AppResult.Success<Unit>>(onlineRepo.restoreSession())
         assertEquals(AuthState.Authenticated("77", "offline_user"), onlineRepo.authState.value)
         onlineRepo.shutdown()
 
@@ -253,7 +250,7 @@ class AuthProactiveAndAnonTest {
                 dispatchers = dispatchers,
                 responseCache = cache,
             )
-        runCurrent()
+        assertIs<AppResult.Success<Unit>>(offlineRepo.restoreSession())
         assertEquals(AuthState.Authenticated("77", "offline_user"), offlineRepo.authState.value)
 
         // 3. Logout clears user tokens + expiry + ResponseCache, keeps anon token
