@@ -842,6 +842,38 @@ fun AddStorySheet(
     dispatchers: DispatcherProvider = koinInject(),
 ) {
     val sheetState = rememberAdaptiveSheetState(skipPartiallyExpanded = true)
+    var posting by remember { mutableStateOf(false) }
+
+    AdaptiveBottomSheet(
+        onDismissRequest = { if (!posting) onDismiss() },
+        adaptiveSheetState = sheetState,
+        containerColor = OnvoColor.systemBackground,
+    ) {
+        AddStoryContent(
+            onDismiss = onDismiss,
+            onCreated = onCreated,
+            onPostingChange = { posting = it },
+            storiesRepository = storiesRepository,
+            imagePicker = imagePicker,
+            dispatchers = dispatchers,
+        )
+    }
+}
+
+/**
+ * Core story-creation body shared by [AddStorySheet] (modal sheet from [StoriesRow]) and
+ * [AddStoryRoot] (full-screen navigation route).
+ */
+@Composable
+internal fun AddStoryContent(
+    onDismiss: () -> Unit,
+    onCreated: (Story) -> Unit = {},
+    onPostingChange: (Boolean) -> Unit = {},
+    modifier: Modifier = Modifier,
+    storiesRepository: StoriesRepository = koinInject(),
+    imagePicker: ImagePicker = koinInject(),
+    dispatchers: DispatcherProvider = koinInject(),
+) {
     val scope = rememberCoroutineScope()
 
     var croppedBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -875,10 +907,12 @@ fun AddStorySheet(
             return
         }
         posting = true
+        onPostingChange(true)
         scope.launch {
             val tempPath = writeCroppedStoryJpeg(bitmap)
             if (tempPath == null) {
                 posting = false
+                onPostingChange(false)
                 ToastCenter.error(trNow("stories.imageReadError"))
                 return@launch
             }
@@ -887,6 +921,7 @@ fun AddStorySheet(
                 storiesRepository.createStory(imageLocalPath = tempPath, caption = trimmedCaption)
             }
             posting = false
+            onPostingChange(false)
             result.onSuccess { created ->
                 ToastCenter.success(trNow("stories.added"))
                 onCreated(created)
@@ -896,139 +931,134 @@ fun AddStorySheet(
         }
     }
 
-    AdaptiveBottomSheet(
-        onDismissRequest = { if (!posting) onDismiss() },
-        adaptiveSheetState = sheetState,
-        containerColor = OnvoColor.systemBackground,
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(OnvoColor.systemBackground)
+            .navigationBarsPadding()
+            .imePadding(),
     ) {
+        // Navigation header: Cancel | New story | Post/Posting…
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = OnvoSpacing.sm, vertical = OnvoSpacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(
+                onClick = onDismiss,
+                enabled = !posting,
+            ) {
+                Text(
+                    text = tr("replyModal.cancel"),
+                    style = OnvoFont.body,
+                    color = OnvoColor.secondaryLabel,
+                )
+            }
+            Text(
+                text = tr("stories.newTitle"),
+                style = OnvoFont.headline,
+                color = OnvoColor.label,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(
+                onClick = ::publish,
+                enabled = canPost,
+            ) {
+                Text(
+                    text = tr(if (posting) "compose.posting" else "compose.publish"),
+                    style = OnvoFont.body.copy(fontWeight = FontWeight.SemiBold),
+                    color = if (canPost) OnvoColor.brand else OnvoColor.tertiaryLabel,
+                )
+            }
+        }
+        HorizontalDivider(color = OnvoColor.separator)
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .imePadding(),
+                .padding(OnvoSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(OnvoSpacing.md),
         ) {
-            // Navigation header: Cancel | New story | Post/Posting…
-            Row(
+            // Required 9:16 photo picker / cropped preview box (360dp tall, radius xl).
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = OnvoSpacing.sm, vertical = OnvoSpacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
+                    .height(360.dp)
+                    .clip(RoundedCornerShape(OnvoRadius.xl))
+                    .background(OnvoColor.secondarySystemBackground)
+                    .clickable(enabled = !posting, role = Role.Button, onClick = ::pickPhoto),
+                contentAlignment = Alignment.Center,
             ) {
-                TextButton(
-                    onClick = onDismiss,
-                    enabled = !posting,
-                ) {
-                    Text(
-                        text = tr("replyModal.cancel"),
-                        style = OnvoFont.body,
-                        color = OnvoColor.secondaryLabel,
+                val preview = croppedBitmap
+                if (preview != null) {
+                    Image(
+                        bitmap = preview,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
                     )
-                }
-                Text(
-                    text = tr("stories.newTitle"),
-                    style = OnvoFont.headline,
-                    color = OnvoColor.label,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(
-                    onClick = ::publish,
-                    enabled = canPost,
-                ) {
-                    Text(
-                        text = tr(if (posting) "compose.posting" else "compose.publish"),
-                        style = OnvoFont.body.copy(fontWeight = FontWeight.SemiBold),
-                        color = if (canPost) OnvoColor.brand else OnvoColor.tertiaryLabel,
-                    )
+                } else {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(OnvoSpacing.sm),
+                    ) {
+                        CupertinoIcon(
+                            iconCode = CupertinoIcons.photo,
+                            size = 40.dp,
+                            tint = OnvoColor.secondaryLabel,
+                            contentDescription = null,
+                        )
+                        Text(
+                            text = tr("stories.pick"),
+                            style = OnvoFont.subheadline,
+                            color = OnvoColor.secondaryLabel,
+                        )
+                    }
                 }
             }
-            HorizontalDivider(color = OnvoColor.separator)
 
-            Column(
+            // Optional caption field (1..3 lines, auto BiDi, 300-char limit).
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(OnvoSpacing.lg),
-                verticalArrangement = Arrangement.spacedBy(OnvoSpacing.md),
+                    .clip(RoundedCornerShape(OnvoRadius.md))
+                    .background(OnvoColor.secondarySystemBackground)
+                    .padding(horizontal = OnvoSpacing.md, vertical = OnvoSpacing.sm),
             ) {
-                // Required 9:16 photo picker / cropped preview box (360dp tall, radius xl).
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(360.dp)
-                        .clip(RoundedCornerShape(OnvoRadius.xl))
-                        .background(OnvoColor.secondarySystemBackground)
-                        .clickable(enabled = !posting, role = Role.Button, onClick = ::pickPhoto),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val preview = croppedBitmap
-                    if (preview != null) {
-                        Image(
-                            bitmap = preview,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    } else {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(OnvoSpacing.sm),
-                        ) {
-                            CupertinoIcon(
-                                iconCode = CupertinoIcons.photo,
-                                size = 40.dp,
-                                tint = OnvoColor.secondaryLabel,
-                                contentDescription = null,
-                            )
-                            Text(
-                                text = tr("stories.pick"),
-                                style = OnvoFont.subheadline,
-                                color = OnvoColor.secondaryLabel,
-                            )
-                        }
-                    }
-                }
-
-                // Optional caption field (1..3 lines, auto BiDi, 300-char limit).
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(OnvoRadius.md))
-                        .background(OnvoColor.secondarySystemBackground)
-                        .padding(horizontal = OnvoSpacing.md, vertical = OnvoSpacing.sm),
-                ) {
-                    if (caption.isEmpty()) {
-                        Text(
-                            text = tr("stories.captionOptional"),
-                            style = OnvoFont.subheadline,
-                            color = OnvoColor.placeholderText,
-                        )
-                    }
-                    BasicTextField(
-                        value = caption,
-                        onValueChange = { caption = it.take(MAX_STORY_CAPTION_CHARS_SHEET + 1) },
-                        enabled = !posting,
-                        textStyle = OnvoFont.subheadline.autoDirection().copy(color = OnvoColor.label),
-                        cursorBrush = SolidColor(OnvoColor.brand),
-                        minLines = 1,
-                        maxLines = 3,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-
-                if (caption.length >= MAX_STORY_CAPTION_CHARS_SHEET - 50) {
+                if (caption.isEmpty()) {
                     Text(
-                        text = "${caption.length}/$MAX_STORY_CAPTION_CHARS_SHEET",
-                        style = OnvoFont.caption2,
-                        color = if (caption.length > MAX_STORY_CAPTION_CHARS_SHEET) {
-                            OnvoColor.destructive
-                        } else {
-                            OnvoColor.secondaryLabel
-                        },
-                        modifier = Modifier.align(Alignment.End),
+                        text = tr("stories.captionOptional"),
+                        style = OnvoFont.subheadline,
+                        color = OnvoColor.placeholderText,
                     )
                 }
+                BasicTextField(
+                    value = caption,
+                    onValueChange = { caption = it.take(MAX_STORY_CAPTION_CHARS_SHEET + 1) },
+                    enabled = !posting,
+                    textStyle = OnvoFont.subheadline.autoDirection().copy(color = OnvoColor.label),
+                    cursorBrush = SolidColor(OnvoColor.brand),
+                    minLines = 1,
+                    maxLines = 3,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            if (caption.length >= MAX_STORY_CAPTION_CHARS_SHEET - 50) {
+                Text(
+                    text = "${caption.length}/$MAX_STORY_CAPTION_CHARS_SHEET",
+                    style = OnvoFont.caption2,
+                    color = if (caption.length > MAX_STORY_CAPTION_CHARS_SHEET) {
+                        OnvoColor.destructive
+                    } else {
+                        OnvoColor.secondaryLabel
+                    },
+                    modifier = Modifier.align(Alignment.End),
+                )
             }
         }
     }

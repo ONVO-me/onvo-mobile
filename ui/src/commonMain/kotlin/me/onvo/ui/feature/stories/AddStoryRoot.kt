@@ -1,11 +1,15 @@
 package me.onvo.ui.feature.stories
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import me.onvo.domain.feature.stories.Story
 
 /**
  * Compatibility wrapper for legacy `OnvoNavHost` and screenshot harness callers.
- * Delegates directly to [AddStorySheet].
+ * Renders [AddStoryContent] directly (non-popup) so route transitions and root screenshot
+ * captures render the full story composer surface.
  */
 @Deprecated(
     message = "Use AddStorySheet",
@@ -16,11 +20,14 @@ fun AddStoryRoot(
     onClose: () -> Unit,
     onStoryCreated: (Story) -> Unit = {},
 ) {
-    AddStorySheet(
+    AddStoryContent(
         onDismiss = onClose,
         onCreated = { created ->
             onStoryCreated(created)
             onClose()
         },
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
     )
 }
