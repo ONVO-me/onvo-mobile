@@ -89,7 +89,7 @@ class SenderInfoViewModel(
     }
 
     private fun AppError.toLocationError(): UiText = when (this) {
-        is AppError.Network.ClientError -> body?.takeIf { it.isNotBlank() }?.let(UiText::Dynamic)
+        is AppError.Network.ClientError -> body?.takeIf { it.isNotBlank() }?.let(UiText::DynamicString)
             ?: UiText.Resource("inbox.senderInfo.locationError")
         else -> UiText.Resource("inbox.senderInfo.locationError")
     }

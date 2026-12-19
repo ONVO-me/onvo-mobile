@@ -223,8 +223,10 @@ private fun RevealedSenderContent(
     ).distinct()
     val locationText = locationParts.joinToString(", ").ifBlank { tr("inbox.hint.unknownLocation") }
     val deviceText = hint.device?.takeIf { it.isNotBlank() } ?: tr("inbox.hint.unknownDevice")
-    val coordinatesText = if (location?.lat != null && location.lng != null) {
-        "${formatCoord(location.lat!!)}, ${formatCoord(location.lng!!)}"
+    val lat = location?.lat
+    val lng = location?.lng
+    val coordinatesText = if (lat != null && lng != null) {
+        "${formatCoord(lat)}, ${formatCoord(lng)}"
     } else {
         null
     }

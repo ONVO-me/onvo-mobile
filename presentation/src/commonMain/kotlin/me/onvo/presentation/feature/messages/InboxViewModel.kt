@@ -621,9 +621,9 @@ class InboxViewModel(
     }
 
     private fun AppError.toUiText(): UiText = when (this) {
-        is AppError.Network.ClientError -> body?.takeIf { it.isNotBlank() }?.let(UiText::Dynamic)
+        is AppError.Network.ClientError -> body?.takeIf { it.isNotBlank() }?.let(UiText::DynamicString)
             ?: UiText.Resource("toast.networkError")
-        is AppError.Network.Conflict -> message?.takeIf { it.isNotBlank() }?.let(UiText::Dynamic)
+        is AppError.Network.Conflict -> message?.takeIf { it.isNotBlank() }?.let(UiText::DynamicString)
             ?: UiText.Resource("toast.networkError")
         else -> UiText.Resource("toast.networkError")
     }
