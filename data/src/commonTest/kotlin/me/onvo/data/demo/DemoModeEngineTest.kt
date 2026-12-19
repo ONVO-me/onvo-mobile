@@ -6,9 +6,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import me.onvo.core.dispatcher.DispatcherProvider
 import me.onvo.core.log.AppLogger
@@ -36,7 +34,6 @@ import me.onvo.platform.auth.WebOAuthLauncher
 import me.onvo.platform.fingerprint.DeviceFingerprintGenerator
 import me.onvo.platform.storage.LocalFileReader
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class DemoModeEngineTest {
     private fun <T> AppResult<T, *>.requireValue(): T = assertIs<AppResult.Success<T>>(this).value
 
@@ -74,7 +71,7 @@ class DemoModeEngineTest {
                 appleSignIn = NoAppleSignIn(),
                 dispatchers = dispatchers,
             )
-        runCurrent()
+        auth.restoreSession().requireValue()
         assertEquals(AuthState.Authenticated("1", "maya"), auth.authState.value)
 
         // Feed + Thread
