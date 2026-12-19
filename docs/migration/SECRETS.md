@@ -1,64 +1,105 @@
 # ONVO Mobile — Secrets & Sensitive Inputs Registry
 
-`https://github.com/ONVO-me/onvo-mobile` is a **public repository**. This document consolidates all required GitHub Actions secrets, sensitive platform inputs, and public-repo safety policies from `docs/ci-secrets.md` (owned by `ci`, synced here once `ios-linux` / `android-e2e` PRs land) and every PR's `"Secrets needed"` section.
+`https://github.com/ONVO-me/onvo-mobile` is a **public repository**. This document is synchronized verbatim with `docs/ci-secrets.md` (merged in PR #19) and audits `"Secrets needed"` across every migration PR (**PRs #1–#37**).
 
 ---
 
-## 1. Non-Negotiable Public Repo Rules
+## 1. Non-Negotiable Public Repo Safety Rules
 
-1. **Never commit credentials or licensed platform blobs:**
-   - No `GoogleService-Info.plist`, `google-services.json`, Firebase Admin JSON (`firebase.json`), API keys, OAuth client secrets, `.env` files, Android release keystores (`.jks`/`.keystore`), or Apple signing certificates / provisioning profiles.
-   - No licensed Apple SDKs, Xcode toolchains, simulator runtimes, or simulator assets in Git.
-2. **Never log or upload sensitive inputs as artifacts:**
-   - Every workflow that unpacks Apple inputs or Firebase config files MUST scrub them in an `if: always()` cleanup step.
-   - Artifact uploads are restricted to public build outputs (debug APKs, JUnit XML, ktlint/detekt HTML, UI screenshots).
+1. **Never commit credentials or licensed platform blobs:** No `GoogleService-Info.plist`, `google-services.json`, Firebase Admin JSON (`firebase.json`), API keys, OAuth client secrets, `.env` files, Android keystores, Apple signing certificates/provisioning profiles, or licensed Apple SDKs/Xcode toolchains/simulator resources in Git.
+2. **Never cache, log, or upload sensitive inputs as artifacts:**
+   - Apple inputs unpack only under runner-private temp paths (`$RUNNER_TEMP/apple-inputs`, `$APPLE_LINUX_ROOT`, `/mnt/x86sim`) with `umask 077` and are deleted immediately after extraction (`setup-apple-sdk` / `x86sim ctl xip applesim`).
+   - `actions/cache` keys **never** include Apple SDKs, toolchains, or simulator resources — only public SHA-256-verified tools (`age`, `oras`, `actool`, `kotlin-linux-apple`, public Konan archives).
+   - `scripts/ci/apple-linux/scrub-apple-inputs.sh` runs in `if: always()` to stop `x86sim`, delete all Apple inputs, simulator data, Swift SDK bundles, injected plists, and E2E session tokens, and restore `kernel.apparmor_restrict_unprivileged_userns=1`.
+   - Uploaded artifacts contain **only** sanitized JUnit XML, `evidence.json`, UI screenshots (`*.png`), debug APKs, lint HTML, and non-secret Mach-O verification summaries.
 3. **Graceful skip when optional heavy secrets are absent:**
-   - Light CI (`ci.yml`) MUST succeed with **zero secrets**.
-   - Heavy workflows (`ios-linux`, `android-e2e`) MUST check secret availability first and skip with a clear job notice rather than failing with cryptic shell errors when running on forks or unconfigured environments.
+   - Light CI (`ci.yml`) succeeds with **zero secrets**.
+   - Heavy `ios-linux.yml` skips cleanly with a notice when required Apple input secrets are unset or withheld on fork PRs.
 4. **Build-time Firebase guards:**
-   - Android (`:composeApp`) skips the Google Services / Crashlytics Gradle plugins whenever `google-services.json` is absent.
-   - iOS (`iosApp/iosApp/AppDelegate.swift`) guards Firebase imports with `#if canImport(FirebaseCore)` / `#if canImport(FirebaseMessaging)` and checks for `GoogleService-Info.plist` at runtime so Linux/`x86sim` builds compile and launch cleanly without Firebase secrets.
+   - Android (`:composeApp`) skips Google Services and Crashlytics plugins when `composeApp/src/androidMain/google-services.json` is absent.
+   - iOS (`iosApp/iosApp/AppDelegate.swift`, PR #25) guards Firebase with `#if canImport(FirebaseCore)` / `#if canImport(FirebaseMessaging)` and a runtime `GoogleService-Info.plist` presence check.
 
 ---
 
-## 2. Consolidated Secrets Inventory
+## 2. Consolidated GitHub Actions Secrets Inventory (Synced with `docs/ci-secrets.md`)
 
-> **Sync Note:** Exact secret names for the `ios-linux` (DarwinKit / `x86sim`) and `android-e2e` workflows will be synchronized verbatim with `docs/ci-secrets.md` as soon as `ci`'s PR 2 (`ios-linux`) and PR 3 (`android-e2e`) open.
+### 2.1 Apple-on-Linux Build & `x86sim` Simulator (`ios-linux.yml`)
 
-| Secret Name | Scope / Workflow | Purpose | Required for Light CI? | Status |
-|---|---|---|---|---|
-| *(None)* | `ci.yml` (`light-gate`, PR #1) | Wrapper validation, `ktlintCheck`, `:composeApp:assembleDebug`, `desktopTest`, iOS klib cross-compile | **No** (runs 100% on public inputs) | Active in PR #1 |
-| `GOOGLE_SERVICES_JSON` | Android release / Firebase-enabled builds | Base64-encoded `google-services.json` written to `composeApp/google-services.json` at build time and scrubbed in `always()` | No | Planned (`ci` PR 3 / release) |
-| `GOOGLE_SERVICE_INFO_PLIST` | iOS Firebase-enabled builds | Base64-encoded `GoogleService-Info.plist` injected into `iosApp/iosApp/` at build time and scrubbed in `always()` | No | Planned (`ci` PR 2 / `platform-ios`) |
-| Apple SDK / DarwinKit / `x86sim` inputs *(exact names TBD from `docs/ci-secrets.md`)* | `ios-linux` heavy CI (`main` & `heavy-ci` PRs) | Unlocks licensed Apple SDK & `x86sim` simulator resources for DarwinKit `v1.1.10` (`setup-apple-sdk` + `xtool` + `ui-test-actions`) on `ubuntu-24.04` | No (gracefully skipped if unset) | Pending `ci` PR 2 (`docs/ci-secrets.md`) |
-| Android Release Signing *(keystore, alias, passwords — TBD)* | Future release workflow | Play Store AAB/APK signing | No | Future release |
-| Apple Distribution Signing *(cert P12, provisioning profile, ASC API key — TBD)* | Future release workflow | TestFlight / App Store distribution | No | Future release |
+Configure **either Mode A (recommended) or Mode B**:
+
+#### Mode A — Encrypted Private GHCR Store (Recommended)
+
+| Secret Name | Required | Format / Description |
+|---|---|---|
+| `APPLE_INPUTS_REF` | Yes (Mode A) | Private GHCR OCI digest reference, e.g. `ghcr.io/<owner>/<private-pkg>@sha256:<64-hex>`. |
+| `APPLE_INPUTS_AGE_IDENTITY` | Yes (Mode A) | `age` private identity (`AGE-SECRET-KEY-1...`) that decrypts `apple-inputs.zip.age`. |
+| `APPLE_INPUTS_GHCR_TOKEN` | Optional | Fine-grained PAT / token with `read:packages` if outside `GITHUB_TOKEN` scope (defaults to `github.token`). |
+| `APPLE_INPUTS_CIPHERTEXT_SHA256` | Optional | Expected SHA-256 hex digest of `apple-inputs.zip.age`. |
+| `APPLE_INPUTS_SDK_SHA256` | Optional | Expected SHA-256 hex digest of `xcode-sdk-input.tar.zst`. |
+| `APPLE_INPUTS_PACKAGE_SHA256` | Optional | Expected SHA-256 hex digest of `XcodeSystemResources.pkg`. |
+
+#### Mode B — Direct Private HTTPS URLs
+
+| Secret Name | Required | Format / Description |
+|---|---|---|
+| `APPLE_XCODE_SDK_URL` | Yes (Mode B) | HTTPS URL to `xcode-sdk-input.tar.zst` (`Xcode.app`-rooted SDK/toolchain archive). |
+| `APPLE_SYSTEM_RESOURCES_URL` | Yes (Mode B) | HTTPS URL to `XcodeSystemResources.pkg` for `x86sim`. |
+| `APPLE_INPUTS_SDK_SHA256` | Optional | Expected SHA-256 hex digest of `xcode-sdk-input.tar.zst`. |
+| `APPLE_INPUTS_PACKAGE_SHA256` | Optional | Expected SHA-256 hex digest of `XcodeSystemResources.pkg`. |
+
+### 2.2 Firebase Configuration (Optional in CI)
+
+| Secret Name | Workflows | Format / Description |
+|---|---|---|
+| `GOOGLE_SERVICES_JSON` | `android-e2e.yml`, release | Base64-encoded `google-services.json` decoded to `composeApp/src/androidMain/google-services.json` and scrubbed in `if: always()`. |
+| `GOOGLE_SERVICE_INFO_PLIST` | `ios-linux.yml`, release | Base64-encoded `GoogleService-Info.plist` (`me.onvo.ONVO`, Firebase project `onvo-33de2`) decoded to `iosApp/iosApp/GoogleService-Info.plist` and scrubbed in `if: always()`. |
+
+### 2.3 E2E Test Account Credentials (Optional — Not Required for DemoMode)
+
+By default, the two-phase E2E harness (PR #37) verifies Auth on cold launch and relaunches in debug-only DemoMode (`DemoModeEngine`, PR #35) with zero real credentials. Optional staging/demo credentials remain supported:
+
+| Secret Name | Workflows | Format / Description |
+|---|---|---|
+| `ONVO_E2E_IDENTIFIER` | `ios-linux.yml`, `android-e2e.yml` | Disposable test account username or email (optional). |
+| `ONVO_E2E_PASSWORD` | `ios-linux.yml`, `android-e2e.yml` | Disposable test account password (optional; masked, never logged). |
+
+### 2.4 Release Signing & Store Distribution (Reserved for Release Workflows)
+
+Not read by PR/light CI or E2E workflows today:
+
+| Platform | Secret Names |
+|---|---|
+| **Android / Google Play** | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` |
+| **iOS / App Store Connect (`rcodesign` on Linux)** | `APPLE_SIGNING_P12_BASE64`, `APPLE_SIGNING_P12_PASSWORD`, `APPLE_PROVISIONING_PROFILE_BASE64`, `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`, `ASC_API_KEY_P8_BASE64` |
 
 ---
 
-## 3. Non-Secret Public Identifiers (Safe in `Info.plist` / Config)
+## 3. Non-Secret Public Client Identifiers (Safe in `Info.plist` / Build Config)
 
-These identifiers are client-public by design (not secrets), though `Info.plist` should still keep them configurable via xcconfig/build settings:
-- **API Base URL:** `ONVO_API_BASE_URL` (public production endpoint `https://api.onvo.me`)
+- **API Base URL:** `ONVO_API_BASE_URL` (`https://api.onvo.me`)
 - **Bundle ID:** `me.onvo.ONVO` (exact case)
 - **URL Scheme:** `onvo` (`onvo://oauth/{provider}/callback`)
-- **Meta / Facebook App ID (`ONVO_FB_APP_ID`):** Public client ID required by Instagram Stories pasteboard attribution (`source_application`); Instagram Stories handoff disables itself if unset.
-- **Snapchat Client ID (`SCSDK_CLIENT_ID`):** Public client ID if Snapchat Creative Kit is enabled; falls back to system share sheet when unset.
+- **Meta / Facebook App ID (`ONVO_FB_APP_ID`):** Optional public client ID for Instagram Stories pasteboard attribution (`source_application`); IG Stories handoff disables cleanly when unset.
+- **Snapchat Client ID (`SCSDK_CLIENT_ID`):** Optional public client ID; falls back to system share sheet when unset.
 
 ---
 
-## 4. Per-PR `"Secrets needed"` Audit Ledger
+## 4. Per-PR `"Secrets needed"` Audit Ledger (PRs #1–#37)
 
-| PR # | Branch | Owner | Secrets Needed Declared | Verified Clean? |
+| PR(s) | Owner(s) | Status | Secrets Needed Declared | Clean? |
 |---|---|---|---|---|
-| #1 | `module/ci-light-gate` | `ci` | None (`ci.yml` uses only public inputs) | Yes (`review-approved`) |
-| #2 | `module/foundation-toolchain` | `foundation` | None | Yes |
-| #3 | `module/feature-feed-presentation` | `feature-feed` | None | Yes |
-| #4 | `module/shell-routes-and-backstack` | `shell` | None | Yes |
-| #5 | `module/design-system-contract` | `design-system` | None | Yes |
-| #6 | `module/core-data-media-upload` | `core-data` | None | Yes |
-| #7 | `module/feature-settings-presentation-logic` | `feature-settings` | None | Yes |
-| #8 | `module/core-data-domain-logic` | `core-data` | None | Yes |
-| #9 | `module/shell-ios-framework-exports` | `shell` | None | Yes |
-| #10 | `module/core-data-endpoints-contracts` | `core-data` | None | Yes |
-| *(this PR)* | `module/reconciler-migration-docs` | `reconciler` | None | Yes |
+| #1, #29 | `ci` | **MERGED** | None (`ci.yml` runs 100% on public inputs) | Yes |
+| #19 | `ci` | **MERGED** | Mode A / Mode B Apple inputs + optional `GOOGLE_SERVICE_INFO_PLIST`, `ONVO_E2E_*` (graceful skip + `if: always()` scrub) | Yes |
+| #23 | `ci` | **MERGED** | Optional `GOOGLE_SERVICES_JSON`, `ONVO_E2E_*` (runs cleanly without them) | Yes |
+| #37 | `ci` | `review-approved` | None (uses debug-only DemoMode fixtures) | Yes |
+| #2, #21, #26 | `foundation` | #26 **MERGED**; #2, #21 `review-approved` | None | Yes |
+| #6, #8, #10, #27, #31, #35 | `core-data` | #6 **MERGED**; rest `review-approved` | None | Yes |
+| #25 | `platform-ios` | `review-approved` | `GOOGLE_SERVICE_INFO_PLIST` (CI-only, never committed); optional public `ONVO_FB_APP_ID` / `SCSDK_CLIENT_ID` | Yes |
+| #5, #18, #36 | `design-system` | `review-approved` | None | Yes |
+| #4, #9, #12, #30 | `shell` | #4 **MERGED**; rest `review-approved` | None | Yes |
+| #3, #13, #20, #22, #24, #33 | `feature-feed` | `review-approved` | None | Yes |
+| #15, #16 | `feature-profile-stories` | `review-approved` | None | Yes |
+| #11, #28, #32 | `feature-messaging` | `review-approved` | None | Yes |
+| #7, #34 | `feature-settings` | `review-approved` | None | Yes |
+| #14 | `share-cards` | `review-approved` | None (reads `ONVO_FB_APP_ID` via `:platform`) | Yes |
+| #17 (+ this PR) | `reconciler` | #17 **MERGED** | None | Yes |

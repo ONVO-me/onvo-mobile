@@ -65,6 +65,7 @@ Aligned with PR #2 (`module/foundation-toolchain`) and Linux iOS cross-compilati
 |---|---|---|---|
 | Kotlin | `2.3.21` | **`2.4.21`** | Required by DarwinKit `v1.1.10` (`kotlin-2.4.21.patch`) for Linux iOS builds |
 | Compose Multiplatform | `1.11.0` | **`1.12.2`** | Compatible with Kotlin 2.4.21 and Nativra 1.0.0 |
+| Lifecycle / Nav3 | `2.10.0` / `1.1.1` | **`2.11.0`** / **`1.2.0`** | Ships Kotlin 2.4 `commonMain` + `iosArm64`/`iosSimulatorArm64` metadata/klibs |
 | AGP / Gradle | `9.1.1` / `9.4.1` | **`9.4.0`** / **`9.7.1`** | Matches Nativra 1.0.0 build matrix; CI runs JDK 21, bytecode target JVM 17 |
 | Android SDK | `min 24` / `compile 36` / `target 36` | `min 24` / **`compile 37`** / `target 36` | `nativra-ui-android:1.0.0` declares `minCompileSdk=37` |
 | Native Controls | Compose-only | **Nativra `1.0.0`** (`io.github.nativra:nativra-*`) | 11 Maven Central artifacts (`core`, `io`, `ui`, `navigation`, `cupertino-icons`, `share`, `file-picker`, `file-picker-coil`, `camera-picker`, `webview`, `permissions`) |
