@@ -17,10 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.nativra.ui.dialog.AdaptiveAlertDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,10 +56,9 @@ data class ToastMessage(
 /**
  * App-wide toast/alert dispatcher mirroring iOS `ToastCenter`.
  *
- * Unlike the iOS `UIAlertController` hack for every toast, [OnvoToastHost] presents:
+ * Unlike the legacy iOS `UIAlertController` hack for every toast, [OnvoToastHost] presents:
  * - [ToastStyle.Success] / [ToastStyle.Info] as a non-blocking Liquid Glass snackbar capsule
- * - [ToastStyle.Error] as a native alert dialog (upgraded to Nativra `AdaptiveAlertDialog`
- *   when Nativra lands in `:ui`)
+ * - [ToastStyle.Error] as a native [AdaptiveAlertDialog] via Nativra
  */
 object ToastCenter {
     private var nextId = 0L
@@ -175,15 +173,12 @@ fun OnvoToastHost(modifier: Modifier = Modifier) {
     }
 
     error?.let { active ->
-        AlertDialog(
-            onDismissRequest = { ToastCenter.dismissError(active.id) },
-            title = active.title?.let { title -> { Text(title, style = OnvoFont.headline) } },
-            text = { Text(active.message, style = OnvoFont.body) },
-            confirmButton = {
-                TextButton(onClick = { ToastCenter.dismissError(active.id) }) {
-                    Text(tr("common.done"))
-                }
-            },
+        AdaptiveAlertDialog(
+            onConfirm = { ToastCenter.dismissError(active.id) },
+            onDismiss = { ToastCenter.dismissError(active.id) },
+            confirmText = tr("common.done"),
+            title = active.title ?: tr("common.error"),
+            text = active.message,
         )
     }
 }

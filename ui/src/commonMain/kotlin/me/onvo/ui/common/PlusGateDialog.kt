@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.VisibilityOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,14 +25,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.nativra.ui.dialog.AdaptiveAlertDialog
+import io.github.nativra.ui.dialog.uikit.AlertDialogIosActionStyle
 import me.onvo.ui.theme.OnvoColor
 import me.onvo.ui.theme.OnvoFont
 import me.onvo.ui.theme.OnvoRadius
 import me.onvo.ui.theme.OnvoSpacing
 
 /**
- * Shared Plus feature gate dialog: explains why a feature requires ONVO Plus and
- * lets the user explicitly navigate to the native paywall.
+ * Shared Plus feature gate dialog via Nativra [AdaptiveAlertDialog]: explains why a feature
+ * requires ONVO Plus and lets the user explicitly navigate to the native paywall.
  */
 @Composable
 fun PlusGateDialog(
@@ -42,25 +42,19 @@ fun PlusGateDialog(
     onDismiss: () -> Unit,
     onViewPlans: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(tr("premium.requiredTitle"), style = OnvoFont.headline) },
-        text = { Text(tr("premium.requiredBody", "feature" to feature), style = OnvoFont.body) },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onDismiss()
-                    onViewPlans()
-                },
-            ) {
-                Text(tr("premium.settings.viewPlans"))
-            }
+    AdaptiveAlertDialog(
+        onConfirm = {
+            onDismiss()
+            onViewPlans()
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(tr("common.cancel"))
-            }
-        },
+        onDismiss = onDismiss,
+        confirmText = tr("premium.settings.viewPlans"),
+        dismissText = tr("common.cancel"),
+        title = tr("premium.requiredTitle"),
+        text = tr("premium.requiredBody", "feature" to feature),
+        iosConfirmButtonStyle = AlertDialogIosActionStyle.Default,
+        iosDismissButtonStyle = AlertDialogIosActionStyle.Cancel,
+        iosConfirmButtonIsPreferred = true,
     )
 }
 
