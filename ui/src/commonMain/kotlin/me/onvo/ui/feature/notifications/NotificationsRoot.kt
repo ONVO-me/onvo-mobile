@@ -283,19 +283,23 @@ fun NotificationsRoot(
                             state = dismissState,
                             enableDismissFromStartToEnd = false,
                             backgroundContent = {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(RoundedCornerShape(OnvoRadius.lg))
-                                        .background(OnvoColor.destructive)
-                                        .padding(horizontal = OnvoSpacing.lg),
-                                    contentAlignment = Alignment.CenterEnd,
-                                ) {
-                                    Text(
-                                        text = tr("notif.remove"),
-                                        style = OnvoFont.subheadline.copy(fontWeight = FontWeight.SemiBold),
-                                        color = Color.White,
-                                    )
+                                if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(RoundedCornerShape(OnvoRadius.lg))
+                                            .background(OnvoColor.destructive)
+                                            .padding(horizontal = OnvoSpacing.lg),
+                                        contentAlignment = Alignment.CenterEnd,
+                                    ) {
+                                        Text(
+                                            text = tr("notif.remove"),
+                                            style = OnvoFont.subheadline.copy(fontWeight = FontWeight.SemiBold),
+                                            color = Color.White,
+                                        )
+                                    }
+                                } else {
+                                    Box(Modifier.fillMaxSize())
                                 }
                             },
                         ) {

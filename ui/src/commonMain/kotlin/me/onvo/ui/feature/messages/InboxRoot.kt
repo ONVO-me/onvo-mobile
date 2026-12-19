@@ -338,6 +338,10 @@ fun InboxRoot(
                                         InboxTab.entries.getOrNull(idx)?.let(viewModel::selectTab)
                                     },
                                     equalWidth = true,
+                                    containerColor = OnvoColor.tertiarySystemFill,
+                                    indicatorColor = OnvoColor.secondarySystemGroupedBackground,
+                                    selectedContentColor = OnvoColor.label,
+                                    unselectedContentColor = OnvoColor.secondaryLabel,
                                     modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                                 )
                             }
@@ -432,25 +436,35 @@ fun InboxRoot(
                                         state = dismissState,
                                         enableDismissFromStartToEnd = false,
                                         backgroundContent = {
-                                            val swipeBg = if (isFocusMode) OnvoColor.destructive else OnvoColor.systemGray
-                                            val swipeText = when {
-                                                isFocusMode -> tr("inbox.delete")
-                                                state.isArchivedMode -> tr("inbox.unarchive")
-                                                else -> tr("inbox.archive")
-                                            }
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxSize()
-                                                    .clip(RoundedCornerShape(OnvoRadius.lg))
-                                                    .background(swipeBg)
-                                                    .padding(horizontal = OnvoSpacing.lg),
-                                                contentAlignment = Alignment.CenterEnd,
-                                            ) {
-                                                Text(
-                                                    text = swipeText,
-                                                    style = OnvoFont.subheadline.copy(fontWeight = FontWeight.SemiBold),
-                                                    color = Color.White,
-                                                )
+                                            if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                                                val swipeBg = if (isFocusMode) {
+                                                    OnvoColor.destructive
+                                                } else {
+                                                    OnvoColor.systemGray
+                                                }
+                                                val swipeText = when {
+                                                    isFocusMode -> tr("inbox.delete")
+                                                    state.isArchivedMode -> tr("inbox.unarchive")
+                                                    else -> tr("inbox.archive")
+                                                }
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxSize()
+                                                        .clip(RoundedCornerShape(OnvoRadius.lg))
+                                                        .background(swipeBg)
+                                                        .padding(horizontal = OnvoSpacing.lg),
+                                                    contentAlignment = Alignment.CenterEnd,
+                                                ) {
+                                                    Text(
+                                                        text = swipeText,
+                                                        style = OnvoFont.subheadline.copy(
+                                                            fontWeight = FontWeight.SemiBold,
+                                                        ),
+                                                        color = Color.White,
+                                                    )
+                                                }
+                                            } else {
+                                                Box(Modifier.fillMaxSize())
                                             }
                                         },
                                     ) {

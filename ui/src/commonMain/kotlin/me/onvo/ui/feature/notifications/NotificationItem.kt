@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.SpanStyle
@@ -113,6 +114,7 @@ fun NotificationItem(
     var menuExpanded by remember(notification.id) { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val cardShape = RoundedCornerShape(OnvoRadius.lg)
+    val opaqueCardFill = OnvoColor.cardFill.compositeOver(OnvoColor.systemGroupedBackground)
 
     Box(
         modifier = modifier
@@ -125,7 +127,7 @@ fun NotificationItem(
                 },
             )
             .clip(cardShape)
-            .background(OnvoColor.cardFill)
+            .background(opaqueCardFill)
             .then(
                 if (available || hasActions) {
                     Modifier.combinedClickable(

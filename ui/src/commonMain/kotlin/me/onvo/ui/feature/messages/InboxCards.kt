@@ -52,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.invisibleToUser
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -121,11 +122,13 @@ internal fun ReceivedQuestionCard(
     val avatarUrl = if (question.isAnonymous) (question.otherAvatarUrl ?: guestAvatarUrl) else question.otherAvatarUrl
     var menuExpanded by remember(question.id) { mutableStateOf(false) }
 
+    val opaqueCardFill = OnvoColor.cardFill.compositeOver(OnvoColor.systemGroupedBackground)
+
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(OnvoRadius.lg))
-            .background(OnvoColor.cardFill)
+            .background(opaqueCardFill)
             .alpha(if (isBlocked) 0.6f else 1f)
             .padding(horizontal = OnvoSpacing.lg, vertical = OnvoSpacing.md),
         verticalArrangement = Arrangement.spacedBy(OnvoSpacing.sm),
