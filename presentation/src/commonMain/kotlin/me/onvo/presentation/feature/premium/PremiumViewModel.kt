@@ -122,7 +122,15 @@ class PremiumViewModel(
     private val appEvents: AppEvents,
     private val dispatchers: DispatcherProvider,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(PremiumUiState(storeAvailable = billingPort.isAvailable))
+    private val _state =
+        MutableStateFlow(
+            PremiumUiState(
+                products = billingPort.products.value,
+                storeEntitled = billingPort.entitled.value,
+                storeLoadFailed = billingPort.loadFailed.value,
+                storeAvailable = billingPort.isAvailable,
+            ),
+        )
     val state: StateFlow<PremiumUiState> = _state.asStateFlow()
 
     private val _effect = Channel<PremiumEffect>(Channel.BUFFERED)
