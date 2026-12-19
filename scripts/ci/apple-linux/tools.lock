@@ -1,0 +1,34 @@
+# Pinned public tool inputs for ONVO Apple-on-Linux CI (ubuntu-24.04).
+# Sourced by scripts/ci/apple-linux/*.sh. Every download is verified against the
+# SHA-256 below and every Git checkout against its full 40-character commit SHA.
+
+# age (decryption of the private Apple input store)
+AGE_VERSION=1.4.0
+AGE_LINUX_AMD64_SHA256=63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+
+# oras (OCI pull of the private Apple input store from GHCR)
+ORAS_VERSION=1.4.0
+ORAS_LINUX_AMD64_SHA256=d8e1dce2fd8ce996f1d901845b688eb0cf505a6082897606f053825bb47935d1
+
+# ios-linux/darwinkit v1.1.10 (unified x86sim + xtool AppImage & kotlin-linux-apple overlay).
+DARWINKIT_REPOSITORY=ios-linux/darwinkit
+DARWINKIT_COMMIT=7aeb3aec0f2c71bc880bfdb3f8019395b745ce2b
+DARWINKIT_RELEASE_TAG=v1.1.10
+DARWINKIT_APPIMAGE=darwinkit-1.1.10-x86_64.AppImage
+DARWINKIT_SHA256=411d1b8a500c3e179f664b33de621e8acda998af7677a7888522d98b2bdaadd9
+X86SIM_IOS_RUNTIME=24B8117
+# skills/ios-build-and-run-on-linux/scripts/collect-x86sim-crashes.sh at DARWINKIT_COMMIT
+DARWINKIT_CRASH_COLLECTOR_SHA256=417826d756612e246c5c1e2477d7eed5979a57b2404cd70c347037ba42bcecbc
+
+# rcodesign (Mach-O/.app/.ipa ad-hoc / release signing on Linux)
+RCODESIGN_VERSION=0.29.0
+RCODESIGN_LINUX_AMD64_SHA256=dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002
+
+# Qualified Apple SDK version (override via APPLE_SDK_VERSION env if using another SDK)
+APPLE_SDK_VERSION=27.2
+
+# Swift 6.4.3 for ubuntu-24.04 (builds darwinkit's actool when not restored from cache).
+# Verified by SHA-256 and Swift 6.x release PGP key (scripts/ci/apple-linux/swift-6-release-key.asc).
+SWIFT_VERSION=6.4.3
+SWIFT_UBUNTU2404_SHA256=9456e95bcbf73849dde44c90e94c6e4f747f72b35f70891eb7ea8562a2aea202
+SWIFT_RELEASE_KEY_FINGERPRINT=52BB7E3DE28A71BE22EC05FFEF80A866B47A981F

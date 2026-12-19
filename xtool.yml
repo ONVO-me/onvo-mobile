@@ -1,0 +1,56 @@
+# iOS host build manifest for Linux (ios-linux/darwinkit xtool, version 2).
+#
+# In CI, scripts/ci/apple-linux/render-xtool-yml.py refreshes this file for the
+# requested mode (debug simulator / device-debug / release) from iosApp/Configuration/Config.xcconfig
+# and iosApp/iosApp.xcodeproj/project.pbxproj so Linux builds stay in lockstep with Xcode.
+version: 2
+product: ONVO
+bundleID: "me.onvo.ONVO"
+host:
+  moduleName: "iosApp"
+  deploymentTarget: "17.0"
+  marketingVersion: "3.2.0"
+  buildVersion: "1"
+  sources:
+    - "iosApp/iosApp/iOSApp.swift"
+    - "iosApp/iosApp/AppDelegate.swift"
+    - "iosApp/iosApp/StoreKitBridge.swift"
+  debugSwiftDefines: ["DEBUG"]
+  emitDSYM: true
+  infoPath: "iosApp/iosApp/Info.plist"
+  infoOverrides:
+    CFBundleDisplayName: "ONVO"
+    UIApplicationSupportsIndirectInputEvents: true
+    UISupportedInterfaceOrientations:
+      - "UIInterfaceOrientationPortrait"
+    UISupportedInterfaceOrientations~ipad:
+      - "UIInterfaceOrientationPortrait"
+      - "UIInterfaceOrientationPortraitUpsideDown"
+      - "UIInterfaceOrientationLandscapeLeft"
+      - "UIInterfaceOrientationLandscapeRight"
+  assetCatalogs: ["iosApp/iosApp/Assets.xcassets"]
+  appIcon: "AppIcon"
+  entitlementsPath: "iosApp/iosApp/iosApp.entitlements"
+  simulatorEntitlementsOverrides:
+    application-identifier: "ONVOTEST00.me.onvo.ONVO"
+    keychain-access-groups:
+      - "ONVOTEST00.me.onvo.ONVO"
+frameworks:
+  - producer: "gradle"
+    wrapper: "scripts/ci/apple-linux/xtool-gradle-bridge"
+    root: "."
+    module: ":composeApp"
+    name: "ComposeApp"
+    linkage: "static"
+    bundleID: "me.onvo.composeApp"
+    preLinkTasks:
+      - ":composeApp:compileKotlin{GradleTarget}"
+    preLinkGradleArgs:
+      - "--max-workers=2"
+      - "--parallel"
+    linkGradleArgs:
+      - "--max-workers=1"
+      - "-Dorg.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8"
+      - "-Pkotlin.native.disableCompilerDaemon=true"
+      - "-Pkotlin.native.jvmArgs=-Xmx5g"
+    retryTransientRepoFailures: true
