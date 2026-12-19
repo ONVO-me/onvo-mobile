@@ -295,21 +295,38 @@ def exercise(client, evidence, screenshots: Path, diag: list[str], *, relaunch_f
     switched = False
     nodes = ui.nodes()
 
+    # Primary path: tap the Timeline header's top-right Appearance/Theme button
+    # (opens AppearanceSheet directly with `العربية` + `Done`/`تم`).
     if in_shell:
-        profile_tab = find_label_key(nodes, "tab_profile", ui.language, prefer_bottom=True, viewport_height=ui.viewport_height)
-        if profile_tab:
-            ui.click_node(profile_tab)
-            nodes = ui.nodes()
-
-    # Open toolbar menu / settings -> Appearance & language -> العربية.
-    for step_key in ("settings", "appearance"):
-        btn = find_label_key(nodes, step_key, ui.language)
-        if btn:
-            ui.click_node(btn)
+        timeline_tab = find_label_key(nodes, "tab_timeline", ui.language, prefer_bottom=True, viewport_height=ui.viewport_height)
+        if timeline_tab:
+            ui.click_node(timeline_tab)
             time.sleep(0.5)
             nodes = ui.nodes()
-        if find_by_candidates(nodes, ("العربية", "Arabic")):
-            break
+
+    appearance_btn = find_label_key(nodes, "appearance", ui.language)
+    if appearance_btn:
+        ui.diag.append("opening_appearance_from_header")
+        ui.click_node(appearance_btn)
+        time.sleep(0.6)
+        nodes = ui.nodes()
+
+    # Fallback path: Profile -> Settings/Menu -> Appearance & language.
+    if not find_by_candidates(nodes, ("العربية", "Arabic")):
+        if in_shell:
+            profile_tab = find_label_key(nodes, "tab_profile", ui.language, prefer_bottom=True, viewport_height=ui.viewport_height)
+            if profile_tab:
+                ui.click_node(profile_tab)
+                time.sleep(0.5)
+                nodes = ui.nodes()
+        for step_key in ("settings", "appearance"):
+            btn = find_label_key(nodes, step_key, ui.language)
+            if btn:
+                ui.click_node(btn)
+                time.sleep(0.5)
+                nodes = ui.nodes()
+            if find_by_candidates(nodes, ("العربية", "Arabic")):
+                break
 
     arabic_btn = find_by_candidates(nodes, ("العربية", "Arabic"))
     if arabic_btn:
@@ -321,11 +338,13 @@ def exercise(client, evidence, screenshots: Path, diag: list[str], *, relaunch_f
     post_nodes = ui.nodes()
     if switched:
         arabic_present = has_arabic_text(post_nodes)
-        back_btn = find_label_key(post_nodes, "back", "ar")
-        if back_btn:
-            ui.click_node(back_btn)
-            time.sleep(0.5)
+        # Dismiss AppearanceSheet (`تم` / `Done`) or navigate back so the 5-tab bar is visible for RTL order check.
+        dismiss_btn = find_label_key(post_nodes, "done", "ar") or find_label_key(post_nodes, "back", "ar")
+        if dismiss_btn:
+            ui.click_node(dismiss_btn)
+            time.sleep(0.6)
             post_nodes = ui.nodes()
+            arabic_present = arabic_present or has_arabic_text(post_nodes)
         rtl_tabs = check_rtl_tab_order(post_nodes, ui.viewport_height)
         evidence.rtl_verified = (rtl_tabs is True) or (rtl_tabs is None and arabic_present)
         ui.capture(evidence, screenshots, "08-arabic-rtl")

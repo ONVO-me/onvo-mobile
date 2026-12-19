@@ -42,6 +42,8 @@ class FakeClient:
                 self.screen = "thread"
             elif nid == "btn_back":
                 self.screen = "timeline" if self.screen == "thread" else "profile"
+            elif nid == "btn_done":
+                self.screen = "timeline"
             elif nid == "btn_settings":
                 self.screen = "settings"
             elif nid == "btn_appearance":
@@ -89,6 +91,12 @@ class FakeClient:
         if self.screen == "timeline":
             return [
                 {
+                    "id": "btn_appearance",
+                    "label": "Theme" if self.lang == "en" else "السمة",
+                    "role": "button",
+                    "bounds": {"x": 352, "y": 54, "width": 34, "height": 34},
+                },
+                {
                     "id": "post_101",
                     "label": "the new liquid glass timeline is unreal — everything just floats",
                     "role": "button",
@@ -129,8 +137,8 @@ class FakeClient:
             ]
         if self.screen == "appearance":
             return [
-                {"id": "btn_back", "label": "Back" if self.lang == "en" else "رجوع", "role": "button", "bounds": {"x": 16, "y": 60, "width": 44, "height": 44}},
-                {"id": "btn_arabic", "label": "العربية", "role": "button", "bounds": {"x": 16, "y": 300, "width": 370, "height": 52}},
+                {"id": "btn_done", "label": "Done" if self.lang == "en" else "تم", "role": "button", "bounds": {"x": 330, "y": 420, "width": 56, "height": 40}},
+                {"id": "btn_arabic", "label": "العربية", "role": "button", "bounds": {"x": 16, "y": 560, "width": 370, "height": 52}},
             ]
         return []
 
