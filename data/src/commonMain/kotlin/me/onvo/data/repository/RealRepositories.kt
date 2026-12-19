@@ -50,15 +50,22 @@ import me.onvo.domain.feature.stories.StoryGroup
 import me.onvo.domain.feature.stories.StoryViewer
 import me.onvo.domain.feature.stories.StoryViewersPage
 import me.onvo.domain.repository.AccountDeletionType
+import me.onvo.domain.repository.BlockedRow
 import me.onvo.domain.repository.BlockingRepository
-import me.onvo.domain.repository.InboxPrefs
-import me.onvo.domain.repository.MessagingRepository
+import me.onvo.domain.repository.CatalogItem
 import me.onvo.domain.repository.DirectConversation
 import me.onvo.domain.repository.DirectMessagesRepository
+import me.onvo.domain.repository.DmMediaAttachment
+import me.onvo.domain.repository.InboxPrefs
+import me.onvo.domain.repository.LinkCard
+import me.onvo.domain.repository.MessagingRepository
 import me.onvo.domain.repository.NotificationPrefs
+import me.onvo.domain.repository.ProfileLinkItem
 import me.onvo.domain.repository.ReportTarget
 import me.onvo.domain.repository.ReportingRepository
 import me.onvo.domain.repository.SafetySettings
+import me.onvo.domain.repository.SettingsAccountInfo
+import me.onvo.domain.repository.SettingsInfo
 import me.onvo.domain.repository.SettingsRepository
 import me.onvo.domain.repository.StoriesRepository
 
@@ -86,29 +93,19 @@ private suspend fun HttpResponse.failureOrNull(): AppError? = toAppErrorOrNull(b
 // ─── Stories ──────────────────────────────────────────────────────────────────
 
 /**
- * onvo-new-api (`/v3`) [StoriesRepository].
- *
- * Wire ↔ domain (see `onvo-new-api/src/modules/stories`):
- *  - tray:   `GET /v3/stories` → a FLAT array of ALL active stories (no pagination/cursor). The legacy
- *    `{ self, content[] }` grouping is now a CLIENT concern: we group by `user_id` into [StoryGroup]
- *    rings and split the caller's OWN story (resolved from `GET /v3/auth/status`) into `ownStories`.
- *    The interface paginates, so we always return a single full page with `hasMore=false`.
- *  - create: `POST /v3/stories` body `{ image_url?, image_id?, caption? }` → `{ data:{ id } }`. The
- *    API takes a hosted URL/id, NOT bytes (BACKEND GAP: no media-upload endpoint). [createStory]
- *    receives a LOCAL path, so it returns a clean 501 (see KDoc there).
+ * `/v3` implementation of [StoriesRepository]:
+ *  - tray:   `GET /v3/stories` (cursor/limit paginated via `meta`) grouped by `user_id` into
+ *    [StoryGroup] rings, splitting the caller's own stories into `ownStories`.
+ *  - create: uploads bytes via Oblien permit (`uploadPermitMedia`), then `POST /v3/stories`.
  *  - view:   `POST /v3/stories/views` body `{ id }` (numeric).
  *  - delete: `DELETE /v3/stories` body `{ id }` (numeric).
  *  - like:   `POST` / `DELETE /v3/stories/:id/likes`.
- *  - viewers:`GET /v3/stories/viewers?story_id=` (author-only; `[]` for non-authors). No total/cursor,
- *    so [StoryViewersPage.totalCount] = the page size and there is no further page.
- *
- * [baseUrlProvider]/[fileReader] are retained only to keep the DI binding stable (the v3 create path
- * can't use local bytes — there is no upload endpoint).
+ *  - viewers:`GET /v3/stories/viewers?story_id=` (author-only; `[]` for non-authors).
  */
 class StoriesRepositoryImpl(
     private val http: HttpClient,
     @Suppress("unused") private val baseUrlProvider: me.onvo.data.config.BaseUrlProvider,
-    @Suppress("unused") private val fileReader: me.onvo.platform.storage.LocalFileReader,
+    private val fileReader: me.onvo.platform.storage.LocalFileReader,
 ) : StoriesRepository {
     private val json = lenientJson
 
@@ -125,18 +122,23 @@ class StoriesRepositoryImpl(
     } catch (t: Throwable) { AppResult.failure(t.toAppError()) }
 
     override suspend fun fetchStoriesFeed(cursor: PageCursor): AppResult<StoryFeed, AppError> = try {
-        // The viewer's own user id (to split `ownStories`); null if status can't be read (we then put
-        // every story under `followedStories`, which still renders — it just won't show a self ring).
         val viewerId = currentUserIdOrNull()
-        val res = http.get { url(ApiV3.Stories) }
+        val res =
+            http.get {
+                url(ApiV3.Stories)
+                when (cursor) {
+                    is PageCursor.IdRange -> cursor.lastId?.let { parameter("cursor", it) }
+                    is PageCursor.Offset -> {
+                        if (cursor.offset > 0) parameter("cursor", cursor.offset.toString())
+                        parameter("limit", cursor.limit)
+                    }
+                    PageCursor.FirstPage -> parameter("limit", 12)
+                }
+            }
         val raw = res.bodyAsText()
         res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
-        val stories =
-            json
-                .decodeFromString<Envelope<List<StoryV3Dto>>>(raw)
-                .data
-                .orEmpty()
-                .map { it.toDomain() }
+        val envelope = json.decodeFromString<Envelope<List<StoryV3Dto>>>(raw)
+        val stories = envelope.data.orEmpty().map { it.toDomain() }
         val own = stories.filter { viewerId != null && it.authorId == viewerId }
         val followed =
             stories
@@ -153,13 +155,14 @@ class StoriesRepositoryImpl(
                         hasUnviewed = group.any { !it.viewerHasViewed },
                     )
                 }
-        // `/v3/stories` returns ALL active stories in one flat array — no cursor — so this is the only
-        // page. Return it whole with hasMore=false regardless of the requested [cursor].
+        val nextCursor = envelope.meta?.cursor?.takeIf { it.isNotBlank() }?.let { PageCursor.IdRange(lastId = it) }
+        val hasMore = envelope.meta?.hasMore == true && nextCursor != null
         AppResult.success(
             StoryFeed(
                 ownStories = own.toPersistentList(),
                 followedStories = followed.toPersistentList(),
-                hasMore = false,
+                hasMore = hasMore,
+                nextCursor = nextCursor,
             ),
         )
     } catch (t: Throwable) {
@@ -242,14 +245,8 @@ class StoriesRepositoryImpl(
     }
 
     /**
-     * TODO(backend gap): no media upload endpoint in onvo-new-api. `POST /v3/stories` takes an already
-     * hosted `image_url`/`image_id` (CDN out-of-band — `MAX_BODY_BYTES` caps API JSON at 256 KiB), NOT
-     * raw bytes. The domain contract hands us a LOCAL file path, which we cannot upload anywhere, so
-     * we return a clean 501-style failure rather than reading bytes that have no destination.
-     *
-     * (If the caller ever passes an already-hosted `http(s)` URL here instead of a local path, we
-     * forward it as `image_url` and build a minimal [Story] from the returned id + inputs — no counts
-     * are fabricated.)
+     * Uploads local image bytes via the Oblien permit flow (`POST /v3/uploads/permit` -> CDN ->
+     * `GET /v3/uploads/status/{id}`) and publishes the story via `POST /v3/stories`.
      */
     override suspend fun createStory(
         imageLocalPath: String,
@@ -333,6 +330,7 @@ internal data class StoryViewerV3Dto(
     @SerialName("display_name") val displayName: String? = null,
     @SerialName("avatar_url") val avatarUrl: String? = null,
     @SerialName("viewed_at") val viewedAt: String? = null,
+    val liked: Boolean = false,
 )
 
 /** `POST /v3/stories` success payload: `{ id }`. */
@@ -376,11 +374,11 @@ internal fun StoryViewerV3Dto.toDomain(): StoryViewer = StoryViewer(
     id = id,
     fullname = displayName?.takeIf { it.isNotBlank() } ?: username.removePrefix("@"),
     avatarUrl = avatarUrl,
-    // v3 viewers don't carry a per-viewer like flag; the heart is sourced elsewhere (likers list).
-    isLiked = false,
+    isLiked = liked,
     // The viewers list never includes ghost (hide_stories_view) viewers — every listed viewer is real.
     isAnonymous = false,
     time = viewedAt,
+    username = username.removePrefix("@"),
 )
 
 @OptIn(kotlin.time.ExperimentalTime::class)
@@ -512,22 +510,57 @@ class MessagingRepositoryImpl(
             val id = item.peer.id?.takeIf { (it.toLongOrNull() ?: 0) > 0 } ?: return@mapNotNull null
             val last = item.last.toMessage(id)
             val username = item.peer.username.orEmpty()
-            DirectConversation(id, username, item.peer.displayName?.takeIf { it.isNotBlank() } ?: username,
-                item.peer.avatarUrl, last, item.unread?.let { it > 0 } ?: (!last.isFromMe && !item.last.isSeen && item.last.readAt == null),
-                item.unread?.coerceAtLeast(0) ?: if (!last.isFromMe && !item.last.isSeen && item.last.readAt == null) 1 else 0)
+            DirectConversation(
+                userId = id,
+                username = username,
+                displayName = item.peer.displayName?.takeIf { it.isNotBlank() } ?: username,
+                avatarUrl = item.peer.avatarUrl,
+                lastMessage = last,
+                unread = item.unread?.let { it > 0 } ?: (!last.isFromMe && !item.last.isSeen && item.last.readAt == null),
+                unreadCount = item.unread?.coerceAtLeast(0) ?: if (!last.isFromMe && !item.last.isSeen && item.last.readAt == null) 1 else 0,
+                peerIsVerified = item.peer.isVerified,
+            )
         }
         val next = page.nextCursor?.let { PageCursor.IdRange(lastId = it) }
         AppResult.success(PagedResult(rows.toPersistentList(), next, page.hasMore && next != null))
     } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
     catch (t: Throwable) { AppResult.failure(t.toAppError()) }
 
-    override suspend fun sendPrivateMessage(peerId: String, text: String): AppResult<String, AppError> = try {
+    override suspend fun sendPrivateMessage(peerId: String, text: String): AppResult<String, AppError> =
+        sendPrivateMessage(peerId = peerId, text = text, media = null)
+
+    override suspend fun sendPrivateMessage(
+        peerId: String,
+        text: String?,
+        media: DmMediaAttachment?,
+    ): AppResult<String, AppError> = try {
         val recipient = peerId.toLongOrNull()?.takeIf { it > 0 }
             ?: return AppResult.failure(AppError.Network.ClientError(422, "Invalid recipient"))
-        if (text.isBlank() || text.length > 5000) return AppResult.failure(AppError.Network.ClientError(422, "Invalid message"))
+        val trimmedText = text?.trim()?.takeIf { it.isNotEmpty() }
+        if (trimmedText != null && trimmedText.length > 5000) {
+            return AppResult.failure(AppError.Network.ClientError(422, "Invalid message"))
+        }
+        val mediaType = media?.mediaType?.trim()?.takeIf { it.isNotEmpty() }
+        val mediaUrl = media?.mediaUrl?.trim()?.takeIf { it.isNotEmpty() }
+        val mediaElement =
+            media?.mediaJson?.trim()?.takeIf { it.isNotEmpty() }?.let { raw ->
+                runCatching { json.parseToJsonElement(raw) }.getOrNull()
+                    ?: return AppResult.failure(AppError.Network.ClientError(422, "Invalid media payload"))
+            }
+        if (trimmedText == null && mediaUrl == null && mediaElement == null) {
+            return AppResult.failure(AppError.Network.ClientError(422, "Invalid message"))
+        }
         val res = http.post {
             url(ApiV3.Dms)
-            setBody(buildJsonObject { put("recipient_id", recipient); put("body", text) })
+            setBody(
+                buildJsonObject {
+                    put("recipient_id", recipient)
+                    trimmedText?.let { put("body", it) }
+                    mediaType?.let { put("media_type", it) }
+                    mediaUrl?.let { put("media_url", it) }
+                    mediaElement?.let { put("media", it) }
+                },
+            )
         }
         val raw = res.bodyAsText()
         res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
@@ -543,6 +576,16 @@ class MessagingRepositoryImpl(
         val raw = res.bodyAsText()
         res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
         AppResult.success(Unit)
+    } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+    catch (t: Throwable) { AppResult.failure(t.toAppError()) }
+
+    override suspend fun unreadCount(): AppResult<Int, AppError> = try {
+        val res = http.get { url(ApiV3.DmsUnreadCount) }
+        val raw = res.bodyAsText()
+        res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
+        val count = json.decodeFromString<Envelope<DmUnreadCountV3Dto>>(raw).data?.unread
+            ?: return AppResult.failure(AppError.Network.Serialization())
+        AppResult.success(count.coerceAtLeast(0))
     } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
     catch (t: Throwable) { AppResult.failure(t.toAppError()) }
 
@@ -592,7 +635,9 @@ class MessagingRepositoryImpl(
             setBody(buildJsonObject {
                 put("recipient", recipient)
                 put("is_anonymous", anonymous)
-                putContent(content, attachment)
+                // Anonymous sends have no user id to scope upload ownership — omit media_upload_id
+                // and pass CDN media_url + media_type instead (matching iOS MessagesAPI.send).
+                putContent(content, attachment, includeUploadId = !anonymous)
             })
         }
         res.failureOrNull()?.let { return AppResult.failure(it) }
@@ -606,10 +651,23 @@ class MessagingRepositoryImpl(
             is AppResult.Failure -> AppResult.failure(result.error)
         }
 
-    override suspend fun answerQuestion(messageId: String, content: PostContent, attachment: UploadedMedia?): AppResult<Post, AppError> = try {
+    override suspend fun answerQuestion(messageId: String, content: PostContent, attachment: UploadedMedia?): AppResult<Post, AppError> =
+        answerQuestion(messageId = messageId, content = content, attachment = attachment, catalog = null)
+
+    override suspend fun answerQuestion(
+        messageId: String,
+        content: PostContent,
+        attachment: UploadedMedia?,
+        catalog: CatalogItem?,
+    ): AppResult<Post, AppError> = try {
         val res = http.post {
             url(ApiV3.MessagesReply)
-            setBody(buildJsonObject { put("message_id", messageId.toLongOrZero()); putContent(content, attachment) })
+            setBody(
+                buildJsonObject {
+                    put("message_id", messageId.toLongOrZero())
+                    putContent(content, attachment, catalog = catalog)
+                },
+            )
         }
         val raw = res.bodyAsText()
         res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
@@ -652,28 +710,20 @@ class MessagingRepositoryImpl(
     override suspend fun unarchive(conversationId: String): EmptyResult<AppError> = idsAction("${ApiV3.Messages}/unarchive", conversationId)
 
     /**
-     * SEMANTIC SHIFT (documented adaptation): onvo-new-api has NO per-conversation mute — the only
-     * mute is a USER-LEVEL block (`POST /v3/mutes { target_user_id }`). The domain [mute] is keyed by
-     * the conversation card id ([conversationId]), which on v3 equals the inbound MESSAGE id, NOT the
-     * other user's id, so we cannot derive the user to mute from it without another round-trip.
-     * Rather than mute the WRONG account, this returns a clean 501. Callers that want to mute a person
-     * should block them via [BlockingRepository.block] (keyed by user id).
-     *
-     * TODO(backend gap): a `POST /v3/mutes` accepting a message/conversation id, or surfacing the
-     * sender's user id on the inbox card, would let this be keyed correctly.
+     * Per-conversation mute is superseded in `/v3` by user-level blocks (`BlockingRepository.block`
+     * for real users and `QuestionActions.muteGuest` for anonymous `sender_vuse` targets).
      */
     override suspend fun mute(conversationId: String): EmptyResult<AppError> = AppResult.failure(
         AppError.Network.ClientError(
             501,
-            "Per-conversation mute is not available in onvo-new-api (only user-level blocks exist; " +
-                "block the sender via BlockingRepository instead).",
+            "Use BlockingRepository.block(userId) or QuestionActions.muteGuest(vuse) instead.",
         ),
     )
 
     override suspend fun unmute(conversationId: String): EmptyResult<AppError> = AppResult.failure(
         AppError.Network.ClientError(
             501,
-            "Per-conversation unmute is not available in onvo-new-api (only user-level blocks exist).",
+            "Use BlockingRepository.unblock(userId) or QuestionActions.muteGuest(vuse, false) instead.",
         ),
     )
 
@@ -852,6 +902,8 @@ internal data class MessagingAuthorV3Dto(
 )
 
 @Serializable private data class SentDmDto(val id: String)
+
+@Serializable private data class DmUnreadCountV3Dto(val unread: Int = 0)
 
 @Serializable private data class ConversationDto(
     val peer: AuthorV3Dto,
@@ -1140,8 +1192,176 @@ class SettingsRepositoryImpl(
                 notifyRecommendation = notifs.notifyRecommendation,
                 notifyStoryLike = notifs.notifyStoryLike,
                 notifyStoryViews = notifs.notifyStoryViews,
+                notifyNewLike = notifs.notifyNewLike,
             ),
         )
+    } catch (t: Throwable) {
+        AppResult.failure(t.toAppError())
+    }
+
+    override suspend fun fetchSettingsInfo(): AppResult<SettingsInfo, AppError> = try {
+        val res = http.get { url(ApiV3.Settings) }
+        val raw = res.bodyAsText()
+        res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
+        val dto =
+            json.decodeFromString<Envelope<SettingsInfoV3Dto>>(raw).data
+                ?: return AppResult.failure(AppError.Network.Serialization())
+        val prefs = dto.preferences
+        val safetyDto = prefs?.safety ?: SafetyPrefsV3Dto()
+        val inboxDto = prefs?.inbox ?: InboxPrefsV3Dto()
+        val notifDto = prefs?.notifications ?: NotificationPrefsV3Dto()
+        val u = dto.user
+        AppResult.success(
+            SettingsInfo(
+                user =
+                    SettingsAccountInfo(
+                        id = u?.id.orEmpty(),
+                        username = u?.username?.removePrefix("@"),
+                        email = u?.email,
+                        phone = u?.phone,
+                        displayName = u?.displayName,
+                        givenName = u?.givenName,
+                        gender = u?.gender,
+                        avatarUrl = u?.avatarUrl,
+                        bio = u?.bio,
+                        country = u?.country,
+                    ),
+                plusActive = u?.plusActive == true,
+                privacyStatus = prefs?.privacyStatus,
+                safety =
+                    SafetySettings(
+                        allowOnlyRegistered = inboxDto.allowOnlyRegistered,
+                        profanityFilter = safetyDto.profanityFilter,
+                        allowOnlyVerified = inboxDto.allowOnlyVerified,
+                        allowOnlyFromCountry = inboxDto.allowOnlyFromCountry,
+                        hideStoriesView = safetyDto.hideStoriesView,
+                        hideLikes = safetyDto.hideLikes,
+                        allowAnonStories = safetyDto.allowAnonStories,
+                        privateAccount = prefs?.privacyStatus == "private",
+                    ),
+                inbox =
+                    InboxPrefs(
+                        allowOnlyFollowing = inboxDto.allowOnlyFollowing,
+                        stopDrawing = inboxDto.stopDrawing,
+                        stopMusic = inboxDto.stopMusic,
+                        stopMovie = inboxDto.stopMovie,
+                        stopAll = inboxDto.stopAll,
+                    ),
+                notifications =
+                    NotificationPrefs(
+                        notifyNewQuestion = notifDto.notifyNewQuestion,
+                        notifyNewFollower = notifDto.notifyNewFollower,
+                        notifyNewReply = notifDto.notifyNewReply,
+                        notifyRecommendation = notifDto.notifyRecommendation,
+                        notifyStoryLike = notifDto.notifyStoryLike,
+                        notifyStoryViews = notifDto.notifyStoryViews,
+                        notifyNewLike = notifDto.notifyNewLike,
+                    ),
+                links =
+                    dto.links.map { link ->
+                        ProfileLinkItem(
+                            id = link.id,
+                            type = link.type,
+                            url = link.url,
+                            title = link.title,
+                        )
+                    },
+                og = prefs?.og?.let { LinkCard(accent = it.accent.orEmpty(), tagline = it.tagline.orEmpty()) },
+            ),
+        )
+    } catch (t: Throwable) {
+        AppResult.failure(t.toAppError())
+    }
+
+    override suspend fun setTheme(theme: String): EmptyResult<AppError> =
+        postPreferenceScalar("theme", theme)
+
+    override suspend fun setLanguage(language: String): EmptyResult<AppError> =
+        postPreferenceScalar("language", language)
+
+    override suspend fun setSafety(safety: SafetySettings): EmptyResult<AppError> = try {
+        val safetyRes =
+            postPreferenceMap(
+                "safety",
+                mapOf(
+                    "profanity_filter" to safety.profanityFilter,
+                    "hide_stories_view" to safety.hideStoriesView,
+                    "hide_likes" to safety.hideLikes,
+                    "allow_anon_stories" to safety.allowAnonStories,
+                ),
+            )
+        if (safetyRes is AppResult.Failure) return safetyRes
+        val inboxRes =
+            postPreferenceMap(
+                "inbox",
+                mapOf(
+                    "allow_only_registered" to safety.allowOnlyRegistered,
+                    "allow_only_verified" to safety.allowOnlyVerified,
+                    "allow_only_from_country" to safety.allowOnlyFromCountry,
+                ),
+            )
+        if (inboxRes is AppResult.Failure) return inboxRes
+        postPreferenceScalar("privacy_status", if (safety.privateAccount) "private" else "public")
+    } catch (t: Throwable) {
+        AppResult.failure(t.toAppError())
+    }
+
+    override suspend fun setInbox(inbox: InboxPrefs): EmptyResult<AppError> =
+        postPreferenceMap(
+            "inbox",
+            mapOf(
+                "allow_only_following" to inbox.allowOnlyFollowing,
+                "stop_drawing" to inbox.stopDrawing,
+                "stop_music" to inbox.stopMusic,
+                "stop_movie" to inbox.stopMovie,
+                "stop_all" to inbox.stopAll,
+            ),
+        )
+
+    override suspend fun setNotifications(notifications: NotificationPrefs): EmptyResult<AppError> =
+        postPreferenceMap(
+            "notifications",
+            mapOf(
+                "notify_new_question" to notifications.notifyNewQuestion,
+                "notify_new_follower" to notifications.notifyNewFollower,
+                "notify_new_reply" to notifications.notifyNewReply,
+                "notify_recommendation" to notifications.notifyRecommendation,
+                "notify_story_like" to notifications.notifyStoryLike,
+                "notify_story_views" to notifications.notifyStoryViews,
+                "notify_new_like" to notifications.notifyNewLike,
+            ),
+        )
+
+    private suspend fun postPreferenceScalar(section: String, value: String): EmptyResult<AppError> = try {
+        val res =
+            http.post {
+                url(ApiV3.SettingsPreferences)
+                setBody(
+                    buildJsonObject {
+                        put("section", section)
+                        put("value", value)
+                    },
+                )
+            }
+        res.failureOrNull()?.let { return AppResult.failure(it) }
+        AppResult.success(Unit)
+    } catch (t: Throwable) {
+        AppResult.failure(t.toAppError())
+    }
+
+    private suspend fun postPreferenceMap(section: String, values: Map<String, Boolean>): EmptyResult<AppError> = try {
+        val res =
+            http.post {
+                url(ApiV3.SettingsPreferences)
+                setBody(
+                    buildJsonObject {
+                        put("section", section)
+                        put("value", buildJsonObject { values.forEach { (k, v) -> put(k, v) } })
+                    },
+                )
+            }
+        res.failureOrNull()?.let { return AppResult.failure(it) }
+        AppResult.success(Unit)
     } catch (t: Throwable) {
         AppResult.failure(t.toAppError())
     }
@@ -1162,7 +1382,38 @@ class SettingsRepositoryImpl(
 
 @Serializable
 internal data class SettingsInfoV3Dto(
+    val user: SettingsUserV3Dto? = null,
     val preferences: SettingsPreferencesV3Dto? = null,
+    val links: List<SettingsLinkV3Dto> = emptyList(),
+)
+
+@Serializable
+internal data class SettingsUserV3Dto(
+    val id: String = "",
+    val username: String? = null,
+    val email: String? = null,
+    val phone: String? = null,
+    @SerialName("display_name") val displayName: String? = null,
+    @SerialName("given_name") val givenName: String? = null,
+    val gender: String? = null,
+    @SerialName("avatar_url") val avatarUrl: String? = null,
+    val bio: String? = null,
+    val country: String? = null,
+    @SerialName("plus_active") val plusActive: Boolean = false,
+)
+
+@Serializable
+internal data class SettingsLinkV3Dto(
+    val id: String = "",
+    val type: String = "",
+    val url: String = "",
+    val title: String? = null,
+)
+
+@Serializable
+internal data class SettingsOgV3Dto(
+    val accent: String? = null,
+    val tagline: String? = null,
 )
 
 @Serializable
@@ -1171,6 +1422,7 @@ internal data class SettingsPreferencesV3Dto(
     val safety: SafetyPrefsV3Dto? = null,
     val inbox: InboxPrefsV3Dto? = null,
     val notifications: NotificationPrefsV3Dto? = null,
+    val og: SettingsOgV3Dto? = null,
     val language: String? = null,
 )
 
@@ -1226,6 +1478,7 @@ internal data class NotificationPrefsV3Dto(
     @SerialName("notify_recommendation") val notifyRecommendation: Boolean = true,
     @SerialName("notify_story_like") val notifyStoryLike: Boolean = true,
     @SerialName("notify_story_views") val notifyStoryViews: Boolean = true,
+    @SerialName("notify_new_like") val notifyNewLike: Boolean = true,
 ) {
     fun toMap(): Map<String, Boolean> = mapOf(
         "notify_new_question" to notifyNewQuestion,
@@ -1234,6 +1487,7 @@ internal data class NotificationPrefsV3Dto(
         "notify_recommendation" to notifyRecommendation,
         "notify_story_like" to notifyStoryLike,
         "notify_story_views" to notifyStoryViews,
+        "notify_new_like" to notifyNewLike,
     )
 }
 
@@ -1254,14 +1508,7 @@ private val EMPTY_USER_SETTINGS =
 
 // ─── Reporting + Blocking ─────────────────────────────────────────────────────
 
-/**
- * onvo-new-api (`/v3`) [ReportingRepository]: `POST /v3/reports { target_type, target_id, reason? }`.
- *
- * ADAPTATION (documented): the domain [report] takes only `(targetId, reason)` — no `target_type`.
- * v3 REQUIRES a `target_type` (`message|user|story|post`). We default to `"message"` (the most common
- * report target in this app's anon-question model). A cleaner contract would add a `target_type` (or
- * an enum) to [ReportingRepository.report] so the caller can report users/stories/posts too.
- */
+/** `/v3` [ReportingRepository]: `POST /v3/reports { target_type, target_id, reason?, note? }`. */
 class ReportingRepositoryImpl(
     private val http: HttpClient,
 ) : ReportingRepository {
@@ -1269,6 +1516,13 @@ class ReportingRepositoryImpl(
         target: ReportTarget,
         targetId: String,
         reason: String,
+    ): EmptyResult<AppError> = report(target = target, targetId = targetId, reason = reason, note = null)
+
+    override suspend fun report(
+        target: ReportTarget,
+        targetId: String,
+        reason: String,
+        note: String?,
     ): EmptyResult<AppError> = try {
         val res =
             http.post {
@@ -1279,6 +1533,7 @@ class ReportingRepositoryImpl(
                         put("target_type", target.wire)
                         put("target_id", targetId.toLongOrZero())
                         if (reason.isNotBlank()) put("reason", reason.take(50))
+                        note?.trim()?.takeIf { it.isNotEmpty() }?.let { put("note", it.take(1000)) }
                     },
                 )
             }
@@ -1319,6 +1574,47 @@ class BlockingRepositoryImpl(
                 .filter { !it.targetUserId.isNullOrBlank() }
                 .map { it.toUser() }
         AppResult.success(users.toPersistentList())
+    } catch (t: Throwable) {
+        AppResult.failure(t.toAppError())
+    }
+
+    override suspend fun fetchBlockedRows(): AppResult<List<BlockedRow>, AppError> = try {
+        val res = http.get { url(ApiV3.SettingsBlocked) }
+        val raw = res.bodyAsText()
+        res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
+        val rows =
+            json
+                .decodeFromString<Envelope<List<BlockedRowV3Dto>>>(raw)
+                .data
+                .orEmpty()
+                .map { row ->
+                    val isGuest = row.targetUserId.isNullOrBlank()
+                    val handle = row.targetUsername?.removePrefix("@")?.takeIf { it.isNotBlank() }
+                    val label =
+                        when {
+                            !row.targetDisplayName.isNullOrBlank() -> row.targetDisplayName
+                            handle != null -> handle
+                            !row.targetVuse.isNullOrBlank() -> "Guest"
+                            else -> row.id
+                        }
+                    BlockedRow(
+                        id = row.id,
+                        targetUserId = row.targetUserId?.takeIf { it.isNotBlank() },
+                        isGuest = isGuest,
+                        targetLabel = label,
+                        targetHandle = handle,
+                        targetAvatarUrl = row.targetAvatarUrl?.takeIf { it.isNotBlank() },
+                    )
+                }
+        AppResult.success(rows)
+    } catch (t: Throwable) {
+        AppResult.failure(t.toAppError())
+    }
+
+    override suspend fun unblockRow(rowId: String): EmptyResult<AppError> = try {
+        val res = http.delete { url(ApiV3.settingsBlockedById(rowId)) }
+        res.failureOrNull()?.let { return AppResult.failure(it) }
+        AppResult.success(Unit)
     } catch (t: Throwable) {
         AppResult.failure(t.toAppError())
     }

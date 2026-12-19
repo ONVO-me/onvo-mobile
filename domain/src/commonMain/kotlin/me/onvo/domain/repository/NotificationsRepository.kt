@@ -19,12 +19,24 @@ interface NotificationsRepository {
     suspend fun remove(id: String): EmptyResult<AppError>
 
     suspend fun muteSource(postId: String): EmptyResult<AppError>
+
+    suspend fun muteSource(postId: String, unmute: Boolean): EmptyResult<AppError> = muteSource(postId)
 }
 
-/** Persists FCM/APNs token to the backend. */
+/** Persists FCM/APNs token and device metadata to `POST /v3/devices`. */
 interface DeviceTokenRepository {
     suspend fun registerPushToken(
         token: String?,
         platform: String,
     ): me.onvo.core.result.EmptyResult<AppError>
+
+    suspend fun registerDevice(
+        token: String?,
+        platform: String,
+        osVersion: String? = null,
+        deviceModel: String? = null,
+        deviceManufacturer: String? = null,
+        deviceId: String? = null,
+        appVersion: String? = null,
+    ): EmptyResult<AppError> = registerPushToken(token, platform)
 }
