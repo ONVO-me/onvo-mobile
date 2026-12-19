@@ -17,6 +17,7 @@ import org.jetbrains.compose.resources.DrawableResource
  * `composeApp/composeResources/drawable/` directory; rows render without a
  * leading icon in that case rather than failing to compile.
  */
+@Deprecated("Superseded by CupertinoIcons in iOS-parity SettingsRoot; kept until App.kt removes LocalSettingsIcons.")
 data class SettingsIcons(
     val profile: DrawableResource,
     val account: DrawableResource,
@@ -28,4 +29,5 @@ data class SettingsIcons(
     val chevronRight: DrawableResource,
 )
 
+@Deprecated("Superseded by CupertinoIcons in iOS-parity SettingsRoot; kept until App.kt removes LocalSettingsIcons.")
 val LocalSettingsIcons = staticCompositionLocalOf<SettingsIcons?> { null }
