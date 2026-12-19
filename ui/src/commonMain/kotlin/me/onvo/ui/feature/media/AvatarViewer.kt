@@ -131,10 +131,10 @@ fun AvatarViewer(
                                     isPinching = true
                                     isDismissDragging = false
                                     if (dragY.value != 0f) {
-                                        dragY.snapTo(0f)
+                                        scope.launch { dragY.snapTo(0f) }
                                     }
                                     val nextScale = (scale.value * zoomChange).coerceIn(MIN_SCALE, MAX_SCALE)
-                                    scale.snapTo(nextScale)
+                                    scope.launch { scale.snapTo(nextScale) }
                                     if (nextScale > ZOOMED_EPSILON) {
                                         val maxPan = avatarSizePx * (nextScale - 1f) / 2f
                                         val nextOffset =
@@ -142,9 +142,9 @@ fun AvatarViewer(
                                                 x = (panOffset.value.x + panChange.x).coerceIn(-maxPan, maxPan),
                                                 y = (panOffset.value.y + panChange.y).coerceIn(-maxPan, maxPan),
                                             )
-                                        panOffset.snapTo(nextOffset)
+                                        scope.launch { panOffset.snapTo(nextOffset) }
                                     } else {
-                                        panOffset.snapTo(Offset.Zero)
+                                        scope.launch { panOffset.snapTo(Offset.Zero) }
                                     }
                                     event.changes.forEach { if (it.positionChanged()) it.consume() }
                                 } else if (pressedCount == 1 && !multiTouchSeen) {
@@ -163,7 +163,7 @@ fun AvatarViewer(
                                                     x = (panOffset.value.x + panChange.x).coerceIn(-maxPan, maxPan),
                                                     y = (panOffset.value.y + panChange.y).coerceIn(-maxPan, maxPan),
                                                 )
-                                            panOffset.snapTo(nextOffset)
+                                            scope.launch { panOffset.snapTo(nextOffset) }
                                             event.changes.forEach { if (it.positionChanged()) it.consume() }
                                         }
                                     } else if (pointerMoved) {
@@ -173,7 +173,7 @@ fun AvatarViewer(
                                         }
                                         if (isDismissDragging) {
                                             val nextDragY = (dragY.value + panChange.y).coerceAtLeast(0f)
-                                            dragY.snapTo(nextDragY)
+                                            scope.launch { dragY.snapTo(nextDragY) }
                                             event.changes.forEach { if (it.positionChanged()) it.consume() }
                                         }
                                     }
