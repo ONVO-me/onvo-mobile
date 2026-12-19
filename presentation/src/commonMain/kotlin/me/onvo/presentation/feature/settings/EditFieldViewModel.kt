@@ -39,7 +39,7 @@ data class EditFieldUiState(
         get() = !saving &&
             value.isNotEmpty() &&
             value != initial &&
-            !(field == AccountField.Username && (available == false || checking))
+            !(this.field == AccountField.Username && (available == false || checking))
 }
 
 sealed interface EditFieldEffect {
