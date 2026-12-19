@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package me.onvo.presentation.feature.auth.signup
 
 import androidx.lifecycle.SavedStateHandle
@@ -19,6 +21,7 @@ import me.onvo.core.ui.UiText
 import me.onvo.domain.feature.auth.SignupPayload
 import me.onvo.domain.usecase.auth.SignupUseCase
 
+@Deprecated("Replaced by AuthUiState / AuthIntent / AuthEffect in me.onvo.presentation.feature.auth.")
 interface SignupContract {
     data class State(
         val username: String = "",
@@ -68,6 +71,7 @@ interface SignupContract {
     }
 }
 
+@Deprecated("Replaced by AuthViewModel in me.onvo.presentation.feature.auth.")
 class SignupViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val signupUseCase: SignupUseCase,
