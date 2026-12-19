@@ -260,7 +260,7 @@ fun ThreadDetailRoot(
                             Refreshable(
                                 isRefreshing = state.isRefreshing,
                                 onRefresh = { viewModel.onIntent(Intent.Refresh) },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.fillMaxWidth().weight(1f),
                             ) {
                                 LazyColumn(
                                     state = listState,

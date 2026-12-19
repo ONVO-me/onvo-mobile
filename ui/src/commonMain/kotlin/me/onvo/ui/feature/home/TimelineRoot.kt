@@ -164,7 +164,7 @@ fun TimelineRoot(
                     viewModel.onIntent(HomeContract.Intent.Refresh)
                     storiesViewModel?.refresh()
                 },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth().weight(1f),
             ) {
                 LazyColumn(
                     state = listState,
@@ -305,7 +305,7 @@ private fun TimelineHeaderBar(
     onOpenAppearance: () -> Unit,
 ) {
     val bookmarksLabel = tr("bookmarks.title")
-    val appearanceLabel = tr("appearance.theme")
+    val appearanceLabel = tr("appearance.title")
     val appearanceInteraction = remember { MutableInteractionSource() }
 
     Box(
