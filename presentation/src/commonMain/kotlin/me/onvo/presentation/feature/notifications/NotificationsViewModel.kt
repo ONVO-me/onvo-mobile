@@ -157,6 +157,9 @@ class NotificationsViewModel(
                     current.copy(
                         filter = intent.filter,
                         items = persistentListOf(),
+                        isLoading = false,
+                        isRefreshing = false,
+                        isLoadingMore = false,
                         hasMore = false,
                         error = null,
                     )
