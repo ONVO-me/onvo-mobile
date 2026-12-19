@@ -156,6 +156,35 @@ class StoriesViewModel(
         }
     }
 
+    /**
+     * Supplies the signed-in user's identity from `StatusRepository` when `UserRepository.currentUser`
+     * has not been populated yet (e.g. cold start / DemoMode).
+     */
+    fun bindCurrentUser(
+        userId: String?,
+        displayName: String?,
+        avatarUrl: String?,
+    ) {
+        val cleanId = userId?.takeIf(String::isNotBlank)
+        _state.update { s ->
+            val resolvedId = s.currentUserId ?: cleanId
+            val resolvedName = s.currentUserName.ifBlank { displayName.orEmpty() }
+            val resolvedAvatar = s.currentUserAvatarUrl ?: avatarUrl
+            if (resolvedId == s.currentUserId &&
+                resolvedName == s.currentUserName &&
+                resolvedAvatar == s.currentUserAvatarUrl
+            ) {
+                s
+            } else {
+                s.copy(
+                    currentUserId = resolvedId,
+                    currentUserName = resolvedName,
+                    currentUserAvatarUrl = resolvedAvatar,
+                )
+            }
+        }
+    }
+
     /** Load first page once if not yet loaded (matches iOS `.task { if !stories.loaded }`). */
     fun loadIfNeeded() {
         if (_state.value.loaded) return

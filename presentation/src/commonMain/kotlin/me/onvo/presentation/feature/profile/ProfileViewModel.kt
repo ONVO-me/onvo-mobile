@@ -217,6 +217,9 @@ class ProfileViewModel(
     private var nextCursor: PageCursor? = null
     private var failedOnMore: Boolean = false
     private var storiesLoadedForUserId: String? = null
+    private var knownCurrentUserId: String? = null
+    private var knownCurrentUsername: String? = null
+    private var isRootProfileTab: Boolean = false
 
     init {
         viewModelScope.launch {
@@ -228,14 +231,61 @@ class ProfileViewModel(
             }
         }
         viewModelScope.launch {
-            userRepository.currentUser.drop(1).collect {
+            userRepository.currentUser.drop(1).collect { cu ->
+                val me = cu?.user
+                if (me != null && me.id.isNotBlank()) {
+                    knownCurrentUserId = me.id
+                    knownCurrentUsername = me.username.takeIf(String::isNotBlank)
+                }
                 val current = _state.value
-                if (current.isSelf && !current.isActing && !current.updatingFollow) {
+                val nowSelf = computeIsSelf(current.user, profileKey?.userId, profileKey?.username, me?.id)
+                if (nowSelf != current.isSelf && current.user.id.isNotBlank()) {
+                    _state.update { it.copy(isSelf = nowSelf) }
+                }
+                if (nowSelf && !current.isActing && !current.updatingFollow) {
                     val key = profileKey
                     load(key?.userId, key?.username, refreshing = true)
                 }
             }
         }
+    }
+
+    /**
+     * Supplies the signed-in user's identity from `StatusRepository` and whether this screen is
+     * the root Profile tab (`isRoot = true`). Fixes self-profile detection when `OnvoNavHost`
+     * passes `idOrUsername = currentUserHandle` before `UserRepository.currentUser` is populated.
+     */
+    fun updateSelfIdentity(
+        currentUserId: String?,
+        currentUsername: String?,
+        isRootTab: Boolean = false,
+    ) {
+        val cleanId = currentUserId?.takeIf(String::isNotBlank)
+        val cleanUsername = currentUsername?.removePrefix("@")?.takeIf(String::isNotBlank)
+        if (cleanId != null) knownCurrentUserId = cleanId
+        if (cleanUsername != null) knownCurrentUsername = cleanUsername
+        isRootProfileTab = isRootTab
+        val current = _state.value
+        if (current.user.id.isNotBlank()) {
+            val nowSelf = computeIsSelf(current.user, profileKey?.userId, profileKey?.username, knownCurrentUserId)
+            if (nowSelf != current.isSelf) {
+                _state.update { it.copy(isSelf = nowSelf) }
+            }
+        }
+    }
+
+    private fun computeIsSelf(
+        user: User,
+        requestedUserId: String?,
+        requestedUsername: String?,
+        resolvedCurrentId: String?,
+    ): Boolean {
+        val selfId = resolvedCurrentId?.takeIf(String::isNotBlank) ?: knownCurrentUserId
+        val selfUsername = knownCurrentUsername
+        return isRootProfileTab ||
+            (requestedUserId == null && requestedUsername == null) ||
+            (selfId != null && user.id == selfId) ||
+            (selfUsername != null && user.username.equals(selfUsername, ignoreCase = true))
     }
 
     /**
@@ -358,7 +408,9 @@ class ProfileViewModel(
         headerJob =
             viewModelScope.launch {
                 try {
-                    val currentId = userRepository.currentUser.firstOrNull()?.user?.id
+                    val currentId =
+                        userRepository.currentUser.firstOrNull()?.user?.id?.takeIf(String::isNotBlank)
+                            ?: knownCurrentUserId
                     val effectiveId = userId ?: knownUserId ?: currentId.takeIf { username == null }
                     val result = withContext(dispatchers.io) { userRepository.fetchUser(effectiveId, username) }
                     if (request != generation) return@launch
@@ -396,7 +448,7 @@ class ProfileViewModel(
                                 return@onSuccess
                             }
 
-                            val isSelf = (userId == null && username == null) || user.id == currentId
+                            val isSelf = computeIsSelf(user, userId, username, currentId)
                             val locked = user.isPrivate && !isSelf && !user.isFollowing
                             val blocked = user.isMuted || user.isBlocked
                             headerPending = null

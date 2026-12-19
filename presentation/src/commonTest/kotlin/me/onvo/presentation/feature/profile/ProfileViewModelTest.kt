@@ -259,6 +259,36 @@ class ProfileViewModelTest {
     }
 
     @Test
+    fun root_profile_tab_with_username_and_null_currentUser_resolves_isSelf() = runTest {
+        val user = FakeUserRepository("me").apply {
+            currentUserState.value = null
+            userResults += AppResult.Success(User.EMPTY.copy(id = "1", username = "maya", fullName = "Maya Adeyemi"))
+        }
+        val sut = vm(user = user)
+
+        sut.updateSelfIdentity(currentUserId = "1", currentUsername = "maya", isRootTab = true)
+        sut.onIntent(ProfileContract.Intent.Open(userId = null, username = "maya"))
+
+        assertTrue(sut.state.value.isSelf)
+        assertEquals("maya", sut.state.value.user.username)
+    }
+
+    @Test
+    fun updateSelfIdentity_recomputes_isSelf_when_status_arrives_after_load() = runTest {
+        val user = FakeUserRepository("me").apply {
+            currentUserState.value = null
+            userResults += AppResult.Success(User.EMPTY.copy(id = "1", username = "maya", fullName = "Maya Adeyemi"))
+        }
+        val sut = vm(user = user)
+
+        sut.onIntent(ProfileContract.Intent.Open(userId = null, username = "maya"))
+        assertFalse(sut.state.value.isSelf)
+
+        sut.updateSelfIdentity(currentUserId = "1", currentUsername = "maya", isRootTab = false)
+        assertTrue(sut.state.value.isSelf)
+    }
+
+    @Test
     fun empty_threads_yields_empty_state() = runTest {
         val feed = FakeFeedRepository()
         feed.userPostsPages += AppResult.Success(PagedResult(persistentListOf(), null, hasMore = false))

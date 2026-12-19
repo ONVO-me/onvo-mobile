@@ -39,6 +39,7 @@ import io.github.nativra.cupertino.icons.CupertinoIcons
 import io.github.nativra.ui.progress.AdaptiveCircularProgressIndicator
 import me.onvo.domain.feature.stories.Story
 import me.onvo.domain.feature.stories.StoryGroup
+import me.onvo.domain.repository.StatusRepository
 import me.onvo.presentation.feature.stories.StoriesViewModel
 import me.onvo.ui.common.Avatar
 import me.onvo.ui.common.StoriesSkeleton
@@ -48,6 +49,7 @@ import me.onvo.ui.theme.OnvoColor
 import me.onvo.ui.theme.OnvoFont
 import me.onvo.ui.theme.OnvoSpacing
 import me.onvo.ui.theme.pressScale
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -68,11 +70,23 @@ fun StoriesRow(
     onShareStory: ((Story) -> Unit)? = null,
     refreshTrigger: Int = 0,
     viewModel: StoriesViewModel = koinViewModel(),
+    statusRepository: StatusRepository = koinInject(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val appStatus by statusRepository.status.collectAsStateWithLifecycle()
     var viewerGroupIndex by remember { mutableStateOf<Int?>(null) }
     var showAdd by remember { mutableStateOf(false) }
 
+    LaunchedEffect(appStatus?.user?.id, appStatus?.user?.displayName, appStatus?.user?.username, appStatus?.user?.avatarUrl) {
+        val statusUser = appStatus?.user
+        if (statusUser != null) {
+            viewModel.bindCurrentUser(
+                userId = statusUser.id,
+                displayName = statusUser.displayName?.takeIf(String::isNotBlank) ?: statusUser.username,
+                avatarUrl = statusUser.avatarUrl,
+            )
+        }
+    }
     LaunchedEffect(Unit) {
         viewModel.loadIfNeeded()
     }

@@ -83,6 +83,7 @@ import kotlin.math.roundToInt
 import me.onvo.domain.feature.feed.Post
 import me.onvo.domain.feature.profile.User
 import me.onvo.domain.repository.ReportTarget
+import me.onvo.domain.repository.StatusRepository
 import me.onvo.domain.repository.StoriesRepository
 import me.onvo.platform.system.Clipboard
 import me.onvo.platform.system.ShareSheet
@@ -247,11 +248,28 @@ private fun ProfileScreenContent(
     onOpenFollowers: ((userId: String, showFollowing: Boolean) -> Unit)?,
     viewModel: ProfileViewModel,
     storiesRepository: StoriesRepository,
+    statusRepository: StatusRepository = koinInject(),
 ) {
+    val appStatus by statusRepository.status.collectAsStateWithLifecycle()
+    val statusUserId = appStatus?.user?.id
+    val statusUsername = appStatus?.user?.username
+
     LaunchedEffect(storiesRepository) {
         viewModel.bindStoriesRepository(storiesRepository)
     }
+    LaunchedEffect(statusUserId, statusUsername, isRoot) {
+        viewModel.updateSelfIdentity(
+            currentUserId = statusUserId,
+            currentUsername = statusUsername,
+            isRootTab = isRoot,
+        )
+    }
     LaunchedEffect(userId, username) {
+        viewModel.updateSelfIdentity(
+            currentUserId = statusUserId,
+            currentUsername = statusUsername,
+            isRootTab = isRoot,
+        )
         viewModel.onIntent(ProfileContract.Intent.Open(userId = userId, username = username))
     }
 
