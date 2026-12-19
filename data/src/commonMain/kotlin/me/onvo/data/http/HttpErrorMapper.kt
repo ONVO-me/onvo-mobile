@@ -6,6 +6,9 @@ import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.statement.HttpResponse
 import io.ktor.serialization.JsonConvertException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -69,7 +72,27 @@ fun HttpResponse.toAppErrorOrNull(body: String? = null): AppError? {
 
     val parsed = parseErrorBody(body)
     when (parsed?.code) {
-        "unauthorized", "token_expired" -> return AppError.Auth.SessionExpired()
+        "unauthorized" -> {
+            val details = parsed.details
+            when (details?.get("reason")?.jsonPrimitive?.contentOrNull) {
+                "no_credentials" ->
+                    return AppError.Auth.NoCredentials(
+                        supportUrl = details["support_url"]?.jsonPrimitive?.contentOrNull,
+                    )
+                "oauth_only" -> {
+                    val providers =
+                        (details["providers"] as? JsonArray)
+                            ?.mapNotNull { it.jsonPrimitive.contentOrNull?.takeIf(String::isNotBlank) }
+                            .orEmpty()
+                    val hasEmail = details["has_email"]?.jsonPrimitive?.booleanOrNull == true
+                    return AppError.Auth.OAuthOnly(providers = providers, hasEmail = hasEmail)
+                }
+                "invalid_password" ->
+                    return AppError.Auth.InvalidCredentials(message = parsed.message)
+                else -> return AppError.Auth.SessionExpired()
+            }
+        }
+        "token_expired" -> return AppError.Auth.SessionExpired()
         "forbidden", "suspended" -> return AppError.Auth.AccountLocked()
         "conflict" -> return AppError.Network.Conflict(message = parsed.message)
         "rate_limited" -> return AppError.Network.RateLimited()
@@ -106,11 +129,12 @@ private val ErrorBodyJson =
 private class ParsedError(
     val code: String?,
     val message: String?,
+    val details: JsonObject? = null,
 )
 
 /**
- * Best-effort extraction of `error.code` + `error.message` from the new `/v3` error envelope.
- * Tolerant of malformed/empty bodies (returns null) so the status-based fallback still applies.
+ * Best-effort extraction of `error.code` + `error.message` + `error.details` from the `/v3` error
+ * envelope. Tolerant of malformed/empty bodies (returns null) so status-based fallback still applies.
  */
 private fun parseErrorBody(body: String?): ParsedError? {
     val raw = body?.takeIf { it.isNotBlank() } ?: return null
@@ -123,6 +147,7 @@ private fun parseErrorBody(body: String?): ParsedError? {
         ParsedError(
             code = errorObj["code"]?.jsonPrimitive?.contentOrNull,
             message = errorObj["message"]?.jsonPrimitive?.contentOrNull,
+            details = errorObj["details"] as? JsonObject,
         )
     } catch (_: Throwable) {
         null
