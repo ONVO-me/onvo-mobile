@@ -43,7 +43,7 @@ class ForgotPasswordViewModelTest {
     fun filterResetCodeNormalizesToEightAsciiAlphanumericUppercaseChars() {
         assertEquals("AB2CD3FG", filterResetCode(" ab2c-D3fg "))
         assertEquals("12345678", filterResetCode("1234-5678-90AB"))
-        assertEquals("ABC123", filterResetCode("aبc!@#123"))
+        assertEquals("AC123", filterResetCode("aبc!@#123"))
         assertEquals("", filterResetCode("   ---   "))
     }
 
