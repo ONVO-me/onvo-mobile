@@ -12,25 +12,25 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import me.onvo.ui.theme.OnvoTheme
+import me.onvo.ui.theme.OnvoColor
 
-/** The same Lucide BadgeCheck outline used by the authenticated web client. */
+/** Lucide BadgeCheck outline matching the ONVO web & iOS verified badge. */
 @Composable
 fun VerifiedBadge(
     modifier: Modifier = Modifier,
     size: Dp = 16.dp,
     decorative: Boolean = false,
+    color: Color = OnvoColor.verified,
 ) {
     Icon(
         imageVector = VerifiedBadgeVector,
-        contentDescription = if (decorative) null else onvoText("Verified", "موثّق"),
-        tint = OnvoTheme.colors.verified,
+        contentDescription = if (decorative) null else tr("premium.feature.verified"),
+        tint = color,
         modifier = modifier.size(size),
     )
 }
 
 // Lucide v0.562.0, BadgeCheck (ISC). Exact SVG paths; see THIRD_PARTY_NOTICES.md.
-// Keep one native vector for account names and the verified feature preview.
 private val VerifiedBadgeVector: ImageVector by lazy {
     ImageVector.Builder(
         name = "OnvoVerifiedBadge",

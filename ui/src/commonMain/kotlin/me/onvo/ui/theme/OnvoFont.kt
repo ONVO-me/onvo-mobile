@@ -8,13 +8,48 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import me.onvo.ui.common.AppLocale
 import me.onvo.ui.common.LocalAppLocale
+import me.onvo.ui.resources.Res
+import me.onvo.ui.resources.ibm_plex_sans_arabic_bold
+import me.onvo.ui.resources.ibm_plex_sans_arabic_medium
+import me.onvo.ui.resources.ibm_plex_sans_arabic_regular
+import me.onvo.ui.resources.ibm_plex_sans_arabic_semibold
+import me.onvo.ui.resources.inter_bold
+import me.onvo.ui.resources.inter_medium
+import me.onvo.ui.resources.inter_regular
+import me.onvo.ui.resources.inter_semibold
+import org.jetbrains.compose.resources.Font
+
+/**
+ * Loads the bundled canonical IBM Plex Sans Arabic [FontFamily] (Regular/Medium/SemiBold/Bold).
+ */
+@Composable
+fun rememberOnvoArabicFontFamily(): FontFamily =
+    FontFamily(
+        Font(Res.font.ibm_plex_sans_arabic_regular, FontWeight.Normal),
+        Font(Res.font.ibm_plex_sans_arabic_medium, FontWeight.Medium),
+        Font(Res.font.ibm_plex_sans_arabic_semibold, FontWeight.SemiBold),
+        Font(Res.font.ibm_plex_sans_arabic_bold, FontWeight.Bold),
+    )
+
+/**
+ * Loads the bundled canonical Inter [FontFamily] (Regular/Medium/SemiBold/Bold).
+ */
+@Composable
+fun rememberOnvoLatinFontFamily(): FontFamily =
+    FontFamily(
+        Font(Res.font.inter_regular, FontWeight.Normal),
+        Font(Res.font.inter_medium, FontWeight.Medium),
+        Font(Res.font.inter_semibold, FontWeight.SemiBold),
+        Font(Res.font.inter_bold, FontWeight.Bold),
+    )
 
 /**
  * SF-like iOS Dynamic Type scale (Apple HIG default / Large size category) plus
  * ONVO's rounded headline variants (`onvoTitle`, `onvoHeadline`).
  *
  * Uses the native system font (SF Pro on iOS, Roboto on Android) in English, and
- * pairs cleanly with [LocalArabicFontFamily] when the active locale is Arabic.
+ * pairs cleanly with [LocalArabicFontFamily] (populated with IBM Plex Sans Arabic
+ * via [OnvoTheme]) when the active locale is Arabic.
  */
 object OnvoFont {
     private val activeFamily: FontFamily
