@@ -117,7 +117,13 @@ fun NotificationItem(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (available) Modifier.pressScale(interactionSource, scale = 0.985f) else Modifier)
+            .then(
+                if (available) {
+                    Modifier.pressScale(interactionSource, pressedScale = 0.985f, pressedAlpha = 0.6f)
+                } else {
+                    Modifier
+                },
+            )
             .clip(cardShape)
             .background(OnvoColor.cardFill)
             .then(
