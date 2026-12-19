@@ -4,7 +4,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import org.jetbrains.compose.resources.DrawableResource
 
 /**
- * Drawable handles for the [QrIdentityRoot] "Account Control" hub.
+ * Drawable handles shared between `:composeApp` resources and legacy `PremiumRoot` in `:ui`.
+ * Kept until `feature-settings` replaces `PremiumRoot`.
  *
  * RN reference: `screens/ID/Main.jsx` ships section icons + a king crown
  * leading icon on the "Notify me when ready" CTA. Their PNGs are migrated to
@@ -34,6 +35,6 @@ data class QrHubIcons(
 /**
  * Composition-scoped pointer to the migrated Account Control PNGs. `null`
  * means the tree has not been wrapped in a `CompositionLocalProvider` for
- * these icons — in that case [QrIdentityRoot] degrades to emoji glyphs.
+ * these icons — in that case callers degrade to fallback glyphs.
  */
 val LocalQrHubIcons = staticCompositionLocalOf<QrHubIcons?> { null }

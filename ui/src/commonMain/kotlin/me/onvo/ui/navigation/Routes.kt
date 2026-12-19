@@ -325,10 +325,6 @@ data class PostDetails(
 data object SettingsYourAccount : OnvoRoute
 
 @Serializable
-@SerialName("legacy_id_qr")
-data object IdQr : OnvoRoute
-
-@Serializable
 @SerialName("legacy_qr_card")
 data object QrCard : OnvoRoute
 
@@ -368,26 +364,6 @@ data class Reply(
     val targetId: String,
     val threadId: String? = null,
 ) : OnvoRoute
-
-@Serializable
-@SerialName("legacy_music")
-data object Music : OnvoRoute
-
-@Serializable
-@SerialName("legacy_movies")
-data object Movies : OnvoRoute
-
-@Serializable
-@SerialName("legacy_board_drawing")
-data object BoardDrawing : OnvoRoute
-
-@Serializable
-@SerialName("legacy_coder")
-data object Coder : OnvoRoute
-
-@Serializable
-@SerialName("legacy_player_full_screen")
-data object PlayerFullScreen : OnvoRoute
 
 @Serializable
 @SerialName("legacy_profile_edit")

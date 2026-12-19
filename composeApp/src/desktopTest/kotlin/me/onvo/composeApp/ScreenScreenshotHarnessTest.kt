@@ -45,12 +45,10 @@ import me.onvo.domain.settings.ThemePreference
 import me.onvo.ui.feature.auth.LoginRoot
 import me.onvo.ui.feature.auth.ResetPasswordRoot
 import me.onvo.ui.feature.auth.SignupRoot
-import me.onvo.ui.feature.extras.DrawingBoardRoot
 import me.onvo.ui.feature.generic.DiscoveryRoot
 import me.onvo.ui.feature.generic.MessagesRoot
 import me.onvo.ui.feature.generic.PremiumRoot
 import me.onvo.ui.feature.home.HomeRoot
-import me.onvo.ui.feature.misc.QrIdentityRoot
 import me.onvo.ui.feature.misc.SendBoxRoot
 import me.onvo.ui.feature.notifications.NotificationsRoot
 import me.onvo.ui.feature.profile.ProfileRoot
@@ -153,8 +151,6 @@ class ScreenScreenshotHarnessTest {
         ProfileRoot(userId = "210", username = "kmpuser", onMessageClicked = {})
     }
 
-    @Test fun qrIdentity() = capture("21_qr_identity") { QrIdentityRoot(onClose = {}) }
-
     @Test fun qrCard() = capture("22_qr_card") { QrCardRoot(onClose = {}) }
 
     // ─── Compose / create ──────────────────────────────────────────────────────
@@ -163,8 +159,6 @@ class ScreenScreenshotHarnessTest {
     }
 
     @Test fun addStory() = capture("31_add_story") { AddStoryRoot(onClose = {}) }
-
-    @Test fun drawingBoard() = capture("32_drawing_board") { DrawingBoardRoot(onClose = {}) }
 
     // ─── Settings + sub-screens ────────────────────────────────────────────────
     @Test fun settings() = capture("40_settings") {
