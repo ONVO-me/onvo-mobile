@@ -97,7 +97,7 @@ import me.onvo.ui.common.autoDirection
 import me.onvo.ui.common.skeleton
 import me.onvo.ui.common.tr
 import me.onvo.ui.common.trNow
-import me.onvo.ui.feature.media.ImageViewerDialogProperties
+import me.onvo.ui.feature.media.imageViewerDialogProperties
 import me.onvo.ui.theme.GlassVariant
 import me.onvo.ui.theme.OnvoColor
 import me.onvo.ui.theme.OnvoFont
@@ -1038,7 +1038,7 @@ fun AddStorySheet(
     if (candidate != null) {
         Dialog(
             onDismissRequest = { cropCandidate = null },
-            properties = ImageViewerDialogProperties,
+            properties = imageViewerDialogProperties(),
         ) {
             ImageCropper(
                 image = candidate,

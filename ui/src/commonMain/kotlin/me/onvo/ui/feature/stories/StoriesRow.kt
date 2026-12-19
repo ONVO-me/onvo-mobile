@@ -43,7 +43,7 @@ import me.onvo.presentation.feature.stories.StoriesViewModel
 import me.onvo.ui.common.Avatar
 import me.onvo.ui.common.StoriesSkeleton
 import me.onvo.ui.common.tr
-import me.onvo.ui.feature.media.ImageViewerDialogProperties
+import me.onvo.ui.feature.media.imageViewerDialogProperties
 import me.onvo.ui.theme.OnvoColor
 import me.onvo.ui.theme.OnvoFont
 import me.onvo.ui.theme.OnvoSpacing
@@ -167,7 +167,7 @@ fun StoriesRow(
     if (activeStart != null && state.groups.isNotEmpty()) {
         Dialog(
             onDismissRequest = { viewerGroupIndex = null },
-            properties = ImageViewerDialogProperties,
+            properties = imageViewerDialogProperties(),
         ) {
             StoryViewerScreen(
                 viewModel = viewModel,
