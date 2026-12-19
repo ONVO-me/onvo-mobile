@@ -24,8 +24,11 @@ internal actual suspend fun decodeStoryImageBitmap(localPath: String): ImageBitm
         runCatching {
             val bytes = LocalFileReader().readBytes(localPath) ?: return@runCatching null
             if (bytes.isEmpty()) return@runCatching null
-            Image.makeFromEncoded(bytes).use { image ->
+            val image = Image.makeFromEncoded(bytes)
+            try {
                 image.toComposeImageBitmap()
+            } finally {
+                image.close()
             }
         }.getOrNull()
     }
@@ -34,18 +37,27 @@ internal actual suspend fun decodeStoryImageBitmap(localPath: String): ImageBitm
 internal actual suspend fun writeCroppedStoryJpeg(bitmap: ImageBitmap): String? =
     withContext(Dispatchers.Default) {
         runCatching {
-            val encoded = Image.makeFromBitmap(bitmap.asSkiaBitmap()).use { image ->
+            val image = Image.makeFromBitmap(bitmap.asSkiaBitmap())
+            val encoded = try {
                 val (targetW, targetH) = storyTargetPixels(image.width, image.height, maxEdge = 1440)
                 if (targetW != image.width || targetH != image.height) {
-                    Surface.makeRasterN32Premul(targetW, targetH).use { surface ->
+                    val surface = Surface.makeRasterN32Premul(targetW, targetH)
+                    try {
                         surface.canvas.drawImageRect(image, Rect.makeWH(targetW.toFloat(), targetH.toFloat()))
-                        surface.makeImageSnapshot().use { snap ->
+                        val snap = surface.makeImageSnapshot()
+                        try {
                             snap.encodeToData(EncodedImageFormat.JPEG, 85)?.bytes
+                        } finally {
+                            snap.close()
                         }
+                    } finally {
+                        surface.close()
                     }
                 } else {
                     image.encodeToData(EncodedImageFormat.JPEG, 85)?.bytes
                 }
+            } finally {
+                image.close()
             } ?: return@runCatching null
             if (encoded.isEmpty()) return@runCatching null
             val path = "${NSTemporaryDirectory()}onvo-story-${NSUUID().UUIDString}.jpg"
