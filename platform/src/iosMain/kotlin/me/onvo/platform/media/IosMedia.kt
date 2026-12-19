@@ -14,6 +14,7 @@ import platform.AVFoundation.AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRa
 import platform.AVFoundation.currentItem
 import platform.AVFoundation.currentTime
 import platform.AVFoundation.duration
+import platform.AVFoundation.muted
 import platform.AVFoundation.pause
 import platform.AVFoundation.play
 import platform.AVFoundation.replaceCurrentItemWithPlayerItem
@@ -21,7 +22,13 @@ import platform.AVFoundation.seekToTime
 import platform.AVFoundation.timeControlStatus
 import platform.CoreMedia.CMTimeGetSeconds
 import platform.CoreMedia.CMTimeMakeWithSeconds
+import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSURL
+import platform.UIKit.UIApplicationWillResignActiveNotification
+import platform.darwin.NSObjectProtocol
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 
 class IosAudioPlayer : AudioPlayer {
     private val state = MutableStateFlow(PlaybackState(false, false, 0, 0, null))
@@ -96,14 +103,69 @@ class IosAudioPlayer : AudioPlayer {
     }
 }
 
+/**
+ * Real AVPlayer-backed video player with lifecycle management:
+ * - Automatically pauses when the app moves to the background (`UIApplicationWillResignActiveNotification`)
+ * - Releases observers and current item cleanly in [release]
+ * - Exposes the underlying [AVPlayer] via [platformHandle] for `:ui` `UIKitView` surface mounting
+ */
 class IosVideoPlayer : VideoPlayer {
-    override suspend fun load(sourceUrl: String) = Unit
+    private val player = AVPlayer()
+    private var backgroundObserver: NSObjectProtocol? = null
+    private var released = false
 
-    override fun play() = Unit
+    init {
+        backgroundObserver =
+            NSNotificationCenter.defaultCenter.addObserverForName(
+                name = UIApplicationWillResignActiveNotification,
+                `object` = null,
+                queue = NSOperationQueue.mainQueue,
+            ) { _ ->
+                player.pause()
+            }
+    }
 
-    override fun pause() = Unit
+    override suspend fun load(sourceUrl: String) {
+        if (released) return
+        val url = NSURL.URLWithString(sourceUrl) ?: return
+        dispatch_async(dispatch_get_main_queue()) {
+            if (!released) {
+                player.replaceCurrentItemWithPlayerItem(AVPlayerItem(uRL = url))
+            }
+        }
+    }
 
-    override fun release() = Unit
+    override fun play() {
+        if (released) return
+        dispatch_async(dispatch_get_main_queue()) {
+            if (!released) player.play()
+        }
+    }
+
+    override fun pause() {
+        dispatch_async(dispatch_get_main_queue()) {
+            player.pause()
+        }
+    }
+
+    override fun setMuted(muted: Boolean) {
+        dispatch_async(dispatch_get_main_queue()) {
+            player.muted = muted
+        }
+    }
+
+    override fun release() {
+        if (released) return
+        released = true
+        backgroundObserver?.let { NSNotificationCenter.defaultCenter.removeObserver(it) }
+        backgroundObserver = null
+        dispatch_async(dispatch_get_main_queue()) {
+            player.pause()
+            player.replaceCurrentItemWithPlayerItem(null)
+        }
+    }
+
+    override fun platformHandle(): Any = player
 }
 
 actual class AudioPlayerFactory {

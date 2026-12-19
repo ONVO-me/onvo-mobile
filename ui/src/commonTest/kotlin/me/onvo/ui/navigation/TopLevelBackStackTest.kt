@@ -129,4 +129,46 @@ class TopLevelBackStackTest {
         s.switchTopLevel(R.Home) // re-select Home → its retained [Home, Detail h] is active again
         assertEquals(2, s.activeStackDepth, "returning to a tab restores its own depth → bar stays hidden on its detail")
     }
+
+    @Test
+    fun popToTabRoot_pops_pushed_routes_and_returns_false_when_already_at_root() {
+        val s = TopLevelBackStack<R>(R.Home)
+        assertEquals(false, s.popToTabRoot(R.Home))
+        s.add(R.Detail("1"))
+        s.add(R.Detail("2"))
+        assertEquals(true, s.popToTabRoot(R.Home))
+        assertEquals(listOf(R.Home), s.backStack.toList())
+        assertEquals(1, s.activeStackDepth)
+        assertEquals(false, s.popToTabRoot(R.Home))
+    }
+
+    @Test
+    fun replaceTabStack_switches_tab_and_replaces_its_sub_stack_deterministically() {
+        val s = TopLevelBackStack<R>(R.Home)
+        s.add(R.Detail("h"))
+        s.switchTopLevel(R.Messages)
+        s.add(R.Detail("stale"))
+        s.replaceTabStack(R.Messages, listOf(R.Detail("dm-list"), R.Detail("dm-thread")))
+
+        assertEquals(R.Messages, s.topLevelKey)
+        assertEquals(3, s.activeStackDepth)
+        assertEquals(
+            listOf(R.Home, R.Detail("h"), R.Messages, R.Detail("dm-list"), R.Detail("dm-thread")),
+            s.backStack.toList(),
+        )
+    }
+
+    @Test
+    fun snapshot_and_restore_preserve_visit_order_and_segments() {
+        val s = TopLevelBackStack<R>(R.Home)
+        s.add(R.Detail("h"))
+        s.switchTopLevel(R.Discovery)
+        s.add(R.Detail("d"))
+        s.switchTopLevel(R.Home)
+
+        val restored = TopLevelBackStack.restore(s.snapshot(), fallbackStart = R.Home)
+        assertEquals(s.topLevelKey, restored.topLevelKey)
+        assertEquals(s.activeStackDepth, restored.activeStackDepth)
+        assertEquals(s.backStack.toList(), restored.backStack.toList())
+    }
 }

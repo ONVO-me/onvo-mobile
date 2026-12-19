@@ -19,9 +19,20 @@ interface MessagingRepository {
         attachment: me.onvo.domain.feature.media.UploadedMedia? = null): EmptyResult<AppError> =
         if (attachment == null) sendDirectMessage(recipient, content, anonymous)
         else AppResult.failure(AppError.Network.ClientError(501, "Media question unavailable"))
-    suspend fun answerQuestion(messageId: String, content: PostContent,
-        attachment: me.onvo.domain.feature.media.UploadedMedia? = null): AppResult<me.onvo.domain.feature.feed.Post, AppError> =
+    suspend fun answerQuestion(
+        messageId: String,
+        content: PostContent,
+        attachment: me.onvo.domain.feature.media.UploadedMedia? = null,
+    ): AppResult<me.onvo.domain.feature.feed.Post, AppError> =
         AppResult.failure(AppError.Network.ClientError(501, "Answer unavailable"))
+
+    suspend fun answerQuestion(
+        messageId: String,
+        content: PostContent,
+        attachment: me.onvo.domain.feature.media.UploadedMedia? = null,
+        catalog: CatalogItem?,
+    ): AppResult<me.onvo.domain.feature.feed.Post, AppError> =
+        answerQuestion(messageId, content, attachment)
     suspend fun createComment(postId: String, parentMessageId: String? = null, content: PostContent, anonymous: Boolean = false,
         attachment: me.onvo.domain.feature.media.UploadedMedia? = null): AppResult<me.onvo.domain.feature.feed.Post, AppError> =
         AppResult.failure(AppError.Network.ClientError(501, "Comment unavailable"))

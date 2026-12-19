@@ -1,7 +1,5 @@
 package me.onvo.data.repository
 
-import me.onvo.domain.repository.FollowState
-import me.onvo.domain.repository.FollowerAction
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -38,6 +36,8 @@ import me.onvo.domain.common.PagedResult
 import me.onvo.domain.feature.profile.CurrentUser
 import me.onvo.domain.feature.profile.SocialLink
 import me.onvo.domain.feature.profile.User
+import me.onvo.domain.repository.FollowState
+import me.onvo.domain.repository.FollowerAction
 import me.onvo.domain.repository.SocialLinkInput
 import me.onvo.domain.repository.UserRepository
 import me.onvo.domain.session.SessionScopedCache
@@ -232,15 +232,39 @@ class UserRepositoryImpl(
         bio: String?,
         socialLinks: List<SocialLinkInput>?,
         avatarUrl: String?,
+    ): EmptyResult<AppError> = updateProfile(
+        fullName = fullName,
+        nickname = nickname,
+        bio = bio,
+        socialLinks = socialLinks,
+        avatarUrl = avatarUrl,
+        country = null,
+        avatarUploadId = null,
+    )
+
+    override suspend fun updateProfile(
+        fullName: String?,
+        nickname: String?,
+        bio: String?,
+        socialLinks: List<SocialLinkInput>?,
+        avatarUrl: String?,
+        country: String?,
+        avatarUploadId: String?,
     ): EmptyResult<AppError> = try {
-        val needsProfile = fullName != null || nickname != null || bio != null || avatarUrl != null
+        val needsProfile =
+            fullName != null || nickname != null || bio != null || avatarUrl != null || country != null || avatarUploadId != null
         if (needsProfile) {
             val payload =
                 buildJsonObject {
                     fullName?.let { put("display_name", it) }
                     nickname?.let { put("given_name", it) }
                     bio?.let { put("bio", it) }
-                    avatarUrl?.let { put("avatar_url", it) }
+                    country?.let { put("country", it) }
+                    if (!avatarUploadId.isNullOrBlank()) {
+                        put("avatar_upload_id", avatarUploadId)
+                    } else {
+                        avatarUrl?.let { put("avatar_url", it) }
+                    }
                 }
             val res =
                 http.post {
@@ -261,6 +285,7 @@ class UserRepositoryImpl(
                                     buildJsonObject {
                                         put("type", link.type)
                                         put("url", link.url)
+                                        link.title?.takeIf { it.isNotBlank() }?.let { put("title", it) }
                                     },
                                 )
                             }

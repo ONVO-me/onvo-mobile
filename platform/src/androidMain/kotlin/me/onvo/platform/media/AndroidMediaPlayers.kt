@@ -186,6 +186,12 @@ class AndroidVideoPlayer : VideoPlayer {
 
     override fun pause() = onMain { exoPlayer?.pause() }
 
+    override fun setMuted(muted: Boolean) = onMain {
+        exoPlayer?.volume = if (muted) 0f else 1f
+    }
+
+    override fun platformHandle(): Any? = exoPlayer
+
     override fun release() = onMain {
         exoPlayer?.release()
         exoPlayer = null

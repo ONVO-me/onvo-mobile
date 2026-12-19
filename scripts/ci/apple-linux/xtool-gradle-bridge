@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Gradle entry point xtool uses for ONVO's static ComposeApp framework producer.
+# darwinkit's xtool leaves LD_LIBRARY_PATH untouched so Gradle & Kotlin/Native
+# inherit the host environment prepared by prepare-kotlin-target.sh.
+set -euo pipefail
+exec "${KOTLIN_LINUX_APPLE:?}/scripts/native-tool" gradle "$PWD/gradlew" "$@"
