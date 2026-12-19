@@ -238,10 +238,11 @@ private fun DiscoverHomeList(
                 }
             }
             state.suggestedError != null -> {
+                val suggestedError = state.suggestedError
                 item(key = "suggested_error") {
                     ErrorStateView(
                         retry = { onIntent(SearchContract.Intent.LoadSuggested(force = true)) },
-                        message = state.suggestedError.asString(),
+                        message = suggestedError?.asString(),
                     )
                 }
             }
@@ -266,7 +267,7 @@ private fun PeopleSearchResults(
         state.error != null -> {
             ErrorStateView(
                 retry = { onIntent(SearchContract.Intent.RetrySearch) },
-                message = state.error.asString(),
+                message = state.error?.asString(),
             )
         }
         state.results.isEmpty() -> {

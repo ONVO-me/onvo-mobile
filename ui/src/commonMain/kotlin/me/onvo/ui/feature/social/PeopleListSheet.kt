@@ -195,7 +195,7 @@ private fun PeopleListSheetContent(
             activePage.error != null && activePage.users.isEmpty() -> {
                 ErrorStateView(
                     retry = onRetry,
-                    message = activePage.error.asString(),
+                    message = activePage.error?.asString(),
                 )
             }
             activePage.hasLoaded && activePage.users.isEmpty() -> {
