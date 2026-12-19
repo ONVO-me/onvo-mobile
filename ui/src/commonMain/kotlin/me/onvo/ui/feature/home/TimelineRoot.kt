@@ -112,7 +112,7 @@ fun TimelineRoot(
 
     val homeReselect = LocalHomeTabReselect.current
     LaunchedEffect(homeReselect) {
-        homeReselect.collect {
+        homeReselect?.collect {
             scope.launch { listState.animateScrollToItem(0) }
         }
     }
