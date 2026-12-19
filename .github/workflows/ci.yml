@@ -9,7 +9,7 @@ name: CI
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
   workflow_dispatch:
@@ -26,7 +26,8 @@ concurrency:
       (github.event_name != 'pull_request' || (
         contains(github.event.pull_request.labels.*.name, 'review-approved') &&
         !contains(github.event.pull_request.labels.*.name, 'changes-requested') &&
-        (github.event.action != 'labeled' || github.event.label.name == 'review-approved')
+        (github.event.action != 'labeled' || github.event.label.name == 'review-approved') &&
+        (github.event.action != 'unlabeled' || github.event.label.name == 'changes-requested')
       )) && 'run' || format('noop-{0}', github.run_id)
     }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -49,7 +50,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           ACTION: ${{ github.event.action }}
-          ADDED_LABEL: ${{ github.event.label.name }}
+          LABEL: ${{ github.event.label.name }}
           APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'review-approved') }}
           CHANGES: ${{ contains(github.event.pull_request.labels.*.name, 'changes-requested') }}
         run: |
@@ -57,13 +58,15 @@ jobs:
           if [ "$EVENT" != "pull_request" ]; then
             run=true
           elif [ "$APPROVED" = "true" ] && [ "$CHANGES" != "true" ]; then
-            if [ "$ACTION" != "labeled" ] || [ "$ADDED_LABEL" = "review-approved" ]; then
-              run=true
+            if [ "$ACTION" = "labeled" ] && [ "$LABEL" != "review-approved" ]; then
+              echo "::notice title=Light CI::Label '$LABEL' added does not affect light CI; the review-approved run already covers this commit."
+            elif [ "$ACTION" = "unlabeled" ] && [ "$LABEL" != "changes-requested" ]; then
+              echo "::notice title=Light CI::Label '$LABEL' removed does not affect light CI; skipping duplicate run."
             else
-              echo "::notice title=Light CI::Label '$ADDED_LABEL' does not affect light CI; the review-approved run already covers this commit."
+              run=true
             fi
           elif [ "$CHANGES" = "true" ]; then
-            echo "::notice title=Light CI::changes-requested is set: waiting for review. CI runs after the reviewer adds review-approved."
+            echo "::notice title=Light CI::changes-requested is set: waiting for review. CI runs after the reviewer clears changes-requested and adds review-approved."
           else
             echo "::notice title=Light CI::waiting for review. CI runs after the reviewer adds the label review-approved."
           fi
