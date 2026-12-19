@@ -94,6 +94,23 @@ class DesktopDeepLinkHandler : DeepLinkHandler {
     override fun isEnabled(): Boolean = false
 }
 
+class DesktopInAppBrowser : InAppBrowser {
+    override fun open(url: String): Boolean {
+        val uri = runCatching { java.net.URI(url) }.getOrNull() ?: return false
+        val scheme = uri.scheme?.lowercase()
+        if (scheme != "http" && scheme != "https") return false
+        return runCatching {
+            if (!java.awt.Desktop.isDesktopSupported()) return@runCatching false
+            java.awt.Desktop.getDesktop().browse(uri)
+            true
+        }.getOrDefault(false)
+    }
+}
+
+class DesktopTrackingPermission : TrackingPermission {
+    override suspend fun requestIfNeeded(): TrackingStatus = TrackingStatus.NotApplicable
+}
+
 actual class HapticsFactory {
     actual fun create(): Haptics = DesktopHaptics()
 }
@@ -140,4 +157,12 @@ class DesktopGallerySaver : GallerySaver {
 
 actual class GallerySaverFactory {
     actual fun create(): GallerySaver = DesktopGallerySaver()
+}
+
+actual class InAppBrowserFactory {
+    actual fun create(): InAppBrowser = DesktopInAppBrowser()
+}
+
+actual class TrackingPermissionFactory {
+    actual fun create(): TrackingPermission = DesktopTrackingPermission()
 }
