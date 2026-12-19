@@ -2,14 +2,13 @@ package me.onvo.data.auth
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
-import io.ktor.client.request.parameter
 import io.ktor.client.request.header
-import io.ktor.http.HttpHeaders
-import me.onvo.domain.session.SessionGeneration
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -23,14 +22,17 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import me.onvo.core.dispatcher.DispatcherProvider
 import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
 import me.onvo.core.result.EmptyResult
+import me.onvo.data.cache.ResponseCache
 import me.onvo.data.config.ApiV3
 import me.onvo.data.http.Envelope
 import me.onvo.data.http.StorageKeys
+import me.onvo.data.http.currentEpochMillis
 import me.onvo.data.http.toAppError
 import me.onvo.data.http.toAppErrorOrNull
 import me.onvo.domain.auth.PasswordHasher
@@ -40,6 +42,7 @@ import me.onvo.domain.feature.auth.LoginCandidate
 import me.onvo.domain.feature.auth.SignupPayload
 import me.onvo.domain.feature.profile.CurrentUser
 import me.onvo.domain.repository.AuthRepository
+import me.onvo.domain.session.SessionGeneration
 import me.onvo.domain.session.SessionScopedCache
 import me.onvo.platform.auth.AppleSignInLauncher
 import me.onvo.platform.auth.AppleSignInResult
@@ -73,6 +76,8 @@ class AuthRepositoryImpl(
     // App-singleton caches holding per-user state — cleared on logout so the next account starts
     // clean (see [SessionScopedCache]). Defaults to empty so test/alternate constructions don't break.
     private val sessionCaches: List<SessionScopedCache> = emptyList(),
+    private val responseCache: ResponseCache? = null,
+    private val nowMillis: () -> Long = { currentEpochMillis() },
 ) : AuthRepository {
     private val json =
         Json {
@@ -83,6 +88,7 @@ class AuthRepositoryImpl(
 
     private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
     private val restoreMutex = Mutex()
+    private val anonMutex = Mutex()
     private var restoreTask: RestoreTask? = null
     private data class RestoreTask(val generation: Long, val result: Deferred<EmptyResult<AppError>>)
 
@@ -157,7 +163,7 @@ class AuthRepositoryImpl(
 
     private suspend fun validateSavedSession(generation: Long): EmptyResult<AppError> {
         return try {
-            val current = fetchStatus()
+            val current = fetchStatus(allowOfflineFallback = true)
             if (generation != SessionGeneration.current) return AppResult.failure(AppError.Auth.SessionExpired())
             if (current == null || !hasCredentials()) {
                 clearLocalSession()
@@ -175,17 +181,79 @@ class AuthRepositoryImpl(
         }
     }
 
-    /** Only a definitive auth rejection returns null; transient failures retain credentials. */
-    private suspend fun fetchStatus(): CurrentUser? {
-        val res = http.get { url(ApiV3.AuthStatus) }
-        val raw = res.bodyAsText()
-        if (res.status.value == 401 || res.status.value == 403) return null
-        if (res.toAppErrorOrNull(raw) != null) throw io.ktor.utils.io.errors.IOException("Status temporarily unavailable")
+    /**
+     * Only a definitive auth rejection (401/403) returns null; transient failures retain credentials.
+     * When [allowOfflineFallback] is true and a connectivity/network error occurs, serves the last
+     * cached `GET auth/status` envelope from [responseCache] (never on HTTP errors).
+     */
+    private suspend fun fetchStatus(allowOfflineFallback: Boolean = false): CurrentUser? {
+        val cacheKey = ResponseCache.cacheKey("GET", ApiV3.AuthStatus)
+        val raw =
+            try {
+                val res = http.get { url(ApiV3.AuthStatus) }
+                val body = res.bodyAsText()
+                if (res.status.value == 401 || res.status.value == 403) return null
+                if (res.toAppErrorOrNull(body) != null) {
+                    throw HttpStatusUnavailableException("Status temporarily unavailable")
+                }
+                val parsed = decodeValidStatus(body)
+                responseCache?.writeText(cacheKey, body)
+                return parsed
+            } catch (t: Throwable) {
+                if (t is kotlin.coroutines.cancellation.CancellationException) throw t
+                if (allowOfflineFallback && responseCache != null && ResponseCache.isNetworkThrowable(t)) {
+                    responseCache.readText(cacheKey) ?: throw t
+                } else {
+                    throw t
+                }
+            }
+        return decodeValidStatus(raw)
+    }
+
+    private fun decodeValidStatus(raw: String): CurrentUser {
         val status = json.decodeFromString<Envelope<StatusV3Dto>>(raw).data
             ?: throw io.ktor.utils.io.errors.IOException("Invalid status response")
         if (status.user.id.isBlank()) throw io.ktor.utils.io.errors.IOException("Invalid status identity")
         return status.toCurrentUser()
     }
+
+    /** Internal marker distinguishing an HTTP 5xx/4xx from a transport-level network error. */
+    private class HttpStatusUnavailableException(message: String) : Exception(message)
+
+    override suspend fun ensureAnonToken(): AppResult<String, AppError> = anonMutex.withLock {
+        val cached = secureStorage.getString(StorageKeys.ANON_TOKEN)?.takeIf { it.isNotEmpty() }
+        if (cached != null) return@withLock AppResult.success(cached)
+        mintAnonTokenLocked()
+    }
+
+    override suspend fun refreshAnonToken(): AppResult<String, AppError> = anonMutex.withLock {
+        secureStorage.remove(StorageKeys.ANON_TOKEN)
+        mintAnonTokenLocked()
+    }
+
+    private suspend fun mintAnonTokenLocked(): AppResult<String, AppError> = try {
+        val res = http.post { url(ApiV3.AuthToken) }
+        val raw = res.bodyAsText()
+        res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
+        val payload =
+            json.decodeFromString<Envelope<AnonMintDto>>(raw).data
+                ?: return AppResult.failure(AppError.Network.Serialization())
+        val token = payload.token.takeIf { it.isNotEmpty() }
+            ?: return AppResult.failure(AppError.Network.Serialization())
+        secureStorage.putString(StorageKeys.ANON_TOKEN, token)
+        if (payload.vuse.isNotEmpty()) {
+            secureStorage.putString(StorageKeys.ANON_VUSE, payload.vuse)
+        }
+        AppResult.success(token)
+    } catch (t: Throwable) {
+        AppResult.failure(t.toAppError())
+    }
+
+    @Serializable
+    private data class AnonMintDto(
+        val token: String = "",
+        val vuse: String = "",
+    )
 
     override suspend fun isUserRegistered(identifier: String): AppResult<Boolean, AppError> = try {
         val res =
@@ -235,7 +303,24 @@ class AuthRepositoryImpl(
     override suspend fun login(strategy: AuthStrategy): AppResult<CurrentUser, AppError> = try {
         when (strategy) {
             is AuthStrategy.EmailPassword -> loginWithPassword(strategy)
-            is AuthStrategy.Apple -> loginWithTokenPair(ApiV3.AuthApple, AppleSignInBody(strategy.identityToken), "apple")
+            is AuthStrategy.Apple -> {
+                val userBody =
+                    strategy.fullName?.trim()?.takeIf { it.isNotEmpty() }?.let { full ->
+                        val parts = full.split(Regex("\\s+"), limit = 2)
+                        AppleSignInUserBody(
+                            name =
+                                AppleSignInNameBody(
+                                    firstName = parts.firstOrNull().orEmpty(),
+                                    lastName = parts.getOrNull(1).orEmpty(),
+                                ),
+                        )
+                    }
+                loginWithTokenPair(
+                    ApiV3.AuthApple,
+                    AppleSignInBody(identityToken = strategy.identityToken, user = userBody),
+                    "apple",
+                )
+            }
             AuthStrategy.Google -> loginWithOAuth(ApiV3.AuthGoogleUrl, "google")
             AuthStrategy.Twitter -> loginWithOAuth(ApiV3.AuthTwitterUrl, "twitter")
         }
@@ -331,9 +416,16 @@ class AuthRepositoryImpl(
 
     private fun storeTokens(pair: TokenPairDto) {
         sessionCaches.forEach { it.clearSession() }
+        responseCache?.clearSession()
         secureStorage.putString(StorageKeys.ACCESS_TOKEN, pair.accessToken)
         secureStorage.putString(StorageKeys.REFRESH_TOKEN, pair.refreshToken)
         if (pair.vuse.isNotEmpty()) secureStorage.putString(StorageKeys.VUSE, pair.vuse) else secureStorage.remove(StorageKeys.VUSE)
+        if (pair.expiresIn > 0) {
+            val expirySeconds = (nowMillis() / 1000L) + pair.expiresIn.toLong()
+            secureStorage.putString(StorageKeys.ACCESS_EXPIRY, expirySeconds.toString())
+        } else {
+            secureStorage.remove(StorageKeys.ACCESS_EXPIRY)
+        }
         SessionGeneration.advance()
     }
 
@@ -409,7 +501,9 @@ class AuthRepositoryImpl(
         return completeWithTokenPair(raw, providerName = "email", generation = generation)
     }
 
-    override suspend fun logout(): EmptyResult<AppError> {
+    override suspend fun logout(): EmptyResult<AppError> = logout(allDevices = false)
+
+    override suspend fun logout(allDevices: Boolean): EmptyResult<AppError> {
         val access = secureStorage.getString(StorageKeys.ACCESS_TOKEN)
         // Hide private state synchronously, before the best-effort revocation round-trip.
         clearLocalSession()
@@ -417,7 +511,7 @@ class AuthRepositoryImpl(
             if (!access.isNullOrBlank()) http.post {
                 url(ApiV3.AuthLogout)
                 header(HttpHeaders.Authorization, "Bearer $access")
-                setBody(LogoutBody())
+                setBody(LogoutBody(allDevices = allDevices.takeIf { it }))
             }
             AppResult.success(Unit)
         } catch (t: Throwable) {
@@ -430,12 +524,14 @@ class AuthRepositoryImpl(
         secureStorage.remove(StorageKeys.ACCESS_TOKEN)
         secureStorage.remove(StorageKeys.REFRESH_TOKEN)
         secureStorage.remove(StorageKeys.VUSE)
+        secureStorage.remove(StorageKeys.ACCESS_EXPIRY)
     }
 
     private fun clearLocalSession() {
         clearTokens()
         SessionGeneration.advance()
         sessionCaches.forEach { it.clearSession() }
+        responseCache?.clearSession()
         _authState.value = AuthState.Anonymous
     }
 
@@ -470,13 +566,26 @@ class AuthRepositoryImpl(
         return AppResult.success(Unit)
     }
 
-    override suspend fun changePassword(newPassword: String): EmptyResult<AppError> = try {
+    override suspend fun changePassword(newPassword: String): EmptyResult<AppError> {
         val identifier =
             pendingResetIdentifier
                 ?: return AppResult.failure(AppError.Validation.Required("identifier"))
         val code =
             pendingResetCode
                 ?: return AppResult.failure(AppError.Validation.Required("code"))
+        return submitPasswordReset(identifier = identifier, code = code, newPassword = newPassword).also { result ->
+            if (result is AppResult.Success) {
+                pendingResetIdentifier = null
+                pendingResetCode = null
+            }
+        }
+    }
+
+    override suspend fun submitPasswordReset(
+        identifier: String,
+        code: String,
+        newPassword: String,
+    ): EmptyResult<AppError> = try {
         val res =
             http.post {
                 url(ApiV3.AuthResetSubmit)
@@ -491,8 +600,6 @@ class AuthRepositoryImpl(
                 AppResult.failure(err)
             }
         }
-        pendingResetIdentifier = null
-        pendingResetCode = null
         AppResult.success(Unit)
     } catch (t: Throwable) {
         AppResult.failure(t.toAppError())

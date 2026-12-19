@@ -6,7 +6,7 @@ import kotlinx.coroutines.runBlocking
 import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
 import me.onvo.data.LiveOnvoApi
-import me.onvo.data.auth.Md5PasswordHasher
+import me.onvo.data.auth.NoOpPasswordHasher
 import me.onvo.platform.storage.LocalFileReader
 
 /**
@@ -29,7 +29,7 @@ class SettingsContractIntegrationTest {
         }
         val http = LiveOnvoApi.loggedInClient()
         val users = UserRepositoryImpl(http, LiveOnvoApi.baseUrlProvider(), LocalFileReader())
-        val settings = SettingsRepositoryImpl(http = http, passwordHasher = Md5PasswordHasher())
+        val settings = SettingsRepositoryImpl(http = http, passwordHasher = NoOpPasswordHasher())
         val blocking = BlockingRepositoryImpl(http)
 
         // 0) Settings GET parses.

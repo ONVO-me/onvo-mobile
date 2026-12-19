@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
@@ -75,17 +74,12 @@ import me.onvo.domain.feature.profile.CurrentUser
 import me.onvo.domain.repository.AuthRepository
 import me.onvo.domain.repository.UserRepository
 import me.onvo.presentation.feature.generic.StoriesViewModel
-import me.onvo.presentation.feature.misc.MusicPlayerViewModel
 import me.onvo.ui.common.LocalMentionNavigator
 import me.onvo.ui.feature.auth.LoginPasswordRoot
 import me.onvo.ui.feature.auth.LoginRoot
 import me.onvo.ui.feature.auth.ResetPasswordRoot
 import me.onvo.ui.feature.auth.SignupRoot
 import me.onvo.ui.feature.extras.BrowserRoot
-import me.onvo.ui.feature.extras.CoderRoot
-import me.onvo.ui.feature.extras.DrawingBoardRoot
-import me.onvo.ui.feature.extras.MoviesRoot
-import me.onvo.ui.feature.extras.MusicSearchRoot
 import me.onvo.ui.feature.generic.DiscoveryRoot
 import me.onvo.ui.feature.generic.MessagesRoot
 import me.onvo.ui.feature.generic.PremiumRoot
@@ -93,9 +87,7 @@ import me.onvo.ui.feature.generic.ReportRoot
 import me.onvo.ui.feature.home.HomeRoot
 import me.onvo.ui.feature.misc.BookmarksRoot
 import me.onvo.ui.feature.misc.FollowersRoot
-import me.onvo.ui.feature.misc.MusicPlayerRoot
 import me.onvo.ui.feature.misc.PostDetailsRoot
-import me.onvo.ui.feature.misc.QrIdentityRoot
 import me.onvo.ui.feature.misc.SendBoxRoot
 import me.onvo.ui.feature.notifications.NotificationsRoot
 import me.onvo.ui.feature.qr.QrCardRoot
@@ -226,7 +218,7 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
     // Nav3-native multi-tab back stack (official `nav3-recipes` TopLevelBackStack model): one flattened
     // back stack across all visited tabs, so a single NavDisplay renders everything, per-tab history is
     // independent, and per-entry ViewModelStores survive tab switches (only cleared on a real pop).
-    val topLevel = remember { TopLevelBackStack<OnvoRoute>(Home) }
+    val topLevel = rememberSavedTopLevelBackStack(Home)
     // The BottomTab the user is on, derived from the active top-level key so the header/badge/bottom-bar
     // `when (activeTab)` logic below stays unchanged.
     val pushHandler = koinInject<me.onvo.platform.push.PushHandler>()
@@ -241,11 +233,6 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
         }
     }
     val activeTab = BottomTab.entries.firstOrNull { it.route == topLevel.topLevelKey } ?: BottomTab.HomeTab
-    // One MusicPlayerViewModel shared by the persistent MiniPlayerBar (composed OUTSIDE NavDisplay)
-    // and the full-screen MusicPlayerRoot entry. Obtained at the shell level (app-global owner, above
-    // the per-entry ViewModelStore decorator) so both surfaces resolve the SAME instance — after the
-    // Nav3 migration they were getting different VMs, so non-repository state (isSaved, queue tab) diverged.
-    val musicPlayerViewModel: MusicPlayerViewModel = koinViewModel()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     // Lives above the composer entry so delivery confirmation survives returning Home.
@@ -298,11 +285,6 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
     // calling the backend logout. KMP mirrors with an AlertDialog whose
     // visibility is gated on this state flag.
     var showLogoutConfirm by remember { mutableStateOf(false) }
-    // RN parity (`leftMenu.jsx:96-98`): Airwave footer shows an Alert
-    // "Coming soon". KMP surfaces the same copy through a snackbar host
-    // hosted at the SignedInShell level — driven by this flag set when the
-    // drawer entry is tapped.
-    var showAirwaveSoon by remember { mutableStateOf(false) }
 
     CompositionLocalProvider(LocalHomeTabReselect provides homeReselectTicks) {
         ModalNavigationDrawer(
@@ -356,10 +338,6 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
                             scope.launch { drawerState.close() }
                             topLevel.add(Browser(url = "https://x.com/onvo_me"))
                         },
-                        onAirwaveClicked = {
-                            scope.launch { drawerState.close() }
-                            showAirwaveSoon = true
-                        },
                         onLogoutClicked = { showLogoutConfirm = true },
                     )
                 }
@@ -377,12 +355,6 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
                 // former immersive-route special-case (story viewer / player are pushed → depth > 1).
                 // See NAV3_MIGRATION.md §2.8.
                 val showBottomBar = topLevel.activeStackDepth == 1
-                // The now-playing mini-player is a SEPARATE, persistent control (RN keeps
-                // `PlayerBottom` mounted across pushed tab screens — it is NOT scoped to tab roots).
-                // It therefore stays on tab roots AND on pushed non-modal detail screens, and hides
-                // only under a modal/immersive presentation ([isModalRoute] — SendBox/Reply/Premium/
-                // StoryViewer/AddStory/full-screen player/…). It self-hides when nothing is playing.
-                val showMiniPlayer = !isModalRoute(currentRoute)
                 Box(Modifier.weight(1f)) {
                     // RN parity (`PagesHeader.jsx`): every non-Home tab renders a
                     // 90dp header with a drawer-toggle avatar (so the drawer is
@@ -481,7 +453,7 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
                             val render: @Composable (OnvoRoute) -> Unit = { route ->
                                 CompositionLocalProvider(LocalMentionNavigator provides mentionNavigator) {
                                     RenderRoute(
-                                        route, push, pop, onOpenDrawer, currentUserAvatar, storiesViewModel, musicPlayerViewModel,
+                                        route, push, pop, onOpenDrawer, currentUserAvatar, storiesViewModel,
                                         onPublishedHome = { topLevel.returnToRoot(Home) },
                                         onMessageSentHome = {
                                             topLevel.returnToRoot(Home)
@@ -493,11 +465,18 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
                             NavDisplay(
                                 backStack = topLevel.backStack,
                                 modifier =
-                                    if (isModalRoute(currentRoute)) {
-                                        rememberSwipeBackModifier(enabled = topLevel.backStack.size > 1, onSwipeBack = pop)
-                                    } else {
-                                        Modifier
-                                    },
+                                    Modifier
+                                        .platformEdgeSwipeBack(
+                                            enabled = topLevel.activeStackDepth > 1 && !isModalRoute(currentRoute),
+                                            onSwipeBack = pop,
+                                        )
+                                        .then(
+                                            if (isModalRoute(currentRoute)) {
+                                                rememberSwipeBackModifier(enabled = topLevel.backStack.size > 1, onSwipeBack = pop)
+                                            } else {
+                                                Modifier
+                                            },
+                                        ),
                                 onBack = onSystemBack,
                                 // Per-entry decorators (order matters: saveable-state outer, ViewModelStore
                                 // inner). The ViewModelStore decorator scopes each screen's ViewModel to its
@@ -519,6 +498,34 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
                                 },
                                 entryProvider =
                                     entryProvider {
+                                        // ── Canonical iOS 5 tabs + 7 core routes + settings/modals ──
+                                        entry<Timeline> { render(it) }
+                                        entry<Discover> { render(it) }
+                                        entry<Inbox> { render(it) }
+                                        entry<ProfileTab> { render(it) }
+                                        entry<Thread> { render(it) }
+                                        entry<Category> { render(it) }
+                                        entry<Question> { render(it) }
+                                        entry<SettingsEditProfile> { render(it) }
+                                        entry<SettingsAccount> { render(it) }
+                                        entry<SettingsBlockedWords> { render(it) }
+                                        entry<SettingsBlockedAccounts> { render(it) }
+                                        entry<SettingsQuietHours> { render(it) }
+                                        entry<SettingsAutoArchive> { render(it) }
+                                        entry<SettingsSessions> { render(it) }
+                                        entry<SettingsOgLinkCard> { render(it) }
+                                        entry<ProfileTheme> { render(it) }
+                                        entry<ProfileCharm> { render(it) }
+                                        entry<Subscription> { render(it) }
+                                        entry<SettingsChangePassword> { render(it) }
+                                        entry<SettingsDeleteAccount> { render(it) }
+                                        entry<OnvoLink> { render(it) }
+                                        entry<Compose>(metadata = modalEnterTransition) { render(it) }
+                                        entry<AnswerQuestion>(metadata = modalEnterTransition) { render(it) }
+                                        entry<QuotePost>(metadata = modalEnterTransition) { render(it) }
+                                        entry<AskQuestion>(metadata = modalEnterTransition) { render(it) }
+                                        entry<StoryDeepLink>(metadata = modalEnterTransition) { render(it) }
+                                        entry<Auth> { }
                                         // ── Tab roots + non-modal pushes (fade) ──
                                         entry<Home> { render(it) }
                                         entry<Discovery> { render(it) }
@@ -542,7 +549,6 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
                                         entry<PasswordEdit> { render(it) }
                                         entry<EmailEdit> { render(it) }
                                         entry<PhoneEdit> { render(it) }
-                                        entry<IdQr> { render(it) }
                                         entry<QrCard> { render(it) }
                                         // ── Modal routes (slide up from bottom) ──
                                         entry<SendBox>(metadata = modalEnterTransition) { render(it) }
@@ -550,13 +556,8 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
                                         entry<Reply>(metadata = modalEnterTransition) { render(it) }
                                         entry<StoryViewer>(metadata = modalEnterTransition) { render(it) }
                                         entry<AddStory>(metadata = modalEnterTransition) { render(it) }
-                                        entry<PlayerFullScreen>(metadata = modalEnterTransition) { render(it) }
                                         entry<Premium>(metadata = modalEnterTransition) { render(it) }
-                                        entry<Coder>(metadata = modalEnterTransition) { render(it) }
                                         entry<Browser>(metadata = modalEnterTransition) { render(it) }
-                                        entry<BoardDrawing>(metadata = modalEnterTransition) { render(it) }
-                                        entry<Music>(metadata = modalEnterTransition) { render(it) }
-                                        entry<Movies>(metadata = modalEnterTransition) { render(it) }
                                         entry<Report>(metadata = modalEnterTransition) { render(it) }
                                         // ── Signed-out routes never enter this stack; render nothing if seen. ──
                                         entry<Onboarding> { }
@@ -569,17 +570,6 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
                         }
                     }
                     SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
-                }
-                // Persistent now-playing mini-player (RN `PlayerBottom`, `menuBar.jsx:106`). Mounts
-                // above the tab bar on tab roots and stays on pushed non-modal detail screens; it is
-                // auto-hiding (returns null when `state.nowPlaying == null`), so the slot has no
-                // layout cost when nothing is playing. Tap-to-expand pushes the [PlayerFullScreen]
-                // route (a modal route → slides up via its per-entry transition).
-                if (showMiniPlayer) {
-                    me.onvo.ui.feature.music.MiniPlayerBar(
-                        onExpand = { topLevel.add(PlayerFullScreen) },
-                        viewModel = musicPlayerViewModel,
-                    )
                 }
                 if (showBottomBar) {
                     // RN parity (`menuBar.jsx`): the tab bar's top hairline is the lighter
@@ -747,21 +737,6 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
                 },
             )
         }
-
-        // RN parity (`leftMenu.jsx:96-98`): Airwave footer shows a "Coming soon"
-        // Alert. KMP surfaces it as a small AlertDialog for the same affordance —
-        // a snackbar host doesn't exist at this scope, so a dialog is the
-        // minimal-friction equivalent. Closes on either button or backdrop tap.
-        if (showAirwaveSoon) {
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { showAirwaveSoon = false },
-                title = { Text("Coming Soon") },
-                text = { Text("Airwave will be available in next update") },
-                confirmButton = {
-                    TextButton(onClick = { showAirwaveSoon = false }) { Text("OK") }
-                },
-            )
-        }
     } // close CompositionLocalProvider(LocalHomeTabReselect …)
 }
 
@@ -775,7 +750,6 @@ private fun LeftMenu(
     onSettingsClicked: () -> Unit,
     onPolicyClicked: () -> Unit,
     onSupportClicked: () -> Unit,
-    onAirwaveClicked: () -> Unit,
     onLogoutClicked: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 25.dp)) {
@@ -860,17 +834,6 @@ private fun LeftMenu(
             onClick = onSupportClicked,
         )
 
-        // ─── Airwave footer (RN `leftMenu.jsx:158-167`). ─────────────────
-        // RN: the menu section has paddingBottom:25 before its bottom border, and the airwave
-        // section sits paddingTop:10 below it — give the divider that breathing room on both sides.
-        Spacer(Modifier.height(OnvoTheme.spacing.xxl))
-        HorizontalDivider(color = OnvoTheme.colors.border)
-        Spacer(Modifier.height(OnvoTheme.spacing.sm))
-        AirwaveRow(
-            icon = drawerIcons?.airwave,
-            onClick = onAirwaveClicked,
-        )
-
         // ─── User-info footer (RN `leftMenu.jsx:168-181`).
         // Pushed to the bottom — Spacer absorbs the remainder of the column.
         Spacer(Modifier.weight(1f))
@@ -931,66 +894,6 @@ private fun LeftMenu(
     }
 }
 
-/**
- * RN parity (`leftMenu.jsx:159-167`): footer "Airwave / Music discovery" row
- * with a 26dp leading icon, two stacked labels in the center, and a 24dp
- * rotated chevron on the right at 25% opacity. Falls back to a labeled row
- * when [icon] is null (preview / tests).
- */
-@Composable
-private fun AirwaveRow(
-    icon: DrawableResource?,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(OnvoTheme.spacing.pillH)
-                .clickable(onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) {
-            Image(
-                painter = painterResource(icon),
-                contentDescription = null,
-                // RN parity: every drawer glyph is tinted `mainColor` (white). The migrated menu/
-                // airwave PNGs are black, so without this tint they vanish on the black drawer.
-                colorFilter = ColorFilter.tint(OnvoTheme.colors.onSurface),
-                modifier = Modifier.size(26.dp),
-            )
-        } else {
-            Spacer(Modifier.size(26.dp))
-        }
-        Column(
-            // 20dp icon→text gap, aligning the Airwave icon with the menu rows above (RN buttonMenu).
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .padding(start = OnvoTheme.spacing.xl),
-        ) {
-            Text(
-                "Airwave",
-                fontSize = 19.sp,
-                color = OnvoTheme.colors.onSurface,
-            )
-            Text(
-                "Music discovery",
-                fontSize = 12.sp,
-                color = OnvoTheme.colors.onSurface.copy(alpha = 0.5f),
-            )
-        }
-        // RN parity (`leftMenu.jsx:165`, `arrowRight`): a right-pointing chevron at the trailing
-        // edge, tinted white at 25% opacity, signalling the row navigates onward.
-        Icon(
-            Icons.Filled.ChevronRight,
-            contentDescription = null,
-            tint = OnvoTheme.colors.onSurface.copy(alpha = 0.25f),
-            modifier = Modifier.size(24.dp),
-        )
-    }
-}
-
 @Composable
 private fun DrawerItem(
     icon: DrawableResource?,
@@ -1039,7 +942,6 @@ private fun RenderRoute(
     onOpenDrawer: () -> Unit,
     currentUserAvatar: String?,
     storiesViewModel: StoriesViewModel,
-    musicPlayerViewModel: MusicPlayerViewModel,
     onPublishedHome: () -> Unit,
     onMessageSentHome: () -> Unit,
 ) {
@@ -1164,11 +1066,6 @@ private fun RenderRoute(
         PasswordEdit -> PasswordEditRoot(onBack = pop)
         EmailEdit -> EmailEditRoot(onBack = pop)
         PhoneEdit -> PhoneEditRoot(onBack = pop)
-        IdQr ->
-            QrIdentityRoot(
-                onClose = pop,
-                onOpenQrCard = { push(QrCard) },
-            )
         QrCard -> QrCardRoot(onClose = pop)
         Premium -> PremiumRoot(onClose = pop)
         is SendBox ->
@@ -1182,8 +1079,6 @@ private fun RenderRoute(
                 onPublished = { onPublishedHome() },
                 onMessageSent = onMessageSentHome,
                 onClose = pop,
-                onDrawClicked = { push(BoardDrawing) },
-                onCodeClicked = { push(Coder) },
             )
         // RN parity: tapping an inbox row opens the SendBox composer for that
         // recipient — there is no chat-thread viewer in RN. The `Conversation`
@@ -1194,8 +1089,6 @@ private fun RenderRoute(
                 replyToPostId = null,
                 onMessageSent = onMessageSentHome,
                 onClose = pop,
-                onDrawClicked = { push(BoardDrawing) },
-                onCodeClicked = { push(Coder) },
             )
         is Reply ->
             SendBoxRoot(
@@ -1203,8 +1096,6 @@ private fun RenderRoute(
                 replyToPostId = route.targetId,
                 threadId = route.threadId,
                 onClose = pop,
-                onDrawClicked = { push(BoardDrawing) },
-                onCodeClicked = { push(Coder) },
             )
         is NotificationInboxMessage ->
             me.onvo.ui.feature.notifications.NotificationInboxRoot(
@@ -1245,22 +1136,169 @@ private fun RenderRoute(
                     )
                 },
             )
-        PlayerFullScreen -> MusicPlayerRoot(onClose = pop, viewModel = musicPlayerViewModel)
-        Music ->
-            MusicSearchRoot(
-                onClose = pop,
-                onTrackPicked = {
-                    // TODO: pipe selected TrackPreview to SendBox / now-playing queue
-                    pop()
-                },
-            )
-        Movies -> MoviesRoot(onClose = pop)
-        BoardDrawing -> SendBoxRoot(toUserId = null, replyToPostId = null, initialTool = "draw", onClose = pop, onPublished = { onPublishedHome() })
         is Browser -> BrowserRoot(url = route.url, onClose = pop)
         is Report -> ReportRoot(targetId = route.targetId, targetType = route.targetType, onClose = pop)
-        Coder -> CoderRoot(onClose = pop)
-        Onboarding, Login, Signup, ForgotPassword -> Unit
+        Auth, Onboarding, Login, Signup, ForgotPassword -> Unit
         is LoginPassword -> Unit // SignedOutGraph handles this — never appears in SignedIn back stack
+        // Canonical iOS routes — wired to existing screens until the 5-tab iOS shell PR lands.
+        Timeline ->
+            RenderRoute(
+                Home,
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        Discover ->
+            RenderRoute(
+                Discovery,
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        Inbox ->
+            RenderRoute(
+                Messages,
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        ProfileTab ->
+            RenderRoute(
+                Profile(),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        is Thread ->
+            RenderRoute(
+                PostDetails(postId = route.messageId, threadId = route.postId),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        is Category -> PlaceholderScreen(route.slug, onBack = pop)
+        is Question ->
+            RenderRoute(
+                NotificationInboxMessage(route.messageId),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        SettingsEditProfile -> ProfileEditRoot(onBack = pop)
+        SettingsAccount ->
+            RenderRoute(
+                SettingsYourAccount,
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        SettingsBlockedWords,
+        SettingsBlockedAccounts,
+        -> SafetyRoot(onBack = pop)
+        SettingsQuietHours -> NotificationPrefsRoot(onBack = pop)
+        SettingsAutoArchive -> InboxRulesRoot(onBack = pop)
+        SettingsSessions,
+        SettingsOgLinkCard,
+        SettingsDeleteAccount,
+        ProfileTheme,
+        ProfileCharm,
+        ->
+            RenderRoute(
+                Settings,
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        Subscription -> PremiumRoot(onClose = pop)
+        SettingsChangePassword -> PasswordEditRoot(onBack = pop)
+        OnvoLink -> QrCardRoot(onClose = pop)
+        Compose ->
+            RenderRoute(
+                SendBox(),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        is AnswerQuestion ->
+            RenderRoute(
+                SendBox(inboxMessageId = route.messageId),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        is QuotePost ->
+            RenderRoute(
+                SendBox(quotePostId = route.postId),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        is AskQuestion ->
+            RenderRoute(
+                SendBox(toUserId = route.recipientId),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
+        is StoryDeepLink ->
+            RenderRoute(
+                NotificationStory(route.storyId),
+                push,
+                pop,
+                onOpenDrawer,
+                currentUserAvatar,
+                storiesViewModel,
+                onPublishedHome,
+                onMessageSentHome,
+            )
     }
 }
 
@@ -1295,19 +1333,19 @@ private fun PlaceholderScreen(
  * the home composer.
  */
 private fun isModalRoute(route: OnvoRoute): Boolean = when (route) {
+    Compose,
+    is AnswerQuestion,
+    is QuotePost,
+    is AskQuestion,
+    is StoryDeepLink,
     is Conversation,
     is Reply,
     is SendBox,
     is StoryViewer,
     is NotificationStory,
     AddStory,
-    PlayerFullScreen,
     Premium,
-    Coder,
     is Browser,
-    BoardDrawing,
-    Music,
-    Movies,
     is Report,
     -> true
     else -> false

@@ -56,7 +56,7 @@ class CommunityContractTest {
                 else -> error(route)
             }
         }
-        SettingsRepositoryImpl(http, me.onvo.data.auth.Md5PasswordHasher()).update("safety", "privacy_status", true).value()
+        SettingsRepositoryImpl(http, me.onvo.data.auth.NoOpPasswordHasher()).update("safety", "privacy_status", true).value()
         val users = UserRepositoryImpl(http, me.onvo.data.config.StaticBaseUrlProvider(me.onvo.data.config.BackendConfig("", "", "")),
             me.onvo.platform.storage.LocalFileReader())
         assertEquals(FollowState(false, true), users.follow("7").value())
@@ -73,7 +73,7 @@ class CommunityContractTest {
             assertEquals("GET /v3/settings", route)
             """{"preferences":{"privacy_status":"private","safety":{"hide_likes":true},"inbox":{"allow_only_registered":true}}}"""
         }
-        val safety = SettingsRepositoryImpl(http, me.onvo.data.auth.Md5PasswordHasher()).fetchSafety().value()
+        val safety = SettingsRepositoryImpl(http, me.onvo.data.auth.NoOpPasswordHasher()).fetchSafety().value()
         assertTrue(safety.privateAccount)
         assertTrue(safety.allowOnlyRegistered)
         assertTrue(safety.hideLikes)

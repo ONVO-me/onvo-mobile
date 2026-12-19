@@ -52,7 +52,6 @@ import me.onvo.composeApp.resources.login_google
 import me.onvo.composeApp.resources.login_twitter
 import me.onvo.composeApp.resources.login_user
 import me.onvo.composeApp.resources.logo
-import me.onvo.composeApp.resources.logo_airwave
 import me.onvo.composeApp.resources.logo_small
 import me.onvo.composeApp.resources.logo_word
 import me.onvo.composeApp.resources.menu_bookmarks
@@ -269,7 +268,6 @@ private val drawerIcons: DrawerIcons =
         // `logo_small.png` (the diamond glyph). Bind the mark + the wordmark = one readable "ONVO".
         logo = Res.drawable.logo_small,
         logoWord = Res.drawable.logo_word,
-        airwave = Res.drawable.logo_airwave,
     )
 
 /**
