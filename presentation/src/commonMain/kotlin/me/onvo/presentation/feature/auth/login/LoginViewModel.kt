@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package me.onvo.presentation.feature.auth.login
 
 import androidx.lifecycle.SavedStateHandle
@@ -36,6 +38,7 @@ import me.onvo.presentation.feature.auth.login.LoginContract.State
  * remain `:platform`-free (CLAUDE.md module-graph rule). `OAuthCancelled` is
  * suppressed (RN parity); other errors surface via `Effect.ShowError`.
  */
+@Deprecated("Replaced by AuthViewModel in me.onvo.presentation.feature.auth.")
 class LoginViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val loginUseCase: LoginUseCase,

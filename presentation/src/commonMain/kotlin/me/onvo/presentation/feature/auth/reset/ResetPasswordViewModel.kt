@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package me.onvo.presentation.feature.auth.reset
 
 import androidx.lifecycle.ViewModel
@@ -22,6 +24,7 @@ import me.onvo.domain.usecase.auth.SubmitResetCodeUseCase
 internal fun normalizeResetCode(value: String): String =
     value.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(8)
 
+@Deprecated("Replaced by ForgotPasswordUiState / ForgotPasswordIntent / ForgotPasswordEffect.")
 interface ResetPasswordContract {
     enum class Step { RequestIdentifier, SubmitCode, ChangePassword, Done }
 
@@ -82,6 +85,7 @@ interface ResetPasswordContract {
     }
 }
 
+@Deprecated("Replaced by ForgotPasswordViewModel in me.onvo.presentation.feature.auth.")
 class ResetPasswordViewModel(
     private val requestReset: RequestPasswordResetUseCase,
     private val submitCode: SubmitResetCodeUseCase,

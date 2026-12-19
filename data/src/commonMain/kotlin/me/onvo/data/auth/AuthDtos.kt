@@ -74,12 +74,42 @@ internal data class TokenPairDto(
     val vuse: String = "",
 )
 
+/** `POST /v3/auth/token` anonymous guest token response. */
+@Serializable
+internal data class AnonTokenDto(
+    val token: String = "",
+    val vuse: String = "",
+)
+
 /** `GET /v3/auth/status` `data` payload. */
 @Serializable
 internal data class StatusV3Dto(
     val user: StatusUserV3Dto,
     val counts: StatusCountsV3Dto = StatusCountsV3Dto(),
     val vuse: String = "",
+    @SerialName("guest_avatar_url") val guestAvatarUrl: String? = null,
+    @SerialName("web_modal") val webModal: WebModalV3Dto? = null,
+    val dialog: AppDialogV3Dto? = null,
+)
+
+@Serializable
+internal data class WebModalV3Dto(
+    val id: String = "",
+    val url: String = "",
+    val title: String? = null,
+    @SerialName("show_header") val showHeader: Boolean? = null,
+    @SerialName("manual_close") val manualClose: Boolean? = null,
+    @SerialName("show_close_after") val showCloseAfter: Int? = null,
+)
+
+@Serializable
+internal data class AppDialogV3Dto(
+    val id: String = "",
+    val title: String? = null,
+    val body: String? = null,
+    @SerialName("button_label") val buttonLabel: String? = null,
+    @SerialName("button_url") val buttonUrl: String? = null,
+    val dismissible: Boolean? = null,
 )
 
 @Serializable
@@ -98,6 +128,9 @@ internal data class StatusCountsV3Dto(
     @SerialName("unread_notifications") val unreadNotifications: Int = 0,
     @SerialName("pending_follow_requests") val pendingFollowRequests: Int = 0,
     @SerialName("unread_messages") val unreadMessages: Int = 0,
+    @SerialName("pending_inbox") val pendingInbox: Int? = null,
+    val archived: Int? = null,
+    val sent: Int? = null,
 )
 
 /** `POST /v3/auth/exists` `data` payload: `{ exists }`. */
@@ -116,6 +149,18 @@ internal data class OAuthUrlDto(
 @Serializable
 internal data class AppleSignInBody(
     @SerialName("identity_token") val identityToken: String,
+    val user: AppleSignInUserBody? = null,
+)
+
+@Serializable
+internal data class AppleSignInUserBody(
+    val name: AppleSignInNameBody? = null,
+)
+
+@Serializable
+internal data class AppleSignInNameBody(
+    val firstName: String,
+    val lastName: String,
 )
 
 /** Single-use token from the API callback, shared by Google and Twitter. */

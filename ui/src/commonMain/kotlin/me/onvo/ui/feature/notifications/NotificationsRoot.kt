@@ -1,263 +1,430 @@
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    io.github.nativra.ui.ExperimentalNativraUiApi::class,
+)
+
 package me.onvo.ui.feature.notifications
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.nativra.ui.navigation.AdaptiveTopBar
+import io.github.nativra.ui.navigation.UIKitUIBarButtonItem
+import io.github.nativra.ui.progress.AdaptiveCircularProgressIndicator
+import io.github.nativra.ui.uikit.UIKitImage
+import kotlin.time.Clock
+import kotlinx.coroutines.delay
+import me.onvo.domain.feature.notifications.NotificationDestination
+import me.onvo.domain.repository.NotificationFilter
+import me.onvo.platform.system.Haptics
 import me.onvo.presentation.feature.notifications.NotificationsContract
 import me.onvo.presentation.feature.notifications.NotificationsViewModel
+import me.onvo.ui.common.EmptyArt
+import me.onvo.ui.common.EmptyStateView
+import me.onvo.ui.common.ErrorStateView
+import me.onvo.ui.common.LocalOnvoStrings
 import me.onvo.ui.common.ObserveAsEvents
 import me.onvo.ui.common.Refreshable
-import me.onvo.ui.common.onvoText
-import me.onvo.ui.common.UserSkeletonRow
-import me.onvo.ui.theme.OnvoTheme
-import me.onvo.domain.repository.NotificationFilter
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.ui.semantics.Role
-import org.jetbrains.compose.resources.painterResource
+import me.onvo.ui.common.ToastCenter
+import me.onvo.ui.common.resolve
+import me.onvo.ui.common.tr
+import me.onvo.ui.common.trNow
+import me.onvo.ui.theme.OnvoColor
+import me.onvo.ui.theme.OnvoFont
+import me.onvo.ui.theme.OnvoRadius
+import me.onvo.ui.theme.OnvoSpacing
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
-import me.onvo.domain.feature.notifications.NotificationDestination
+val LocalEnableAlerts = staticCompositionLocalOf<(() -> Unit)?> { null }
 
-val LocalEnableAlerts = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
-
+/**
+ * Notifications tab mirroring iOS `NotificationsView.swift`:
+ * - Inline nav title + trailing gear to notification preferences.
+ * - 4 filter chips (`All`, `Replies`, `Likes`, `Follows`) with selection haptics.
+ * - Follow requests section (approve/decline/more/retry) on `All` and `Follows`.
+ * - Inset-grouped notification cards with 3-avatar grouping, all 9 backend types (incl. bookmark),
+ *   swipe-to-delete, and native context actions (mute post, mute actor, turn off, remove) with
+ *   toast feedback and optimistic rollback.
+ * - Clears tab badge on appear and pull-to-refresh.
+ */
 @Composable
 fun NotificationsRoot(
     onOpen: (NotificationDestination) -> Unit,
+    onOpenSettings: () -> Unit = {},
+    modifier: Modifier = Modifier,
     viewModel: NotificationsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val actionError = onvoText("Couldn’t update notification.", "تعذّر تحديث الإشعار.")
-    val muted = onvoText("Future alerts for this post are muted.", "تم كتم الإشعارات الجديدة لهذا المنشور.")
-    val readError = onvoText("Couldn’t mark the notification as read. Try again.", "تعذّر تحديد الإشعار كمقروء. حاول مرة أخرى.")
+    val strings = LocalOnvoStrings.current
+    val haptics: Haptics = koinInject()
+    val enableAlerts = LocalEnableAlerts.current
+    val listState = rememberLazyListState()
+    val pullState = rememberPullToRefreshState()
+
+    val title = tr("notif.title")
+    val settingsLabel = tr("settingsNav.notifications")
+
+    LaunchedEffect(viewModel) {
+        viewModel.onIntent(NotificationsContract.Intent.OnAppear)
+    }
+
+    LaunchedEffect(state.filter) {
+        listState.scrollToItem(0)
+    }
+
+    var now by remember { mutableStateOf(Clock.System.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            now = Clock.System.now()
+        }
+    }
+
+    val nearTail by remember {
+        derivedStateOf {
+            val info = listState.layoutInfo
+            val total = info.totalItemsCount
+            val last = info.visibleItemsInfo.lastOrNull()?.index ?: -1
+            total > 0 && last >= total - 3
+        }
+    }
+    LaunchedEffect(nearTail, state.hasMore, state.isLoading, state.isRefreshing, state.isLoadingMore, state.error) {
+        if (nearTail && state.hasMore && !state.isLoading && !state.isRefreshing && !state.isLoadingMore && state.error == null) {
+            viewModel.onIntent(NotificationsContract.Intent.LoadMore)
+        }
+    }
+
     ObserveAsEvents(viewModel.effect) { effect ->
         when (effect) {
             is NotificationsContract.Effect.Open -> onOpen(effect.destination)
-            NotificationsContract.Effect.ActionFailed -> scope.launch { snackbar.showSnackbar(actionError) }
-            NotificationsContract.Effect.Muted -> scope.launch { snackbar.showSnackbar(muted) }
-            NotificationsContract.Effect.ReadFailed -> scope.launch { snackbar.showSnackbar(readError) }
+            NotificationsContract.Effect.Muted -> ToastCenter.success(trNow("notif.mutedSource"))
+            is NotificationsContract.Effect.ActorMuted ->
+                ToastCenter.success(trNow("notif.muted", "username" to effect.username))
+            NotificationsContract.Effect.TurnedOff -> ToastCenter.success(trNow("notif.turnedOff"))
+            NotificationsContract.Effect.ReadFailed,
+            NotificationsContract.Effect.ActionFailed,
+            -> ToastCenter.error(trNow("toast.networkError"))
+            is NotificationsContract.Effect.ShowError -> ToastCenter.error(effect.message.resolve(strings))
         }
     }
-    val listState = rememberLazyListState()
-    val enableAlerts = LocalEnableAlerts.current
-    var requestRefresh by remember { mutableStateOf(0) }
-    LaunchedEffect(state.filter) { listState.scrollToItem(0) }
-    var now by remember { mutableStateOf(Clock.System.now()) }
-    LaunchedEffect(Unit) { while (true) { delay(60_000); now = Clock.System.now() } }
-    val zone = TimeZone.currentSystemDefault()
-    val today = now.toLocalDateTime(zone).date.toEpochDays()
-    val groups = state.items.groupBy { n ->
-        val age = today - n.updatedAt.toLocalDateTime(zone).date.toEpochDays()
-        when { age <= 0 -> 0; age == 1L -> 1; else -> 2 }
-    }
-    Box(Modifier.fillMaxSize().background(OnvoTheme.colors.background)) {
-        Refreshable(
-            isRefreshing = state.isRefreshing,
-            onRefresh = { requestRefresh++; viewModel.onIntent(NotificationsContract.Intent.Refresh) },
-            state = rememberPullToRefreshState(), modifier = Modifier.fillMaxSize(),
-        ) {
-            LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                if (enableAlerts != null) item(key = "__enable_alerts") {
-                    TextButton(onClick = enableAlerts, modifier = Modifier.fillMaxWidth()) {
-                        Text(onvoText("Enable push notifications", "تفعيل الإشعارات"))
-                    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(OnvoColor.systemGroupedBackground),
+    ) {
+        AdaptiveTopBar(
+            title = {
+                Text(
+                    text = title,
+                    style = OnvoFont.headline,
+                    color = OnvoColor.label,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            actions = {
+                IconButton(onClick = onOpenSettings) {
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = settingsLabel,
+                        tint = OnvoColor.label,
+                    )
                 }
-                item(key = "__requests") {
-                    FollowRequests(requestRefresh, onOpen)
-                }
-                item(key = "__filters") {
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        NotificationFilter.entries.forEach { filter ->
-                            val active = state.filter == filter
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = OnvoColor.systemGroupedBackground,
+                titleContentColor = OnvoColor.label,
+            ),
+            iosTitle = title,
+            iosTrailingItems = listOf(
+                UIKitUIBarButtonItem(
+                    image = UIKitImage.SystemName("gearshape"),
+                    onClick = onOpenSettings,
+                    accessibilityLabel = settingsLabel,
+                ),
+            ),
+        )
+
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            Refreshable(
+                isRefreshing = state.isRefreshing,
+                onRefresh = { viewModel.onIntent(NotificationsContract.Intent.Refresh) },
+                state = pullState,
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = OnvoSpacing.lg,
+                        end = OnvoSpacing.lg,
+                        top = 6.dp,
+                        bottom = OnvoSpacing.xl,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(OnvoSpacing.sm),
+                ) {
+                    if (enableAlerts != null) {
+                        item(key = "__enable_alerts") {
                             Box(
-                                Modifier.heightIn(min = 48.dp).selectable(selected = active, role = Role.Tab) {
-                                    viewModel.onIntent(NotificationsContract.Intent.SelectFilter(filter))
-                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(OnvoRadius.lg))
+                                    .background(OnvoColor.cardFill),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Text(when (filter) {
-                                    NotificationFilter.All -> onvoText("All", "الكل")
-                                    NotificationFilter.Replies -> onvoText("Replies", "الردود")
-                                    NotificationFilter.Likes -> onvoText("Likes", "الإعجابات")
-                                    NotificationFilter.Follows -> onvoText("Follows", "المتابعات")
-                                }, style = OnvoTheme.typography.labelLarge,
-                                    color = if (active) OnvoTheme.colors.onFollowingContainer else OnvoTheme.colors.onSurfaceVariant,
-                                    modifier = Modifier.background(if (active) OnvoTheme.colors.followingContainer else OnvoTheme.colors.surface, CircleShape)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp))
+                                TextButton(onClick = enableAlerts) {
+                                    Text(
+                                        text = tr("notif.enableAlerts"),
+                                        style = OnvoFont.subheadline.copy(fontWeight = FontWeight.SemiBold),
+                                        color = OnvoColor.brand,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    item(key = "__filters") {
+                        FilterChipBar(
+                            selected = state.filter,
+                            onSelect = { filter ->
+                                haptics.selection()
+                                viewModel.onIntent(NotificationsContract.Intent.SelectFilter(filter))
+                            },
+                        )
+                    }
+
+                    if (state.showFollowRequests) {
+                        item(key = "__requests") {
+                            FollowRequestsSection(
+                                requests = state.followRequests,
+                                hasMore = state.hasMoreRequests,
+                                failed = state.requestsFailed,
+                                updating = state.updatingRequests,
+                                onOpenProfile = { user ->
+                                    onOpen(NotificationDestination.Profile(username = user.username, userId = user.id))
+                                },
+                                onApprove = { userId ->
+                                    viewModel.onIntent(
+                                        NotificationsContract.Intent.ReviewFollowRequest(userId, approve = true),
+                                    )
+                                },
+                                onDecline = { userId ->
+                                    viewModel.onIntent(
+                                        NotificationsContract.Intent.ReviewFollowRequest(userId, approve = false),
+                                    )
+                                },
+                                onLoadMore = {
+                                    viewModel.onIntent(NotificationsContract.Intent.LoadFollowRequests(more = true))
+                                },
+                                onRetry = {
+                                    viewModel.onIntent(NotificationsContract.Intent.LoadFollowRequests(more = false))
+                                },
+                            )
+                        }
+                    }
+
+                    items(state.items, key = { it.id }) { notification ->
+                        val dismissState = rememberSwipeToDismissBoxState(
+                            confirmValueChange = { value ->
+                                if (value == SwipeToDismissBoxValue.EndToStart) {
+                                    viewModel.onIntent(NotificationsContract.Intent.Remove(notification.id))
+                                    true
+                                } else {
+                                    false
+                                }
+                            },
+                        )
+                        SwipeToDismissBox(
+                            state = dismissState,
+                            enableDismissFromStartToEnd = false,
+                            backgroundContent = {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(RoundedCornerShape(OnvoRadius.lg))
+                                        .background(OnvoColor.destructive)
+                                        .padding(horizontal = OnvoSpacing.lg),
+                                    contentAlignment = Alignment.CenterEnd,
+                                ) {
+                                    Text(
+                                        text = tr("notif.remove"),
+                                        style = OnvoFont.subheadline.copy(fontWeight = FontWeight.SemiBold),
+                                        color = Color.White,
+                                    )
+                                }
+                            },
+                        ) {
+                            NotificationItem(
+                                notification = notification,
+                                guestAvatarUrl = state.guestAvatarUrl,
+                                onClick = {
+                                    haptics.light()
+                                    viewModel.onIntent(NotificationsContract.Intent.ItemClicked(notification))
+                                },
+                                onRemove = {
+                                    viewModel.onIntent(NotificationsContract.Intent.Remove(notification.id))
+                                },
+                                onMute = if (notification.destination is NotificationDestination.Post) {
+                                    { viewModel.onIntent(NotificationsContract.Intent.Mute(notification.id)) }
+                                } else {
+                                    null
+                                },
+                                onMuteActor = notification.primaryMuteActor()?.let { (actorId, username) ->
+                                    { viewModel.onIntent(NotificationsContract.Intent.MuteActor(actorId, username)) }
+                                },
+                                onTurnOff = if (NotificationsViewModel.hasPreference(notification.kind)) {
+                                    { viewModel.onIntent(NotificationsContract.Intent.TurnOff(notification.kind)) }
+                                } else {
+                                    null
+                                },
+                                onMarkRead = {
+                                    viewModel.onIntent(NotificationsContract.Intent.MarkRead(notification.id))
+                                },
+                                readPending = notification.id in state.pendingReads,
+                                now = now,
+                            )
+                        }
+                    }
+
+                    if (state.isLoading || state.isLoadingMore) {
+                        item(key = "__loading") {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = OnvoSpacing.md),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                AdaptiveCircularProgressIndicator(
+                                    modifier = Modifier.size(24.dp),
+                                    color = OnvoColor.brand,
+                                )
+                            }
+                        }
+                    } else if (state.error != null && state.items.isNotEmpty()) {
+                        item(key = "__retry") {
+                            Box(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = OnvoSpacing.sm),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                TextButton(onClick = { viewModel.onIntent(NotificationsContract.Intent.Retry) }) {
+                                    Text(
+                                        text = tr("timeline.retry"),
+                                        style = OnvoFont.subheadline.copy(fontWeight = FontWeight.SemiBold),
+                                        color = OnvoColor.brand,
+                                    )
+                                }
                             }
                         }
                     }
                 }
-                if (state.isLoading && state.items.isEmpty()) {
-                    items(6) { UserSkeletonRow() }
-                } else if (state.items.isEmpty() && state.error == null) {
-                    item { Box(Modifier.fillParentMaxSize()) { NotificationsEmptyState() } }
-                } else {
-                    groups.forEach { (bucket, rows) ->
-                        item(key = "__date_$bucket") {
-                            Text(when (bucket) {
-                                0 -> onvoText("Today", "اليوم")
-                                1 -> onvoText("Yesterday", "أمس")
-                                else -> onvoText("Earlier", "سابقًا")
-                            }, style = OnvoTheme.typography.titleSmall, color = OnvoTheme.colors.onSurface,
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = OnvoTheme.spacing.lg, vertical = OnvoTheme.spacing.md).semantics { heading() })
-                        }
-                        items(rows, key = { it.id }) { n ->
-                            NotificationItem(n, onClick = { viewModel.onIntent(NotificationsContract.Intent.ItemClicked(n)) },
-                                onRemove = { viewModel.onIntent(NotificationsContract.Intent.Remove(n.id)) },
-                                onMute = if (n.destination is NotificationDestination.Post)
-                                    ({ viewModel.onIntent(NotificationsContract.Intent.Mute(n.id)) }) else null,
-                                onMarkRead = { viewModel.onIntent(NotificationsContract.Intent.MarkRead(n.id)) },
-                                readPending = n.id in state.pendingReads, now = now)
-                        }
-                    }
-                }
-                if (state.error != null) item(key = "__retry") {
-                    Column(Modifier.fillMaxWidth().padding(OnvoTheme.spacing.lg), horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(OnvoTheme.spacing.sm)) {
-                        Text(onvoText("Couldn’t load notifications. Try again.", "تعذّر تحميل الإشعارات. حاول مرة أخرى."),
-                            color = OnvoTheme.colors.onSurfaceVariant, style = OnvoTheme.typography.bodyMedium)
-                        TextButton(onClick = { viewModel.onIntent(NotificationsContract.Intent.Retry) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(onvoText("Try again", "حاول مرة أخرى"), color = OnvoTheme.colors.accent)
-                        }
-                    }
-                } else if (state.isLoadingMore) item(key = "__loading_more") {
-                    Box(Modifier.fillMaxWidth().padding(OnvoTheme.spacing.lg), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = OnvoTheme.colors.accent, modifier = Modifier.size(24.dp))
-                    }
-                } else if (state.hasMore) item(key = "__load_more") {
-                    TextButton(onClick = { viewModel.onIntent(NotificationsContract.Intent.LoadMore) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                        Text(onvoText("Load more notifications", "تحميل إشعارات أخرى"), color = OnvoTheme.colors.accent)
+            }
+
+            if (state.items.isEmpty() && !state.isLoading && !state.showFollowRequests) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    if (state.error != null) {
+                        ErrorStateView(retry = { viewModel.onIntent(NotificationsContract.Intent.Refresh) })
+                    } else {
+                        EmptyStateView(
+                            art = EmptyArt.Notifications,
+                            title = tr("notif.empty"),
+                            message = tr("notif.emptyHint"),
+                        )
                     }
                 }
             }
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 }
 
-/**
- * RN parity (`components/notifications/NotificationsList.jsx:51-66` + styles at 121-162):
- *
- * ```
- *   container        flex:1, centered, paddingHorizontal:40
- *   iconContainer    120×120 circle, bg rgba(white,0.1), border 1px rgba(white,0.15), mb 32
- *   emptyIcon        48×48, tinted white, opacity 0.8
- *   emptyTitle       24sp / 600 / white,        mb 12
- *   emptySubtitle    16sp / rgba(white,0.7) / lineHeight 22, centered, maxWidth 280
- * ```
- *
- * The ringtone glyph is optional — if `LocalNotificationIcons` is null or its
- * `emptyStateRingtone` is unset, the 120dp circle still renders (graceful fallback per
- * the task description: "a circle outline + the typography copy is acceptable").
- */
 @Composable
-private fun NotificationsEmptyState() {
-    val icons = LocalNotificationIcons.current
-    // RN renders these white in its dark-only UI; base them on onSurface so they also
-    // read correctly in light theme (onSurface = white in dark, black in light).
-    val onSurface = OnvoTheme.colors.onSurface
-    val white10 = onSurface.copy(alpha = 0.1f)
-    val white15 = onSurface.copy(alpha = 0.15f)
-    val white70 = onSurface.copy(alpha = 0.7f)
-    Box(Modifier.fillMaxSize().padding(horizontal = 40.dp), contentAlignment = Alignment.Center) {
-        Column(
-            modifier = Modifier.widthIn(max = 280.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+private fun FilterChipBar(
+    selected: NotificationFilter,
+    onSelect: (NotificationFilter) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(vertical = OnvoSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.sm),
+    ) {
+        NotificationFilter.entries.forEach { filter ->
+            val isSelected = filter == selected
+            val labelKey = when (filter) {
+                NotificationFilter.All -> "notif.filter.all"
+                NotificationFilter.Replies -> "notif.filter.replies"
+                NotificationFilter.Likes -> "notif.filter.likes"
+                NotificationFilter.Follows -> "notif.filter.follows"
+            }
             Box(
-                modifier =
-                    Modifier
-                        .size(120.dp)
-                        .clip(CircleShape)
-                        .background(white10)
-                        .border(width = 1.dp, color = white15, shape = CircleShape),
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(
+                        if (isSelected) OnvoColor.brand else OnvoColor.label.copy(alpha = 0.06f),
+                    )
+                    .clickable(role = Role.Tab) { onSelect(filter) }
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                icons?.emptyStateRingtone?.let { res ->
-                    Image(
-                        painter = painterResource(res),
-                        contentDescription = null,
-                        // Black bell glyph — tint muted so the empty-state icon is visible on the
-                        // translucent circle instead of vanishing.
-                        colorFilter =
-                            androidx.compose.ui.graphics.ColorFilter
-                                .tint(OnvoTheme.colors.onSurfaceVariant),
-                        modifier = Modifier.size(48.dp),
-                    )
-                }
+                Text(
+                    text = tr(labelKey),
+                    style = OnvoFont.subheadline.copy(fontWeight = FontWeight.SemiBold),
+                    color = if (isSelected) Color.White else OnvoColor.label,
+                    maxLines = 1,
+                )
             }
-            Spacer(Modifier.height(32.dp))
-            Text(
-                text = onvoText("No Notifications", "لا توجد إشعارات"),
-                color = OnvoTheme.colors.onSurface,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-                // M23: the empty-state title is this screen's heading (Notifications is a
-                // top-level tab with no PagesHeader) — mark it for screen-reader navigation.
-                modifier = Modifier.semantics { heading() },
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = onvoText("You're all caught up! We'll notify you when something new happens.", "كل الإشعارات عندك محدثة. هنبلغك لما يكون فيه جديد."),
-                color = white70,
-                fontSize = 16.sp,
-                lineHeight = 22.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
     }
+}
+
+private fun me.onvo.domain.feature.notifications.AppNotification.primaryMuteActor(): Pair<String, String>? {
+    if (isGuest) return null
+    val first = actors.firstOrNull { it.username.isNotBlank() && it.id.isNotBlank() }
+    if (first != null) return first.id to first.username
+    val id = actorUserId?.takeIf { it.isNotBlank() } ?: return null
+    val username = actorUsername?.takeIf { it.isNotBlank() } ?: return null
+    return id to username
 }

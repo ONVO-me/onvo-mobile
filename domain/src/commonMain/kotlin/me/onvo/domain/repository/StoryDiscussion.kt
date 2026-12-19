@@ -6,8 +6,13 @@ import me.onvo.core.result.EmptyResult
 
 data class StoryPerson(val id: String, val username: String, val name: String, val avatar: String?)
 data class StoryComment(
-    val id: String, val author: StoryPerson?, val body: String, val likes: Int,
-    val liked: Boolean, val replies: List<StoryComment>,
+    val id: String,
+    val author: StoryPerson?,
+    val body: String,
+    val likes: Int,
+    val liked: Boolean,
+    val replies: List<StoryComment>,
+    val createdAt: String? = null,
 )
 
 interface StoryDiscussion {
@@ -18,7 +23,13 @@ interface StoryDiscussion {
     suspend fun likers(storyId: String): AppResult<List<StoryPerson>, AppError>
 }
 
-data class SenderRegion(val country: String?, val city: String?)
+data class SenderRegion(
+    val country: String?,
+    val city: String?,
+    val lat: Double? = null,
+    val lng: Double? = null,
+    val precise: Boolean = false,
+)
 interface QuestionActions {
     suspend fun muteGuest(alias: String, mute: Boolean): AppResult<Boolean, AppError>
     suspend fun unsend(id: String): EmptyResult<AppError>

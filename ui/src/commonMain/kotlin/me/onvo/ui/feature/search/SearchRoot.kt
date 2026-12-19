@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalNativraUiApi::class)
+
 package me.onvo.ui.feature.search
 
 import androidx.compose.foundation.background
@@ -5,295 +7,397 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Flight
+import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.ShowChart
+import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material.icons.outlined.SportsEsports
+import androidx.compose.material.icons.outlined.SportsSoccer
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import me.onvo.domain.feature.profile.User
+import io.github.nativra.ui.ExperimentalNativraUiApi
+import io.github.nativra.ui.navigation.AdaptiveTopBar
+import io.github.nativra.ui.navigation.UIKitNavigationBarConfiguration
+import io.github.nativra.ui.progress.AdaptiveCircularProgressIndicator
+import io.github.nativra.ui.search.AdaptiveSearchBar
+import me.onvo.domain.feature.feed.PostCategory
+import me.onvo.domain.feature.feed.PostInteractionStore
 import me.onvo.presentation.feature.search.SearchContract
 import me.onvo.presentation.feature.search.SearchViewModel
-import me.onvo.ui.common.onvoText
+import me.onvo.ui.common.EmptyArt
+import me.onvo.ui.common.EmptyStateView
+import me.onvo.ui.common.ErrorStateView
 import me.onvo.ui.common.ObserveAsEvents
-import me.onvo.ui.common.UserRow
-import me.onvo.ui.common.UserSkeletonRow
-import me.onvo.ui.theme.OnvoTheme
-import org.jetbrains.compose.resources.painterResource
+import me.onvo.ui.common.ToastCenter
+import me.onvo.ui.common.asString
+import me.onvo.ui.common.tr
+import me.onvo.ui.common.trNow
+import me.onvo.ui.feature.social.ControlledFollowableUserRow
+import me.onvo.ui.theme.OnvoColor
+import me.onvo.ui.theme.OnvoFont
+import me.onvo.ui.theme.OnvoSpacing
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
+@Composable
+fun DiscoverRoot(
+    onOpenCategory: (String) -> Unit,
+    onOpenProfile: (String) -> Unit,
+    viewModel: SearchViewModel = koinViewModel(),
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val interactions = koinInject<PostInteractionStore>()
+
+    LaunchedEffect(Unit) {
+        viewModel.onIntent(SearchContract.Intent.LoadSuggested())
+    }
+
+    ObserveAsEvents(viewModel.effect) { effect ->
+        when (effect) {
+            is SearchContract.Effect.NavigateToProfile -> onOpenProfile(effect.userId)
+            is SearchContract.Effect.NavigateToCategory -> onOpenCategory(effect.slug)
+            SearchContract.Effect.FollowUpdated -> interactions.relationshipsChanged()
+            SearchContract.Effect.FollowFailed -> ToastCenter.error(trNow("toast.networkError"))
+        }
+    }
+
+    DiscoverScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+    )
+}
+
+@Deprecated(
+    message = "Replaced by DiscoverRoot",
+    replaceWith = ReplaceWith("DiscoverRoot(onOpenCategory = {}, onOpenProfile = onProfileClicked)"),
+)
 @Composable
 fun SearchRoot(
     onProfileClicked: (String) -> Unit,
     viewModel: SearchViewModel = koinViewModel(),
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val interactions = org.koin.compose.koinInject<me.onvo.domain.feature.feed.PostInteractionStore>()
-    val followError = onvoText("Could not update follow status. Please try again.", "تعذّر تحديث المتابعة. حاول مرة أخرى.")
-    ObserveAsEvents(viewModel.effect) { effect ->
-        when (effect) {
-            is SearchContract.Effect.NavigateToProfile -> onProfileClicked(effect.userId)
-            SearchContract.Effect.FollowFailed -> scope.launch { snackbar.showSnackbar(followError) }
-            SearchContract.Effect.FollowUpdated -> interactions.relationshipsChanged()
-        }
-    }
-    Box(Modifier.fillMaxSize()) {
-        SearchScreen(state, viewModel::onIntent)
-        SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter).padding(OnvoTheme.spacing.lg))
-    }
+    DiscoverRoot(
+        onOpenCategory = {},
+        onOpenProfile = onProfileClicked,
+        viewModel = viewModel,
+    )
 }
 
 @Composable
-private fun SearchScreen(
+private fun DiscoverScreen(
     state: SearchContract.State,
     onIntent: (SearchContract.Intent) -> Unit,
-) {
-    // RN parity (`SearchScreen.jsx:121-123`): the screen body is wrapped in a
-    // `TouchableButton onPressIn={Keyboard.dismiss}` so taps anywhere outside
-    // the text input dismiss the keyboard. We mirror that with a
-    // `Modifier.clickable` on the outer Column that calls
-    // `LocalSoftwareKeyboardController.current?.hide()`. Desktop has no
-    // software keyboard so the controller is `null` there — the call becomes a
-    // safe no-op. We pass an empty `indication = null` interaction so taps
-    // don't draw the default ripple all over the screen background.
-    val keyboard = LocalSoftwareKeyboardController.current
-    val dismissInteraction = remember { MutableInteractionSource() }
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(OnvoTheme.colors.background)
-            .clickable(
-                interactionSource = dismissInteraction,
-                indication = null,
-                onClick = { keyboard?.hide() },
-            ).padding(OnvoTheme.spacing.lg),
-        verticalArrangement = Arrangement.spacedBy(OnvoTheme.spacing.md),
-    ) {
-        // RN parity (`SearchScreen.jsx:37-57` + styles 127-158):
-        //  - outer container height 40, paddingHorizontal 60
-        //  - inner pill `lightBorder` bg (rgba(255,255,255,0.1) dark / 0.075 light)
-        //    + borderRadius 50, centered content
-        //  - 20dp tinted magnifier absolutely positioned `marginLeft:-50`
-        //    inside the pill, hidden once the user types (`placeholderContainer
-        //    opacity:0`)
-        //  - placeholder text "Search" centered, `colors.placeholder`
-        //  - single-line `TextInput` centered text
-        // Material `OutlinedTextField` + floating label has no RN counterpart
-        // and was replaced by this hand-rolled pill via task #115.
-        SearchPillInput(
-            query = state.query,
-            onQueryChange = { onIntent(SearchContract.Intent.QueryChanged(it)) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        when {
-            state.isLoading ->
-                LazyColumn(Modifier.fillMaxWidth()) {
-                    items(6) { UserSkeletonRow() }
-                }
-            // RN parity (`SearchScreen.jsx:96-103`): RN renders nothing until
-            // results arrive — there is no "Suggested users" panel. The empty
-            // query state therefore renders nothing on purpose. When a query
-            // is typed but the API returns no users, we show a subtle one-line
-            // hint (RN would also render nothing, but the hint is a small KMP
-            // affordance and not a chrome delta the parity audit flags).
-            state.query.isEmpty() -> Unit
-            state.results.isEmpty() ->
-                Box(
-                    Modifier.fillMaxWidth().padding(OnvoTheme.spacing.xl),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        "No results for \"${state.query}\"",
-                        color = OnvoTheme.colors.onSurfaceVariant,
-                    )
-                }
-            else -> UserList(state.results, state.pendingFollowIds, onIntent)
-        }
-    }
-}
-
-/**
- * Pill-shaped search input matching RN `screens/tabs/SearchScreen.jsx:37-57`.
- *
- * Built on `BasicTextField` (NOT `OutlinedTextField` / `TextField`) because RN
- * has no Material floating-label affordance — the input is just a centered
- * single-line text box inside a pill background with an absolutely-positioned
- * magnifier glyph that hides itself when the user starts typing.
- */
-@Composable
-private fun SearchPillInput(
-    query: String,
-    onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val icons = LocalSearchIcons.current
-    val pillColor = OnvoTheme.colors.threadBorder
-    val placeholderColor = OnvoTheme.colors.onSurfaceMuted
-    val textColor = OnvoTheme.colors.onSurface
-    Box(
-        modifier
-            .height(40.dp)
-            .background(pillColor, RoundedCornerShape(50)),
-        contentAlignment = Alignment.Center,
-    ) {
-        // Empty (placeholder) state: 20dp magnifier centered + "Search" label.
-        // RN sets `placeholderContainer.opacity = 0` once any text is typed so
-        // the magnifier disappears — we mirror that by branching on query.
-        if (query.isEmpty()) {
-            Box(
-                Modifier.fillMaxWidth().padding(horizontal = 60.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Row(
-                    text = "Search",
-                    textColor = placeholderColor,
-                    iconTint = placeholderColor,
-                    iconRes = icons?.magnifier,
-                )
-            }
-        }
-        BasicTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            singleLine = true,
-            textStyle =
-                TextStyle(
-                    color = textColor,
-                    fontSize = 14.sp,
-                    textAlign = TextAlign.Center,
+    val keyboard = LocalSoftwareKeyboardController.current
+    val dismissInteraction = remember { MutableInteractionSource() }
+    val title = tr("discover.title")
+
+    Column(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(OnvoColor.systemBackground)
+                .clickable(
+                    interactionSource = dismissInteraction,
+                    indication = null,
+                    onClick = { keyboard?.hide() },
                 ),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            cursorBrush =
-                androidx.compose.ui.graphics
-                    .SolidColor(textColor),
+    ) {
+        AdaptiveTopBar(
+            title = {
+                Text(
+                    text = title,
+                    style = OnvoFont.headline,
+                    color = OnvoColor.label,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            colors =
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = OnvoColor.systemBackground,
+                    titleContentColor = OnvoColor.label,
+                ),
+            iosTitle = title,
+            iosConfiguration = UIKitNavigationBarConfiguration(prefersLargeTitles = true),
+        )
+
+        AdaptiveSearchBar(
+            query = state.query,
+            onQueryChange = { onIntent(SearchContract.Intent.QueryChanged(it)) },
+            placeholder = tr("search.placeholder"),
+            onSearch = { keyboard?.hide() },
+            onCancel = {
+                onIntent(SearchContract.Intent.QueryChanged(""))
+                keyboard?.hide()
+            },
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(PaddingValues(horizontal = 60.dp)),
+                    .padding(horizontal = OnvoSpacing.lg, vertical = OnvoSpacing.sm),
         )
-    }
-}
 
-/**
- * Inline magnifier + placeholder row. Kept private because it's only the
- * empty-state placeholder for [SearchPillInput] — the actual `BasicTextField`
- * is rendered separately so its caret/text-cursor lifecycle isn't tied to the
- * placeholder visibility branch.
- */
-@Composable
-private fun Row(
-    text: String,
-    textColor: androidx.compose.ui.graphics.Color,
-    iconTint: androidx.compose.ui.graphics.Color,
-    iconRes: org.jetbrains.compose.resources.DrawableResource?,
-) {
-    androidx.compose.foundation.layout.Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (iconRes != null) {
-            androidx.compose.foundation.Image(
-                painter = painterResource(iconRes),
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(iconTint),
-                modifier = Modifier.size(20.dp),
-            )
+        if (state.query.trim().isEmpty()) {
+            DiscoverHomeList(state = state, onIntent = onIntent)
         } else {
-            // Fallback when no migrated icon is wired (e.g. previews / tests):
-            // Unicode magnifier so the placeholder still reads correctly.
-            Text("🔍", color = iconTint, fontSize = 14.sp)
+            PeopleSearchResults(state = state, onIntent = onIntent)
         }
-        Text(text, color = textColor, fontSize = 14.sp)
     }
 }
 
 @Composable
-private fun UserList(
-    users: kotlinx.collections.immutable.ImmutableList<User>,
-    pendingFollowIds: Set<String>,
+private fun DiscoverHomeList(
+    state: SearchContract.State,
     onIntent: (SearchContract.Intent) -> Unit,
 ) {
-    LazyColumn(Modifier.fillMaxWidth()) {
-        items(users, key = { it.id }) { user ->
-            UserRow(
-                user = user,
-                onClick = { onIntent(SearchContract.Intent.UserClicked(user.id)) },
-                // RN parity (`SearchList.jsx`): result rows show the bio + a Follow button.
-                subtitle = user.bio.takeIf { it.isNotBlank() },
-                trailing = {
-                    SearchFollowButton(
-                        isFollowing = user.isFollowing,
-                        requested = user.followRequested,
-                        pending = user.id in pendingFollowIds,
-                        onClick = { onIntent(SearchContract.Intent.FollowToggled(user.id)) },
-                    )
-                },
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = OnvoSpacing.xl),
+    ) {
+        item(key = "topics_header") {
+            DiscoverSectionHeader(title = tr("discover.topics"))
+        }
+        item(key = "topics_grid") {
+            FeaturedCategoriesGrid(
+                onOpenCategory = { slug -> onIntent(SearchContract.Intent.CategoryClicked(slug)) },
             )
+        }
+        when {
+            state.suggested.isNotEmpty() -> {
+                item(key = "suggested_header") {
+                    DiscoverSectionHeader(
+                        title = tr("search.suggested"),
+                        modifier = Modifier.padding(top = OnvoSpacing.lg),
+                    )
+                }
+                items(state.suggested, key = { "suggested:${it.id}" }) { user ->
+                    ControlledFollowableUserRow(
+                        user = user,
+                        isCurrentUser = user.id == state.currentUserId,
+                        isWorking = user.id in state.pendingFollowIds,
+                        onOpenProfile = {
+                            onIntent(SearchContract.Intent.UserClicked(user.username.ifBlank { user.id }))
+                        },
+                        onToggleFollow = { onIntent(SearchContract.Intent.FollowToggled(user.id)) },
+                    )
+                    HorizontalDivider(
+                        color = OnvoColor.separator,
+                        thickness = 0.5.dp,
+                        modifier = Modifier.padding(start = 72.dp),
+                    )
+                }
+            }
+            state.suggestedLoading -> {
+                item(key = "suggested_loading") {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = OnvoSpacing.xl),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        AdaptiveCircularProgressIndicator()
+                    }
+                }
+            }
+            state.suggestedError != null -> {
+                val suggestedError = state.suggestedError
+                item(key = "suggested_error") {
+                    ErrorStateView(
+                        retry = { onIntent(SearchContract.Intent.LoadSuggested(force = true)) },
+                        message = suggestedError?.asString(),
+                    )
+                }
+            }
         }
     }
 }
 
-/** Compact Follow / Following pill for a search result row (RN `SearchList.jsx`). */
 @Composable
-private fun SearchFollowButton(
-    isFollowing: Boolean,
-    requested: Boolean,
-    pending: Boolean,
-    onClick: () -> Unit,
+private fun PeopleSearchResults(
+    state: SearchContract.State,
+    onIntent: (SearchContract.Intent) -> Unit,
 ) {
-    val label = when {
-        pending -> onvoText("Updating…", "جارٍ التحديث…")
-        requested -> onvoText("Requested", "تم الطلب")
-        isFollowing -> onvoText("Following", "تتابعه")
-        else -> onvoText("Follow", "متابعة")
+    when {
+        state.isLoading -> {
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(vertical = OnvoSpacing.xl),
+                contentAlignment = Alignment.Center,
+            ) {
+                AdaptiveCircularProgressIndicator()
+            }
+        }
+        state.error != null -> {
+            ErrorStateView(
+                retry = { onIntent(SearchContract.Intent.RetrySearch) },
+                message = state.error?.asString(),
+            )
+        }
+        state.results.isEmpty() -> {
+            EmptyStateView(
+                art = EmptyArt.Search,
+                title = tr("search.noResults"),
+            )
+        }
+        else -> {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = OnvoSpacing.xl),
+            ) {
+                items(state.results, key = { "result:${it.id}" }) { user ->
+                    ControlledFollowableUserRow(
+                        user = user,
+                        isCurrentUser = user.id == state.currentUserId,
+                        isWorking = user.id in state.pendingFollowIds,
+                        onOpenProfile = {
+                            onIntent(SearchContract.Intent.UserClicked(user.username.ifBlank { user.id }))
+                        },
+                        onToggleFollow = { onIntent(SearchContract.Intent.FollowToggled(user.id)) },
+                    )
+                    HorizontalDivider(
+                        color = OnvoColor.separator,
+                        thickness = 0.5.dp,
+                        modifier = Modifier.padding(start = 72.dp),
+                    )
+                }
+            }
+        }
     }
-    Box(
-        Modifier
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(50))
-            .background(if (isFollowing) OnvoTheme.colors.followingContainer else OnvoTheme.colors.primary)
-            .clickable(
-                enabled = !pending,
-                onClickLabel = if (requested) onvoText("Cancel request", "إلغاء الطلب") else if (isFollowing) onvoText("Unfollow", "إلغاء المتابعة") else onvoText("Follow", "متابعة"),
-                role = Role.Button,
-                onClick = onClick,
-            ).padding(horizontal = 16.dp),
-        contentAlignment = Alignment.Center,
+}
+
+@Composable
+private fun DiscoverSectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = title,
+        style = OnvoFont.footnote.copy(fontWeight = FontWeight.SemiBold),
+        color = OnvoColor.secondaryLabel,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = OnvoSpacing.lg, vertical = OnvoSpacing.sm),
+    )
+}
+
+@Composable
+private fun FeaturedCategoriesGrid(
+    onOpenCategory: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = 10.dp
+    val minTileWidth = 135.dp
+    BoxWithConstraints(
+        modifier = modifier.fillMaxWidth().padding(horizontal = OnvoSpacing.lg),
     ) {
+        val columns = ((maxWidth + spacing) / (minTileWidth + spacing)).toInt().coerceAtLeast(2)
+        val rows = PostCategory.featured.chunked(columns)
+        Column(verticalArrangement = Arrangement.spacedBy(spacing)) {
+            rows.forEach { rowCategories ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(spacing),
+                ) {
+                    rowCategories.forEach { category ->
+                        CategoryTile(
+                            category = category,
+                            onClick = { onOpenCategory(category.slug) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    repeat(columns - rowCategories.size) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryTile(
+    category: PostCategory,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        modifier =
+            modifier
+                .heightIn(min = 54.dp)
+                .clip(shape)
+                .background(OnvoColor.brand.copy(alpha = 0.09f), shape)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(horizontal = OnvoSpacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.sm),
+    ) {
+        Icon(
+            imageVector = category.toIcon(),
+            contentDescription = null,
+            tint = OnvoColor.label,
+            modifier = Modifier.size(18.dp),
+        )
         Text(
-            label,
-            color = if (isFollowing) OnvoTheme.colors.onFollowingContainer else OnvoTheme.colors.background,
-            fontSize = 13.sp,
+            text = tr("topic.${category.slug}"),
+            style = OnvoFont.subheadline.copy(fontWeight = FontWeight.SemiBold),
+            color = OnvoColor.label,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
+
+private fun PostCategory.toIcon(): ImageVector =
+    when (this) {
+        PostCategory.Technology -> Icons.Outlined.Memory
+        PostCategory.Business -> Icons.Outlined.ShowChart
+        PostCategory.Health -> Icons.Outlined.FavoriteBorder
+        PostCategory.Entertainment -> Icons.Outlined.Movie
+        PostCategory.Sports -> Icons.Outlined.SportsSoccer
+        PostCategory.Food -> Icons.Outlined.Restaurant
+        PostCategory.Education -> Icons.Outlined.School
+        PostCategory.Science -> Icons.Outlined.Science
+        PostCategory.Arts -> Icons.Outlined.Palette
+        PostCategory.Travel -> Icons.Outlined.Flight
+        PostCategory.Gaming -> Icons.Outlined.SportsEsports
+        PostCategory.Lifestyle -> Icons.Outlined.Spa
+    }

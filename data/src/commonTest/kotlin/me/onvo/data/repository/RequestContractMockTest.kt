@@ -22,7 +22,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import me.onvo.core.result.AppResult
-import me.onvo.data.auth.Md5PasswordHasher
+import me.onvo.data.auth.NoOpPasswordHasher
 import me.onvo.domain.common.PageCursor
 import me.onvo.domain.feature.feed.PostCategory
 import me.onvo.domain.feature.feed.PostContent
@@ -68,7 +68,7 @@ class RequestContractMockTest {
     @Test
     fun settings_toggle_updates_only_the_selected_switch() = runTest {
         val cap = Captured()
-        val repo = SettingsRepositoryImpl(client(cap, """{"data":{"ok":true}}"""), Md5PasswordHasher())
+        val repo = SettingsRepositoryImpl(client(cap, """{"data":{"ok":true}}"""), NoOpPasswordHasher())
         repo.update("safety", "profanity_filter", true)
 
         assertTrue(cap.path.endsWith("settings/preferences"), "write hits settings/preferences, path was ${cap.path}")

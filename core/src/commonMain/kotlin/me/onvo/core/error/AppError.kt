@@ -82,6 +82,20 @@ sealed interface AppError {
     sealed interface Auth : AppError {
         data class InvalidCredentials(
             override val cause: Throwable? = null,
+            val message: String? = null,
+        ) : Auth
+
+        /** Account has no password, linked provider, or recovery email on file. */
+        data class NoCredentials(
+            override val cause: Throwable? = null,
+            val supportUrl: String? = null,
+        ) : Auth
+
+        /** Account has no password; user must sign in via one of [providers] (or reset if [hasEmail]). */
+        data class OAuthOnly(
+            val providers: List<String>,
+            val hasEmail: Boolean = false,
+            override val cause: Throwable? = null,
         ) : Auth
 
         data class SessionExpired(
@@ -111,6 +125,7 @@ sealed interface AppError {
         data class OAuthFailed(
             val provider: String,
             override val cause: Throwable? = null,
+            val message: String? = null,
         ) : Auth
 
         data class NotSupportedOnPlatform(

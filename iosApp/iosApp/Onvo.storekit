@@ -1,0 +1,65 @@
+{
+  "identifier" : "ONVO-PLUS-CONFIG",
+  "nonRenewingSubscriptions" : [],
+  "products" : [],
+  "settings" : {
+    "_applicationInternalID" : "onvo",
+    "_developerTeamID" : "",
+    "_lastSynchronizedDate" : 0
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "21520001",
+      "localizations" : [],
+      "name" : "onvo Plus",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "5.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "21520011",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Every premium feature, billed monthly.",
+              "displayName" : "onvo Plus — Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "me.onvo.ONVO.Monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "onvo Plus Monthly",
+          "subscriptionGroupID" : "21520001",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "59.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "21520012",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Every premium feature — two months free.",
+              "displayName" : "onvo Plus — Annual",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "me.onvo.ONVO.Annual",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "onvo Plus Annual",
+          "subscriptionGroupID" : "21520001",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

@@ -1,11 +1,16 @@
 // iOS build configuration for the ONVO Compose Multiplatform app.
 //
-// SIMULATOR runs need nothing here — leave TEAM_ID empty and just pick an
-// iPhone simulator in Android Studio / Xcode and Run.
+// BUNDLE_ID MUST remain exact case `me.onvo.ONVO` to match the live App Store
+// listing, Keychain continuity, Push APNs certificate, Sign in with Apple
+// audience, and StoreKit 2 products (me.onvo.ONVO.Monthly / .Annual).
 //
-// PHYSICAL DEVICE runs require code signing: set TEAM_ID to your Apple
-// Developer Team ID (Xcode ▸ Settings ▸ Accounts, or the 10-char team id),
-// or simply select your team in Xcode ▸ target "iosApp" ▸ Signing & Capabilities
-// (Xcode will write it back). BUNDLE_ID matches the Android applicationId.
+// SIMULATOR runs need nothing here — leave TEAM_ID empty.
+// PHYSICAL DEVICE / Archive builds set TEAM_ID to your 10-character Apple
+// Developer Team ID (or override via CI build flags).
 TEAM_ID=
-BUNDLE_ID=me.onvo.onvo
+BUNDLE_ID=me.onvo.ONVO
+MARKETING_VERSION=3.2.0
+CURRENT_PROJECT_VERSION=1
+ONVO_API_BASE_URL=
+ONVO_FB_APP_ID=
+SCSDK_CLIENT_ID=

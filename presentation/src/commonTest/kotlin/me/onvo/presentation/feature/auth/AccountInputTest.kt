@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package me.onvo.presentation.feature.auth
 
 import kotlin.test.*
