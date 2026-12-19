@@ -4,12 +4,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
@@ -24,10 +27,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.nativra.ui.button.AdaptiveButton
+import io.github.nativra.ui.button.AdaptiveIconButton
+import io.github.nativra.ui.button.LiquidGlassButtonColors
 
 /**
  * Capsule button rendered in Liquid Glass with iOS spring press response.
- * Mirrors iOS `GlassButtonStyle` (`.glass` / `.glassProminent`).
+ * - On iOS 26+: delegates to Nativra's [AdaptiveButton] with [LiquidGlassButtonColors] for
+ *   native UIKit Liquid Glass.
+ * - On iOS < 26, Android, and Desktop: renders the ONVO material glass fallback
+ *   ([Modifier.onvoGlass]) with [Modifier.pressScale].
  */
 @Composable
 fun OnvoGlassButton(
@@ -46,6 +55,31 @@ fun OnvoGlassButton(
             GlassVariant.Regular,
             GlassVariant.Clear -> OnvoColor.primary
         }
+
+    if (usesNativeLiquidGlass()) {
+        val glassColors = liquidGlassColorsFor(variant = variant, contentColor = defaultContentColor)
+        AdaptiveButton(
+            onClick = onClick,
+            modifier = modifier.pressScale(interactionSource = interactionSource),
+            enabled = enabled,
+            shape = CircleShape,
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = glassColors.surfaceColor,
+                    contentColor = glassColors.contentColor,
+                    disabledContainerColor = glassColors.surfaceColor.copy(alpha = 0.45f),
+                    disabledContentColor = glassColors.disabledContentColor,
+                ),
+            liquidGlassColors = glassColors,
+            contentPadding = PaddingValues(horizontal = paddingHorizontal, vertical = paddingVertical),
+            interactionSource = interactionSource,
+        ) {
+            ProvideTextStyle(OnvoFont.callout.copy(fontWeight = FontWeight.SemiBold)) {
+                content()
+            }
+        }
+        return
+    }
 
     Row(
         modifier =
@@ -74,7 +108,8 @@ fun OnvoGlassButton(
 
 /**
  * Circular icon-only glass button (header chrome, floating actions).
- * Mirrors iOS `GlassIconButton`.
+ * - On iOS 26+: renders native Liquid Glass via Nativra's [AdaptiveIconButton].
+ * - On iOS < 26, Android, and Desktop: renders [Modifier.onvoGlassCircle] + [Modifier.pressScale].
  */
 @Composable
 fun OnvoGlassIconButton(
@@ -94,6 +129,35 @@ fun OnvoGlassIconButton(
             variant is GlassVariant.Tinted -> Color.White
             else -> OnvoColor.primary
         }
+
+    if (usesNativeLiquidGlass()) {
+        val glassColors = liquidGlassColorsFor(variant = variant, contentColor = resolvedTint)
+        AdaptiveIconButton(
+            onClick = onClick,
+            modifier =
+                modifier
+                    .size(diameter)
+                    .pressScale(interactionSource = interactionSource, pressedScale = 0.92f),
+            enabled = enabled,
+            colors =
+                IconButtonDefaults.iconButtonColors(
+                    containerColor = glassColors.surfaceColor,
+                    contentColor = glassColors.contentColor,
+                    disabledContainerColor = glassColors.surfaceColor.copy(alpha = 0.45f),
+                    disabledContentColor = glassColors.disabledContentColor,
+                ),
+            liquidGlassColors = glassColors,
+            interactionSource = interactionSource,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = resolvedTint,
+                modifier = Modifier.size(diameter * 0.44f),
+            )
+        }
+        return
+    }
 
     Box(
         modifier =
@@ -133,5 +197,26 @@ fun GlassContainer(
         horizontalArrangement = Arrangement.spacedBy(spacing),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
+    )
+}
+
+@Composable
+private fun liquidGlassColorsFor(
+    variant: GlassVariant,
+    contentColor: Color,
+): LiquidGlassButtonColors {
+    val isDark = LocalOnvoIsDark.current
+    val surfaceColor =
+        when (variant) {
+            GlassVariant.Clear -> Color.Transparent
+            GlassVariant.Regular ->
+                if (isDark) Color(0xFF1C1C1E).copy(alpha = 0.35f) else Color.White.copy(alpha = 0.45f)
+            is GlassVariant.Tinted -> variant.color.copy(alpha = if (isDark) 0.30f else 0.22f)
+        }
+    return LiquidGlassButtonColors(
+        tintColor = variant.tintColor ?: Color.Transparent,
+        surfaceColor = surfaceColor,
+        contentColor = contentColor,
+        disabledContentColor = contentColor.copy(alpha = 0.45f),
     )
 }
