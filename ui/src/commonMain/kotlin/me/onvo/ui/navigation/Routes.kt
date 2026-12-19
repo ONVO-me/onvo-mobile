@@ -32,7 +32,7 @@ val OnvoRouteJson: Json =
         classDiscriminator = "t"
     }
 
-private object ReportTargetSerializer : KSerializer<ReportTarget> {
+object ReportTargetSerializer : KSerializer<ReportTarget> {
     override val descriptor: SerialDescriptor =
         PrimitiveSerialDescriptor("me.onvo.ui.navigation.ReportTarget", PrimitiveKind.STRING)
 

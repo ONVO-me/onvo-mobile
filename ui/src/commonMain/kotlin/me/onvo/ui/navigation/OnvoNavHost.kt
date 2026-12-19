@@ -495,7 +495,7 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
                                 modifier =
                                     Modifier
                                         .platformEdgeSwipeBack(
-                                            enabled = topLevel.activeStackDepth > 1,
+                                            enabled = topLevel.activeStackDepth > 1 && !isModalRoute(currentRoute),
                                             onSwipeBack = pop,
                                         )
                                         .then(
