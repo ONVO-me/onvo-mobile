@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.onvo.kmp.android.library)
+    alias(libs.plugins.onvo.kmp.compose.android.library)
     alias(libs.plugins.kotlinSerialization)
 }
 
@@ -15,6 +15,13 @@ kotlin {
             implementation(libs.multiplatform.settings.coroutines)
             implementation(libs.ktor.client.core)
             implementation(libs.kermit)
+
+            // Nativra 1.0.0 platform bridges (share, pickers, webview, permissions)
+            api(libs.nativra.share)
+            api(libs.nativra.file.picker)
+            api(libs.nativra.camera.picker)
+            api(libs.nativra.webview)
+            api(libs.nativra.permissions)
         }
         androidMain.dependencies {
             implementation(libs.kotlinx.coroutines.android)
@@ -33,7 +40,6 @@ kotlin {
             implementation(libs.media3.exoplayer)
             implementation(libs.media3.common)
             // Activity Result APIs (PickVisualMedia photo picker) for AndroidImagePicker.
-            // activity-ktx (not activity-compose) — :platform must not depend on Compose.
             implementation(libs.androidx.activity.ktx)
         }
         iosMain.dependencies {

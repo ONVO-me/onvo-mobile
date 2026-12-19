@@ -43,12 +43,24 @@ class StoryDiscussionImpl(private val client: HttpClient) : StoryDiscussion {
         fun domain() = StoryPerson(id, username.orEmpty(), name?.takeIf(String::isNotBlank) ?: username.orEmpty(), avatar)
     }
     @Serializable private data class Comment(
-        val id: String, val author: Person? = null, val body: String,
+        val id: String,
+        val author: Person? = null,
+        val body: String,
         @SerialName("is_anonymous") val anonymous: Boolean,
-        val likes: Int, val liked: Boolean, val replies: List<Comment> = emptyList(),
+        val likes: Int,
+        val liked: Boolean,
+        val replies: List<Comment> = emptyList(),
+        @SerialName("created_at") val createdAt: String? = null,
     ) {
-        fun domain(): StoryComment = StoryComment(id, author?.takeUnless { anonymous || it.id.isEmpty() }?.domain(),
-            body, likes, liked, replies.map { it.domain() })
+        fun domain(): StoryComment = StoryComment(
+            id = id,
+            author = author?.takeUnless { anonymous || it.id.isEmpty() }?.domain(),
+            body = body,
+            likes = likes,
+            liked = liked,
+            replies = replies.map { it.domain() },
+            createdAt = createdAt,
+        )
     }
 }
 
@@ -61,7 +73,13 @@ class QuestionActionsImpl(private val client: HttpClient) : QuestionActions {
         }).map { it.muted }
     override suspend fun unsend(id: String) = client.ack("messages/$id/unsend", HttpMethod.Post)
     override suspend fun region(id: String) = client.v3<Location>("messages/$id/sender-location")
-        .map { SenderRegion(it.country, it.city) }
+        .map { SenderRegion(it.country, it.city, it.lat, it.lng, it.precise) }
 
-    @Serializable private data class Location(val country: String? = null, val city: String? = null)
+    @Serializable private data class Location(
+        val country: String? = null,
+        val city: String? = null,
+        val lat: Double? = null,
+        val lng: Double? = null,
+        val precise: Boolean = false,
+    )
 }

@@ -63,6 +63,8 @@ data class Post(
     val question: Post? = null,
     val repostedBy: Reposter? = null,
     val repostedAt: Instant? = null,
+    /** Recipient-authorized sender hint on anonymous replies/questions (Plus feature). */
+    val senderHint: me.onvo.domain.feature.messaging.InboxSenderHint? = null,
 )
 
 /**
