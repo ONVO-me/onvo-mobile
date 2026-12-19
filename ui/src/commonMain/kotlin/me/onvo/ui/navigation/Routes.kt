@@ -12,14 +12,16 @@ import kotlinx.serialization.json.Json
 import me.onvo.domain.repository.ReportTarget
 
 /**
- * Navigation 3 route keys.
+ * Navigation 3 route keys for the unified iOS-parity ONVO shell.
  *
- * Annotated with `@Serializable` so [TopLevelBackStack] can persist per-tab back stacks across
- * process death and configuration changes via `rememberSaveable` (JSON-encoded segments).
+ * Annotated with `@Serializable` and compact `@SerialName` discriminators so
+ * [rememberSavedTopLevelBackStack] persists per-tab back stacks across process death and
+ * configuration changes.
  *
- * Canonical routes mirror iOS `apps/ios/Sources/Features/Shell/Route.swift` (5 tabs + 7 core
- * pushed destinations + settings and modal routes). Legacy RN-era routes remain temporarily
- * while the new iOS-parity shell and feature screens land.
+ * Mirrors `apps/ios/Sources/Features/Shell/Route.swift` (5 tabs + 7 core pushed routes + settings
+ * and modal routes). All RN-legacy routes (`Onboarding`, `LoginPassword`, `Home`, `Discovery`,
+ * `Messages`, `Search`, `Music`, `Movies`, `BoardDrawing`, `Coder`, `IdQr`, `SendBox`, etc.)
+ * have been removed.
  */
 @Serializable
 sealed interface OnvoRoute
@@ -141,6 +143,28 @@ data object SettingsEditProfile : OnvoRoute
 @Serializable
 @SerialName("settings_account")
 data object SettingsAccount : OnvoRoute
+
+@Serializable
+@SerialName("settings_appearance")
+data object SettingsAppearance : OnvoRoute
+
+@Serializable
+@SerialName("settings_username")
+data class SettingsUsername(
+    val initial: String = "",
+) : OnvoRoute
+
+@Serializable
+@SerialName("settings_email")
+data class SettingsEmail(
+    val initial: String = "",
+) : OnvoRoute
+
+@Serializable
+@SerialName("settings_phone")
+data class SettingsPhone(
+    val initial: String = "",
+) : OnvoRoute
 
 @Serializable
 @SerialName("settings_safety")
@@ -268,119 +292,3 @@ data class Report(
 data class Browser(
     val url: String,
 ) : OnvoRoute
-
-// ─── Legacy RN routes (kept compiling until the 5-tab iOS shell PR lands) ───────
-
-@Serializable
-@SerialName("legacy_onboarding")
-data object Onboarding : OnvoRoute
-
-@Serializable
-@SerialName("legacy_login")
-data object Login : OnvoRoute
-
-@Serializable
-@SerialName("legacy_login_password")
-data class LoginPassword(
-    val candidateId: String,
-    val username: String? = null,
-    val fullname: String? = null,
-    val avatarUrl: String? = null,
-    val emailOrPhone: String? = null,
-) : OnvoRoute
-
-@Serializable
-@SerialName("legacy_signup")
-data object Signup : OnvoRoute
-
-@Serializable
-@SerialName("legacy_home")
-data object Home : OnvoRoute
-
-@Serializable
-@SerialName("legacy_discovery")
-data object Discovery : OnvoRoute
-
-@Serializable
-@SerialName("legacy_messages")
-data object Messages : OnvoRoute
-
-@Serializable
-@SerialName("legacy_search")
-data object Search : OnvoRoute
-
-@Serializable
-@SerialName("legacy_post_details")
-data class PostDetails(
-    val postId: String?,
-    val threadId: String? = null,
-) : OnvoRoute {
-    init {
-        require(!postId.isNullOrBlank() || !threadId.isNullOrBlank())
-    }
-}
-
-@Serializable
-@SerialName("legacy_settings_your_account")
-data object SettingsYourAccount : OnvoRoute
-
-@Serializable
-@SerialName("legacy_qr_card")
-data object QrCard : OnvoRoute
-
-@Serializable
-@SerialName("legacy_notification_story")
-data class NotificationStory(
-    val storyId: String,
-) : OnvoRoute
-
-@Serializable
-@SerialName("legacy_notification_inbox_message")
-data class NotificationInboxMessage(
-    val messageId: String,
-) : OnvoRoute
-
-@Serializable
-@SerialName("legacy_send_box")
-data class SendBox(
-    val toUserId: String? = null,
-    val replyToPostId: String? = null,
-    val threadId: String? = null,
-    val quotePostId: String? = null,
-    val inboxMessageId: String? = null,
-    val initialTool: String? = null,
-) : OnvoRoute
-
-@Serializable
-@SerialName("legacy_conversation")
-data class Conversation(
-    val userId: String,
-    val username: String? = null,
-) : OnvoRoute
-
-@Serializable
-@SerialName("legacy_reply")
-data class Reply(
-    val targetId: String,
-    val threadId: String? = null,
-) : OnvoRoute
-
-@Serializable
-@SerialName("legacy_profile_edit")
-data object ProfileEdit : OnvoRoute
-
-@Serializable
-@SerialName("legacy_username_edit")
-data object UsernameEdit : OnvoRoute
-
-@Serializable
-@SerialName("legacy_password_edit")
-data object PasswordEdit : OnvoRoute
-
-@Serializable
-@SerialName("legacy_email_edit")
-data object EmailEdit : OnvoRoute
-
-@Serializable
-@SerialName("legacy_phone_edit")
-data object PhoneEdit : OnvoRoute

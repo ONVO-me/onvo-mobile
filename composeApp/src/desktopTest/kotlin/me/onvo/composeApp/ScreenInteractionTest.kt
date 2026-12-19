@@ -45,8 +45,9 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 import me.onvo.composeApp.di.appModules
 import me.onvo.domain.settings.ThemePreference
-import me.onvo.ui.feature.auth.LoginRoot
-import me.onvo.ui.feature.misc.SendBoxRoot
+import me.onvo.ui.common.AppLocale
+import me.onvo.ui.common.OnvoLocaleProvider
+import me.onvo.ui.feature.auth.AuthRoot
 import me.onvo.ui.feature.settings.SettingsRoot
 import me.onvo.ui.navigation.TopLevelBackStack
 import me.onvo.ui.theme.OnvoTheme
@@ -55,55 +56,33 @@ import org.koin.core.context.startKoin
 import org.koin.dsl.module
 
 /**
- * Terminal-driven **interaction** verification (the "click through, fill + submit forms, trigger
- * actions" half of screen QA) — complements the render-only [ScreenScreenshotHarnessTest]. Uses
- * `runDesktopComposeUiTest` to type into fields, click controls, and assert the resulting state
- * transitions, all deterministically (no network). Same owner/theme wiring as the app.
+ * Terminal-driven interaction verification using `runDesktopComposeUiTest` against the production
+ * Koin graph (DemoMode offline transport).
  */
 @OptIn(ExperimentalTestApi::class)
 class ScreenInteractionTest {
     @BeforeTest
     fun startDi() {
         if (GlobalContext.getOrNull() == null) {
-            startKoin { modules(appModules() + module { single { SavedStateHandle() } }) }
+            startKoin { modules(appModules(demoMode = true) + module { single { SavedStateHandle() } }) }
         }
     }
 
-    /** Form fill: typing into the login identifier field reflects the entered text. */
+    /** Form fill: typing into the Auth identifier field reflects the entered text. */
     @Test
-    fun `login form accepts typed identifier`() = runDesktopComposeUiTest(width = 390, height = 844) {
+    fun `auth form accepts typed identifier`() = runDesktopComposeUiTest(width = 390, height = 844) {
         setContent {
             Harnessed {
-                LoginRoot(
-                    onNavigateHome = {},
-                    onNavigateSignup = {},
-                    onNavigateForgotPassword = {},
-                    onNavigateToPassword = {},
-                )
+                AuthRoot(onOpenUrl = {})
             }
         }
         waitForIdle()
-        onNode(hasSetTextAction()).performTextInput("alice")
+        onAllNodes(hasSetTextAction())[0].performTextInput("alice")
         waitForIdle()
         onNodeWithText("alice").assertIsDisplayed()
     }
 
-    /** Reactive state: typing in the composer enables Post + updates the live character counter. */
-    @Test
-    fun `sendbox reacts to typed text`() = runDesktopComposeUiTest(width = 390, height = 844) {
-        setContent {
-            Harnessed {
-                SendBoxRoot(toUserId = null, replyToPostId = null, onClose = {})
-            }
-        }
-        waitForIdle()
-        onNode(hasSetTextAction()).performTextInput("hello")
-        waitForIdle()
-        // Composer footer shows "<len>/1000"; "hello" → 5 chars.
-        onNodeWithText("5/1000").assertIsDisplayed()
-    }
-
-    /** Action trigger: clicking a settings row fires its navigation callback. */
+    /** Action trigger: clicking the Account settings row fires its navigation callback. */
     @Test
     fun `settings row click triggers navigation`() = runDesktopComposeUiTest(width = 390, height = 844) {
         var accountClicked = false
@@ -119,19 +98,11 @@ class ScreenInteractionTest {
             }
         }
         waitForIdle()
-        onNodeWithText("Your Account", substring = true).performClick()
+        onNodeWithText("Account", substring = true).performClick()
         waitForIdle()
-        assertTrue(accountClicked, "clicking the 'Your Account' row should invoke onNavigateAccount")
+        assertTrue(accountClicked, "clicking the 'Account' row should invoke onNavigateAccount")
     }
 
-    /**
-     * The migrated [me.onvo.ui.navigation.OnvoNavHost] navigation model, exercised end-to-end and
-     * deterministically (no network, no auth): a [TopLevelBackStack] feeding one [NavDisplay] with the
-     * production decorator stack (saveable-state + per-entry ViewModelStore). Verifies push, that a tab
-     * switch keeps the previous tab's pushed route in the flattened back stack (so its state survives),
-     * and that back pops correctly — and smoke-tests that the ViewModelStore decorator composes on
-     * desktop. Runtime coverage the in-isolation screen-render tests do not provide.
-     */
     @Test
     fun `TopLevelBackStack + NavDisplay push, tab-switch retain, pop`() = runDesktopComposeUiTest(width = 390, height = 844) {
         setContent {
@@ -164,16 +135,16 @@ class ScreenInteractionTest {
         onNodeWithText("HOME_screen").assertIsDisplayed()
         onNodeWithText("pushDetail").performClick()
         waitForIdle()
-        onNodeWithText("DETAIL_screen").assertIsDisplayed() // pushed onto the Home tab
+        onNodeWithText("DETAIL_screen").assertIsDisplayed()
         onNodeWithText("toDiscovery").performClick()
         waitForIdle()
-        onNodeWithText("DISCOVERY_screen").assertIsDisplayed() // tab switch
+        onNodeWithText("DISCOVERY_screen").assertIsDisplayed()
         onNodeWithText("toHome").performClick()
         waitForIdle()
-        onNodeWithText("DETAIL_screen").assertIsDisplayed() // Home tab's pushed route retained
+        onNodeWithText("DETAIL_screen").assertIsDisplayed()
         onNodeWithText("back").performClick()
         waitForIdle()
-        onNodeWithText("HOME_screen").assertIsDisplayed() // pop Detail → Home root
+        onNodeWithText("HOME_screen").assertIsDisplayed()
     }
 
     @Composable
@@ -185,7 +156,9 @@ class ScreenInteractionTest {
             LocalViewModelStoreOwner provides owners,
         ) {
             OnvoTheme(themePreference = ThemePreference.Dark) {
-                Box(Modifier.size(390.dp, 844.dp)) { content() }
+                OnvoLocaleProvider(locale = AppLocale.En) {
+                    Box(Modifier.size(390.dp, 844.dp)) { content() }
+                }
             }
         }
     }
@@ -203,11 +176,12 @@ class ScreenInteractionTest {
         override val lifecycle: Lifecycle get() = lifecycleRegistry
         override val savedStateRegistry: SavedStateRegistry get() = savedStateController.savedStateRegistry
 
-        override val defaultViewModelCreationExtras: CreationExtras get() =
-            MutableCreationExtras().apply {
-                set(SAVED_STATE_REGISTRY_OWNER_KEY, this@InteractionOwners)
-                set(VIEW_MODEL_STORE_OWNER_KEY, this@InteractionOwners)
-            }
+        override val defaultViewModelCreationExtras: CreationExtras
+            get() =
+                MutableCreationExtras().apply {
+                    set(SAVED_STATE_REGISTRY_OWNER_KEY, this@InteractionOwners)
+                    set(VIEW_MODEL_STORE_OWNER_KEY, this@InteractionOwners)
+                }
 
         override val defaultViewModelProviderFactory: ViewModelProvider.Factory
             get() = platformDefaultViewModelFactory()
@@ -220,7 +194,6 @@ class ScreenInteractionTest {
     }
 }
 
-// Deterministic test routes for the NavDisplay-mechanics test above (independent of OnvoRoute).
 private data object NavTestHome
 
 private data object NavTestDetail

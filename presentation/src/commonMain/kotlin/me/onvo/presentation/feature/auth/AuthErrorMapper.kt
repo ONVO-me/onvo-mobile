@@ -249,7 +249,7 @@ object AuthErrorMapper {
         json: String,
         key: String,
     ): List<String> {
-        val arrayMatch = Regex("\"${Regex.escape(key)}\"\\s*:\\s*\\[(.*?)]", RegexOption.DOT_MATCHES_ALL).find(json)
+        val arrayMatch = Regex("\"${Regex.escape(key)}\"\\s*:\\s*\\[([\\s\\S]*?)]").find(json)
             ?: return emptyList()
         val itemRegex = Regex("\"((?:[^\"\\\\]|\\\\.)*)\"")
         return itemRegex

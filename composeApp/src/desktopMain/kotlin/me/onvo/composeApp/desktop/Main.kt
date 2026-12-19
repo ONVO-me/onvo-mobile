@@ -6,18 +6,16 @@ import me.onvo.composeApp.App
 import me.onvo.composeApp.di.appModules
 import org.koin.core.context.startKoin
 
-fun main() {
-    // Surface any uncaught throwable on the UI thread to stderr so the user can
-    // paste it for diagnosis. Compose's Window swallows render-time exceptions
-    // and leaves a blank window otherwise.
+fun main(args: Array<String>) {
     Thread.setDefaultUncaughtExceptionHandler { thread, t ->
         System.err.println("[ONVO] Uncaught exception on thread ${thread.name}:")
         t.printStackTrace(System.err)
     }
-    startKoin { modules(appModules()) }
+    val demoMode = "--demo" in args || System.getenv("ONVO_DEMO") == "1"
+    startKoin { modules(appModules(demoMode = demoMode)) }
     application {
         Window(onCloseRequest = ::exitApplication, title = "ONVO") {
-            App()
+            App(demoMode = demoMode)
         }
     }
 }
