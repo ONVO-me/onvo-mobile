@@ -102,6 +102,7 @@ import me.onvo.ui.common.trNow
 import me.onvo.ui.feature.compose.AskComposer
 import me.onvo.ui.feature.home.ThreadCard
 import me.onvo.ui.feature.media.AvatarViewer
+import me.onvo.ui.feature.media.imageViewerDialogProperties
 import me.onvo.ui.feature.qr.OnvoLinkRoot
 import me.onvo.ui.feature.share.ShareSheet as OnvoShareSheet
 import me.onvo.ui.feature.share.ShareSheetKind
@@ -607,19 +608,24 @@ private fun ProfileScreenContent(
 
     // Full-screen StoryViewerScreen from the profile story ring
     if (showStoryViewer && state.hasActiveStory) {
-        StoryViewerScreen(
-            seed = state.stories,
-            startGroupIndex = 0,
-            onDismiss = { showStoryViewer = false },
-            onOpenProfile = { targetUsername ->
-                showStoryViewer = false
-                onOpenProfile(targetUsername)
-            },
-            onReport = { storyId ->
-                showStoryViewer = false
-                triggerReport(storyId, ReportTarget.Story)
-            },
-        )
+        Dialog(
+            onDismissRequest = { showStoryViewer = false },
+            properties = imageViewerDialogProperties(),
+        ) {
+            StoryViewerScreen(
+                seed = state.stories,
+                startGroupIndex = 0,
+                onDismiss = { showStoryViewer = false },
+                onOpenProfile = { targetUsername ->
+                    showStoryViewer = false
+                    onOpenProfile(targetUsername)
+                },
+                onReport = { storyId ->
+                    showStoryViewer = false
+                    triggerReport(storyId, ReportTarget.Story)
+                },
+            )
+        }
     }
 
     // Ask composer (wraps its own AdaptiveBottomSheet per feed-compose contract)
