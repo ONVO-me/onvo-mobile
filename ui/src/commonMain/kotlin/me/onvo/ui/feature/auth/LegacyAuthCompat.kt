@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -96,4 +97,24 @@ fun ResetPasswordRoot(
     viewModel: ResetPasswordViewModel = koinViewModel(),
 ) {
     Box(modifier = Modifier.fillMaxSize())
+}
+
+@Deprecated("Replaced by Settings EditFieldRoot in PR #34.")
+@Composable
+internal fun LoginPillInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    @Suppress("unused") placeholder: String,
+    @Suppress("unused") leadingIcon: DrawableResource?,
+    enabled: Boolean,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+) {
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        enabled = enabled,
+        singleLine = true,
+        keyboardOptions = keyboardOptions,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
