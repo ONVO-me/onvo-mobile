@@ -128,10 +128,6 @@ data object Bookmarks : OnvoRoute
 @SerialName("my_comments")
 data object MyComments : OnvoRoute
 
-@Serializable
-@SerialName("trending_drawings")
-data object TrendingDrawings : OnvoRoute
-
 // ─── Settings, Plus & Profile sub-routes ────────────────────────────────────────
 
 @Serializable

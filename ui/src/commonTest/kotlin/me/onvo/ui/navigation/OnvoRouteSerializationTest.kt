@@ -27,7 +27,6 @@ class OnvoRouteSerializationTest {
                 DirectThread(userId = "8"),
                 Bookmarks,
                 MyComments,
-                TrendingDrawings,
                 Settings,
                 SettingsEditProfile,
                 SettingsAccount,

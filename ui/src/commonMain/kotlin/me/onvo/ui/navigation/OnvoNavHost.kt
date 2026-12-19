@@ -545,7 +545,6 @@ private fun SignedInShell(bottomTabIcons: Map<BottomTab, Pair<DrawableResource, 
                                         entry<ProfileTheme> { render(it) }
                                         entry<ProfileCharm> { render(it) }
                                         entry<Subscription> { render(it) }
-                                        entry<TrendingDrawings> { render(it) }
                                         entry<SettingsChangePassword> { render(it) }
                                         entry<SettingsDeleteAccount> { render(it) }
                                         entry<OnvoLink> { render(it) }
@@ -1407,18 +1406,6 @@ private fun RenderRoute(
                 onMessageSentHome,
             )
         Subscription -> PremiumRoot(onClose = pop)
-        TrendingDrawings ->
-            RenderRoute(
-                Discovery,
-                push,
-                pop,
-                onOpenDrawer,
-                currentUserAvatar,
-                storiesViewModel,
-                musicPlayerViewModel,
-                onPublishedHome,
-                onMessageSentHome,
-            )
         SettingsChangePassword -> PasswordEditRoot(onBack = pop)
         OnvoLink -> QrCardRoot(onClose = pop)
         Compose ->
