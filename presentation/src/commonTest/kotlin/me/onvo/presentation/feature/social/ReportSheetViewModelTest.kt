@@ -126,6 +126,12 @@ private class FakeReportingRepository : ReportingRepository {
         target: ReportTarget,
         targetId: String,
         reason: String,
+    ): EmptyResult<AppError> = report(target, targetId, reason, note = null)
+
+    override suspend fun report(
+        target: ReportTarget,
+        targetId: String,
+        reason: String,
         note: String?,
     ): EmptyResult<AppError> {
         val call = ReportCall(target, targetId, reason, note)
