@@ -1,0 +1,216 @@
+# Light CI gate (RULES #4: review before CI).
+#
+# Pull requests run the real jobs ONLY when they carry the label `review-approved`
+# (and not `changes-requested`). Otherwise a single no-op gate succeeds with a
+# "waiting for review" notice. push to main and workflow_dispatch always run.
+#
+# Everything here runs on ubuntu-24.04 with public inputs only; no secrets are read.
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Gated runs share one group per PR and cancel each other; no-op runs get a unique
+# group so a "waiting" or unrelated-label event can never cancel a real run.
+# Keep this expression in sync with jobs.gate.outputs.run below.
+concurrency:
+  group: >-
+    ci-${{ github.event.pull_request.number || github.ref }}-${{
+      (github.event_name != 'pull_request' || (
+        contains(github.event.pull_request.labels.*.name, 'review-approved') &&
+        !contains(github.event.pull_request.labels.*.name, 'changes-requested') &&
+        (github.event.action != 'labeled' || github.event.label.name == 'review-approved') &&
+        (github.event.action != 'unlabeled' || github.event.label.name == 'changes-requested')
+      )) && 'run' || format('noop-{0}', github.run_id)
+    }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+  # Common Gradle flags: plain console for readable logs, keep going to surface every failure.
+  GRADLE_ARGS: --console=plain --stacktrace --continue
+
+jobs:
+  gate:
+    name: Review gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - name: Decide
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'review-approved') }}
+          CHANGES: ${{ contains(github.event.pull_request.labels.*.name, 'changes-requested') }}
+        run: |
+          run=false
+          if [ "$EVENT" != "pull_request" ]; then
+            run=true
+          elif [ "$APPROVED" = "true" ] && [ "$CHANGES" != "true" ]; then
+            if [ "$ACTION" = "labeled" ] && [ "$LABEL" != "review-approved" ]; then
+              echo "::notice title=Light CI::Label '$LABEL' added does not affect light CI; the review-approved run already covers this commit."
+            elif [ "$ACTION" = "unlabeled" ] && [ "$LABEL" != "changes-requested" ]; then
+              echo "::notice title=Light CI::Label '$LABEL' removed does not affect light CI; skipping duplicate run."
+            else
+              run=true
+            fi
+          elif [ "$CHANGES" = "true" ]; then
+            echo "::notice title=Light CI::changes-requested is set: waiting for review. CI runs after the reviewer clears changes-requested and adds review-approved."
+          else
+            echo "::notice title=Light CI::waiting for review. CI runs after the reviewer adds the label review-approved."
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "### Light CI: run=$run" >> "$GITHUB_STEP_SUMMARY"
+
+  wrapper:
+    name: Gradle wrapper validation
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+  ktlint:
+    name: ktlint
+    needs: [gate, wrapper]
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/gradle-env
+      - name: ktlintCheck
+        run: ./gradlew $GRADLE_ARGS ktlintCheck
+      - name: Upload ktlint reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ktlint-reports
+          path: "**/build/reports/ktlint/**"
+          if-no-files-found: ignore
+          retention-days: 14
+
+  android:
+    name: Android assembleDebug
+    needs: [gate, wrapper]
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Free disk space
+        run: scripts/ci/free-disk-space.sh
+      - uses: ./.github/actions/gradle-env
+      # No google-services.json here on purpose: composeApp skips the Firebase plugins
+      # when the file is absent, so light CI needs no secrets.
+      - name: assembleDebug
+        run: ./gradlew $GRADLE_ARGS :composeApp:assembleDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-debug-apk
+          path: composeApp/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
+          retention-days: 7
+
+  desktop:
+    name: Desktop compile + JVM tests
+    needs: [gate, wrapper]
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/gradle-env
+      # desktopTest runs in every module with a jvm("desktop") target; Compose UI tests
+      # (runDesktopComposeUiTest) get a virtual display via xvfb-run.
+      - name: desktopTest and desktopMainClasses
+        run: |
+          if ! command -v xvfb-run >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y xvfb
+          fi
+          xvfb-run -a ./gradlew $GRADLE_ARGS desktopTest :composeApp:desktopMainClasses
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-test-reports
+          path: |
+            **/build/reports/tests/**
+            **/build/test-results/**/*.xml
+          if-no-files-found: ignore
+          retention-days: 14
+
+  ios-klib:
+    name: iOS Kotlin compile (klib, no Apple inputs)
+    needs: [gate, wrapper]
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Free disk space
+        run: scripts/ci/free-disk-space.sh
+      - uses: ./.github/actions/gradle-env
+        with:
+          konan: "true"
+      # Kotlin >= 2.2.20 cross-compiles Apple klibs on Linux (no cinterop in this repo).
+      # This type-checks every iosMain/appleMain source set and expect/actual pair;
+      # linking the framework needs the Apple SDK and lives in the heavy ios-linux workflow.
+      - name: compileKotlinIos*
+        run: >-
+          ./gradlew $GRADLE_ARGS
+          -Pkotlin.native.enableKlibsCrossCompilation=true
+          compileIosMainKotlinMetadata compileKotlinIosArm64 compileKotlinIosSimulatorArm64
+
+  ci-ok:
+    name: CI result
+    needs: [gate, wrapper, ktlint, android, desktop, ios-klib]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Summarize
+        env:
+          GATE_RESULT: ${{ needs.gate.result }}
+          RUN: ${{ needs.gate.outputs.run }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          if [ "$GATE_RESULT" != "success" ]; then
+            echo "::error title=Light CI::gate job ended with '$GATE_RESULT'"
+            exit 1
+          fi
+          if [ "$RUN" != "true" ]; then
+            echo "::notice title=Light CI::waiting for review (label review-approved). No jobs ran."
+            exit 0
+          fi
+          echo "Job results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in
+              success|skipped) ;;
+              *) echo "::error title=Light CI::a required job ended with '$r'"; exit 1 ;;
+            esac
+          done
