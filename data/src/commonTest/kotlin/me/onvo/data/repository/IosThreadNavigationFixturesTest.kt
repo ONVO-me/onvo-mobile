@@ -28,10 +28,10 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
-import me.onvo.data.auth.Md5PasswordHasher
 import me.onvo.data.auth.OAuthAttempt
 import me.onvo.data.config.BackendConfig
 import me.onvo.data.config.StaticBaseUrlProvider
+import me.onvo.domain.auth.PasswordHasher
 import me.onvo.domain.common.PageCursor
 import me.onvo.domain.feature.feed.PostVisibility
 import me.onvo.domain.feature.messaging.InboxTab
@@ -270,7 +270,11 @@ class IosThreadNavigationFixturesTest {
         assertEquals("sam", comment.author?.username)
         assertNull(comment.replies.single().author)
 
-        val settingsRepo = SettingsRepositoryImpl(http, Md5PasswordHasher())
+        val noOpHasher =
+            object : PasswordHasher {
+                override fun hash(plaintext: String): String = plaintext
+            }
+        val settingsRepo = SettingsRepositoryImpl(http, noOpHasher)
         val safety = settingsRepo.fetchSafety().requireValue()
         val inbox = settingsRepo.fetchInboxPrefs().requireValue()
         assertTrue(safety.allowOnlyVerified)

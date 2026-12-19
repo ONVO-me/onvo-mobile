@@ -42,7 +42,7 @@ class OAuthAttempt
                 return AppResult.failure(AppError.Auth.OAuthFailed(provider = provider))
             }
 
-            if (parsed.queryItems.any { it.first == "error" && !it.second.isNullOrEmpty() }) {
+            if (parsed.queryItems.any { it.first == "error" && it.second != null }) {
                 return AppResult.failure(AppError.Auth.OAuthFailed(provider = provider))
             }
 
