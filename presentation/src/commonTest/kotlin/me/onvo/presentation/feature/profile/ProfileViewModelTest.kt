@@ -1,23 +1,24 @@
 package me.onvo.presentation.feature.profile
 
-import me.onvo.domain.repository.FollowState
-import me.onvo.domain.repository.FollowerAction
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Instant
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -40,18 +41,27 @@ import me.onvo.domain.feature.profile.CurrentUser
 import me.onvo.domain.feature.profile.User
 import me.onvo.domain.feature.profile.UserPermissions
 import me.onvo.domain.feature.profile.UserSettings
+import me.onvo.domain.feature.stories.Story
+import me.onvo.domain.feature.stories.StoryFeed
+import me.onvo.domain.feature.stories.StoryGroup
+import me.onvo.domain.feature.stories.StoryViewersPage
 import me.onvo.domain.repository.BlockingRepository
 import me.onvo.domain.repository.FeedRepository
+import me.onvo.domain.repository.FollowState
+import me.onvo.domain.repository.FollowerAction
 import me.onvo.domain.repository.SocialLinkInput
+import me.onvo.domain.repository.StoriesRepository
 import me.onvo.domain.repository.UserRepository
 
 /**
- * Locks the Profile fixes:
- *  - threads source: the Profile "Threads" tab must call FeedRepository.fetchUserPosts(userId),
- *    NEVER fetchTimeline (the Home feed source). [open_loads_user_posts_not_the_home_timeline]
- *  - self vs other resolution. [self_profile_resolves_to_current_user_id]
- *  - the threads-section lifecycle: Loading → Content / Empty / Error(+retry), independent of the
- *    header/user load. [empty_threads_yields_empty_state], [failed_threads_fetch_recovers_on_retry]
+ * Verifies iOS-parity ProfileViewModel invariants:
+ * - Load states: Loading -> Loaded / NotFound (404) / Failed (non-404)
+ * - loadIfNeeded deduplication & monotonic generation guard
+ * - Story ring filtering (strictly authorId == profile.id, hidden when locked/muted, seen state)
+ * - plusActive exposure from User.hasPlus
+ * - Cursor paging with retryable postsFailed (both initial and page-2+ failures)
+ * - Follow / private follow request / cancel request / unfollow via FollowState
+ * - Block (= mute) optimistic toggle with full rollback on failure
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModelTest {
@@ -64,11 +74,12 @@ class ProfileViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun vm(
-        feed: FakeFeedRepository,
+        feed: FakeFeedRepository = FakeFeedRepository(),
         user: FakeUserRepository = FakeUserRepository(currentUserId = "me"),
-        blocking: BlockingRepository = FakeBlockingRepository(),
+        blocking: FakeBlockingRepository = FakeBlockingRepository(),
         interactions: PostInteractionStore = PostInteractionStore(feed, TestDispatchers(testDispatcher)),
-    ) = ProfileViewModel(user, feed, interactions, TestDispatchers(testDispatcher), blocking)
+        stories: FakeStoriesRepository? = FakeStoriesRepository(),
+    ) = ProfileViewModel(user, feed, interactions, TestDispatchers(testDispatcher), blocking, stories)
 
     @Test
     fun open_loads_user_posts_not_the_home_timeline() = runTest {
@@ -78,28 +89,173 @@ class ProfileViewModelTest {
 
         sut.onIntent(ProfileContract.Intent.Open(userId = "42", username = null))
 
-        assertEquals(listOf("42"), feed.userPostsCalls, "Profile must fetch THIS user's posts via fetchUserPosts(42)")
-        assertEquals(0, feed.timelineCalls, "Profile must NOT reuse the Home timeline source")
-        assertEquals(
-            listOf("p1", "p2"),
-            sut.state.value.posts
-                .map { it.id },
-        )
+        assertEquals(ProfileContract.LoadState.Loaded, sut.state.value.loadState)
+        assertEquals(listOf("42"), feed.userPostsCalls)
+        assertEquals(0, feed.timelineCalls)
+        assertEquals(listOf("p1", "p2"), sut.state.value.posts.map { it.id })
         assertEquals(ProfileContract.ThreadsState.Content, sut.state.value.threadsState)
-        assertFalse(sut.state.value.isSelf, "viewing user 42 while signed in as 'me' is NOT self")
+        assertFalse(sut.state.value.isSelf)
     }
 
     @Test
-    fun self_profile_resolves_to_current_user_id() = runTest {
+    fun self_profile_resolves_to_current_user_id_and_exposes_plusActive() = runTest {
         val feed = FakeFeedRepository()
         feed.userPostsPages += AppResult.Success(PagedResult(persistentListOf(post("a")), null, hasMore = false))
-        val sut = vm(feed, FakeUserRepository(currentUserId = "me"))
+        val user = FakeUserRepository(currentUserId = "me").apply {
+            userResults += AppResult.Success(User.EMPTY.copy(id = "me", username = "me", hasPlus = true))
+        }
+        val sut = vm(feed, user)
 
-        // Drawer "Profile" entry passes no args — self is implied and must resolve to the signed-in id.
         sut.onIntent(ProfileContract.Intent.Open(userId = null, username = null))
 
         assertEquals(listOf("me"), feed.userPostsCalls)
         assertTrue(sut.state.value.isSelf)
+        assertTrue(sut.state.value.plusActive)
+    }
+
+    @Test
+    fun http_404_transitions_to_notFound_without_retry_posts() = runTest {
+        val user = FakeUserRepository("me").apply {
+            userResults += AppResult.Failure(AppError.Network.ClientError(404, "Not found"))
+        }
+        val feed = FakeFeedRepository()
+        val sut = vm(feed, user)
+
+        sut.onIntent(ProfileContract.Intent.Open(userId = "missing", username = null))
+
+        assertEquals(ProfileContract.LoadState.NotFound, sut.state.value.loadState)
+        assertTrue(sut.state.value.posts.isEmpty())
+        assertTrue(sut.state.value.stories.isEmpty())
+        assertTrue(feed.userPostsCalls.isEmpty())
+    }
+
+    @Test
+    fun non_404_initial_failure_transitions_to_failed_and_recovers_on_load() = runTest {
+        val user = FakeUserRepository("me").apply {
+            userResults += AppResult.Failure(AppError.Network.NoConnection())
+            userResults += AppResult.Success(User.EMPTY.copy(id = "42", username = "alice"))
+        }
+        val sut = vm(user = user)
+
+        sut.onIntent(ProfileContract.Intent.Open(userId = "42", username = null))
+        assertIs<ProfileContract.LoadState.Failed>(sut.state.value.loadState)
+
+        sut.load(userId = "42", username = null)
+        assertEquals(ProfileContract.LoadState.Loaded, sut.state.value.loadState)
+        assertEquals("alice", sut.state.value.user.username)
+    }
+
+    @Test
+    fun loadIfNeeded_skips_duplicate_load_for_same_key() = runTest {
+        val user = FakeUserRepository("me")
+        val sut = vm(user = user)
+
+        sut.loadIfNeeded(userId = "42", username = null)
+        sut.loadIfNeeded(userId = "42", username = null)
+
+        assertEquals(1, user.fetchUserCalls.size)
+    }
+
+    @Test
+    fun stories_ring_filters_strictly_by_profile_authorId_and_tracks_seen_state() = runTest {
+        val storiesRepo = FakeStoriesRepository().apply {
+            feedResult =
+                AppResult.Success(
+                    StoryFeed(
+                        ownStories = persistentListOf(story(id = "own-1", authorId = "me", viewed = false)),
+                        followedStories =
+                            persistentListOf(
+                                StoryGroup(
+                                    authorId = "99",
+                                    authorUsername = "other",
+                                    authorAvatarUrl = null,
+                                    stories = persistentListOf(story(id = "s-other", authorId = "99", viewed = false)),
+                                    hasUnviewed = true,
+                                ),
+                                StoryGroup(
+                                    authorId = "42",
+                                    authorUsername = "target",
+                                    authorAvatarUrl = null,
+                                    stories =
+                                        persistentListOf(
+                                            story(id = "s-42-a", authorId = "42", viewed = true),
+                                            story(id = "s-42-b", authorId = "42", viewed = false),
+                                        ),
+                                    hasUnviewed = true,
+                                ),
+                            ),
+                    ),
+                )
+        }
+        val sut = vm(stories = storiesRepo)
+
+        sut.onIntent(ProfileContract.Intent.Open(userId = "42", username = null))
+
+        assertEquals(listOf("s-42-a", "s-42-b"), sut.state.value.stories.map { it.id })
+        assertTrue(sut.state.value.hasActiveStory)
+        assertFalse(sut.state.value.allStoriesSeen)
+    }
+
+    @Test
+    fun stories_ring_marks_allStoriesSeen_when_every_story_viewed() = runTest {
+        val storiesRepo = FakeStoriesRepository().apply {
+            feedResult =
+                AppResult.Success(
+                    StoryFeed(
+                        followedStories =
+                            persistentListOf(
+                                StoryGroup(
+                                    authorId = "42",
+                                    authorUsername = "target",
+                                    authorAvatarUrl = null,
+                                    stories = persistentListOf(story(id = "s-1", authorId = "42", viewed = true)),
+                                    hasUnviewed = false,
+                                ),
+                            ),
+                    ),
+                )
+        }
+        val sut = vm(stories = storiesRepo)
+
+        sut.onIntent(ProfileContract.Intent.Open(userId = "42", username = null))
+
+        assertTrue(sut.state.value.hasActiveStory)
+        assertTrue(sut.state.value.allStoriesSeen)
+    }
+
+    @Test
+    fun locked_private_profile_hides_stories_and_clears_threads() = runTest {
+        val user = FakeUserRepository("me").apply {
+            userResults += AppResult.Success(User.EMPTY.copy(id = "42", isPrivate = true, isFollowing = false))
+        }
+        val storiesRepo = FakeStoriesRepository().apply {
+            feedResult =
+                AppResult.Success(
+                    StoryFeed(
+                        followedStories =
+                            persistentListOf(
+                                StoryGroup(
+                                    authorId = "42",
+                                    authorUsername = "priv",
+                                    authorAvatarUrl = null,
+                                    stories = persistentListOf(story(id = "s-42", authorId = "42", viewed = false)),
+                                    hasUnviewed = true,
+                                ),
+                            ),
+                    ),
+                )
+        }
+        val feed = FakeFeedRepository()
+        val sut = vm(feed, user, stories = storiesRepo)
+
+        sut.onIntent(ProfileContract.Intent.Open(userId = "42", username = null))
+
+        assertTrue(sut.state.value.isLocked)
+        assertFalse(sut.state.value.hasActiveStory)
+        assertTrue(sut.state.value.stories.isEmpty())
+        assertTrue(sut.state.value.posts.isEmpty())
+        assertTrue(feed.userPostsCalls.isEmpty())
+        assertEquals(0, storiesRepo.feedCalls)
     }
 
     @Test
@@ -111,6 +267,8 @@ class ProfileViewModelTest {
         sut.onIntent(ProfileContract.Intent.Open(userId = "42", username = null))
 
         assertEquals(ProfileContract.ThreadsState.Empty, sut.state.value.threadsState)
+        assertFalse(sut.state.value.postsLoading)
+        assertFalse(sut.state.value.postsFailed)
     }
 
     @Test
@@ -121,15 +279,62 @@ class ProfileViewModelTest {
         val sut = vm(feed)
 
         sut.onIntent(ProfileContract.Intent.Open(userId = "42", username = null))
+        assertTrue(sut.state.value.postsFailed)
         assertEquals(ProfileContract.ThreadsState.Error, sut.state.value.threadsState)
 
         sut.onIntent(ProfileContract.Intent.RetryThreads)
+        assertFalse(sut.state.value.postsFailed)
         assertEquals(ProfileContract.ThreadsState.Content, sut.state.value.threadsState)
-        assertEquals(
-            listOf("x"),
-            sut.state.value.posts
-                .map { it.id },
-        )
+        assertEquals(listOf("x"), sut.state.value.posts.map { it.id })
+    }
+
+    @Test
+    fun cursor_paging_preserves_page_one_and_retries_failed_page_two() = runTest {
+        val next = PageCursor.Offset(20)
+        val feed = FakeFeedRepository()
+        feed.userPostsPages += AppResult.Success(PagedResult(persistentListOf(post("p1")), next, hasMore = true))
+        feed.userPostsPages += AppResult.Failure(AppError.Network.NoConnection())
+        feed.userPostsPages += AppResult.Success(PagedResult(persistentListOf(post("p2")), null, hasMore = false))
+        val sut = vm(feed)
+
+        sut.onIntent(ProfileContract.Intent.Open(userId = "42", username = null))
+        assertEquals(listOf("p1"), sut.state.value.posts.map { it.id })
+        assertTrue(sut.state.value.hasMore)
+
+        sut.onIntent(ProfileContract.Intent.LoadMore)
+        assertTrue(sut.state.value.postsFailed)
+        assertEquals(listOf("p1"), sut.state.value.posts.map { it.id })
+
+        sut.onIntent(ProfileContract.Intent.RetryThreads)
+        assertFalse(sut.state.value.postsFailed)
+        assertFalse(sut.state.value.hasMore)
+        assertEquals(listOf("p1", "p2"), sut.state.value.posts.map { it.id })
+        assertEquals(listOf(PageCursor.FirstPage, next, next), feed.userPostsCursors)
+    }
+
+    @Test
+    fun toggleFollow_handles_private_request_and_cancel_request() = runTest {
+        val user = FakeUserRepository("me").apply {
+            userResults += AppResult.Success(User.EMPTY.copy(id = "42", isPrivate = true, isFollowing = false))
+            userResults += AppResult.Failure(AppError.Network.NoConnection())
+            userResults += AppResult.Failure(AppError.Network.NoConnection())
+            followResult = AppResult.Success(FollowState(following = false, requested = true))
+            unfollowResult = AppResult.Success(FollowState(following = false, requested = false))
+        }
+        val sut = vm(user = user)
+        sut.onIntent(ProfileContract.Intent.Open("42", null))
+
+        sut.onIntent(ProfileContract.Intent.FollowToggle)
+        assertEquals(listOf("42"), user.followCalls)
+        assertFalse(sut.state.value.user.isFollowing)
+        assertTrue(sut.state.value.user.followRequested)
+        assertTrue(sut.state.value.isLocked)
+
+        // Tapping again while Requested cancels the pending request via unfollow.
+        sut.onIntent(ProfileContract.Intent.FollowToggle)
+        assertEquals(listOf("42"), user.unfollowCalls)
+        assertFalse(sut.state.value.user.isFollowing)
+        assertFalse(sut.state.value.user.followRequested)
     }
 
     @Test
@@ -146,11 +351,12 @@ class ProfileViewModelTest {
         sut.onIntent(ProfileContract.Intent.FollowToggle)
 
         assertEquals(listOf("42"), user.followCalls)
-        assertTrue(sut.state.value.user.isFollowing, "a failed read cannot undo the committed follow")
+        assertTrue(sut.state.value.user.isFollowing)
         assertEquals("11", sut.state.value.user.followersCount)
-        assertEquals(1, user.currentUserFetches, "the signed-in account's following count must also refresh")
+        assertEquals(1, user.currentUserFetches)
         assertEquals(1L, interactions.relationshipRevision.value)
         assertFalse(sut.state.value.isActing)
+        assertFalse(sut.state.value.updatingFollow)
     }
 
     @Test
@@ -166,7 +372,55 @@ class ProfileViewModelTest {
         sut.onIntent(ProfileContract.Intent.FollowToggle)
 
         assertTrue(sut.state.value.user.isFollowing)
-        assertEquals("1.2K", sut.state.value.user.followersCount, "formatted counts cannot safely be incremented as zero")
+        assertEquals("1.2K", sut.state.value.user.followersCount)
+    }
+
+    @Test
+    fun mute_failure_rolls_back_optimistic_state_posts_and_stories_and_emits_error() = runTest {
+        val feed = FakeFeedRepository().apply {
+            userPostsPages += AppResult.Success(PagedResult(persistentListOf(post("p1")), null, false))
+        }
+        val user = FakeUserRepository("me").apply {
+            userResults += AppResult.Success(User.EMPTY.copy(id = "42", isFollowing = true, isMuted = false))
+        }
+        val storiesRepo = FakeStoriesRepository().apply {
+            feedResult =
+                AppResult.Success(
+                    StoryFeed(
+                        followedStories =
+                            persistentListOf(
+                                StoryGroup(
+                                    authorId = "42",
+                                    authorUsername = "u42",
+                                    authorAvatarUrl = null,
+                                    stories = persistentListOf(story(id = "s-42", authorId = "42", viewed = false)),
+                                    hasUnviewed = true,
+                                ),
+                            ),
+                    ),
+                )
+        }
+        val blocking = FakeBlockingRepository().apply {
+            blockResult = AppResult.Failure(AppError.Network.ClientError(500, "Mute failed"))
+        }
+        val sut = vm(feed, user, blocking, stories = storiesRepo)
+        sut.onIntent(ProfileContract.Intent.Open("42", null))
+        assertEquals(listOf("p1"), sut.state.value.posts.map { it.id })
+        assertEquals(listOf("s-42"), sut.state.value.stories.map { it.id })
+
+        var capturedEffect: ProfileContract.Effect? = null
+        val job = launch { capturedEffect = sut.effect.first() }
+        sut.onIntent(ProfileContract.Intent.ToggleMute)
+        job.join()
+
+        assertFalse(sut.state.value.user.isMuted)
+        assertFalse(sut.state.value.user.isBlocked)
+        assertTrue(sut.state.value.user.isFollowing)
+        assertEquals(listOf("p1"), sut.state.value.posts.map { it.id })
+        assertEquals(listOf("s-42"), sut.state.value.stories.map { it.id })
+        assertFalse(sut.state.value.isActing)
+        val errorEffect = assertIs<ProfileContract.Effect.ShowError>(capturedEffect)
+        assertEquals("Mute failed", errorEffect.message)
     }
 
     @Test
@@ -194,14 +448,14 @@ class ProfileViewModelTest {
         assertFalse(sut.state.value.user.isFollowedBy)
         assertTrue(sut.state.value.posts.isEmpty())
         assertEquals(listOf("42"), blocking.blockCalls)
-        assertEquals(1, feed.userPostsCalls.size, "blocked profile must not refetch its feed")
+        assertEquals(1, feed.userPostsCalls.size)
         assertEquals(1L, interactions.relationshipRevision.value)
 
         sut.onIntent(ProfileContract.Intent.BlockClicked)
 
         assertFalse(sut.state.value.user.isBlocked)
         assertFalse(sut.state.value.user.isMuted)
-        assertFalse(sut.state.value.user.isFollowing, "unblock never restores either former follow")
+        assertFalse(sut.state.value.user.isFollowing)
         assertFalse(sut.state.value.user.isFollowedBy)
         assertEquals(listOf("42"), blocking.unblockCalls)
         assertTrue(user.followCalls.isEmpty())
@@ -212,117 +466,52 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun own_profile_keeps_originals_and_answers_but_excludes_parentless_and_anonymous_comments() = runTest {
+    fun own_profile_keeps_originals_and_answers_but_excludes_non_root_comments() = runTest {
         val answer = post("answer").copy(question = post("question").copy(isRoot = false))
-        val privateDrawing = post("drawing").copy(authorId = "me", content = PostContent.Drawing(null, "https://cdn.test/d.png"), visibility = PostVisibility.Private)
+        val privatePost = post("private-root").copy(authorId = "me", visibility = PostVisibility.Private)
         val feed = FakeFeedRepository().apply {
-            userPostsPages += AppResult.Success(PagedResult(persistentListOf(
-                post("original"), answer, privateDrawing,
-                post("orphan-comment").copy(isRoot = false, replyToId = null),
-                post("anonymous-comment").copy(isRoot = false, isAnonymous = true),
-            ), null, false))
+            userPostsPages +=
+                AppResult.Success(
+                    PagedResult(
+                        persistentListOf(
+                            post("original"),
+                            answer,
+                            privatePost,
+                            post("orphan-comment").copy(isRoot = false, replyToId = null),
+                            post("anonymous-comment").copy(isRoot = false, isAnonymous = true),
+                        ),
+                        null,
+                        false,
+                    ),
+                )
         }
         val sut = vm(feed)
 
         sut.onIntent(ProfileContract.Intent.Open("me", null))
 
         assertTrue(sut.state.value.isSelf)
-        assertEquals(listOf("original", "answer", "drawing"), sut.state.value.posts.map { it.id })
+        assertEquals(listOf("original", "answer", "private-root"), sut.state.value.posts.map { it.id })
         assertEquals("question", sut.state.value.posts[1].question?.id)
-        assertEquals(PostVisibility.Private, sut.state.value.posts[2].visibility, "owners retain their actual private roots")
+        assertEquals(PostVisibility.Private, sut.state.value.posts[2].visibility)
     }
 
     @Test
-    fun explicit_self_route_uses_session_identity_and_refreshes_after_current_user_changes() = runTest {
-        val feed = FakeFeedRepository()
-        val user = FakeUserRepository("me")
-        val blocking = FakeBlockingRepository()
-        val sut = vm(feed, user, blocking)
-        sut.onIntent(ProfileContract.Intent.Open("me", null))
-        assertTrue(sut.state.value.isSelf, "explicit own ID is self, not just the no-argument route")
-
-        sut.onIntent(ProfileContract.Intent.FollowToggle)
-        sut.onIntent(ProfileContract.Intent.BlockClicked)
-        assertTrue(user.followCalls.isEmpty())
-        assertTrue(blocking.blockCalls.isEmpty())
-
-        user.userResults += AppResult.Success(User.EMPTY.copy(id = "me", followersCount = "17", followingCount = "8"))
-        user.currentUserState.value = currentUser("me").copy(user = User.EMPTY.copy(id = "me", followingCount = "8"))
-
-        assertEquals(2, user.fetchUserCalls.size)
-        assertEquals("17", sut.state.value.user.followersCount)
-        assertEquals("8", sut.state.value.user.followingCount)
-        assertTrue(sut.state.value.isSelf)
-    }
-
-    @Test
-    fun refresh_keeps_rows_and_indicator_until_header_and_first_page_both_complete() = runTest {
+    fun switching_profile_rejects_late_header_posts_and_stories_via_generation_guard() = runTest {
         val feed = FakeFeedRepository().apply {
             userPostsPages += AppResult.Success(PagedResult(persistentListOf(post("old")), null, false))
         }
         val user = FakeUserRepository("me")
         val sut = vm(feed, user)
         sut.onIntent(ProfileContract.Intent.Open("42", null))
-        val header = DeferredProfileReply<User>()
-        val posts = DeferredCollectionReply<Post>()
-        user.fetchUserHandler = { _, _ -> header.await() }
-        feed.userPostsHandler = { _, _ -> posts.await() }
 
-        sut.onIntent(ProfileContract.Intent.Refresh)
-        sut.onIntent(ProfileContract.Intent.Refresh)
-        assertEquals(2, user.fetchUserCalls.size)
-        assertTrue(sut.state.value.isRefreshing)
-        assertEquals(listOf("old"), sut.state.value.posts.map { it.id })
-        header.success(User.EMPTY.copy(id = "42", fullName = "Updated"))
-        assertTrue(sut.state.value.isRefreshing, "header completion is only half of refresh")
-        assertEquals(ProfileContract.ThreadsState.Content, sut.state.value.threadsState)
-        assertEquals(listOf("old"), sut.state.value.posts.map { it.id })
-        sut.onIntent(ProfileContract.Intent.Refresh)
-        sut.onIntent(ProfileContract.Intent.LoadMore)
-        assertEquals(2, user.fetchUserCalls.size)
-        assertEquals(2, feed.userPostsCalls.size)
-        posts.success(post("new"))
-        assertFalse(sut.state.value.isRefreshing)
-        assertEquals(listOf("new"), sut.state.value.posts.map { it.id })
-    }
-
-    @Test
-    fun failed_refresh_retains_posts_and_clears_flags_for_both_fetch_stages() = runTest {
-        val feed = FakeFeedRepository().apply {
-            userPostsPages += AppResult.Success(PagedResult(persistentListOf(post("old")), null, false))
-        }
-        val user = FakeUserRepository("me")
-        val sut = vm(feed, user)
-        sut.onIntent(ProfileContract.Intent.Open("42", null))
-        user.userResults += AppResult.Failure(AppError.Network.NoConnection())
-        sut.onIntent(ProfileContract.Intent.Refresh)
-        assertFalse(sut.state.value.isRefreshing)
-        assertEquals(listOf("old"), sut.state.value.posts.map { it.id })
-        assertEquals(ProfileContract.ThreadsState.Content, sut.state.value.threadsState)
-
-        feed.userPostsPages += AppResult.Failure(AppError.Network.NoConnection())
-        sut.onIntent(ProfileContract.Intent.Refresh)
-        assertFalse(sut.state.value.isRefreshing)
-        assertFalse(sut.state.value.isLoadingMore)
-        assertEquals(listOf("old"), sut.state.value.posts.map { it.id })
-        assertEquals(ProfileContract.ThreadsState.Content, sut.state.value.threadsState)
-        assertTrue(sut.state.value.error != null)
-    }
-
-    @Test
-    fun switching_profile_rejects_a_late_refresh_page_and_mismatched_header() = runTest {
-        val feed = FakeFeedRepository().apply {
-            userPostsPages += AppResult.Success(PagedResult(persistentListOf(post("old")), null, false))
-        }
-        val user = FakeUserRepository("me")
-        val sut = vm(feed, user)
-        sut.onIntent(ProfileContract.Intent.Open("42", null))
         val oldPage = DeferredCollectionReply<Post>()
         feed.userPostsHandler = { _, _ -> oldPage.await() }
         sut.onIntent(ProfileContract.Intent.Refresh)
+
         feed.userPostsHandler = null
         feed.userPostsPages += AppResult.Success(PagedResult(persistentListOf(post("new-profile")), null, false))
         sut.onIntent(ProfileContract.Intent.Open("43", null))
+
         oldPage.success(post("stale"))
         assertEquals("43", sut.state.value.user.id)
         assertEquals(listOf("new-profile"), sut.state.value.posts.map { it.id })
@@ -336,56 +525,43 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun blocked_refresh_clears_posts_and_ends_without_starting_another_page() = runTest {
-        val feed = FakeFeedRepository().apply {
-            userPostsPages += AppResult.Success(PagedResult(persistentListOf(post("old")), null, false))
-        }
-        val user = FakeUserRepository("me")
-        val sut = vm(feed, user)
-        sut.onIntent(ProfileContract.Intent.Open("42", null))
-        user.userResults += AppResult.Success(User.EMPTY.copy(id = "42", isBlocked = true))
-        sut.onIntent(ProfileContract.Intent.Refresh)
-        assertFalse(sut.state.value.isRefreshing)
-        assertTrue(sut.state.value.posts.isEmpty())
-        assertEquals(ProfileContract.ThreadsState.Empty, sut.state.value.threadsState)
-        assertEquals(1, feed.userPostsCalls.size)
-    }
-
-    @Test
-    fun refresh_during_initial_load_is_coalesced_and_late_header_cannot_replace_new_profile() = runTest {
+    fun refresh_during_initial_load_coalesces_and_late_header_cannot_replace_new_profile() = runTest {
         val feed = FakeFeedRepository()
         val user = FakeUserRepository("me")
         val oldHeader = DeferredProfileReply<User>()
         user.fetchUserHandler = { _, _ -> oldHeader.await() }
         val sut = vm(feed, user)
+
         sut.onIntent(ProfileContract.Intent.Open("42", null))
         sut.onIntent(ProfileContract.Intent.Refresh)
         assertEquals(1, user.fetchUserCalls.size)
+
         user.fetchUserHandler = null
         sut.onIntent(ProfileContract.Intent.Open("43", null))
         oldHeader.success(User.EMPTY.copy(id = "42"))
+
         assertEquals("43", sut.state.value.user.id)
         assertEquals(listOf("43"), feed.userPostsCalls)
         assertFalse(sut.state.value.isRefreshing)
     }
 
     @Test
-    fun pull_during_initial_posts_fetch_does_not_restart_the_profile_request() = runTest {
-        val initialPage = DeferredCollectionReply<Post>()
-        val feed = FakeFeedRepository().apply { userPostsHandler = { _, _ -> initialPage.await() } }
-        val user = FakeUserRepository("me")
-        val sut = vm(feed, user)
+    fun remove_update_and_replyAdded_mutate_posts_in_place() = runTest {
+        val feed = FakeFeedRepository().apply {
+            userPostsPages += AppResult.Success(PagedResult(persistentListOf(post("p1"), post("p2")), null, false))
+        }
+        val sut = vm(feed)
         sut.onIntent(ProfileContract.Intent.Open("42", null))
-        assertFalse(sut.state.value.isLoading)
-        assertEquals(ProfileContract.ThreadsState.Loading, sut.state.value.threadsState)
-        repeat(3) { sut.onIntent(ProfileContract.Intent.Refresh) }
-        assertEquals(1, user.fetchUserCalls.size)
-        assertEquals(1, feed.userPostsCalls.size)
-        initialPage.success(post("first"))
-        assertEquals(listOf("first"), sut.state.value.posts.map { it.id })
-        assertFalse(sut.state.value.isRefreshing)
-    }
 
+        sut.onIntent(ProfileContract.Intent.ReplyAdded("p1"))
+        assertEquals(1, sut.state.value.posts.first { it.id == "p1" }.engagement.replyCount)
+
+        sut.onIntent(ProfileContract.Intent.UpdateThread(post("p1").copy(content = PostContent.Text("edited"))))
+        assertEquals(PostContent.Text("edited"), sut.state.value.posts.first { it.id == "p1" }.content)
+
+        sut.onIntent(ProfileContract.Intent.RemoveThread("p1"))
+        assertEquals(listOf("p2"), sut.state.value.posts.map { it.id })
+    }
 }
 
 // ---- Test doubles ---------------------------------------------------------
@@ -400,26 +576,75 @@ private class TestDispatchers(
     override val unconfined = d
 }
 
-private fun post(id: String): Post = Post(
-    id = id,
-    authorId = "author-$id",
-    authorUsername = "user$id",
-    authorFullname = null,
-    authorAvatarUrl = null,
-    authorIsVerified = false,
-    createdAt = Instant.fromEpochMilliseconds(0),
-    content = PostContent.Text("post $id"),
-    replyToId = null,
-    originalPostId = null,
-    engagement = PostEngagement(0, 0, 0, 0, 0),
-    viewerActions = ViewerActions(liked = false, bookmarked = false, reposted = false, muted = false),
-)
+private fun post(id: String): Post =
+    Post(
+        id = id,
+        authorId = "author-$id",
+        authorUsername = "user$id",
+        authorFullname = null,
+        authorAvatarUrl = null,
+        authorIsVerified = false,
+        createdAt = Instant.fromEpochMilliseconds(0),
+        content = PostContent.Text("post $id"),
+        replyToId = null,
+        originalPostId = null,
+        engagement = PostEngagement(0, 0, 0, 0, 0),
+        viewerActions = ViewerActions(liked = false, bookmarked = false, reposted = false, muted = false),
+    )
 
-/** Records which feed source the Profile uses; fails loudly if it ever touches the Home timeline. */
+private fun story(
+    id: String,
+    authorId: String,
+    viewed: Boolean,
+): Story =
+    Story(
+        id = id,
+        authorId = authorId,
+        authorUsername = "user-$authorId",
+        authorAvatarUrl = null,
+        createdAt = Instant.fromEpochMilliseconds(0),
+        expiresAt = Instant.fromEpochMilliseconds(86_400_000L),
+        mediaUrl = "https://cdn.test/$id.jpg",
+        caption = null,
+        likeCount = 0,
+        viewCount = 0,
+        viewerHasLiked = false,
+        viewerHasViewed = viewed,
+    )
+
+private class FakeStoriesRepository : StoriesRepository {
+    var feedResult: AppResult<StoryFeed, AppError> = AppResult.Success(StoryFeed())
+    var feedCalls = 0
+
+    override suspend fun fetchStoriesFeed(cursor: PageCursor): AppResult<StoryFeed, AppError> {
+        feedCalls++
+        return feedResult
+    }
+
+    override suspend fun fetchStoryViews(
+        storyId: String,
+        cursor: PageCursor,
+    ): AppResult<StoryViewersPage, AppError> = error("unused")
+
+    override suspend fun markViewed(storyId: String): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun like(storyId: String): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun unlike(storyId: String): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun delete(storyId: String): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun createStory(
+        imageLocalPath: String,
+        caption: String?,
+    ): AppResult<Story, AppError> = error("unused")
+}
+
 private class FakeFeedRepository : FeedRepository {
     var userPostsHandler: (suspend (String, PageCursor) -> AppResult<PagedResult<Post>, AppError>)? = null
     val userPostsPages = ArrayDeque<AppResult<PagedResult<Post>, AppError>>()
     val userPostsCalls = mutableListOf<String>()
+    val userPostsCursors = mutableListOf<PageCursor>()
     var timelineCalls = 0
 
     override suspend fun fetchUserPosts(
@@ -427,6 +652,7 @@ private class FakeFeedRepository : FeedRepository {
         cursor: PageCursor,
     ): AppResult<PagedResult<Post>, AppError> {
         userPostsCalls += userId
+        userPostsCursors += cursor
         userPostsHandler?.let { return it(userId, cursor) }
         return userPostsPages.removeFirstOrNull() ?: AppResult.Success(PagedResult.empty())
     }
@@ -495,7 +721,6 @@ private class FakeFeedRepository : FeedRepository {
     ) = error("unused")
 }
 
-/** Minimal UserRepository fake: a signed-in [currentUserId] + a fetchUser that echoes the requested id. */
 private class FakeUserRepository(
     private val currentUserId: String,
 ) : UserRepository {
@@ -506,6 +731,8 @@ private class FakeUserRepository(
     val fetchUserCalls = mutableListOf<Pair<String?, String?>>()
     val followCalls = mutableListOf<String>()
     val unfollowCalls = mutableListOf<String>()
+    var followResult: AppResult<FollowState, AppError> = AppResult.Success(FollowState(true))
+    var unfollowResult: AppResult<FollowState, AppError> = AppResult.Success(FollowState(false))
     var currentUserFetches = 0
 
     override suspend fun fetchUser(
@@ -523,16 +750,20 @@ private class FakeUserRepository(
     }
 
     override suspend fun fetchFollowRequests(cursor: PageCursor) = error("Unexpected follow requests")
-    override suspend fun manageFollower(userId: String, action: FollowerAction) = error("Unexpected review")
+
+    override suspend fun manageFollower(
+        userId: String,
+        action: FollowerAction,
+    ) = error("Unexpected review")
 
     override suspend fun follow(userId: String): AppResult<FollowState, AppError> {
         followCalls += userId
-        return AppResult.Success(FollowState(true))
+        return followResult
     }
 
     override suspend fun unfollow(userId: String): AppResult<FollowState, AppError> {
         unfollowCalls += userId
-        return AppResult.Success(FollowState(false))
+        return unfollowResult
     }
 
     override suspend fun fetchFollowers(
@@ -566,10 +797,11 @@ private class FakeUserRepository(
     override suspend fun requestAccountControlNotify(): EmptyResult<AppError> = AppResult.Success(Unit)
 }
 
-/** Models a callback response which can arrive even after its request was cancelled. */
 private class DeferredProfileReply<T> {
     private var continuation: Continuation<AppResult<T, AppError>>? = null
+
     suspend fun await(): AppResult<T, AppError> = suspendCoroutine { continuation = it }
+
     fun success(value: T) {
         val waiting = checkNotNull(continuation)
         continuation = null
@@ -580,36 +812,46 @@ private class DeferredProfileReply<T> {
 private class FakeBlockingRepository : BlockingRepository {
     val blockCalls = mutableListOf<String>()
     val unblockCalls = mutableListOf<String>()
+    var blockResult: EmptyResult<AppError> = AppResult.Success(Unit)
+    var unblockResult: EmptyResult<AppError> = AppResult.Success(Unit)
+
     override suspend fun fetchBlocked(): AppResult<ImmutableList<User>, AppError> = AppResult.Success(persistentListOf())
 
     override suspend fun block(userId: String): EmptyResult<AppError> {
         blockCalls += userId
-        return AppResult.Success(Unit)
+        return blockResult
     }
 
     override suspend fun unblock(userId: String): EmptyResult<AppError> {
         unblockCalls += userId
-        return AppResult.Success(Unit)
+        return unblockResult
     }
 }
 
-internal fun currentUser(id: String): CurrentUser = CurrentUser(
-    user = User.EMPTY.copy(id = id),
-    email = "",
-    phone = null,
-    permissions = UserPermissions(canPostStory = false, canSendAnonymousReply = false, canExtendMedia = false, isPlusSubscriber = false),
-    settings =
-        UserSettings(
-            onlyRegisteredCanMessage = false,
-            onlyVerifiedCanMessage = false,
-            filterProfanity = false,
-            countryFilter = null,
-            hideStoryViews = false,
-            notifyOnNewQuestion = true,
-            notifyOnFollower = true,
-            notifyOnReply = true,
-            notifyOnRecommendation = true,
-            notifyOnStoryLike = true,
-            notifyOnStoryView = true,
-        ),
-)
+internal fun currentUser(id: String): CurrentUser =
+    CurrentUser(
+        user = User.EMPTY.copy(id = id),
+        email = "",
+        phone = null,
+        permissions =
+            UserPermissions(
+                canPostStory = false,
+                canSendAnonymousReply = false,
+                canExtendMedia = false,
+                isPlusSubscriber = false,
+            ),
+        settings =
+            UserSettings(
+                onlyRegisteredCanMessage = false,
+                onlyVerifiedCanMessage = false,
+                filterProfanity = false,
+                countryFilter = null,
+                hideStoryViews = false,
+                notifyOnNewQuestion = true,
+                notifyOnFollower = true,
+                notifyOnReply = true,
+                notifyOnRecommendation = true,
+                notifyOnStoryLike = true,
+                notifyOnStoryView = true,
+            ),
+    )

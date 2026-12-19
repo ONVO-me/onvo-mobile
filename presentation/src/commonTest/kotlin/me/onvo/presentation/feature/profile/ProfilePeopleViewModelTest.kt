@@ -3,10 +3,16 @@ package me.onvo.presentation.feature.profile
 import kotlin.test.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import me.onvo.core.error.AppError
+import me.onvo.core.result.AppResult
 import me.onvo.domain.common.PageCursor
+import me.onvo.domain.repository.FollowerAction
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfilePeopleViewModelTest {
@@ -108,5 +114,30 @@ class ProfilePeopleViewModelTest {
         assertFalse(model.state.value.page.hasMore)
         model.more()
         assertEquals(2, repository.requests.size)
+    }
+
+    @Test fun ownProfileRemovesFollowerAndSurfacesFailureWithoutDroppingRow() = runTest {
+        val repository = PeopleRepositoryFake(currentUserId = "owner")
+        val model = viewModel(repository)
+        model.open("owner", false)
+        repository.requests[0].reply.success(collectionUser("1"), collectionUser("2"))
+        assertTrue(model.state.value.isOwnProfile)
+
+        model.removeFollower("1")
+        assertEquals(listOf("1" to FollowerAction.Remove), repository.managedFollowers)
+        assertEquals(listOf("2"), model.state.value.followers.rows.map { it.id })
+        assertFalse(model.state.value.isRemoving)
+
+        repository.manageFollowerResult = AppResult.Failure(AppError.Network.ClientError(500, "Server error"))
+        var captured: ProfilePeopleEffect? = null
+        val collector = launch {
+            captured = model.effect.first()
+        }
+        model.removeFollower("2")
+        collector.join()
+        assertEquals(listOf("2"), model.state.value.followers.rows.map { it.id })
+        assertFalse(model.state.value.isRemoving)
+        val err = assertIs<ProfilePeopleEffect.ShowError>(captured)
+        assertEquals("Server error", err.message)
     }
 }
