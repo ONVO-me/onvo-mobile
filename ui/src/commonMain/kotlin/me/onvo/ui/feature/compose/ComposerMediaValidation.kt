@@ -243,7 +243,7 @@ internal fun rememberComposerImagePicker(
                             val bytes = withContext(dispatchers.default) {
                                 encodeImageBitmapToJpeg(cropped, quality = 85)
                             }
-                            if (bytes.isEmpty()) {
+                            if (bytes == null || bytes.isEmpty()) {
                                 ToastCenter.error(trNow("compose.imageReadError"))
                             } else {
                                 onCropped(cropped, bytes)
