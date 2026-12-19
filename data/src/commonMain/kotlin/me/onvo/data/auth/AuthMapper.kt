@@ -7,6 +7,53 @@ import me.onvo.domain.feature.profile.User
 import me.onvo.domain.feature.profile.UserCounts
 import me.onvo.domain.feature.profile.UserPermissions
 import me.onvo.domain.feature.profile.UserSettings
+import me.onvo.domain.repository.AppDialog
+import me.onvo.domain.repository.AppStatus
+import me.onvo.domain.repository.StatusCounts
+import me.onvo.domain.repository.StatusUser
+import me.onvo.domain.repository.WebModal
+
+internal fun StatusV3Dto.toAppStatus(): AppStatus = AppStatus(
+    user = StatusUser(
+        id = user.id,
+        username = user.username?.removePrefix("@"),
+        displayName = user.displayName,
+        avatarUrl = user.avatarUrl,
+        isVerified = user.isVerified,
+        emailVerified = user.emailVerified,
+        plusActive = user.plusActive,
+    ),
+    counts = StatusCounts(
+        unreadNotifications = counts.unreadNotifications,
+        pendingFollowRequests = counts.pendingFollowRequests,
+        unreadMessages = counts.unreadMessages,
+        pendingInbox = counts.pendingInbox,
+        archived = counts.archived,
+        sent = counts.sent,
+    ),
+    vuse = vuse,
+    guestAvatarUrl = guestAvatarUrl,
+    webModal = webModal?.takeIf { it.id.isNotBlank() && it.url.isNotBlank() }?.let { modal ->
+        WebModal(
+            id = modal.id,
+            url = modal.url,
+            title = modal.title,
+            showHeader = modal.showHeader,
+            manualClose = modal.manualClose,
+            showCloseAfter = modal.showCloseAfter,
+        )
+    },
+    dialog = dialog?.takeIf { it.id.isNotBlank() }?.let { dlg ->
+        AppDialog(
+            id = dlg.id,
+            title = dlg.title,
+            body = dlg.body,
+            buttonLabel = dlg.buttonLabel,
+            buttonUrl = dlg.buttonUrl,
+            dismissible = dlg.dismissible,
+        )
+    },
+)
 
 /**
  * Strip the leading `@` from a username if present. RN's `/v2/auth/check`

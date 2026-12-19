@@ -54,10 +54,16 @@ kotlin {
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor)
 
+            // Nativra 1.0.0 — native controls (iOS Liquid Glass / UIKit bars, sheets, dialogs, icons)
+            implementation(libs.nativra.ui)
+            implementation(libs.nativra.navigation)
+            implementation(libs.nativra.cupertino.icons)
+            implementation(libs.nativra.file.picker.coil)
+
             // QR code encoder (Compose Multiplatform — rememberQrCodePainter)
             implementation(libs.qrose)
 
-            // WebView
+            // Legacy WebView (to be removed once legacy drawing/browser migrate to nativra-webview)
             implementation(libs.compose.webview)
 
             // Media player abstraction lives in :platform; concrete UI integration
