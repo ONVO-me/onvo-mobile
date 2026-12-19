@@ -16,9 +16,9 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
@@ -33,8 +33,8 @@ import me.onvo.data.http.toAppErrorOrNull
 import me.onvo.domain.common.PageCursor
 import me.onvo.domain.common.PagedResult
 import me.onvo.domain.feature.feed.Post
-import me.onvo.domain.feature.media.UploadedMedia
 import me.onvo.domain.feature.feed.PostContent
+import me.onvo.domain.feature.media.UploadedMedia
 import me.onvo.domain.feature.messaging.Conversation
 import me.onvo.domain.feature.messaging.InboxBucket
 import me.onvo.domain.feature.messaging.InboxRules
@@ -510,14 +510,15 @@ class MessagingRepositoryImpl(
             val id = item.peer.id?.takeIf { (it.toLongOrNull() ?: 0) > 0 } ?: return@mapNotNull null
             val last = item.last.toMessage(id)
             val username = item.peer.username.orEmpty()
+            val unreadFallback = if (!last.isFromMe && !item.last.isSeen && item.last.readAt == null) 1 else 0
             DirectConversation(
                 userId = id,
                 username = username,
                 displayName = item.peer.displayName?.takeIf { it.isNotBlank() } ?: username,
                 avatarUrl = item.peer.avatarUrl,
                 lastMessage = last,
-                unread = item.unread?.let { it > 0 } ?: (!last.isFromMe && !item.last.isSeen && item.last.readAt == null),
-                unreadCount = item.unread?.coerceAtLeast(0) ?: if (!last.isFromMe && !item.last.isSeen && item.last.readAt == null) 1 else 0,
+                unread = item.unread?.let { it > 0 } ?: (unreadFallback > 0),
+                unreadCount = item.unread?.coerceAtLeast(0) ?: unreadFallback,
                 peerIsVerified = item.peer.isVerified,
             )
         }
@@ -629,7 +630,12 @@ class MessagingRepositoryImpl(
     override suspend fun sendDirectMessage(toUserId: String, content: PostContent, anonymous: Boolean): EmptyResult<AppError> =
         sendQuestion(toUserId, content, anonymous, null)
 
-    override suspend fun sendQuestion(recipient: String, content: PostContent, anonymous: Boolean, attachment: UploadedMedia?): EmptyResult<AppError> = try {
+    override suspend fun sendQuestion(
+        recipient: String,
+        content: PostContent,
+        anonymous: Boolean,
+        attachment: UploadedMedia?,
+    ): EmptyResult<AppError> = try {
         val res = http.post {
             url(ApiV3.Messages)
             setBody(buildJsonObject {
@@ -644,7 +650,12 @@ class MessagingRepositoryImpl(
         AppResult.success(Unit)
     } catch (t: Throwable) { AppResult.failure(t.toAppError()) }
 
-    override suspend fun replyToPost(messageId: String, threadId: String?, content: PostContent, anonymous: Boolean): EmptyResult<AppError> =
+    override suspend fun replyToPost(
+        messageId: String,
+        threadId: String?,
+        content: PostContent,
+        anonymous: Boolean,
+    ): EmptyResult<AppError> =
         when (val result = if (threadId.isNullOrBlank()) answerQuestion(messageId, content, null)
             else createComment(threadId, messageId, content, anonymous, null)) {
             is AppResult.Success -> AppResult.success(Unit)
@@ -679,7 +690,13 @@ class MessagingRepositoryImpl(
         }
     } catch (t: Throwable) { AppResult.failure(t.toAppError()) }
 
-    override suspend fun createComment(postId: String, parentMessageId: String?, content: PostContent, anonymous: Boolean, attachment: UploadedMedia?): AppResult<Post, AppError> = try {
+    override suspend fun createComment(
+        postId: String,
+        parentMessageId: String?,
+        content: PostContent,
+        anonymous: Boolean,
+        attachment: UploadedMedia?,
+    ): AppResult<Post, AppError> = try {
         if (postId.toLongOrNull()?.takeIf { it > 0 } == null) {
             return AppResult.failure(AppError.Network.ClientError(422, "Invalid post ID"))
         }

@@ -94,12 +94,24 @@ class EndpointsParityContractTest {
             when (route) {
                 "GET /v3/auth/status" -> HttpStatusCode.OK to """
                     {"data":{
-                      "user":{"id":"9","username":"@sara","display_name":"Sara","is_verified":true,"email_verified":false,"plus_active":true},
-                      "counts":{"unread_notifications":3,"pending_follow_requests":2,"unread_messages":4,"pending_inbox":5,"archived":1,"sent":2},
+                      "user":{
+                        "id":"9","username":"@sara","display_name":"Sara",
+                        "is_verified":true,"email_verified":false,"plus_active":true
+                      },
+                      "counts":{
+                        "unread_notifications":3,"pending_follow_requests":2,
+                        "unread_messages":4,"pending_inbox":5,"archived":1,"sent":2
+                      },
                       "vuse":"v_123",
                       "guest_avatar_url":"https://cdn.test/guest.png",
-                      "web_modal":{"id":"wm1","url":"https://onvo.me/promo","title":"Promo","show_header":true,"manual_close":false,"show_close_after":3},
-                      "dialog":{"id":"d1","title":"Update","body":"New version","button_label":"Open","button_url":"https://onvo.me","dismissible":true}
+                      "web_modal":{
+                        "id":"wm1","url":"https://onvo.me/promo","title":"Promo",
+                        "show_header":true,"manual_close":false,"show_close_after":3
+                      },
+                      "dialog":{
+                        "id":"d1","title":"Update","body":"New version",
+                        "button_label":"Open","button_url":"https://onvo.me","dismissible":true
+                      }
                     }}
                 """.trimIndent()
                 "POST /v3/webviews/wm1/seen",
@@ -150,12 +162,20 @@ class EndpointsParityContractTest {
         val http = mockClient { route, _, body ->
             when (route) {
                 "GET /v3/subscriptions/me" -> HttpStatusCode.OK to """
-                    {"data":{"plus_active":true,"apple_available":true,"plan":"plus_annual","state":"active","provider":"apple","current_period_end":"2027-01-01T00:00:00Z"}}
+                    {"data":{
+                      "plus_active":true,"apple_available":true,"plan":"plus_annual",
+                      "state":"active","provider":"apple","current_period_end":"2027-01-01T00:00:00Z"
+                    }}
                 """.trimIndent()
                 "POST /v3/subscriptions/portal" -> HttpStatusCode.OK to """{"data":{"url":"https://billing.stripe.test/session"}}"""
                 "POST /v3/subscriptions/apple" -> {
                     sentJws = body?.get("signed_transaction")?.jsonPrimitive?.content
-                    HttpStatusCode.OK to """{"data":{"plus_active":true,"apple_available":true,"plan":"plus_annual","state":"active","provider":"apple"}}"""
+                    HttpStatusCode.OK to """
+                        {"data":{
+                          "plus_active":true,"apple_available":true,
+                          "plan":"plus_annual","state":"active","provider":"apple"
+                        }}
+                    """.trimIndent()
                 }
                 else -> error("Unexpected route: $route")
             }
@@ -269,7 +289,13 @@ class EndpointsParityContractTest {
         assertEquals("updated body", editBody?.get("body")?.jsonPrimitive?.content)
 
         val tvCatalog = CatalogItem(id = "99", title = "Show", subtitle = "2025", kind = CatalogKind.Television)
-        repo.createPost(PostContent.Text("watch"), PostVisibility.Public, attachment = null, category = null, catalog = tvCatalog).requireValue()
+        repo.createPost(
+            content = PostContent.Text("watch"),
+            visibility = PostVisibility.Public,
+            attachment = null,
+            category = null,
+            catalog = tvCatalog,
+        ).requireValue()
         val mediaRef = createBody?.get("media")?.jsonObject
         assertEquals("movie", mediaRef?.get("type")?.jsonPrimitive?.content)
         assertEquals("tv", mediaRef?.get("kind")?.jsonPrimitive?.content)
@@ -342,7 +368,10 @@ class EndpointsParityContractTest {
                     HttpStatusCode.OK to """{"data":{"ok":true}}"""
                 }
                 "GET /v3/devices" -> HttpStatusCode.OK to """
-                    {"data":[{"id":"dev1","platform":"ios","device_model":"iPhone","last_seen_at":"2026-01-01T00:00:00Z","is_current":true,"ip_address":"1.2.3.4"}]}
+                    {"data":[{
+                      "id":"dev1","platform":"ios","device_model":"iPhone",
+                      "last_seen_at":"2026-01-01T00:00:00Z","is_current":true,"ip_address":"1.2.3.4"
+                    }]}
                 """.trimIndent()
                 "GET /v3/messages/8/sender-location" -> HttpStatusCode.OK to """
                     {"data":{"country":"SA","city":"Riyadh","lat":24.7,"lng":46.6,"precise":true}}
@@ -446,13 +475,22 @@ class EndpointsParityContractTest {
                 "POST /v3/auth/login" -> {
                     when (body?.get("identifier")?.jsonPrimitive?.content) {
                         "oauth@test.com" -> HttpStatusCode.Unauthorized to """
-                            {"error":{"code":"unauthorized","message":"Sign in with provider","details":{"reason":"oauth_only","providers":["google","apple"],"has_email":true}}}
+                            {"error":{
+                              "code":"unauthorized","message":"Sign in with provider",
+                              "details":{"reason":"oauth_only","providers":["google","apple"],"has_email":true}
+                            }}
                         """.trimIndent()
                         "nocred@test.com" -> HttpStatusCode.Unauthorized to """
-                            {"error":{"code":"unauthorized","message":"No credentials","details":{"reason":"no_credentials","support_url":"https://x.com/onvo_me"}}}
+                            {"error":{
+                              "code":"unauthorized","message":"No credentials",
+                              "details":{"reason":"no_credentials","support_url":"https://x.com/onvo_me"}
+                            }}
                         """.trimIndent()
                         else -> HttpStatusCode.Unauthorized to """
-                            {"error":{"code":"unauthorized","message":"Wrong password","details":{"reason":"invalid_password"}}}
+                            {"error":{
+                              "code":"unauthorized","message":"Wrong password",
+                              "details":{"reason":"invalid_password"}
+                            }}
                         """.trimIndent()
                     }
                 }

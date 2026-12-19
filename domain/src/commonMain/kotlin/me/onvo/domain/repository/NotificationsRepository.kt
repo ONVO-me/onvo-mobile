@@ -10,7 +10,10 @@ import me.onvo.domain.feature.notifications.AppNotification
 enum class NotificationFilter { All, Replies, Likes, Follows }
 
 interface NotificationsRepository {
-    suspend fun fetch(cursor: PageCursor, filter: NotificationFilter = NotificationFilter.All): AppResult<PagedResult<AppNotification>, AppError>
+    suspend fun fetch(
+        cursor: PageCursor,
+        filter: NotificationFilter = NotificationFilter.All,
+    ): AppResult<PagedResult<AppNotification>, AppError>
 
     suspend fun markRead(id: String): EmptyResult<AppError>
 

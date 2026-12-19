@@ -9,17 +9,16 @@ import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsText
 import kotlin.time.Instant
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.coroutines.CancellationException
-import me.onvo.domain.feature.notifications.NotificationDestination
-import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
@@ -32,6 +31,7 @@ import me.onvo.domain.common.PageCursor
 import me.onvo.domain.common.PagedResult
 import me.onvo.domain.feature.notifications.AppNotification
 import me.onvo.domain.feature.notifications.NotificationActor
+import me.onvo.domain.feature.notifications.NotificationDestination
 import me.onvo.domain.feature.notifications.NotificationKind
 import me.onvo.domain.repository.DeviceTokenRepository
 import me.onvo.domain.repository.NotificationFilter

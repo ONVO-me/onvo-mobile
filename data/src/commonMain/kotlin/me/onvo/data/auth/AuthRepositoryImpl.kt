@@ -2,14 +2,13 @@ package me.onvo.data.auth
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
-import io.ktor.client.request.parameter
 import io.ktor.client.request.header
-import io.ktor.http.HttpHeaders
-import me.onvo.domain.session.SessionGeneration
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -40,6 +39,7 @@ import me.onvo.domain.feature.auth.LoginCandidate
 import me.onvo.domain.feature.auth.SignupPayload
 import me.onvo.domain.feature.profile.CurrentUser
 import me.onvo.domain.repository.AuthRepository
+import me.onvo.domain.session.SessionGeneration
 import me.onvo.domain.session.SessionScopedCache
 import me.onvo.platform.auth.AppleSignInLauncher
 import me.onvo.platform.auth.AppleSignInResult

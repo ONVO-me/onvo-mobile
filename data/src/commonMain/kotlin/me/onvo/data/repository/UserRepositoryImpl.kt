@@ -1,7 +1,5 @@
 package me.onvo.data.repository
 
-import me.onvo.domain.repository.FollowState
-import me.onvo.domain.repository.FollowerAction
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -38,6 +36,8 @@ import me.onvo.domain.common.PagedResult
 import me.onvo.domain.feature.profile.CurrentUser
 import me.onvo.domain.feature.profile.SocialLink
 import me.onvo.domain.feature.profile.User
+import me.onvo.domain.repository.FollowState
+import me.onvo.domain.repository.FollowerAction
 import me.onvo.domain.repository.SocialLinkInput
 import me.onvo.domain.repository.UserRepository
 import me.onvo.domain.session.SessionScopedCache
