@@ -33,6 +33,7 @@ import me.onvo.data.config.LocalBackend
 import me.onvo.data.config.StaticBaseUrlProvider
 import me.onvo.data.http.ApiClientFactory
 import me.onvo.data.http.StorageKeys
+import me.onvo.domain.auth.PasswordHasher
 import me.onvo.domain.feature.auth.AuthState
 import me.onvo.platform.auth.AppleSignInLauncher
 import me.onvo.platform.auth.AppleSignInResult
@@ -218,6 +219,11 @@ class AuthProactiveAndAnonTest {
                 override val main: CoroutineDispatcher = dispatcher
                 override val io: CoroutineDispatcher = dispatcher
                 override val default: CoroutineDispatcher = dispatcher
+                override val unconfined: CoroutineDispatcher = dispatcher
+            }
+        val noOpHasher =
+            object : PasswordHasher {
+                override fun hash(plaintext: String): String = plaintext
             }
 
         // 1. Online restore caches auth/status
@@ -225,7 +231,7 @@ class AuthProactiveAndAnonTest {
             AuthRepositoryImpl(
                 http = http,
                 secureStorage = storage,
-                passwordHasher = Md5PasswordHasher(),
+                passwordHasher = noOpHasher,
                 webOAuth = NoWebOAuth(),
                 appleSignIn = NoAppleSignIn(),
                 dispatchers = dispatchers,
@@ -241,7 +247,7 @@ class AuthProactiveAndAnonTest {
             AuthRepositoryImpl(
                 http = http,
                 secureStorage = storage,
-                passwordHasher = Md5PasswordHasher(),
+                passwordHasher = noOpHasher,
                 webOAuth = NoWebOAuth(),
                 appleSignIn = NoAppleSignIn(),
                 dispatchers = dispatchers,
