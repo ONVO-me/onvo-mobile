@@ -30,6 +30,7 @@ import me.onvo.core.result.EmptyResult
 import me.onvo.domain.common.PageCursor
 import me.onvo.domain.common.PagedResult
 import me.onvo.domain.events.DefaultAppEvents
+import me.onvo.domain.feature.auth.AuthState
 import me.onvo.domain.feature.auth.AuthStrategy
 import me.onvo.domain.feature.auth.LoginCandidate
 import me.onvo.domain.feature.auth.SignupPayload
@@ -441,6 +442,8 @@ private class StubStatusRepository : StatusRepository {
 private class StubAuthRepository(
     private val onLogout: () -> Unit = {},
 ) : AuthRepository {
+    override val authState: StateFlow<AuthState> = MutableStateFlow(AuthState.Anonymous)
+
     override suspend fun isUserRegistered(identifier: String): AppResult<Boolean, AppError> = error("unused")
 
     override suspend fun lookupIdentifier(identifier: String): AppResult<LoginCandidate, AppError> = error("unused")
