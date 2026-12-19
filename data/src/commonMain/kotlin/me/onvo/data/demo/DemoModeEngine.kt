@@ -31,7 +31,7 @@ object DemoModeEngine {
     const val DEMO_VUSE = "demo"
 
     /** Returns an [HttpClientEngineFactory] serving [DemoFixtures] for every `/v3/` route. */
-    fun create(): HttpClientEngineFactory<MockEngineConfig> =
+    fun create(): HttpClientEngineFactory<*> =
         object : HttpClientEngineFactory<MockEngineConfig> {
             override fun create(block: MockEngineConfig.() -> Unit): HttpClientEngine =
                 MockEngine { request ->
