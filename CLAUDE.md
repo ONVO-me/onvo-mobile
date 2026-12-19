@@ -1,164 +1,118 @@
-# ONVO — KMP / Compose Multiplatform client
-
-> Monorepo integration (2026-09-17): imported from `ONVO-me/onvo-kmp` at
-> `6e3ec0daf1b163a7747c2e4066257189ac6e4007` into `apps/android`.
-> The active client uses the sibling `apps/api` v3 backend, JWT Bearer tokens,
-> cursor pagination, and `{data}/{error}` envelopes. Legacy v2/two-token notes
-> below are historical and must not override the current code or local API.
-> Local USB testing uses host `http://127.0.0.1:10100/` (the client appends v3).
-> Debug installs as `me.onvo.onvo.kmp.dev`, alongside the other ONVO apps.
+# ONVO Mobile — KMP / Compose Multiplatform Engineering Guide
 
 ## Overview
 
-ONVO (`rootProject.name = "onvo"`) is a Kotlin Multiplatform + Compose Multiplatform social app (Threads/Instagram-style: feed, stories, DMs, music, drawing, movies, premium) targeting **Android**, **iOS** (arm64 + simulatorArm64), and **Desktop** (JVM). It is a faithful port of an existing React-Native app — most contracts carry RN-parity KDoc citing the legacy wire shape. The codebase is strict clean architecture with hand-written MVI in the presentation layer and Navigation 3 in the UI shell. Seven Gradle modules (`core`, `domain`, `data`, `platform`, `presentation`, `ui`, `composeApp`) are wired by five convention plugins in a `build-logic` composite build; all versions live in `gradle/libs.versions.toml`. Backend is the legacy ONVO v2 REST API (`api.onvo.me`); there is **no local database** (Room was removed). Toolchain: Kotlin 2.3.21, AGP 9.1.1, Gradle 9.4.1, JVM target 17, Android compileSdk/targetSdk 36 / minSdk 24.
+ONVO (`rootProject.name = "onvo"`) is a Kotlin Multiplatform + Compose Multiplatform client targeting **iOS** (`iosArm64`, `iosSimulatorArm64`), **Android** (API 24+), and **Desktop** (JVM). It replaces the standalone SwiftUI iOS client while keeping its exact visual design, layout, and UX through [**Nativra 1.0.0**](https://github.com/Nativra/Nativra) (`io.github.nativra:nativra-*` for iOS Liquid Glass / UIKit bars, sheets, dialogs, switches, pickers, share, and WebView; Material 3 on Android).
 
-> **Two backends in the workspace — don't confuse them.** This KMP client targets the **legacy** `api.onvo.me` REST API (`POST /token`, `/v2/status`, `/v2/auth/login`, `/v2/auth/signup`; HTTP-200-on-failure with body keys like `isLoged`/`statue`) — see `data/.../config/BackendConfig.kt` `EndpointPaths`. The sibling repo `onvo-new-api/` (Hono + TypeScript + Kysely, routes `/auth/token`, `/auth/login`, `/auth/register`, ISO timestamps, `{data}/{error}` envelope, JWT auth) is a **separate clean-rewrite backend that this client does NOT target**. Verify endpoint names against the legacy contract, not `onvo-new-api`.
+- **Backend**: ONVO **v3 REST API** (`https://api.onvo.me/v3/`), JWT Bearer access + refresh tokens, guest/anonymous tokens, cursor pagination, `{data}` / `{error}` JSON envelopes, and presigned CDN uploads (`POST /v3/uploads/permit` → multipart upload with `Bearer <upload_token>` → 200 immediate or 202 polling).
+- **Storage**: No SQL database (Room/SQLite/KSP removed). Persistence uses platform Keychain / EncryptedSharedPreferences (`SecureStorage`), `multiplatform-settings` (`KvStore`), a 6 MiB / 14-day disk `ResponseCache` (scoped by token SHA-256), and an 80-entry FIFO `ThreadCache`.
+- **Toolchain**: Kotlin `2.4.21` (matches DarwinKit `kotlin-linux-apple` Linux iOS cross-compilation), Compose Multiplatform `1.12.2`, Nativra `1.0.0`, AGP `9.4.0`, Gradle `9.7.1`, JVM target `17`, Android `compileSdk 37` / `targetSdk 36` / `minSdk 24`, iOS deployment target `17.0` (`me.onvo.ONVO`, version `3.2.0`).
+- **RN-legacy removed**: Music player/YouTube provider, Drawing studio (`DrawingHtml.kt`), Movies/Coder WebViews, Airwave, IdQr 404 stub, `Md5PasswordHasher`, and `onvo-login.mp4` are deleted.
 
 ## Commands
 
-All commands use the Gradle wrapper. Module paths use `:`. The shell here is PowerShell — use `./gradlew` from Git Bash or `.\gradlew` from PowerShell.
+All builds and tests run via the Gradle wrapper (CI runs on `ubuntu-24.04`).
 
-### Build / assemble / run
+### Build & Run
 ```bash
-./gradlew :composeApp:assembleDebug              # Android debug APK
-./gradlew :composeApp:assembleRelease            # Android release APK (minify currently OFF)
-./gradlew :composeApp:bundleRelease              # Android AAB
-./gradlew :composeApp:installDebug               # install debug on a device/emulator
-./gradlew :composeApp:run                        # run Desktop app (mainClass me.onvo.composeApp.desktop.MainKt)
-./gradlew clean                                  # delete build dir (root task)
+./gradlew :composeApp:assembleDebug                         # Android debug APK (me.onvo.onvo.kmp.dev)
+./gradlew :composeApp:assembleRelease                       # Android release APK
+./gradlew :composeApp:bundleRelease                         # Android AAB
+./gradlew :composeApp:run                                   # Run Desktop app (me.onvo.composeApp.desktop.MainKt)
+./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64   # iOS simulator framework
+./gradlew :composeApp:linkReleaseFrameworkIosArm64          # iOS device framework
+./gradlew clean
 ```
 
-### Desktop packaging (needs a JDK 21 with jpackage — NOT Android Studio's JBR)
+### Desktop Packaging (requires JDK 21 with `jpackage`, not Android Studio's JBR)
 ```bash
-./gradlew :composeApp:packageDistributionForCurrentOS
-./gradlew :composeApp:packageDmg                 # macOS
-./gradlew :composeApp:packageMsi                 # Windows
-./gradlew :composeApp:packageDeb                 # Linux
+./gradlew :composeApp:packageDistributionForCurrentOS       # or packageDmg / packageMsi / packageDeb
 ```
-`javaHome` resolves from `org.gradle.java.home` prop → `JAVA_HOME` env → `C:\Program Files\Java\jdk-21`. Do NOT commit `org.gradle.java.home`.
+Do **not** commit `org.gradle.java.home` in `gradle.properties`; set `JAVA_HOME` or `~/.gradle/gradle.properties`.
 
-### iOS framework
+### Test & Lint
 ```bash
-./gradlew :composeApp:embedAndSignAppleFrameworkForXcode    # invoked by Xcode's "Compile Kotlin Framework" build phase
-./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64   # raw framework, simulator
-./gradlew :composeApp:linkReleaseFrameworkIosArm64          # raw framework, device
+./gradlew ktlintCheck                   # GATING (ignoreFailures=false, ktlint 1.5.0 via ktlint-gradle 15.0.1)
+./gradlew ktlintFormat                  # Auto-format
+./gradlew detekt                        # Static analysis (config/detekt/detekt.yml, non-gating)
+./gradlew :core:desktopTest :domain:desktopTest :data:desktopTest \
+          :presentation:desktopTest :ui:desktopTest :composeApp:desktopTest
+./gradlew allTests                      # Full KMP test suite
 ```
-Build the iOS app from Xcode (`iosApp/iosApp.xcodeproj`); the shell phase runs `embedAndSignAppleFrameworkForXcode` for you.
+Live backend contract tests in `:data` are disabled by default; opt in with `-Ponvo.liveTests=true -Ponvo.apiBaseUrl=...` against an isolated dev server.
 
-### Test
+### Backend URL Overrides
 ```bash
-./gradlew allTests                  # KMP aggregate test task (preferred)
-./gradlew test                      # all
-./gradlew :presentation:desktopTest # JVM unit tests for a module (also :ui :data :core ...)
-./gradlew :composeApp:desktopTest   # Compose UI / DI-graph tests (compose.desktop.uiTestJUnit4)
-./gradlew :core:testDebugUnitTest   # Android-variant unit tests
-./gradlew :composeApp:iosSimulatorArm64Test   # iOS tests
+./gradlew :composeApp:assembleDebug \
+  -Ponvo.apiBaseUrl=http://127.0.0.1:1020/
+# Optional: -Ponvo.uploadBaseUrl=... -Ponvo.cdnBaseUrl=... (flow into :data BuildConfig)
 ```
-`:data` has live contract tests gated by `-Ponvo.liveTests` / `ONVO_LIVE_TESTS` that hit a local `onvo-api` at `localhost:1010`; they are off by default.
+Blank values default to production (`https://api.onvo.me/`).
 
-### Lint / format
-```bash
-./gradlew ktlintCheck      # GATING (ignoreFailures=false); HTML + CHECKSTYLE reports
-./gradlew ktlintFormat     # auto-fix
-./gradlew detekt           # NON-gating (ignoreFailures=true)
-./gradlew check            # verification incl. ktlint
-```
+## Module Map
 
-### Backend URL / secret overrides (build/run time)
-```bash
-./gradlew :composeApp:installDebug -Ponvo.apiBaseUrl=http://10.0.2.2:1010/
-# also: -Ponvo.uploadBaseUrl=... -Ponvo.cdnBaseUrl=...  (flow into :data BuildConfig)
-# secrets: -PADMOB_APP_ID=...
-```
-
-## Module map
-
-| Module | Plugin | Source sets | Purpose |
+| Module | Convention Plugin | Targets | Purpose |
 |---|---|---|---|
-| `:core` | `onvo.kmp` | commonMain only | `AppResult`/`AppError`, `DispatcherProvider`, `AppLogger`, `CrashReporter`/`CrashReporting`, `FeatureFlag`, `UiText`. Dependency-light primitives. |
-| `:domain` | `onvo.kmp` | commonMain only | Domain models, repository interfaces, the 7 auth use cases, `PostInteractionStore`, `SessionScopedCache`. Pure Kotlin (no Ktor/Koin/Compose). |
-| `:data` | `onvo.kmp.android.library` | common/android/ios/desktop | The ONLY module that talks to backends: repository impls, DTOs + mappers, shared Ktor `HttpClient`, `KvStore` (multiplatform-settings). |
-| `:platform` | `onvo.kmp.android.library` | common/android/ios/desktop | `expect`/`actual` native bridges (storage, media, billing, ads, push, OAuth, system services). NO Compose. |
-| `:presentation` | `onvo.kmp` | commonMain only | One MVI `ViewModel` per screen (State/Intent/Effect). Depends only on `:domain` + `:core`. |
-| `:ui` | `onvo.kmp.compose.android.library` | common/android/ios/desktop | App shell: Navigation 3, `OnvoTheme` design system, `OnvoNavHost`, feature `*Root` composables, Coil 3 config. |
-| `:composeApp` | `onvo.android.application` + `onvo.detekt` (+ KMP/Compose plugins directly) | common/android/ios/desktop | App/assembly root: `App()`, Koin `appModules()`, per-platform entry points, generated Compose Resources, icon `CompositionLocal` bindings. |
+| `:core` | `onvo.kmp` | commonMain | `AppResult`/`AppError`, `DispatcherProvider`, `AppLogger`, `CrashReporter`, `FeatureFlag`, `UiText`, localized `RelativeTime` (EN/AR). |
+| `:domain` | `onvo.kmp` | commonMain | Pure Kotlin models, repository interfaces, auth use cases, `PostInteractionStore`, `SessionScopedCache`, `DeepLinkParser` / `PendingDeepLinks`, `AppEvents`, `ThreadAdapter`, `PostShareFormatter`, `UploadPurpose` / `ImageDownscaler`. |
+| `:data` | `onvo.kmp.android.library` | common / android / ios / desktop | Sole network layer: v3 Ktor `HttpClient`, proactive + single-flight JWT refresh, guest/anon token flow, repository impls, DTOs/mappers, `ResponseCache`, `ThreadCache`, `MediaUploader`, `KvStore`. |
+| `:platform` | `onvo.kmp.compose.android.library` | common / android / ios / desktop | `expect`/`actual` native bridges + Nativra platform APIs (`nativra-share`, `nativra-file-picker`, `nativra-camera-picker`, `nativra-webview`, `nativra-permissions`), Keychain + `LegacyIosSessionMigrator`, Apple Sign-In, OAuth, StoreKit 2 billing contract, AVPlayer/Media3, push, deep links, ATT, haptics, `ImageResizer`. |
+| `:presentation` | `onvo.kmp` | commonMain | Hand-written MVI `ViewModel`s (State / Intent / Effect). Koin-free; depends only on `:domain` and `:core`. |
+| `:ui` | `onvo.kmp.compose.android.library` | common / android / ios / desktop | Design system (`OnvoColor`/`OnvoFont`/`OnvoRadius`/`OnvoSpacing`/`GlassKit`), EN/AR i18n (`tr()` + `ui/src/commonMain/composeResources`), Nativra UI (`nativra-ui`, `nativra-navigation`, `nativra-cupertino-icons`, `nativra-file-picker-coil`), Navigation 3 shell, feature screens & feature Koin modules. |
+| `:composeApp` | `onvo.android.application` + `onvo.detekt` (+ KMP/Compose) | common / android / ios / desktop | Entry points (`MainActivity`, `MainKt`, `MainViewController` + static `ComposeApp` framework exporting `:domain`, `:presentation`, `:platform`), Koin `appModules()`, DI graph tests (`DiGraphTest`). |
 
-`build-logic/convention/` is a composite build publishing the five `onvo.*` convention plugins (`onvo.kmp` → `onvo.kmp.android.library` → `onvo.kmp.compose.android.library`; plus `onvo.android.application`, `onvo.detekt`).
+`build-logic/convention/` publishes the five `onvo.*` convention plugins (`onvo.kmp`, `onvo.kmp.android.library`, `onvo.kmp.compose.android.library`, `onvo.android.application`, `onvo.detekt`).
 
-## Architecture & layering rules
-
-Dependency direction (enforced by each module's declared deps):
+## Architecture & Layering Rules
 
 ```
-:core   (leaf, depends on nothing internal)
-  ├─ :domain      → :core
-  ├─ :platform    → :core
-  ├─ :data        → :core, :domain, :platform
-  ├─ :presentation→ :core, :domain
-  ├─ :ui          → :core, :domain, :presentation, :platform     (NOT :data)
-  └─ :composeApp  → all six   (the ONLY DI/assembly point)
+:core        (leaf)
+  ├─ :domain       → :core
+  ├─ :platform     → :core
+  ├─ :data         → :core, :domain, :platform
+  ├─ :presentation → :core, :domain
+  ├─ :ui           → :core, :domain, :presentation, :platform   (NEVER :data)
+  └─ :composeApp   → all six                                    (sole DI assembly root)
 ```
 
-Hard rules — do NOT violate:
-- **`:ui` must never depend on `:data`.** UI talks to repositories only through `:domain` interfaces resolved via Koin.
-- **`:data` is the only module that knows backend URLs or sees raw HTTP/exceptions.** It maps everything to `:domain` models + `AppError` before crossing the boundary.
-- **`:domain` stays pure** — no Ktor, Koin, Compose, `@Serializable`, or HTTP. It declares contracts only.
-- **`:presentation` never imports `:data` or `:platform`** and never references `kotlinx.coroutines.Dispatchers` directly (inject `DispatcherProvider`).
-- **`:platform` must not depend on Compose** and must never throw across the bridge — return a sealed "not available/failed" result.
-- **`:composeApp` is the sole DI assembly point** (`appModules()`), the only place that wires impls to interfaces and binds platform `*Factory().create()` instances.
-- **`:ui` must never import `:composeApp` `Res`** (would invert the graph). Drawables/fonts/logos are threaded in via `CompositionLocal`s or function params with null-safe fallbacks.
+Hard rules:
+- **`:ui` never depends on `:data`.** UI calls repositories only through `:domain` interfaces injected by Koin.
+- **`:data` is the sole module aware of backend URLs, HTTP status codes, and DTO envelopes.** Map all errors into `AppError` and rethrow `CancellationException` before mapping.
+- **`:domain` stays pure Kotlin** — no Ktor, Koin, Compose, or platform imports.
+- **`:presentation` never imports `:data`, `:platform`, Koin, or raw `Dispatchers`.** Inject `DispatcherProvider`; place feature Koin `viewModel { ... }` modules in `:ui` (`me.onvo.ui.feature.<area>`) and include them in `:composeApp`'s `appModules()`.
+- **`:platform` stays independent of `:domain`.** Expose inbound flows (e.g. `DeepLinkHandler.incomingUrls()`, `PushHandler.incomingNotifications()`) that `:composeApp` / `:ui` pipe into `DeepLinkParser` → `PendingDeepLinks`. Never throw across platform bridges; return sealed failure/unavailable results.
+- **`:ui` never imports `:composeApp`'s `Res`.** Shared UI strings (`en.json`/`ar.json`) and design-system drawables live in `ui/src/commonMain/composeResources` (`me.onvo.ui.resources.Res`).
 
-## Key conventions
+## Key Conventions
 
-- **Type-safe project accessors**: `implementation(projects.core)`, never `project(":core")`.
-- **All versions in `gradle/libs.versions.toml`**; reference via `libs.*` / `libs.plugins.*`. Never hardcode a version in a module build file.
-- **Result types**: fallible suspend functions return `AppResult<T, AppError>` or `EmptyResult<AppError>` (= `AppResult<Unit, AppError>`). No exceptions cross module boundaries. Always rethrow `CancellationException` before mapping.
-- **Observable state** is a `Flow` property on the repository (`authState`, `currentUser`, music/theme/premium streams), not a suspend getter.
-- **Immutable collections**: every list in domain models / MVI State is `ImmutableList` (`persistentListOf()`), for Compose stability.
-- **`expect`/`actual`** for thin platform seams only; actual files use `.android.kt` / `.ios.kt` / `.desktop.kt` suffixes. The JVM desktop source set is `desktopMain`/`desktopTest` (not `jvmMain`). KMP compiles with `-Xexpect-actual-classes`.
-- **MVI shape** (hand-written, no base class — `common/MviContract.kt` is documentation only):
-  - Contract named `<Feature>Contract` nesting `data class State`, `sealed interface Intent`, `sealed interface Effect`.
-  - `private val _state = MutableStateFlow(State()); val state = _state.asStateFlow()`; mutate via `_state.update { it.copy(...) }`.
-  - One-shot effects: `private val _effect = Channel<Effect>(Channel.BUFFERED); val effect = _effect.receiveAsFlow()`.
-  - Single `fun onIntent(intent: Intent)` with exhaustive `when`. Terminology is **Intent** + **Effect** (not Action/Event). No Result/PartialState type — this is NOT 4-type MVI.
-  - Wrap repo/use-case calls in `withContext(dispatchers.io)`. Surface errors as `Effect.ShowError(UiText)` (transient) or `State.error: UiText?` (persistent), generally `UiText.Resource("error_*")`. Navigation/share/haptics are modelled as Effects — never performed in the VM.
-  - Persist free-text input across process death with `SavedStateHandle` under a dotted key (e.g. `"login.identifier"`).
-  - Use cases exist ONLY for auth; other features call repositories directly.
-- **UI composables**: Root/Screen split — public `XxxRoot` binds the VM via `koinViewModel()`, collects `state` with `collectAsStateWithLifecycle()`, routes `effect` through `ObserveAsEvents` (raw `LaunchedEffect{collect}` is forbidden), and maps Effects to nav callback lambdas. Read tokens through the `OnvoTheme` accessor (`OnvoTheme.colors/spacing/typography/iconSizes`), not hardcoded hex/dp (except documented RN-literal one-offs). Inject repos/services with `koinInject()`.
-- **Cross-screen engagement sync**: delegate like/bookmark/repost to the shared `PostInteractionStore` (seed + toggle + observe `posts`); never mutate engagement counts locally.
-- **Routes**: `sealed interface OnvoRoute`; `data object` for parameterless, `data class` for parameterized. Do NOT annotate `@Serializable` (back stack is an in-memory `SnapshotStateList`).
-- **Code style**: 4-space indent, max line 140 (`.editorconfig`); ktlint disables filename/function-naming/property-naming/no-wildcard-imports.
-- **Compose stability**: add new cross-module immutable types' packages to `compose_compiler_config.conf` (uses `//` comments).
-- **App version** is single-sourced in `gradle.properties` (`onvo.versionName` / `onvo.versionCode`) → Android (convention plugin) + Desktop (`packageVersion`). iOS is mirrored MANUALLY in `iosApp/iosApp/Info.plist` + `project.pbxproj`.
+- **Version catalog**: All dependency and plugin versions live in `gradle/libs.versions.toml` (`libs.*`, `libs.plugins.*`). Use type-safe project accessors (`projects.core`, `projects.domain`, etc.).
+- **Native controls (Nativra 1.0.0)**: Prefer Nativra controls (`AdaptiveTopBar`, `AdaptiveBottomSheet`, `AdaptiveAlertDialog`, `AdaptiveSwitch`, `AdaptiveDropDown`, `AdaptiveButton` + `LiquidGlassButtonColors`, `nativra-webview`, `nativra-file-picker`, `nativra-share`, `nativra-permissions`, `nativra-cupertino-icons`) so iOS renders native UIKit / Liquid Glass while Android uses Material 3.
+- **Design tokens & Glass (`me.onvo.ui.theme`)**: Use `OnvoColor`, `OnvoFont`, `OnvoRadius`, `OnvoSpacing`, `Modifier.onvoGlass()`, `OnvoGlassButton`, and `OnvoBackdrop` (matching iOS `DesignSystem`). Legacy `OnvoTheme.colors/spacing/typography` are deprecated RN-era tokens.
+- **Localization & BiDi (`me.onvo.ui.common`)**: Never hardcode English UI strings. Use `tr("key")` in composables and `trNow("key")` in non-composable callbacks/toasts. Wrap root navigation once in `OnvoLocaleProvider(locale)` so language toggles recompose without destroying back stacks or scroll state. Apply `TextStyle.autoDirection()` (`TextDirection.Content`) and `isRtlText()` for user-generated text.
+- **Result types & collections**: Fallible suspend functions return `AppResult<T, AppError>` or `EmptyResult<AppError>`. Expose observable state as `Flow`/`StateFlow`. Use `ImmutableList` (`persistentListOf()`) in domain models and MVI states for Compose stability (configured in `compose_compiler_config.conf`).
+- **`expect`/`actual`**: Provide working actuals for all three targets (`androidMain`, `iosMain`, `desktopMain`) using `.android.kt`, `.ios.kt`, and `.desktop.kt` suffixes. Only `iosArm64()` and `iosSimulatorArm64()` are configured (`iosX64` and `armv7` are dropped).
+- **MVI pattern**: Hand-written `<Feature>Contract` (`State`, `Intent`, `Effect`), `MutableStateFlow` + `asStateFlow()`, `Channel(Channel.BUFFERED)` + `receiveAsFlow()`, single `onIntent(Intent)`, and `ObserveAsEvents` in `*Root` composables. Delegate like/bookmark/repost mutations to `PostInteractionStore`.
+- **Navigation 3**: `@Serializable sealed interface OnvoRoute` with saved per-tab `TopLevelBackStack` (5 tabs: Timeline, Discover, Inbox, Notifications, Profile) and iOS interactive edge swipe-back (`PlatformSwipeBack`).
+- **Code style**: 4-space indent, max line length `140` (`.editorconfig`), gating `ktlintCheck`, non-gating `detekt` (`config/detekt/detekt.yml`).
 
-## Where things live ("to add X, touch these files")
+## Where Things Live
 
 | Task | Files to touch |
 |---|---|
-| **Add a screen** | 1) route in `ui/.../navigation/Routes.kt`; 2) `entry<NewRoute>{...}` (with `metadata=modalEnterTransition` if modal) in `SignedInShell`'s entryProvider in `ui/.../navigation/OnvoNavHost.kt`; 3) branch in `RenderRoute`; 4) if modal, add to `isModalRoute()`; 5) feature `*Root` in `ui/.../feature/<area>/`; 6) `<Feature>Contract` + `<Feature>ViewModel` in `presentation/.../feature/<area>/`; 7) `viewModel { }` binding in `composeApp/.../di/AppModules.kt` (`presentationModule`). |
-| **Add an endpoint** | 1) path in `data/.../config/BackendConfig.kt` `EndpointPaths` (never inline URL literals); 2) method on the `:domain` repository interface (returns `AppResult`/`EmptyResult`); 3) impl in the matching `data/.../repository/*Impl.kt` (build request → `res.toAppErrorOrNull(body)` → parse → map → `AppResult.success`; `catch(Throwable) → toAppError()`); DTOs + mappers live alongside that impl (or `auth/AuthDtos.kt`). |
-| **Add a repository** | interface in `domain/.../repository/`; `*Impl` in `data/.../repository/` (often packed into `RealRepositories.kt`/`StubRepositories.kt`); bind in `dataModule` in `AppModules.kt` (register `onClose { it.shutdown() }` if it owns an app-lifetime scope). |
-| **Add a platform capability** | `expect` interface (+ `expect class XxxFactory { fun create(): Xxx }`) in `platform/src/commonMain/.../<package>/`; `actual` per target (`Android*.kt`/`Ios*.kt`/`Desktop*.kt`); return a "not available" sealed case where unsupported; bind via `XxxFactory().create()` in `platformModule` in `AppModules.kt`. |
-| **Add a Koin binding** | `composeApp/.../di/AppModules.kt` — pick `coreModule` / `platformModule` / `dataModule` / `domainModule` / `presentationModule`. `appModules()` aggregates all five and is called by every platform's `startKoin`. Verify with `:composeApp:desktopTest` (`DiGraphTest`, defined in `composeApp/src/commonTest/.../DiGraphTest.kt` but executed by the `:composeApp:desktopTest` task on the JVM/desktop target). |
-| **Add a UI drawable/icon** | drop into `composeApp/composeResources/`, then bind into `:ui` via a `CompositionLocal` at the composition root (`composeApp/.../App.kt` `ThemedRoot`). Never import `Res` from `:ui`. |
-| **Add a design token** | `ui/.../theme/OnvoColors.kt` / `OnvoSpacing.kt` / `OnvoTypography.kt` / `OnvoShapes.kt` (each `@Immutable`, exposed via `LocalOnvo*` + the `OnvoTheme` accessor). |
-| **Add a feature flag** | `FeatureFlag` enum + `StaticFeatureFlagProvider` defaults in `core/.../flag/FeatureFlagProvider.kt`. |
-| **Add an error variant** | extend the right sealed sub-interface in `core/.../error/AppError.kt` (every leaf keeps `override val cause: Throwable? = null`). |
-| **Bump app version** | `gradle.properties` (`onvo.versionName`/`onvo.versionCode`) AND manually mirror to `iosApp/iosApp/Info.plist` + `iosApp/iosApp.xcodeproj/project.pbxproj`. |
+| **Add a screen** | 1) `@Serializable` route in `ui/.../navigation/Routes.kt`; 2) `entry<NewRoute>` + `RenderRoute` branch in `ui/.../navigation/OnvoNavHost.kt`; 3) `*Root` in `ui/.../feature/<area>/`; 4) `<Feature>Contract` + `<Feature>ViewModel` in `presentation/.../feature/<area>/`; 5) `viewModel { }` in the feature's Koin module (`ui/.../feature/<area>/*Module.kt`), registered in `composeApp/.../di/AppModules.kt`. |
+| **Add a v3 endpoint** | 1) Path constant in `data/.../config/BackendConfig.kt` (`EndpointPaths`); 2) method on `:domain` repository interface; 3) implementation + DTO/mapper in `data/.../repository/`; 4) Ktor `MockEngine` unit test in `data/src/commonTest/`. |
+| **Add a platform bridge** | `expect` contract + factory in `platform/src/commonMain/`; actuals in `androidMain`, `iosMain`, `desktopMain`; bind in `platformModule` (`composeApp/.../di/AppModules.kt`). |
+| **Add an i18n key** | Add EN + AR entries to `ui/src/commonMain/composeResources/files/en.json` and `ar.json`; read via `tr("area.screen.element")`. |
+| **Update versions / plugins** | `gradle/libs.versions.toml` and `build-logic/convention/`. |
+| **Update CI / Linux iOS build** | `.github/workflows/`, `scripts/ci/`, `e2e/`, `xtool.yml`. |
 
-## Gotchas
+## Gotchas & Operational Notes
 
-- **No database / no DataStore.** Room was wired then removed (zero `@Entity`/`@Dao`/`@Database`); `room-*`/`sqlite`/`ksp` are catalog-declared but NOT applied. Persistence = `SecureStorage` (tokens/fingerprint) + multiplatform-settings `KvStore` (theme/language prefs). `:platform/db` only supplies the per-platform DB file path.
-- **Two-token auth (OD-090).** The `Authorization: Bearer` is ALWAYS the device `BOOTSTRAP_TOKEN` from `POST /token`. The login `session_id` (`USER_TOKEN`) is only a client-side "logged in" gate, never a transport credential; the backend identifies the user via `X-Device-Fingerprint`.
-- **Legacy backend returns HTTP 200 on failures.** Auth and several mutations encode success/error in the body (`isLoged`/`error` keys). Impls read the body first and classify via `toAppErrorOrNull(body)` + explicit error-key checks. Cold-boot session validation uses `POST /v2/status` whose envelope (`StatusResponseDto`, top-level typo key `"statue"`, short field names) differs from login — using `AuthResponse` there silently logs everyone out (OD-091).
-- **Defensive list parsing is load-bearing.** Timeline/inbox arrays are decoded as `List<JsonElement>` per-element so one stray row (spliced "suggested" block, ad) can't fail the whole page and kill load-more. Pagination is per-resource: posts/timeline/DMs use `PageCursor.IdRange` (must send both id AND timestamp, `fs`/`ls`); followers/stories/notifications use `PageCursor.Offset`.
-- **Multipart uploads must set `contentType` explicitly** to override `defaultRequest`'s forced `application/json`, or `st.onvo.me`/`cdn.onvo.me` reject with 401.
-- **Desktop blank-white-screen trap.** Compose Multiplatform's plain `Window` does not install `LocalViewModelStoreOwner`/`LocalSavedStateRegistryOwner`/`LocalLifecycleOwner`. `AppOwners` (in `composeApp/.../App.kt`) hand-wires them and is created in `remember { ... .also { it.start() } }` — NOT a `DisposableEffect` — so `performRestore` + `enableSavedStateHandles` complete before the first `koinViewModel()` composes.
-- **Account-switch safety.** `SignedInShell` is wrapped in `key(userId)` so switching accounts rebuilds the `NavDisplay` + per-entry ViewModels; on logout both `SessionScopedCache.clearSession()` (in `AuthRepositoryImpl`) and `owners.clearSessionViewModels()` run.
-- **Navigation 3 specifics.** Signed-OUT flow is a plain `when(screen)` (NOT `NavDisplay`); only the signed-IN shell uses Nav3. The back stack is a self-owned `SnapshotStateList` you mutate directly; `updateBackStack()` uses `Snapshot.withMutableSnapshot` to avoid an empty-backstack crash. Per-entry decorator order is `rememberSaveableStateHolderNavEntryDecorator()` then `rememberViewModelStoreNavEntryDecorator()`; shell-shared VMs (Music/Stories) are obtained ABOVE the decorator. Bottom bar shows only when `activeStackDepth == 1`.
-- **`iosX64` is deliberately dropped** (compose-webview 2.0.3 pins compose runtime 1.8.0 which has no iosX64 variant); use `iosSimulatorArm64` on Apple Silicon.
-- **AGP 9 escape hatches** in `gradle.properties`: `android.builtInKotlin=false`, `android.newDsl=false` keep `com.android.library` + KMP working (documented TODO to migrate to `com.android.kotlin.multiplatform.library`).
-- **Detekt config dir is missing.** `OnvoDetektConventionPlugin` references `config/detekt/detekt.yml` + `baseline.xml`, which do NOT exist on disk yet; detekt runs on defaults (`buildUponDefaultConfig=true`) and never gates (`ignoreFailures=true`). ktlint IS gating.
-- **Firebase is conditional & iOS-only-stubbed.** `googleServices`/`firebaseCrashlytics` plugins apply only if `composeApp/src/androidMain/google-services.json` exists (currently absent → logged warning, build still succeeds). No `Podfile`/`GoogleService-Info.plist` — iOS Firebase/AdMob via CocoaPods is a TODO. Many platform capabilities are intentional stubs (iOS Apple Sign-In, iOS/Desktop ads & video, Desktop audio, biometrics, deep linking).
-- **Stray/leftover code**: `presentation/Alpha.kt` + `Beta.kt` are unrelated arithmetic placeholders; `ui/.../common/SponsoredRow.kt` contains a duplicate typo'd `UiText.resolvse()` (canonical resolver is `UiTextResolver.kt`); `MusicPlayerViewModel` has no Effect channel; `SettingsViewModel` has no StateFlow (State is a `data object`).
-- **Big multi-feature files**: `presentation/.../feature/generic/GenericViewModels.kt` (5 features), `misc/MiscViewModels.kt` (6 features), and `ui/.../feature/misc/MiscRoots.kt` (1802 lines, 6 screens) intentionally bundle several features per file.
+- **v3 Auth & Token Lifecycle**: Access tokens refresh proactively before `accessExpiry` and reactively on HTTP 401 via a single-flight mutex. Unauthenticated sessions mint and refresh guest/anonymous tokens (`vuse` / `anonVuse`). `NoOpPasswordHasher` is used because v3 accepts plaintext passwords over TLS (never client-side MD5).
+- **Offline & Caches**: `ResponseCache` (6 MiB disk, 14-day TTL, keyed by SHA-256 of active token) falls back only on network errors for `auth/status`, `posts/inbox`, and `posts/sent`. `ThreadCache` (80-entry FIFO) and `SessionScopedCache` must clear on logout and relationship changes.
+- **Media Upload Pipeline**: Pixel-accurate downscaling (`Avatar` 512 px, `Story` 1440 px, `Message` 1280 px — never UI points) via `ImageResizer` / `ImageDownscaler`. Multipart uploads to the CDN permit URL must override `Content-Type` and send `Bearer <upload_token>` only (never the user JWT), then poll HTTP `202` every `1.5 s` up to 20 times.
+- **iOS Identity & Legacy Migration**: Bundle ID is exact-case `me.onvo.ONVO` (never `me.onvo.onvo`), iOS 17.0+, version `3.2.0`. `LegacyIosSessionMigrator` reads legacy Keychain service `me.onvo.app.tokens` (`AfterFirstUnlockThisDeviceOnly`) and UserDefaults `onvo_theme`/`onvo_lang` on first launch while preserving legacy items for rollback safety.
+- **StoreKit 2 Billing**: Swift `StoreKitBridge` listens to `Transaction.updates` at launch, forwards the JWS to `POST /v3/subscriptions/apple`, and calls `transaction.finish()` **only** after backend verification succeeds.
+- **AGP 9 Compatibility Flags**: `gradle.properties` sets `android.builtInKotlin=false` and `android.newDsl=false` so `com.android.library` + KMP continue working on AGP `9.4.0` (these flags remain softly enforced until AGP 10). `android-compileSdk = 37` is required by `nativra-ui:1.0.0`.
+- **Desktop Lifecycle Owners**: `AppOwners` in `composeApp/.../App.kt` wires `LocalViewModelStoreOwner`, `LocalSavedStateRegistryOwner`, and `LocalLifecycleOwner` synchronously in `remember { ... .also { it.start() } }` before the first `koinViewModel()` composes.
+- **CI & Secrets**: All GitHub Actions jobs run on `ubuntu-24.04` (no macOS runners). PR CI is gated by the `review-approved` label; heavy iOS (`darwinkit` + `x86sim` + `ui-test-actions`) and Android emulator E2E jobs run on `main`, `workflow_dispatch`, and PRs labelled `heavy-ci`. Firebase configs (`GOOGLE_SERVICES_JSON`, `GOOGLE_SERVICE_INFO_PLIST`) and Apple SDK inputs come strictly from Actions secrets and are never committed.

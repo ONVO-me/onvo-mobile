@@ -4,7 +4,14 @@ import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
 import me.onvo.core.result.EmptyResult
 
-data class DeviceSession(val id: String, val model: String, val platform: String, val lastSeen: String, val current: Boolean)
+data class DeviceSession(
+    val id: String,
+    val model: String,
+    val platform: String,
+    val lastSeen: String,
+    val current: Boolean,
+    val ipAddress: String? = null,
+)
 data class LinkCard(val accent: String, val tagline: String)
 enum class ScheduleType(val wire: String) { Quiet("quiet_hours"), Archive("auto_archive") }
 data class DailyWindow(val id: String, val start: String, val end: String)

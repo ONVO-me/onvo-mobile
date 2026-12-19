@@ -19,6 +19,7 @@ class NotificationRoutesTest {
         assertEquals(PostDetails("reply-9", "post-3"), NotificationDestination.Post("post-3", "reply-9").toRoute())
         assertEquals(PostDetails(null, "post-3"), NotificationDestination.Post("post-3").toRoute())
         assertEquals(PostDetails(null, "51"), pushRoute(mapOf("type" to "reply", "target_id" to "51"), "1"))
+        assertEquals(PostDetails(null, "52"), pushRoute(mapOf("type" to "bookmark", "target_id" to "52"), "1"))
     }
     @Test fun profileUsesRealUsernameAndPrivateQuestionNeverOpensComposer() {
         assertEquals(Profile(username = "you"), NotificationDestination.Profile(username = "you").toRoute())
