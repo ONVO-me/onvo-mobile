@@ -45,11 +45,26 @@ interface AuthRepository {
 
     suspend fun restoreSession(): EmptyResult<AppError> = AppResult.success(Unit)
 
+    /** Ensures an anonymous "ONVO Guest" session token exists (`POST /v3/auth/token`). */
+    suspend fun ensureAnonToken(): AppResult<String, AppError> = AppResult.success("")
+
+    /** Forces a fresh anonymous guest token mint (`POST /v3/auth/token`). */
+    suspend fun refreshAnonToken(): AppResult<String, AppError> = ensureAnonToken()
+
     suspend fun logout(): EmptyResult<AppError>
+
+    suspend fun logout(allDevices: Boolean): EmptyResult<AppError> = logout()
 
     suspend fun requestPasswordReset(identifier: String): EmptyResult<AppError>
 
     suspend fun submitResetCode(code: String): EmptyResult<AppError>
 
     suspend fun changePassword(newPassword: String): EmptyResult<AppError>
+
+    /** Direct 2-step `/v3/auth/reset/submit` call without intermediate stashed state. */
+    suspend fun submitPasswordReset(
+        identifier: String,
+        code: String,
+        newPassword: String,
+    ): EmptyResult<AppError> = AppResult.failure(AppError.Network.ClientError(501, "Password reset unavailable"))
 }

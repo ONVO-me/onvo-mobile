@@ -3,6 +3,7 @@ package me.onvo.presentation.feature.auth.login
 import me.onvo.core.ui.UiText
 import me.onvo.domain.feature.auth.LoginCandidate
 
+@Deprecated("Replaced by AuthUiState / AuthIntent / AuthEffect in me.onvo.presentation.feature.auth.")
 interface LoginContract {
     /**
      * Mirrors the RN two-step flow:

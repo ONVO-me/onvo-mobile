@@ -35,10 +35,25 @@ kotlin {
             baseName = "ComposeApp"
             isStatic = true
             export(projects.domain)
+            export(projects.platform)
             export(projects.presentation)
-            // AuthenticationServices for ASWebAuthenticationSession used in the OAuth bridge.
-            linkerOpts.add("-framework")
-            linkerOpts.add("AuthenticationServices")
+            // Apple system frameworks needed by :platform iosMain bridges and iosApp Swift hosts.
+            listOf(
+                "AuthenticationServices",
+                "StoreKit",
+                "AppTrackingTransparency",
+                "SafariServices",
+                "LocalAuthentication",
+                "Photos",
+                "PhotosUI",
+                "AVFoundation",
+                "AVKit",
+                "UserNotifications",
+                "WebKit",
+            ).forEach { framework ->
+                linkerOpts.add("-framework")
+                linkerOpts.add(framework)
+            }
         }
     }
 
@@ -47,10 +62,10 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core)
-            implementation(projects.domain)
+            api(projects.domain)
             implementation(projects.data)
-            implementation(projects.platform)
-            implementation(projects.presentation)
+            api(projects.platform)
+            api(projects.presentation)
             implementation(projects.ui)
 
             implementation(libs.kotlinx.coroutines.core)

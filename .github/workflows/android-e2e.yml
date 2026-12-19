@@ -1,0 +1,190 @@
+# Heavy CI: Android API 35 KVM emulator + ui-test-actions v5.7.2 E2E on ubuntu-24.04.
+#
+# Triggers: push to main, workflow_dispatch, and PRs carrying label `heavy-ci`
+# (and not `changes-requested`).
+#
+# PUBLIC REPO SAFETY:
+# - Runs cleanly without secrets (:composeApp skips Firebase plugins when
+#   google-services.json is absent).
+# - Optional GOOGLE_SERVICES_JSON (base64) and E2E demo credentials come strictly
+#   from Actions secrets and are scrubbed in `if: always()`. See docs/ci-secrets.md.
+name: Android E2E (API 35 KVM)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: >-
+    android-e2e-${{ github.event.pull_request.number || github.ref }}-${{
+      (github.event_name != 'pull_request' || (
+        contains(github.event.pull_request.labels.*.name, 'heavy-ci') &&
+        !contains(github.event.pull_request.labels.*.name, 'changes-requested') &&
+        (github.event.action != 'labeled' || github.event.label.name == 'heavy-ci') &&
+        (github.event.action != 'unlabeled' || github.event.label.name == 'changes-requested')
+      )) && 'run' || format('noop-{0}', github.run_id)
+    }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+
+jobs:
+  gate:
+    name: Heavy CI preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - name: Evaluate trigger and heavy-ci label
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+          HEAVY: ${{ contains(github.event.pull_request.labels.*.name, 'heavy-ci') }}
+          CHANGES: ${{ contains(github.event.pull_request.labels.*.name, 'changes-requested') }}
+        run: |
+          run=false
+          if [ "$EVENT" != "pull_request" ]; then
+            run=true
+          elif [ "$HEAVY" = "true" ] && [ "$CHANGES" != "true" ]; then
+            if [ "$ACTION" = "labeled" ] && [ "$LABEL" != "heavy-ci" ]; then
+              echo "::notice title=Android E2E::Label '$LABEL' added does not affect heavy CI; skipping duplicate run."
+            elif [ "$ACTION" = "unlabeled" ] && [ "$LABEL" != "changes-requested" ]; then
+              echo "::notice title=Android E2E::Label '$LABEL' removed does not affect heavy CI; skipping duplicate run."
+            else
+              run=true
+            fi
+          else
+            echo "::notice title=Android E2E::Skipping heavy Android E2E on PR (requires label heavy-ci without changes-requested)."
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "### Android E2E preflight: run=$run" >> "$GITHUB_STEP_SUMMARY"
+
+  android-e2e:
+    name: Android Emulator (API 35) E2E
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      ONVO_ROW: android
+      ONVO_DEVICE: emulator-5554
+      ONVO_APP: me.onvo.onvo.kmp.dev
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout matching ui-test-actions client (v5.7.2)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ui-test-actions/ui-test-actions
+          ref: 4fb33dc7c6b4c746731b3f23d4aeb6d9e2f1d520 # v5.7.2
+          path: .ui-driver
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          add-job-summary-as-pr-comment: never
+
+      - name: Inject optional google-services.json (scrubbed in always)
+        env:
+          GS_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${GS_JSON_B64:-}" ]]; then
+            umask 077
+            printf '%s' "$GS_JSON_B64" | base64 --decode > composeApp/src/androidMain/google-services.json
+            unset GS_JSON_B64
+            echo "Injected google-services.json for this job (will be scrubbed in always())."
+          else
+            echo "GOOGLE_SERVICES_JSON not set; :composeApp will skip Firebase plugins."
+          fi
+
+      - name: Boot Android API 35 KVM emulator
+        run: bash scripts/ci/boot-android-emulator.sh 5554
+
+      - name: Build Android debug APK
+        run: |
+          set -euo pipefail
+          ./gradlew --console=plain --stacktrace :composeApp:assembleDebug
+          apk=$(find composeApp/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)
+          test -f "$apk"
+          echo "ONVO_APP_BUNDLE=$(realpath "$apk")" >> "$GITHUB_ENV"
+
+      - name: Prepare E2E session and install debug APK
+        id: prepare
+        run: python3 -m e2e.prepare
+
+      - name: Start background E2E driver client
+        id: client
+        env:
+          ONVO_E2E_IDENTIFIER: ${{ secrets.ONVO_E2E_IDENTIFIER }}
+          ONVO_E2E_PASSWORD: ${{ secrets.ONVO_E2E_PASSWORD }}
+        run: python3 -m e2e.start_client
+
+      - name: Run ui-test-actions session (android / local)
+        uses: ui-test-actions/ui-test-actions@4fb33dc7c6b4c746731b3f23d4aeb6d9e2f1d520 # v5.7.2
+        with:
+          target: android
+          transport: local
+          device: ${{ env.ONVO_DEVICE }}
+          token-sha256: ${{ steps.prepare.outputs.digest }}
+          duration-minutes: "45"
+          startup-timeout-seconds: "240"
+          live-view: "false"
+          app-ids: ${{ env.ONVO_APP }}
+          launch: python3 -m e2e.launch
+          ready: python3 -m e2e.ready
+
+      - name: Validate E2E outcome
+        if: always() && steps.client.outcome == 'success'
+        run: python3 -m e2e.check_result
+
+      - name: Upload sanitized JUnit report
+        if: always() && steps.client.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-e2e-junit
+          path: ${{ env.ONVO_WORK }}/junit.xml
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload sanitized UI screenshots and evidence
+        if: always() && steps.client.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-e2e-screenshots
+          path: |
+            ${{ env.ONVO_WORK }}/evidence.json
+            ${{ env.ONVO_WORK }}/screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Stop emulator and scrub secrets
+        if: always()
+        run: |
+          adb -s "$ONVO_DEVICE" emu kill >/dev/null 2>&1 || true
+          rm -f composeApp/src/androidMain/google-services.json
+          if [[ -n "${ONVO_WORK:-}" ]]; then
+            rm -f "$ONVO_WORK/token"
+          fi

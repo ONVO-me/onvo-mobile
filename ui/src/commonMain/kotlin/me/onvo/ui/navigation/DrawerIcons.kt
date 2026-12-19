@@ -28,8 +28,6 @@ data class DrawerIcons(
      */
     val logo: DrawableResource,
     val logoWord: DrawableResource,
-    /** RN `leftMenu.jsx:160` footer "Airwave / Music discovery" entry icon. */
-    val airwave: DrawableResource,
 )
 
 /**

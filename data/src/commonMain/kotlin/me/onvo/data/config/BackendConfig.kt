@@ -101,6 +101,10 @@ expect fun platformBaseUrlProvider(): BaseUrlProvider
 object ApiV3 {
     const val AuthLogin = "auth/login"
     const val AuthRegister = "auth/register"
+    const val AuthRegisterStart = "auth/register/start"
+    const val AuthRegisterVerify = "auth/register/verify"
+    const val AuthRegisterResend = "auth/register/resend"
+    const val AuthToken = "auth/token"
     const val AuthRefresh = "auth/refresh"
     const val AuthLogout = "auth/logout"
     const val AuthStatus = "auth/status"
@@ -108,10 +112,15 @@ object ApiV3 {
     const val AuthResetRequest = "auth/reset/request"
     const val AuthResetSubmit = "auth/reset/submit"
     const val AuthPasswordChange = "auth/password/change"
+    const val AuthVerifyRequest = "auth/verify/request"
     const val AuthApple = "auth/apple"
     const val AuthGoogleUrl = "auth/google/url"
     const val AuthOttExchange = "auth/ott/exchange"
     const val AuthTwitterUrl = "auth/twitter/url"
+
+    fun webviewSeen(id: String) = "webviews/$id/seen"
+
+    fun dialogSeen(id: String) = "dialogs/$id/seen"
 
     // ── Feed (personalized home timeline + impression/event reporting) ──────────────────────────
 
@@ -314,4 +323,20 @@ object ApiV3 {
 
     /** `DELETE /v3/devices/:id` — revoke one device row (and its refresh-token session). */
     fun deviceById(id: String) = "devices/$id"
+
+    // ── Subscriptions (onvo Plus) ────────────────────────────────────────────────────────────────
+
+    const val SubscriptionsMe = "subscriptions/me"
+    const val SubscriptionsPortal = "subscriptions/portal"
+    const val SubscriptionsApple = "subscriptions/apple"
+
+    // ── Notifications mute ───────────────────────────────────────────────────────────────────────
+
+    const val NotificationsMute = "notifications/mute"
+
+    // ── Uploads ──────────────────────────────────────────────────────────────────────────────────
+
+    const val UploadsPermit = "uploads/permit"
+
+    fun uploadStatus(id: String) = "uploads/status/$id"
 }

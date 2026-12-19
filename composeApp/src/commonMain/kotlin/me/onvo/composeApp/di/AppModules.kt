@@ -10,20 +10,17 @@ import me.onvo.core.flag.StaticFeatureFlagProvider
 import me.onvo.core.log.AppLogger
 import me.onvo.core.log.KermitAppLogger
 import me.onvo.data.auth.AuthRepositoryImpl
-import me.onvo.data.auth.Md5PasswordHasher
+import me.onvo.data.auth.NoOpPasswordHasher
 import me.onvo.data.config.BaseUrlProvider
 import me.onvo.data.config.platformBaseUrlProvider
 import me.onvo.data.fingerprint.DeviceFingerprintGeneratorImpl
 import me.onvo.data.http.ApiClientFactory
-import me.onvo.data.music.YouTubeMusicMetadataProvider
 import me.onvo.data.preferences.LanguageRepositoryImpl
 import me.onvo.data.preferences.ThemeRepositoryImpl
 import me.onvo.data.push.PushRegistrationCoordinator
 import me.onvo.data.repository.BlockingRepositoryImpl
 import me.onvo.data.repository.DeviceTokenRepositoryImpl
-import me.onvo.data.repository.DrawingRepositoryImpl
 import me.onvo.data.repository.FeedRepositoryImpl
-import me.onvo.data.repository.LocalAudioMusicRepository
 import me.onvo.data.repository.MediaRepositoryImpl
 import me.onvo.data.repository.MessagingRepositoryImpl
 import me.onvo.data.repository.NotificationsRepositoryImpl
@@ -36,17 +33,14 @@ import me.onvo.data.repository.UserRepositoryImpl
 import me.onvo.data.settings.KvStore
 import me.onvo.domain.auth.PasswordHasher
 import me.onvo.domain.feature.feed.PostInteractionStore
-import me.onvo.domain.feature.music.MusicMetadataProvider
 import me.onvo.domain.repository.AdsRepository
 import me.onvo.domain.repository.AuthRepository
 import me.onvo.domain.repository.BlockingRepository
 import me.onvo.domain.repository.DeviceTokenRepository
-import me.onvo.domain.repository.DrawingRepository
 import me.onvo.domain.repository.FeedRepository
 import me.onvo.domain.repository.LanguageRepository
 import me.onvo.domain.repository.MediaRepository
 import me.onvo.domain.repository.MessagingRepository
-import me.onvo.domain.repository.MusicRepository
 import me.onvo.domain.repository.NotificationsRepository
 import me.onvo.domain.repository.ReportingRepository
 import me.onvo.domain.repository.SearchRepository
@@ -102,9 +96,7 @@ import me.onvo.presentation.feature.generic.StoriesViewModel
 import me.onvo.presentation.feature.home.HomeViewModel
 import me.onvo.presentation.feature.misc.BookmarksViewModel
 import me.onvo.presentation.feature.misc.FollowersViewModel
-import me.onvo.presentation.feature.misc.MusicPlayerViewModel
 import me.onvo.presentation.feature.misc.PostDetailsViewModel
-import me.onvo.presentation.feature.misc.QrIdentityViewModel
 import me.onvo.presentation.feature.misc.SendBoxViewModel
 import me.onvo.presentation.feature.notifications.NotificationsViewModel
 import me.onvo.presentation.feature.profile.ProfileViewModel
@@ -174,11 +166,7 @@ val dataModule =
             DeviceFingerprintGeneratorImpl(
                 provider = get(),
                 secureStorage = get(),
-                hash = { input ->
-                    me.onvo.data.auth
-                        .Md5PasswordHasher()
-                        .hash(input)
-                },
+                hash = ::fingerprintHashHex,
             )
         }
 
@@ -200,7 +188,7 @@ val dataModule =
         single { get<ApiClientFactory>().create() }
 
         // Strategies
-        single<PasswordHasher> { Md5PasswordHasher() }
+        single<PasswordHasher> { NoOpPasswordHasher() }
 
         // Repositories
         single<AuthRepository> {
@@ -270,18 +258,12 @@ val dataModule =
             )
         } onClose { it?.shutdown() }
         single<SearchRepository> { SearchRepositoryImpl(http = get()) }
-        single<MusicMetadataProvider> { YouTubeMusicMetadataProvider(engineFactory = get()) }
-        single<MusicRepository> {
-            LocalAudioMusicRepository(audio = get(), metadata = get(), dispatchers = get())
-            // M5: cancel the metadata/playback scope (+ release audio) on Koin teardown.
-        } onClose { (it as? LocalAudioMusicRepository)?.shutdown() }
         single<SettingsRepository> {
             SettingsRepositoryImpl(http = get(), passwordHasher = get())
         }
         single<BlockingRepository> { BlockingRepositoryImpl(http = get()) }
         single<ReportingRepository> { ReportingRepositoryImpl(http = get()) }
         single<AdsRepository> { StubAdsRepository() }
-        single<DrawingRepository> { DrawingRepositoryImpl(http = get(), baseUrlProvider = get()) }
         single<LanguageRepository> { LanguageRepositoryImpl(get()) }
         single<ThemeRepository> { ThemeRepositoryImpl(get()) }
     }
@@ -332,8 +314,6 @@ val presentationModule =
         viewModel { FollowersViewModel(userRepository = get(), dispatchers = get()) }
         viewModel { me.onvo.presentation.feature.profile.ProfilePeopleViewModel(repository = get(), dispatchers = get()) }
         viewModel { me.onvo.presentation.feature.profile.MyCommentsViewModel(repository = get(), interactions = get(), dispatchers = get()) }
-        viewModel { QrIdentityViewModel(userRepository = get(), dispatchers = get()) }
-        viewModel { MusicPlayerViewModel(repository = get(), dispatchers = get()) }
         viewModel { SendBoxViewModel(messaging = get(), feed = get(), media = get(), interactions = get(), dispatchers = get()) }
         viewModel {
             SettingsViewModel(
@@ -343,3 +323,16 @@ val presentationModule =
     }
 
 fun appModules() = listOf(coreModule, platformModule, dataModule, domainModule, presentationModule)
+
+/** Deterministic 128-bit FNV-1a hex digest for the opaque device fingerprint header. */
+private fun fingerprintHashHex(input: String): String {
+    var h1 = -3750763034362895579L
+    var h2 = 6364136223846793005L
+    for (b in input.encodeToByteArray()) {
+        val v = b.toLong() and 0xffL
+        h1 = (h1 xor v) * 1099511628211L
+        h2 = (h2 xor (v + 0x9e3779b9L)) * 1099511628211L
+    }
+    return h1.toULong().toString(16).padStart(16, '0') +
+        h2.toULong().toString(16).padStart(16, '0')
+}
