@@ -15,12 +15,12 @@ composeMultiplatform = "1.12.2"
 nativra = "1.0.0"
 
 # AndroidX / KMP
-lifecycle = "2.10.0"
-# Navigation 3: navigation3-ui via JetBrains CMP fork (has iOS variants); navigation3-runtime is
-# Google's KMP artifact (resolved transitively). lifecycle-viewmodel-navigation3 via the JetBrains
-# fork at 2.10.0 — version-aligned with `lifecycle` above (no pre-release bump). See NAV3_MIGRATION.md.
-navigation3 = "1.1.1"
-lifecycleVmNavigation3 = "2.10.0"
+lifecycle = "2.11.0"
+# Navigation 3: navigation3-ui 1.2.0 + lifecycle-viewmodel-navigation3 2.11.0 ship proper
+# Kotlin 2.4 commonMain metadata + iosArm64/iosSimulatorArm64 klibs (2.10.0 only shipped legacy
+# uikitArm64/uikitSimArm64 metadata, breaking :ui:compileCommonMainKotlinMetadata on Kotlin 2.4.21).
+navigation3 = "1.2.0"
+lifecycleVmNavigation3 = "2.11.0"
 activityCompose = "1.13.0"
 androidxBrowser = "1.8.0"
 androidxSecurityCrypto = "1.1.0-alpha06"
