@@ -100,7 +100,7 @@ Each workstream owns disjoint file paths to prevent merge conflicts. Cross-bound
 
 ## 4. CI/CD & Quality Gate Flow
 
-All builds and tests run exclusively on **GitHub Actions `ubuntu-24.04`** (zero local builds, zero macOS runners):
+All builds and tests run exclusively on **GitHub Actions `ubuntu-24.04`** (zero local builds, zero macOS runners). Light CI enforces strict gating on Gradle wrapper validation, Android debug APK assembly, Desktop compile + JVM tests, and **Linux iOS klib cross-compilation across all 7 modules** (`iosArm64` + `iosSimulatorArm64`, re-enabled as strictly gating in PR #42):
 
 ```mermaid
 flowchart TD
@@ -108,7 +108,15 @@ flowchart TD
     rev -->|issues found| chg["Label: changes-requested\nAuthor fixes & re-requests delta review"]
     chg --> rev
     rev -->|approved| app["Label: review-approved"]
-    app --> light["Light CI (ci.yml)\nwrapper · ktlint · Android debug APK ·\ndesktopTest · iOS klib cross-compile"]
+    app --> light["Light CI (ci.yml)\nwrapper · Android debug APK · desktopTest ·\nstrict ios-klib (7 modules) · ktlint (advisory)"]
     light -->|green| merge["@integrator squash-merges to main\nin dependency order"]
-    merge --> heavy["Heavy CI on main (or heavy-ci label)\nios-linux (DarwinKit + x86sim + ui-test-actions)\nandroid-e2e (API 35 KVM + ui-test-actions)"]
+    merge --> heavy["Heavy CI on main (or heavy-ci label)\nios-linux (DarwinKit + x86sim + ui-test-actions)\nandroid-e2e (API 35 KVM + two-phase DemoMode)"]
 ```
+
+### Final Verification Runs on `main@4382207` (PRs #1–#45 Merged)
+
+| Workflow | Run | Outcome | Notes |
+|---|---|---|---|
+| **Light CI** (`ci.yml`) | [`50544240172`](https://github.com/ONVO-me/onvo-mobile/actions/runs/50544240172) | **PASS** | Wrapper, Android `assembleDebug`, Desktop compile + JVM tests, and strict `ios-klib` across all 7 modules (`iosArm64` + `iosSimulatorArm64`) green |
+| **Android API 35 KVM E2E** (`android-e2e.yml`) | [`50544240175`](https://github.com/ONVO-me/onvo-mobile/actions/runs/50544240175) | **PASS (5/5, 0 skips)** | Two-phase Auth → DemoMode 5-tab navigation, `open-thread`, and `arabic-rtl` (`rtl_verified: true`, 8/8 screenshots uploaded) |
+| **iOS on Linux** (`ios-linux.yml`) | [`50544240206`](https://github.com/ONVO-me/onvo-mobile/actions/runs/50544240206) | **PASS (preflight)** | Secret preflight passed; heavy `x86sim` job skipped cleanly because licensed Apple SDK Actions secrets are not yet configured in the public repo |

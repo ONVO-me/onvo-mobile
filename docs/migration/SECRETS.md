@@ -1,6 +1,6 @@
 # ONVO Mobile — Secrets & Sensitive Inputs Registry
 
-`https://github.com/ONVO-me/onvo-mobile` is a **public repository**. This document is synchronized verbatim with `docs/ci-secrets.md` (merged in PR #19) and audits `"Secrets needed"` across every migration PR (**PRs #1–#37**).
+`https://github.com/ONVO-me/onvo-mobile` is a **public repository**. This document is synchronized verbatim with `docs/ci-secrets.md` (merged in PR #19) and audits `"Secrets needed"` across every merged migration PR (**PRs #1–#45**).
 
 ---
 
@@ -84,22 +84,22 @@ Not read by PR/light CI or E2E workflows today:
 
 ---
 
-## 4. Per-PR `"Secrets needed"` Audit Ledger (PRs #1–#37)
+## 4. Per-PR `"Secrets needed"` Audit Ledger (PRs #1–#45 — All Merged)
 
 | PR(s) | Owner(s) | Status | Secrets Needed Declared | Clean? |
 |---|---|---|---|---|
-| #1, #29 | `ci` | **MERGED** | None (`ci.yml` runs 100% on public inputs) | Yes |
+| #1, #29, #42 | `ci` | **MERGED** | None (`ci.yml` runs 100% on public inputs, incl. strict `ios-klib`) | Yes |
 | #19 | `ci` | **MERGED** | Mode A / Mode B Apple inputs + optional `GOOGLE_SERVICE_INFO_PLIST`, `ONVO_E2E_*` (graceful skip + `if: always()` scrub) | Yes |
 | #23 | `ci` | **MERGED** | Optional `GOOGLE_SERVICES_JSON`, `ONVO_E2E_*` (runs cleanly without them) | Yes |
-| #37 | `ci` | `review-approved` | None (uses debug-only DemoMode fixtures) | Yes |
-| #2, #21, #26 | `foundation` | #26 **MERGED**; #2, #21 `review-approved` | None | Yes |
-| #6, #8, #10, #27, #31, #35 | `core-data` | #6 **MERGED**; rest `review-approved` | None | Yes |
-| #25 | `platform-ios` | `review-approved` | `GOOGLE_SERVICE_INFO_PLIST` (CI-only, never committed); optional public `ONVO_FB_APP_ID` / `SCSDK_CLIENT_ID` | Yes |
-| #5, #18, #36 | `design-system` | `review-approved` | None | Yes |
-| #4, #9, #12, #30 | `shell` | #4 **MERGED**; rest `review-approved` | None | Yes |
-| #3, #13, #20, #22, #24, #33 | `feature-feed` | `review-approved` | None | Yes |
-| #15, #16 | `feature-profile-stories` | `review-approved` | None | Yes |
-| #11, #28, #32 | `feature-messaging` | `review-approved` | None | Yes |
-| #7, #34 | `feature-settings` | `review-approved` | None | Yes |
-| #14 | `share-cards` | `review-approved` | None (reads `ONVO_FB_APP_ID` via `:platform`) | Yes |
-| #17 (+ this PR) | `reconciler` | #17 **MERGED** | None | Yes |
+| #37 | `ci` | **MERGED** | None (debug-only DemoMode fixtures) | Yes |
+| #2, #21, #26 | `foundation` | **MERGED** | None | Yes |
+| #6, #8, #10, #27, #31, #35 | `core-data` | **MERGED** | None | Yes |
+| #25 | `platform-ios` | **MERGED** | `GOOGLE_SERVICE_INFO_PLIST` (CI-only, never committed); optional public `ONVO_FB_APP_ID` / `SCSDK_CLIENT_ID` | Yes |
+| #5, #18, #36 | `design-system` | **MERGED** | None | Yes |
+| #4, #9, #12, #30, #39, #40, #41 | `shell` | **MERGED** | None | Yes |
+| #3, #13, #20, #22, #24, #33, #45 | `feature-feed` | **MERGED** | None | Yes |
+| #15, #16, #44 | `feature-profile-stories` | **MERGED** | None | Yes |
+| #11, #28, #32, #43 | `feature-messaging` | **MERGED** | None | Yes |
+| #7, #34 | `feature-settings` | **MERGED** | None | Yes |
+| #14 | `share-cards` | **MERGED** | None (reads `ONVO_FB_APP_ID` via `:platform`) | Yes |
+| #17, #38 (+ this PR) | `reconciler` | **MERGED** | None | Yes |
