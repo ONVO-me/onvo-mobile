@@ -32,9 +32,9 @@ import me.onvo.core.dispatcher.DispatcherProvider
 import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
 import me.onvo.data.auth.AuthRepositoryImpl
-import me.onvo.data.auth.Md5PasswordHasher
 import me.onvo.data.config.BackendConfig
 import me.onvo.data.config.StaticBaseUrlProvider
+import me.onvo.domain.auth.PasswordHasher
 import me.onvo.domain.common.PageCursor
 import me.onvo.domain.feature.auth.AuthStrategy
 import me.onvo.domain.feature.feed.PostContent
@@ -393,7 +393,11 @@ class EndpointsParityContractTest {
         ReportingRepositoryImpl(http).report(ReportTarget.Post, "42", "spam", "repeated links").requireValue()
         assertEquals("repeated links", reportBody?.get("note")?.jsonPrimitive?.content)
 
-        val settingsRepo = SettingsRepositoryImpl(http, Md5PasswordHasher())
+        val noOpHasher =
+            object : PasswordHasher {
+                override fun hash(plaintext: String): String = plaintext
+            }
+        val settingsRepo = SettingsRepositoryImpl(http, noOpHasher)
         val info = settingsRepo.fetchSettingsInfo().requireValue()
         assertEquals("me", info.user.username)
         assertEquals("SA", info.user.country)
@@ -520,10 +524,14 @@ class EndpointsParityContractTest {
         notifsRepo.muteSource("77", unmute = true).requireValue()
 
         val testDispatcher = StandardTestDispatcher(testScheduler)
+        val noOpHasher =
+            object : PasswordHasher {
+                override fun hash(plaintext: String): String = plaintext
+            }
         val authRepo = AuthRepositoryImpl(
             http = http,
             secureStorage = InMemorySecureStorage(),
-            passwordHasher = Md5PasswordHasher(),
+            passwordHasher = noOpHasher,
             webOAuth = object : WebOAuthLauncher {
                 override suspend fun launch(authorizationUrl: String, callbackScheme: String) = OAuthLaunchResult.Cancelled
             },
@@ -534,6 +542,7 @@ class EndpointsParityContractTest {
                 override val main: CoroutineDispatcher = testDispatcher
                 override val io: CoroutineDispatcher = testDispatcher
                 override val default: CoroutineDispatcher = testDispatcher
+                override val unconfined: CoroutineDispatcher = testDispatcher
             },
         )
         val oauthErr = assertIs<AppResult.Failure<AppError>>(
