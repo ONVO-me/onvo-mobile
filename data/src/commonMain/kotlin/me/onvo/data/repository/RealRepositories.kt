@@ -26,6 +26,7 @@ import kotlinx.serialization.json.put
 import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
 import me.onvo.core.result.EmptyResult
+import me.onvo.data.cache.ResponseCache
 import me.onvo.data.config.ApiV3
 import me.onvo.data.http.Envelope
 import me.onvo.data.http.toAppError
@@ -433,6 +434,7 @@ private fun minimalStory(
  */
 class MessagingRepositoryImpl(
     private val http: HttpClient,
+    private val responseCache: ResponseCache? = null,
 ) : MessagingRepository, DirectMessagesRepository {
     private val json = lenientJson
 
@@ -469,35 +471,61 @@ class MessagingRepositoryImpl(
     override suspend fun fetchInbox(
         tab: InboxTab,
         cursor: PageCursor,
-    ): AppResult<InboxBucket, AppError> = try {
+    ): AppResult<InboxBucket, AppError> {
         // v3 inbound listings: `GET /v3/posts/sent` (questions the caller SENT), and
-        // `GET /v3/posts/inbox` for received questions — with `?archived=1` selecting the ARCHIVE tab
-        // (the controller reads the `archived` query param; without it the live, unarchived inbox is
-        // returned). So Inbox and Archive share the path and differ only by that flag.
+        // `GET /v3/posts/inbox` for received questions — with `?archived=1` selecting the ARCHIVE tab.
         val path = if (tab == InboxTab.Sent) ApiV3.PostsSent else ApiV3.PostsInbox
-        val res =
-            http.get {
-                url(path)
-                if (tab == InboxTab.Archive) parameter("archived", "1")
-                applyOpaqueCursor(cursor)
+        val cacheKey =
+            ResponseCache.cacheKey(
+                method = "GET",
+                path = path,
+                query =
+                    mapOf(
+                        "archived" to if (tab == InboxTab.Archive) "1" else null,
+                        "cursor" to (cursor as? PageCursor.IdRange)?.lastId,
+                    ),
+            )
+        return try {
+            val res =
+                http.get {
+                    url(path)
+                    if (tab == InboxTab.Archive) parameter("archived", "1")
+                    applyOpaqueCursor(cursor)
+                }
+            val raw = res.bodyAsText()
+            res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
+            val bucket = decodeInboxBucket(raw, tab)
+            responseCache?.writeText(cacheKey, raw)
+            AppResult.success(bucket)
+        } catch (t: Throwable) {
+            if (t is kotlinx.coroutines.CancellationException) throw t
+            if (responseCache != null && ResponseCache.isNetworkThrowable(t)) {
+                val cached = responseCache.readText(cacheKey)
+                if (cached != null) {
+                    runCatching { decodeInboxBucket(cached, tab) }
+                        .getOrNull()
+                        ?.let { return AppResult.success(it) }
+                }
             }
-        val raw = res.bodyAsText()
-        res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
+            AppResult.failure(t.toAppError())
+        }
+    }
+
+    private fun decodeInboxBucket(
+        raw: String,
+        tab: InboxTab,
+    ): InboxBucket {
         val page =
             json.decodeFromString<Envelope<InboxPageV3Dto>>(raw).data
-                ?: return AppResult.success(InboxBucket(tab = tab, conversations = persistentListOf(), hasMore = false))
+                ?: return InboxBucket(tab = tab, conversations = persistentListOf(), hasMore = false)
         val items = page.items.map { it.toConversation(tab) }
         val nextCursor = page.nextCursor
-        AppResult.success(
-            InboxBucket(
-                tab = tab,
-                conversations = items.toPersistentList(),
-                hasMore = page.hasMore ?: (nextCursor != null),
-                nextCursor = nextCursor?.let { PageCursor.IdRange(lastId = it) },
-            ),
+        return InboxBucket(
+            tab = tab,
+            conversations = items.toPersistentList(),
+            hasMore = page.hasMore ?: (nextCursor != null),
+            nextCursor = nextCursor?.let { PageCursor.IdRange(lastId = it) },
         )
-    } catch (t: Throwable) {
-        AppResult.failure(t.toAppError())
     }
 
     override suspend fun conversations(cursor: PageCursor): AppResult<PagedResult<DirectConversation>, AppError> = try {

@@ -45,6 +45,12 @@ interface AuthRepository {
 
     suspend fun restoreSession(): EmptyResult<AppError> = AppResult.success(Unit)
 
+    /** Ensures an anonymous "ONVO Guest" session token exists (`POST /v3/auth/token`). */
+    suspend fun ensureAnonToken(): AppResult<String, AppError> = AppResult.success("")
+
+    /** Forces a fresh anonymous guest token mint (`POST /v3/auth/token`). */
+    suspend fun refreshAnonToken(): AppResult<String, AppError> = ensureAnonToken()
+
     suspend fun logout(): EmptyResult<AppError>
 
     suspend fun logout(allDevices: Boolean): EmptyResult<AppError> = logout()
