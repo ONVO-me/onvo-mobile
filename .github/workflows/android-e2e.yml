@@ -208,6 +208,8 @@ jobs:
           timeout 15 adb -s "$ONVO_DEVICE" logcat -d -b crash | tail -n 120
           echo "=== adb AndroidRuntime / ONVO logcat ==="
           timeout 15 adb -s "$ONVO_DEVICE" logcat -d *:E | tail -n 120
+          echo "=== emulator stderr tail ==="
+          tail -n 60 "${RUNNER_TEMP:-/tmp}/emulator-5554.log" 2>/dev/null || true
           timeout 15 adb -s "$ONVO_DEVICE" exec-out screencap -p > "$ONVO_WORK/screenshots/99-failure-state.png" || true
 
       - name: Upload sanitized JUnit report

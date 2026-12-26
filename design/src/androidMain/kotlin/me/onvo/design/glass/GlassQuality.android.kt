@@ -71,10 +71,16 @@ private class GlassConditions(
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
                 (context.getSystemService(UiModeManager::class.java)?.contrast ?: 0f) >= STRONG_CONTRAST
         return when {
-            isWeak || isSaving || wantsContrast -> GlassQuality.Solid
+            isWeak || isSaving || wantsContrast || isSoftwareEmulator() -> GlassQuality.Solid
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> GlassQuality.Lens
             else -> GlassQuality.Blur
         }
+    }
+
+    private fun isSoftwareEmulator(): Boolean {
+        val hw = Build.HARDWARE.lowercase()
+        val product = Build.PRODUCT.lowercase()
+        return "ranchu" in hw || "goldfish" in hw || "sdk_gphone" in product
     }
 
     companion object {
