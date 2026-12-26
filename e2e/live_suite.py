@@ -163,13 +163,16 @@ def _tap_tab(ui, key: str, lang: str = "en", settle: float = 1.2) -> bool:
     nodes = ui.nodes()
     node = _find_bottom_tab(nodes, key, ui.viewport_height, lang)
     if not node:
-        _dismiss_overlay_or_back(ui, lang, max_steps=4)
+        _dismiss_overlay_or_back(ui, lang, max_steps=6)
         nodes = ui.nodes()
         node = _find_bottom_tab(nodes, key, ui.viewport_height, lang)
     if node:
         ui.click_node(node)
         time.sleep(settle)
         return True
+    if not _is_tab_shell_visible(nodes, ui.viewport_height, lang):
+        ui.diag.append(f"tab_skip_not_in_shell={key}")
+        return False
     order = list(TAB_ORDER)
     if lang == "ar":
         order = list(reversed(order))
@@ -210,19 +213,42 @@ def _scroll_to_top(ui, swipes: int = 2) -> None:
         time.sleep(0.5)
 
 
+_EXACT_BACK_LABELS = {
+    "back",
+    "close",
+    "done",
+    "cancel",
+    "navigate up",
+    "رجوع",
+    "إغلاق",
+    "تم",
+    "إلغاء",
+    "عودة",
+}
+
+
+def _find_exact_top_back(nodes: list[dict], eff_h: int) -> dict | None:
+    max_y = eff_h * 0.28
+    for n in nodes:
+        if not is_visible(n) or n.get("enabled", True) is False:
+            continue
+        bb = n.get("bounds") or {}
+        if bb.get("y", 999) >= max_y:
+            continue
+        if any(t.lower().strip() in _EXACT_BACK_LABELS for t in node_texts(n)):
+            return n
+    return None
+
+
 def _step_back(ui, lang: str = "en") -> bool:
-    """Navigate back one level via Back/Close button or Android key.back / iOS edge swipe."""
+    """Navigate back one level via exact top Back/Close button or Android key.back / iOS swipe."""
     nodes = ui.nodes()
-    for key in ("back", "done", "cancel", "ok_alert"):
-        btn = find_label_key(nodes, key, lang)
-        if btn:
-            bb = btn.get("bounds") or {}
-            # Avoid tapping bottom tab bar entries matched by fallback back labels
-            if bb.get("y", 999) > ui.viewport_height * 0.75:
-                continue
-            ui.click_node(btn)
-            time.sleep(1.0)
-            return True
+    eff_h = _effective_height(nodes, ui.viewport_height)
+    btn = _find_exact_top_back(nodes, eff_h)
+    if btn:
+        ui.click_node(btn)
+        time.sleep(1.0)
+        return True
     if row() == "android":
         try:
             ui.cmd("key.back")
@@ -232,29 +258,27 @@ def _step_back(ui, lang: str = "en") -> bool:
             pass
     vw, vh = _viewport(ui)
     if row() == "ios":
-        if lang == "ar":
-            _swipe(ui, vw - 8, vh // 2, int(vw * 0.16), vh // 2, duration_ms=320)
-        else:
-            _swipe(ui, 8, vh // 2, int(vw * 0.84), vh // 2, duration_ms=320)
-        time.sleep(0.9)
+        # Swipe down for full-screen StoryViewer/sheets, or edge swipe for pushed pages
+        _swipe(ui, vw // 2, int(vh * 0.24), vw // 2, int(vh * 0.86), duration_ms=320)
+        time.sleep(0.7)
+        if not _is_tab_shell_visible(ui.nodes(), ui.viewport_height, lang):
+            if lang == "ar":
+                _swipe(ui, vw - 8, vh // 2, int(vw * 0.16), vh // 2, duration_ms=320)
+            else:
+                _swipe(ui, 8, vh // 2, int(vw * 0.84), vh // 2, duration_ms=320)
+            time.sleep(0.8)
         return True
     return False
 
 
-def _dismiss_overlay_or_back(ui, lang: str = "en", max_steps: int = 5) -> None:
+def _dismiss_overlay_or_back(ui, lang: str = "en", max_steps: int = 6) -> None:
     _dismiss_ios_alerts(ui, max_rounds=2)
     for _ in range(max_steps):
         nodes = ui.nodes()
         eff_h = _effective_height(nodes, ui.viewport_height)
-        # First check for a top-area modal Close/Done/Cancel button (e.g., Share sheet X button)
-        top_close = None
-        for key in ("done", "cancel"):
-            btn = find_label_key(nodes, key, lang)
-            if btn and (btn.get("bounds") or {}).get("y", 999) < eff_h * 0.24:
-                top_close = btn
-                break
-        if top_close:
-            ui.click_node(top_close)
+        top_btn = _find_exact_top_back(nodes, eff_h)
+        if top_btn:
+            ui.click_node(top_btn)
             time.sleep(0.9)
             continue
         if _is_tab_shell_visible(nodes, eff_h, lang):
