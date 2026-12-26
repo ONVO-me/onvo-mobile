@@ -189,6 +189,12 @@ def _tap_tab(ui, key: str, lang: str = "en", settle: float = 1.2) -> bool:
 
 
 def _swipe(ui, x1: int, y1: int, x2: int, y2: int, duration_ms: int = 350) -> None:
+    if row() == "android":
+        from e2e import android
+        vw, vh = _viewport(ui)
+        android.swipe(x1, y1, x2, y2, duration_ms=duration_ms, vw=vw, vh=vh)
+        time.sleep(0.8)
+        return
     for cmd_name in ("pointer.drag", "pointer.swipe"):
         try:
             ui.cmd(cmd_name, x=x1, y=y1, end_x=x2, end_y=y2, duration_ms=duration_ms)
@@ -250,12 +256,10 @@ def _step_back(ui, lang: str = "en") -> bool:
         time.sleep(1.0)
         return True
     if row() == "android":
-        try:
-            ui.cmd("key.back")
-            time.sleep(1.0)
-            return True
-        except Exception:
-            pass
+        from e2e import android
+        android.press_back()
+        time.sleep(1.0)
+        return True
     vw, vh = _viewport(ui)
     if row() == "ios":
         # Swipe down for full-screen StoryViewer/sheets, or edge swipe for pushed pages
