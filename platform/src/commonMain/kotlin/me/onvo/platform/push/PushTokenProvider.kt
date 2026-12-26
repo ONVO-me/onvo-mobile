@@ -1,51 +1,39 @@
 package me.onvo.platform.push
 
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 
-/**
- * Push-notification token + delivery handler.
- * - Android: FCM
- * - iOS: APNs -> FCM via Swift `AppDelegate`
- * - Desktop: no-op (returns null token; backend gets `platform: "desktop"`)
- */
+/** The address of this installation for pushes: Firebase on Android, nothing on the desktop. */
 interface PushTokenProvider {
+    /** False in a build without Firebase keys. Then no push can arrive and nobody is asked for permission. */
+    val isConfigured: Boolean
+
     suspend fun currentToken(): String?
 
+    /** The current token, then every new one. */
     fun tokenStream(): Flow<String?>
 
-    /** Deletes the current push registration token on logout (best-effort). */
-    suspend fun deleteToken() = Unit
-}
-
-interface PushHandler {
-    /** Per-platform: foreground / background / cold-start handling routed to a common Flow. */
-    fun incomingNotifications(): Flow<PushNotification>
-
-    /** Peeks and consumes any buffered cold-start tapped notification, or null if none. */
-    fun consumePendingNotification(): PushNotification? = null
-
-    /** Clears delivered notifications from the OS notification tray (called on logout). */
-    fun clearDeliveredNotifications() = Unit
+    /**
+     * Gives the token back, so that the last account of this device gets no more pushes here, also
+     * when its server could not be told. False when that needs another attempt.
+     */
+    suspend fun forget(): Boolean
 }
 
 /**
- * Tolerant payload — parses what's there, ignores what isn't.
- * Keys in [raw] include `type`, `post_id`, `target_id`, `recipient_id`, `message_id`,
- * `actor_id`, `kind`, `actor_username`.
+ * Tapped notifications, as the flat `data` of the push. A tap can start the app, so it waits here
+ * until somebody collects. It is handed out once.
  */
-data class PushNotification(
-    val title: String?,
-    val body: String?,
-    val type: String?,
-    val route: String?,
-    val entityId: String?,
-    val raw: Map<String, String>,
-)
+object PushTaps {
+    private val waiting = Channel<Map<String, String>>(Channel.CONFLATED)
+    val taps: Flow<Map<String, String>> = waiting.receiveAsFlow()
+
+    fun tapped(payload: Map<String, String>) {
+        waiting.trySend(payload)
+    }
+}
 
 expect class PushTokenProviderFactory() {
     fun create(): PushTokenProvider
-}
-
-expect class PushHandlerFactory() {
-    fun create(): PushHandler
 }

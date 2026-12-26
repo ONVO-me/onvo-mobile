@@ -69,7 +69,7 @@ class AuthRepositoryLiveIntegrationTest {
         return AuthRepositoryImpl(
             http = http,
             secureStorage = storage,
-            passwordHasher = NoOpPasswordHasher(),
+            passwordHasher = Md5PasswordHasher(),
             webOAuth = StubWebOAuth(),
             appleSignIn = StubAppleSignIn(),
             dispatchers = DesktopTestDispatchers(),

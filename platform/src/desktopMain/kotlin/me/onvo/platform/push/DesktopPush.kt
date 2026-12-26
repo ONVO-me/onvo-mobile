@@ -1,27 +1,34 @@
 package me.onvo.platform.push
 
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-
-/** Desktop: no push SDK. NoOp per DECISIONS.md A.6. */
-class DesktopPushTokenProvider : PushTokenProvider {
-    override suspend fun currentToken(): String? = null
-
-    override fun tokenStream(): Flow<String?> = MutableStateFlow<String?>(null).asStateFlow()
-}
-
-class DesktopPushHandler : PushHandler {
-    private val flow = MutableSharedFlow<PushNotification>()
-
-    override fun incomingNotifications(): Flow<PushNotification> = flow
-}
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 
 actual class PushTokenProviderFactory {
-    actual fun create(): PushTokenProvider = DesktopPushTokenProvider()
+    actual fun create(): PushTokenProvider = NoPushTokens
 }
 
-actual class PushHandlerFactory {
-    actual fun create(): PushHandler = DesktopPushHandler()
+private object NoPushTokens : PushTokenProvider {
+    override val isConfigured = false
+
+    override suspend fun currentToken(): String? = null
+
+    override fun tokenStream(): Flow<String?> = flowOf(null)
+
+    override suspend fun forget() = true
+}
+
+actual class PushPermissionFactory {
+    actual fun create(tokens: PushTokenProvider): PushPermission = NoPushPermission
+}
+
+private object NoPushPermission : PushPermission {
+    override val access: StateFlow<PushAccess> = MutableStateFlow(PushAccess.Unavailable)
+
+    override fun refresh() = Unit
+
+    override suspend fun request() = PushAccess.Unavailable
+
+    override fun openSettings() = Unit
 }

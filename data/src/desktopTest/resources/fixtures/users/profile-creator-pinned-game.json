@@ -1,0 +1,59 @@
+{
+  "data": {
+    "id": "4",
+    "username": "sana",
+    "display_name": "Sana Rahimi",
+    "avatar_url": "http://127.0.0.1:41806/cdn/static/fd/53/profile/avatar-4-fd533e3c.webp",
+    "avatar_url_large": "http://127.0.0.1:41806/cdn/static/fd/53/profile_large/avatar-4-fd533e3c.webp",
+    "bio": "designer. recovering perfectionist. ask me anything about starting.",
+    "is_verified": true,
+    "membership_badge": "creator",
+    "creator_badge": "creator",
+    "profile_skin": "classic",
+    "profile_header": "game",
+    "header_url": null,
+    "small_avatar": false,
+    "story_id": "3",
+    "is_private": false,
+    "given_name": "Sana",
+    "gender": "unspecified",
+    "country": null,
+    "plus_active": true,
+    "tagline": "Ask me about starting",
+    "status": "active",
+    "counts": {
+      "followers": 16,
+      "following": 3,
+      "posts": 9
+    },
+    "viewer": {
+      "is_following": true,
+      "follow_requested": false,
+      "is_muted": false
+    },
+    "links": [
+      {
+        "id": "7",
+        "type": "ig",
+        "url": "https://instagram.com/sana",
+        "title": null,
+        "position": 0
+      },
+      {
+        "id": "8",
+        "type": "bh",
+        "url": "https://behance.net/sana",
+        "title": null,
+        "position": 1
+      },
+      {
+        "id": "9",
+        "type": "tw",
+        "url": "https://x.com/sana",
+        "title": null,
+        "position": 2
+      }
+    ],
+    "created_at": "2026-08-26T21:41:10.000Z"
+  }
+}

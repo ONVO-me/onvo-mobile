@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The VO mark inside the circle that Android 12 shows of a splash icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+  <group
+      android:scaleX="1.5"
+      android:scaleY="1.5"
+      android:translateX="70.28"
+      android:translateY="69.6">
+    <path
+        android:fillColor="@color/splash_mark"
+        android:pathData="M11,36H20L36.8,59.8L50.65,38.5A20,20 0,1 1,51.5 61.9L56.8,56.6A12.6,12.6 0,1 0,56.8 42.6L39.5,69H34ZM32,30h8v8h-8Z" />
+  </group>
+</vector>

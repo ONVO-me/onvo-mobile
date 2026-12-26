@@ -1,0 +1,215 @@
+function run(mount) {
+  window.addEventListener('message', function init(event) {
+    if (event.source !== parent || event.data !== 'onvo:init' || !event.ports[0]) return;
+    window.removeEventListener('message', init);
+    const channel = event.ports[0];
+    const pending = new Map();
+    const connections = new Set();
+    let view,
+      storageMode,
+      handlers,
+      seq = 0;
+    function command(type, payload) {
+      return new Promise((resolve, reject) => {
+        const id = ++seq;
+        const timer = setTimeout(() => {
+          pending.delete(id);
+          reject(Object.assign(new Error('timeout'), { code: 'timeout' }));
+        }, 8500);
+        pending.set(id, (error, result) => {
+          clearTimeout(timer);
+          pending.delete(id);
+          if (error) reject(Object.assign(new Error(error), { code: error }));
+          else resolve(result);
+        });
+        try {
+          channel.postMessage({ id, type, payload, session: view.session, version: view.version });
+        } catch {
+          pending.get(id)('validation_failed');
+        }
+      });
+    }
+    // Defer reads initiated inside mount until its ready message is queued.
+    const request = (op, key, value, revision) =>
+      Promise.resolve().then(() => command('storage', { op, key, value, revision }));
+    const listeners = new Set();
+    let players = [],
+      player,
+      rosterKey;
+    // Keep profile data, handles and marks in the trusted parent. The game
+    // receives a room label or an explicitly chosen nickname, never a username.
+    function playerView(next) {
+      const row = (id) => {
+        const identity = next.identities?.[id] ?? (next.online ? 'guest' : 'solo');
+        const label = identity === 'guest' ? 'Guest' : identity === 'anonymous' ? 'Anonymous' : 'Player';
+        return Object.freeze({
+          id,
+          identity,
+          isSignedIn: identity === 'public' || (identity === 'solo' && next.soloProfile === true),
+          isHost: id === next.host,
+          country: next.countries?.[id] ?? null,
+          displayName: next.names?.[id] || label + ' ' + id.slice(-4).toUpperCase(),
+          connected: next.connected && next.players.includes(id),
+        });
+      };
+      const key = JSON.stringify([
+        next.session,
+        next.self,
+        next.host,
+        next.seats,
+        next.players,
+        next.identities,
+        next.soloProfile,
+        next.names,
+        next.countries,
+        next.connected,
+      ]);
+      if (key === rosterKey) return;
+      rosterKey = key;
+      players = Object.freeze(next.seats.map(row));
+      player = players.find((p) => p.id === next.self) ?? row(next.self);
+      for (const listener of listeners) listener(players);
+    }
+    const game = {
+      get player() {
+        return player;
+      },
+      get players() {
+        return players;
+      },
+      onConnectionChanged(fn) {
+        connections.add(fn);
+        return () => connections.delete(fn);
+      },
+      onPlayersChanged(fn) {
+        listeners.add(fn);
+        return () => listeners.delete(fn);
+      },
+      ui: {
+        openProfile(seat) {
+          channel.postMessage({ type: 'profile', session: view.session, seat });
+        },
+      },
+      storage: {
+        get mode() {
+          return storageMode;
+        },
+        list: () => request('list'),
+        get: (key) => request('get', key),
+        set: (key, value, revision) => request('set', key, value, revision),
+        delete: (key, revision) => request('delete', key, undefined, revision),
+      },
+      roomData(collection) {
+        const session = view.session,
+          groupScope = view.groupScope;
+        const request = (op, key, value, revision) =>
+          Promise.resolve().then(() => {
+            if (session !== view.session)
+              throw Object.assign(Error('session_changed'), { code: 'session_changed' });
+            return command('storage', { scope: 'room', groupScope, collection, op, key, value, revision });
+          });
+        return {
+          list: () => request('list'),
+          get: (key) => request('get', key),
+          set: (key, value, revision) => request('set', key, value, revision),
+          delete: (key, revision) => request('delete', key, undefined, revision),
+        };
+      },
+      shared: {
+        list: () => request('sharedList'),
+        get: (key) => request('sharedGet', key),
+      },
+      get snapshot() {
+        return view;
+      },
+      openChat() {
+        channel.postMessage({ type: 'chat', session: view.session });
+      },
+      openRoom() {
+        channel.postMessage({ type: 'room', session: view.session });
+      },
+      // The game specifies only domain data. ONVO handles delivery and ownership.
+      positions: (positions) => {
+        if (view.online && view.connected && view.voiceRange)
+          channel.postMessage({ type: 'positions', session: view.session, positions });
+      },
+      sync(name, data, to) {
+        if (
+          !view.online ||
+          !view.connected ||
+          view.rulesOnly ||
+          (to && (!view.groupScope || to !== '@group')) ||
+          typeof name !== 'string' ||
+          !/^[a-zA-Z][a-zA-Z0-9_.:-]{0,58}$/.test(name)
+        )
+          return false;
+        channel.postMessage({
+          type: 'sync',
+          name,
+          session: view.session,
+          payload: data,
+          to,
+          groupScope: view.groupScope,
+        });
+        return true;
+      },
+      signal: (data, to) => {
+        if (
+          !view.online ||
+          !view.connected ||
+          view.rulesOnly ||
+          (to && (!view.groupScope || to !== '@group'))
+        )
+          return false;
+        channel.postMessage({
+          type: 'signal',
+          session: view.session,
+          payload: data,
+          to,
+          groupScope: view.groupScope,
+        });
+        return true;
+      },
+      emit: (data, to) => command('event', { data, to, groupScope: view.groupScope }),
+      save: (data) => command('save', data),
+    };
+    channel.onmessage = ({ data }) => {
+      if (data.type === 'ack') pending.get(data.id)?.(data.error, data.result);
+      if (data.type === 'sync' && data.session === view?.session)
+        handlers?.sync?.(data.from, data.name, data.payload);
+      if (data.type === 'signal') handlers?.signal?.(data.from, data.payload);
+      if (data.type === 'data' && data.session === view?.session) handlers?.roomDataChanged?.(data.payload);
+      if (data.type === 'event') handlers?.event?.(data.from, data.payload);
+      if (data.type === 'viewport') handlers?.viewport?.(data.payload);
+      if (data.type === 'focus') handlers?.focus?.(data.active);
+      if (data.type === 'sound') handlers?.sound?.(data.enabled);
+      if (data.type === 'look') handlers?.look?.(data.x, data.y);
+      if (data.type === 'graphics') handlers?.graphics?.(data.settings);
+      if (data.type === 'view') {
+        const old = view;
+        view = data.payload;
+        playerView(view);
+        storageMode = data.storageMode;
+        if (!handlers) {
+          try {
+            handlers = mount(document.body, game) || {};
+            const graphics =
+              typeof handlers.graphics === 'function' && Array.isArray(handlers.graphicsOptions)
+                ? handlers.graphicsOptions
+                    .slice(0, 8)
+                    .filter((key) => typeof key === 'string' && key.length < 24)
+                : [];
+            channel.postMessage({ type: 'ready', hasLook: typeof handlers.look === 'function', graphics });
+          } catch (error) {
+            console.error(error);
+            channel.postMessage({ type: 'failure' });
+          }
+        } else {
+          if (old.connection !== view.connection || old.hostReturnAt !== view.hostReturnAt)
+            for (const listener of connections) listener(view);
+          handlers.change?.(old);
+        }
+      }
+    };
+  });
+}

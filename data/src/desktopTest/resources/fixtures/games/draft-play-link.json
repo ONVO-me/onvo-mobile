@@ -1,0 +1,30 @@
+{
+  "data": {
+    "title": "Reef Relay",
+    "category": "action",
+    "description": "Collect pearls before they sink past the reef.",
+    "online": true,
+    "min_players": 1,
+    "capacity": 4,
+    "guests": true,
+    "pointer_lock": false,
+    "player": {
+      "layout": "immersive",
+      "orientation": "any",
+      "room_start": "fresh"
+    },
+    "images": [
+      "https://media.onvo.test/cdn/static/d2/a8/game_full/bay-d2a88d08.webp"
+    ],
+    "game": "reef-relay",
+    "latest": 1,
+    "live": null,
+    "updated_at": "2026-12-24T21:41:21.125Z",
+    "play_link": {
+      "id": "link_a9ad44987306d40e062e4bd4163c64a6f46fd28b",
+      "version": 1,
+      "guests": true
+    },
+    "draft_changed": false
+  }
+}

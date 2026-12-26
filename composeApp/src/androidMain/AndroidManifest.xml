@@ -1,63 +1,224 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Pictures and videos come from the photo picker of the system, which needs no permission. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <!-- Where links to the web and to mail can open. -->
+    <queries>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+    </queries>
+
     <application
         android:name="me.onvo.composeApp.OnvoApplication"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:localeConfig="@xml/locales"
         android:networkSecurityConfig="@xml/network_security_config"
-        android:usesCleartextTraffic="false">
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Onvo"
+        android:usesCleartextTraffic="false"
+        tools:targetApi="36">
 
-        <service android:name="me.onvo.platform.push.OnvoMessagingService" android:exported="false">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service>
-
+        <!-- One window for the whole app, whoever opens it: a game must never run twice. Compose
+             follows every change of the configuration, so the window is not built again either. -->
         <activity
             android:name="me.onvo.composeApp.MainActivity"
-            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|locale|layoutDirection|fontScale|density|colorMode"
             android:exported="true"
-            android:screenOrientation="portrait"
-            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@android:style/Theme.Material.NoActionBar.TranslucentDecor">
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Onvo.Splash"
+            android:windowSoftInputMode="adjustResize">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Keep the custom scheme for OAuth callbacks. Public HTTPS profile links
-                 stay in the browser: MainActivity has no native App Link handler yet.
-                 Claiming those links would discard the recipient and open Login/Home.
-                 Add HTTPS filters only alongside routing and domain verification. -->
+            <!-- onvo://games/x and the way back from a sign-in with a provider. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="onvo" android:host="oauth" android:path="/google/callback" />
-                <data android:scheme="onvo" android:host="oauth" android:path="/twitter/callback" />
+                <data android:scheme="onvo" />
             </intent-filter>
+
+            <!-- Pages of the site that have a screen in the app. All others stay in the browser. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="onvo.me" />
+                <data android:host="www.onvo.me" />
+                <data android:path="/home" />
+                <data android:pathPrefix="/home/" />
+                <data android:path="/timeline" />
+                <data android:pathPrefix="/timeline/" />
+                <data android:path="/posts" />
+                <data android:pathPrefix="/posts/" />
+                <data android:path="/thread" />
+                <data android:pathPrefix="/thread/" />
+                <data android:path="/stories" />
+                <data android:pathPrefix="/stories/" />
+                <data android:path="/discover" />
+                <data android:pathPrefix="/discover/" />
+                <data android:path="/bookmarks" />
+                <data android:pathPrefix="/bookmarks/" />
+                <data android:path="/saved" />
+                <data android:pathPrefix="/saved/" />
+                <data android:path="/notifications" />
+                <data android:pathPrefix="/notifications/" />
+                <data android:path="/id" />
+                <data android:pathPrefix="/id/" />
+                <data android:path="/profile" />
+                <data android:pathPrefix="/profile/" />
+                <data android:path="/games" />
+                <data android:pathPrefix="/games/" />
+                <data android:path="/rooms" />
+                <data android:pathPrefix="/rooms/" />
+                <data android:path="/library" />
+                <data android:pathPrefix="/library/" />
+                <data android:path="/studio" />
+                <data android:pathPrefix="/studio/" />
+                <data android:path="/my-games" />
+                <data android:pathPrefix="/my-games/" />
+                <data android:path="/inbox" />
+                <data android:pathPrefix="/inbox/" />
+                <data android:path="/settings" />
+                <data android:pathPrefix="/settings/" />
+                <data android:path="/reset-password" />
+                <data android:path="/verify-email" />
+                <data android:path="/authorize" />
+                <!-- A post: onvo.me/name/msg/42 -->
+                <data android:pathPattern="/.*/msg/.*" />
+            </intent-filter>
+
+            <!-- A text, a page or pictures to post. -->
+            <intent-filter android:label="@string/share_post">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter android:label="@string/share_post">
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+
+            <!-- The files of a game, for Build. -->
+            <intent-filter android:label="@string/share_game">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+                <data android:mimeType="text/html" />
+            </intent-filter>
+            <intent-filter android:label="@string/share_game">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
-        <!-- AdMob app id (DECISIONS.md G — reuse RN account). M28: value injected from the
-             `admobAppId` manifest placeholder (build.gradle.kts), overridable via -PADMOB_APP_ID. -->
+        <!-- Profiles have the address onvo.me/name, next to pages of the site with names of their
+             own. Android 15 can leave those out. Older systems open profiles in the browser. -->
+        <activity-alias
+            android:name="me.onvo.composeApp.ProfileLinks"
+            android:enabled="@bool/opens_profile_links"
+            android:exported="true"
+            android:targetActivity="me.onvo.composeApp.MainActivity">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="onvo.me" />
+                <data android:host="www.onvo.me" />
+                <uri-relative-filter-group android:allow="false"><data android:path="/about" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/api" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/app" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/ar" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/art" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/ask" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/assets" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/blog" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/dashboard" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/dashboard-preview" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/design" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/docs" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/docs-raw" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/en" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/features" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/film" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/flags" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/fonts" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/forgot-password" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/game" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/icons" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/join" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/licenses" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/login" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/logout" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/oauth" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/oauth-callback" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/people" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/pricing" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/privacy" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/providers" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/share" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/showcase" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/signup" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/snap-redirect" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/social" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/stills" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/terms" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/ui" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/v3" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/verify-code" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="true"><data android:pathAdvancedPattern="/[A-Za-z0-9_@-]+" /></uri-relative-filter-group>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- For messages that Firebase shows by itself while the app is closed. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_accent" />
+
+        <!-- The value comes from the Gradle property ADMOB_APP_ID. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}" />
-
     </application>
 </manifest>

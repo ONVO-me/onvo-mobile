@@ -40,10 +40,8 @@ import platform.darwin.NSObject
 import platform.posix.memcpy
 
 /**
- * ASWebAuthenticationSession bridge matching shipping iOS:
- * - `prefersEphemeralWebBrowserSession = false` so Safari SSO cookies can be reused
- * - Modern `connectedScenes` presentation anchor (no deprecated `UIApplication.keyWindow`)
- * - Strict `onvo://oauth/{provider}/callback?nonce=...&ott=...` validation
+ * ASWebAuthenticationSession bridge with `prefersEphemeralWebBrowserSession = false` so Safari SSO
+ * cookies can be reused, matching shipping iOS.
  */
 class IosWebOAuthLauncher : WebOAuthLauncher {
     override suspend fun launch(
@@ -58,18 +56,17 @@ class IosWebOAuthLauncher : WebOAuthLauncher {
                 }
             val anchor = WebAuthPresentationProvider()
             var session: ASWebAuthenticationSession? = null
-            session =
+            val webSession =
                 ASWebAuthenticationSession(
                     uRL = url,
                     callbackURLScheme = callbackScheme,
                     completionHandler = { redirectUrl: NSURL?, error: NSError? ->
                         @Suppress("UNUSED_EXPRESSION")
-                        anchor // Retain weak presentationContextProvider until callback fires.
+                        anchor
                         session = null
                         val result =
                             when {
                                 error != null -> {
-                                    // ASWebAuthenticationSessionErrorCodeCanceledLogin = 1
                                     if (error.code == 1L) {
                                         OAuthLaunchResult.Cancelled
                                     } else {
@@ -86,19 +83,14 @@ class IosWebOAuthLauncher : WebOAuthLauncher {
                                         components
                                             ?.queryItems
                                             ?.filterIsInstance<NSURLQueryItem>()
-                                            ?.map { it.name to it.value }
                                             .orEmpty()
-                                    val hasUserInfoOrPort =
-                                        components?.user != null ||
-                                            components?.password != null ||
-                                            components?.port != null
-                                    parseAndValidateOAuthCallback(
-                                        scheme = components?.scheme,
-                                        host = components?.host,
-                                        path = components?.path,
-                                        hasUserInfoOrPort = hasUserInfoOrPort,
-                                        queryItems = items,
-                                        expectedScheme = callbackScheme,
+
+                                    fun param(name: String): String? = items.firstOrNull { it.name == name }?.value
+                                    oauthLaunchResult(
+                                        ott = param("ott"),
+                                        nonce = param("nonce"),
+                                        error = param("error"),
+                                        cancelled = param("cancelled"),
                                     )
                                 }
                                 else -> OAuthLaunchResult.Cancelled
@@ -106,13 +98,12 @@ class IosWebOAuthLauncher : WebOAuthLauncher {
                         if (cont.isActive) cont.resume(result)
                     },
                 )
-            session?.presentationContextProvider = anchor
-            session?.prefersEphemeralWebBrowserSession = false
-            if (session?.start() != true) {
+            session = webSession
+            webSession.presentationContextProvider = anchor
+            webSession.prefersEphemeralWebBrowserSession = false
+            if (!webSession.start()) {
                 session = null
-                if (cont.isActive) {
-                    cont.resume(OAuthLaunchResult.Failed("ASWebAuthenticationSession failed to start"))
-                }
+                cont.resume(OAuthLaunchResult.Failed("ASWebAuthenticationSession failed to start"))
             }
             cont.invokeOnCancellation {
                 session?.cancel()
@@ -122,61 +113,44 @@ class IosWebOAuthLauncher : WebOAuthLauncher {
     }
 }
 
-private class WebAuthPresentationProvider :
-    NSObject(),
-    ASWebAuthenticationPresentationContextProvidingProtocol {
-    override fun presentationAnchorForWebAuthenticationSession(session: ASWebAuthenticationSession): ASPresentationAnchor =
-        activeKeyWindow()
-}
-
 /**
- * Native Sign in with Apple via `ASAuthorizationController` with a cryptographically random
- * 32-byte nonce hashed with SHA-256 (fixes the shipping iOS missing-nonce bug).
+ * Native Sign in with Apple bridge with cryptographically secure SHA-256 `nonce`.
  */
 class IosAppleSignInLauncher : AppleSignInLauncher {
+    override val isAvailable: Boolean = true
+
     override suspend fun launch(): AppleSignInResult = withContext(Dispatchers.Main) {
-        val rawNonce = generateRandomNonce(32)
-        val hashedNonce = sha256Hex(rawNonce)
-
         suspendCancellableCoroutine { cont ->
-            val provider = ASAuthorizationAppleIDProvider()
+            val rawNonce = generateRandomNonce(32)
             val request =
-                provider.createRequest().apply {
+                ASAuthorizationAppleIDProvider().createRequest().apply {
                     requestedScopes = listOf(ASAuthorizationScopeFullName, ASAuthorizationScopeEmail)
-                    nonce = hashedNonce
+                    nonce = sha256Hex(rawNonce)
                 }
-
-            var retainedDelegate: AppleAuthDelegate? = null
-            val delegate =
-                AppleAuthDelegate(
-                    onComplete = { result ->
-                        retainedDelegate = null
-                        if (cont.isActive) cont.resume(result)
-                    },
-                    rawNonce = rawNonce,
-                )
-            retainedDelegate = delegate
-
             val controller = ASAuthorizationController(authorizationRequests = listOf(request))
+            val presentationProvider = AppleSignInPresentationProvider()
+            var delegateRef: AppleSignInDelegate? = null
+            val delegate =
+                AppleSignInDelegate { result ->
+                    @Suppress("UNUSED_EXPRESSION")
+                    presentationProvider
+                    delegateRef = null
+                    if (cont.isActive) cont.resume(result)
+                }
+            delegateRef = delegate
             controller.delegate = delegate
-            controller.presentationContextProvider = delegate
-            cont.invokeOnCancellation {
-                retainedDelegate = null
-            }
+            controller.presentationContextProvider = presentationProvider
             controller.performRequests()
-            // Keep reference live until callback clears it.
-            @Suppress("UNUSED_EXPRESSION")
-            retainedDelegate
+            cont.invokeOnCancellation {
+                delegateRef = null
+            }
         }
     }
 }
 
-private class AppleAuthDelegate(
-    private val onComplete: (AppleSignInResult) -> Unit,
-    private val rawNonce: String,
-) : NSObject(),
-    ASAuthorizationControllerDelegateProtocol,
-    ASAuthorizationControllerPresentationContextProvidingProtocol {
+private class AppleSignInDelegate(
+    private val onResult: (AppleSignInResult) -> Unit,
+) : NSObject(), ASAuthorizationControllerDelegateProtocol {
     override fun authorizationController(
         controller: ASAuthorizationController,
         didCompleteWithAuthorization: ASAuthorization,
@@ -184,24 +158,22 @@ private class AppleAuthDelegate(
         val credential = didCompleteWithAuthorization.credential as? ASAuthorizationAppleIDCredential
         val tokenData = credential?.identityToken
         if (credential == null || tokenData == null) {
-            onComplete(AppleSignInResult.Failed("Apple Sign-In returned no identity token"))
+            onResult(AppleSignInResult.Failed("Missing Apple identity token"))
             return
         }
-        val identityToken = tokenData.decodeUtf8String()
-        if (identityToken.isEmpty()) {
-            onComplete(AppleSignInResult.Failed("Apple Sign-In identity token was empty"))
+        val token = tokenData.decodeUtf8String()
+        if (token.isEmpty()) {
+            onResult(AppleSignInResult.Failed("Empty Apple identity token"))
             return
         }
-        val nameParts = credential.fullName
-        val given = (nameParts?.givenName ?: "").trim()
-        val family = (nameParts?.familyName ?: "").trim()
+        val given = credential.fullName?.givenName?.trim().orEmpty()
+        val family = credential.fullName?.familyName?.trim().orEmpty()
         val fullName = listOf(given, family).filter(String::isNotEmpty).joinToString(" ").ifEmpty { null }
-        onComplete(
+        onResult(
             AppleSignInResult.Success(
-                identityToken = identityToken,
-                email = credential.email,
+                identityToken = token,
+                email = credential.email?.takeIf(String::isNotBlank),
                 fullName = fullName,
-                rawNonce = rawNonce,
             ),
         )
     }
@@ -211,27 +183,30 @@ private class AppleAuthDelegate(
         didCompleteWithError: NSError,
     ) {
         // ASAuthorizationErrorCanceled = 1001
-        val result =
-            if (didCompleteWithError.code == 1001L) {
-                AppleSignInResult.Cancelled
-            } else {
-                AppleSignInResult.Failed(didCompleteWithError.localizedDescription)
-            }
-        onComplete(result)
+        if (didCompleteWithError.code == 1001L) {
+            onResult(AppleSignInResult.Cancelled)
+        } else {
+            onResult(AppleSignInResult.Failed(didCompleteWithError.localizedDescription))
+        }
     }
-
-    override fun presentationAnchorForAuthorizationController(controller: ASAuthorizationController): ASPresentationAnchor =
-        activeKeyWindow()
 }
 
-private fun activeKeyWindow(): UIWindow {
-    val scenes =
-        UIApplication.sharedApplication.connectedScenes
-            .mapNotNull { it as? UIWindowScene }
-    val preferredScene =
-        scenes.firstOrNull { it.activationState == UISceneActivationStateForegroundActive }
-            ?: scenes.firstOrNull()
-    val windows = preferredScene?.windows?.filterIsInstance<UIWindow>().orEmpty()
+private class WebAuthPresentationProvider :
+    NSObject(), ASWebAuthenticationPresentationContextProvidingProtocol {
+    override fun presentationAnchorForWebAuthenticationSession(session: ASWebAuthenticationSession): ASPresentationAnchor =
+        activePresentationWindow()
+}
+
+private class AppleSignInPresentationProvider :
+    NSObject(), ASAuthorizationControllerPresentationContextProvidingProtocol {
+    override fun presentationAnchorForAuthorizationController(controller: ASAuthorizationController): ASPresentationAnchor =
+        activePresentationWindow()
+}
+
+private fun activePresentationWindow(): UIWindow {
+    val scenes = UIApplication.sharedApplication.connectedScenes.filterIsInstance<UIWindowScene>()
+    val active = scenes.firstOrNull { it.activationState == UISceneActivationStateForegroundActive } ?: scenes.firstOrNull()
+    val windows = active?.windows?.filterIsInstance<UIWindow>().orEmpty()
     return windows.firstOrNull { it.isKeyWindow() }
         ?: windows.firstOrNull()
         ?: UIWindow()

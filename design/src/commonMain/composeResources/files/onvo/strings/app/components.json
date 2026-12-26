@@ -1,0 +1,217 @@
+{
+  "ui.code.label": {
+    "en": "Code, {count} digits",
+    "ar": "الرمز، {count} أرقام"
+  },
+  "ui.failure.forbidden.message": {
+    "en": "It’s private, or the owner limits who can see it.",
+    "ar": "المحتوى خاص، أو أن صاحبه يحدّد من يمكنه رؤيته."
+  },
+  "ui.failure.forbidden.short": {
+    "en": "You don’t have access to this.",
+    "ar": "ليس لديك إذن للوصول إلى هذا."
+  },
+  "ui.failure.forbidden.title": {
+    "en": "You can’t open this",
+    "ar": "لا يمكنك فتح هذا"
+  },
+  "ui.failure.notFound.message": {
+    "en": "It was removed, or the link isn’t right.",
+    "ar": "ربما حُذف، أو أن الرابط غير صحيح."
+  },
+  "ui.failure.notFound.short": {
+    "en": "This isn’t available anymore.",
+    "ar": "لم يعد هذا متاحًا."
+  },
+  "ui.failure.notFound.title": {
+    "en": "Not here anymore",
+    "ar": "لم يعد موجودًا"
+  },
+  "ui.failure.offline.message": {
+    "en": "Check your Wi-Fi or mobile data, then try again.",
+    "ar": "تحقّق من شبكة Wi-Fi أو بيانات الهاتف ثم حاول مجددًا."
+  },
+  "ui.failure.offline.short": {
+    "en": "You’re offline. Try again when you’re connected.",
+    "ar": "أنت غير متصل. حاول مجددًا بعد عودة الاتصال."
+  },
+  "ui.failure.offline.title": {
+    "en": "You’re offline",
+    "ar": "أنت غير متصل"
+  },
+  "ui.failure.other.message": {
+    "en": "Something went wrong. Try again.",
+    "ar": "حدث خطأ ما. حاول مجددًا."
+  },
+  "ui.failure.other.short": {
+    "en": "Something went wrong. Try again.",
+    "ar": "حدث خطأ ما. حاول مجددًا."
+  },
+  "ui.failure.other.title": {
+    "en": "That didn’t work",
+    "ar": "لم ينجح ذلك"
+  },
+  "ui.failure.rateLimited.message": {
+    "en": "That was a lot in a short time. Wait a moment, then try again.",
+    "ar": "طلبات كثيرة في وقت قصير. انتظر لحظة ثم حاول مجددًا."
+  },
+  "ui.failure.rateLimited.short": {
+    "en": "Too many tries. Wait a moment, then try again.",
+    "ar": "محاولات كثيرة. انتظر لحظة ثم حاول مجددًا."
+  },
+  "ui.failure.rateLimited.title": {
+    "en": "Slow down a little",
+    "ar": "تمهّل قليلًا"
+  },
+  "ui.failure.regionBlocked.message": {
+    "en": "This can’t be shown in your country or region.",
+    "ar": "لا يمكن عرض هذا المحتوى في بلدك أو منطقتك."
+  },
+  "ui.failure.regionBlocked.short": {
+    "en": "This isn’t available in your country or region.",
+    "ar": "هذا غير متاح في بلدك أو منطقتك."
+  },
+  "ui.failure.regionBlocked.title": {
+    "en": "Not available where you are",
+    "ar": "غير متاح في منطقتك"
+  },
+  "ui.failure.server.message": {
+    "en": "It’s not you. Try again in a moment.",
+    "ar": "المشكلة ليست منك. حاول مجددًا بعد قليل."
+  },
+  "ui.failure.server.short": {
+    "en": "Something broke on our side. Try again in a moment.",
+    "ar": "حدث خلل لدينا. حاول مجددًا بعد قليل."
+  },
+  "ui.failure.server.title": {
+    "en": "Something broke on our side",
+    "ar": "حدث خلل لدينا"
+  },
+  "ui.failure.unreachable.message": {
+    "en": "Check your connection and try again.",
+    "ar": "تحقّق من اتصالك ثم حاول مجددًا."
+  },
+  "ui.failure.unreachable.short": {
+    "en": "Couldn’t reach ONVO. Try again.",
+    "ar": "تعذّر الوصول إلى ONVO. حاول مجددًا."
+  },
+  "ui.failure.unreachable.title": {
+    "en": "Couldn’t reach ONVO",
+    "ar": "تعذّر الوصول إلى ONVO"
+  },
+  "ui.field.clear": {
+    "en": "Clear text",
+    "ar": "مسح النص"
+  },
+  "ui.field.count": {
+    "en": "{used} of {total} characters",
+    "ar": "{used} من {total} حرفًا"
+  },
+  "ui.field.hide": {
+    "en": "Hide password",
+    "ar": "إخفاء كلمة المرور"
+  },
+  "ui.field.show": {
+    "en": "Show password",
+    "ar": "إظهار كلمة المرور"
+  },
+  "ui.offline.banner": {
+    "en": "You’re offline. Showing saved content.",
+    "ar": "أنت غير متصل. نعرض المحتوى المحفوظ."
+  },
+  "ui.rating.count.few": {
+    "ar": "{count} تقييمات"
+  },
+  "ui.rating.count.many": {
+    "ar": "{count} تقييمًا"
+  },
+  "ui.rating.count.one": {
+    "en": "{count} rating",
+    "ar": "تقييم واحد"
+  },
+  "ui.rating.count.other": {
+    "en": "{count} ratings",
+    "ar": "{count} تقييم"
+  },
+  "ui.rating.count.two": {
+    "ar": "تقييمان"
+  },
+  "ui.rating.none": {
+    "en": "Not rated yet",
+    "ar": "لم تقيّم بعد"
+  },
+  "ui.rating.stars.few": {
+    "ar": "{count} نجوم"
+  },
+  "ui.rating.stars.one": {
+    "en": "{count} star",
+    "ar": "نجمة واحدة"
+  },
+  "ui.rating.stars.other": {
+    "en": "{count} stars",
+    "ar": "{count} نجمة"
+  },
+  "ui.rating.stars.two": {
+    "ar": "نجمتان"
+  },
+  "ui.rating.value": {
+    "en": "Rated {average} out of 5",
+    "ar": "التقييم {average} من 5"
+  },
+  "ui.rating.yours": {
+    "en": "Your rating",
+    "ar": "تقييمك"
+  },
+  "ui.seats": {
+    "en": "{used} of {total} seats taken",
+    "ar": "المقاعد المحجوزة: {used} من {total}"
+  },
+  "ui.status.approved": {
+    "en": "Approved",
+    "ar": "مقبولة"
+  },
+  "ui.status.changesRequested": {
+    "en": "Changes requested",
+    "ar": "تحتاج تعديلات"
+  },
+  "ui.status.closed": {
+    "en": "Closed",
+    "ar": "مغلقة"
+  },
+  "ui.status.draft": {
+    "en": "Draft",
+    "ar": "مسودة"
+  },
+  "ui.status.ended": {
+    "en": "Ended",
+    "ar": "انتهت"
+  },
+  "ui.status.expired": {
+    "en": "Expired",
+    "ar": "منتهية الصلاحية"
+  },
+  "ui.status.full": {
+    "en": "Full",
+    "ar": "ممتلئة"
+  },
+  "ui.status.inReview": {
+    "en": "In review",
+    "ar": "قيد المراجعة"
+  },
+  "ui.status.live": {
+    "en": "Live",
+    "ar": "مباشرة"
+  },
+  "ui.status.new": {
+    "en": "New",
+    "ar": "جديدة"
+  },
+  "ui.status.pending": {
+    "en": "Waiting",
+    "ar": "بانتظار الرد"
+  },
+  "ui.status.unpublished": {
+    "en": "Unpublished",
+    "ar": "غير منشورة"
+  }
+}

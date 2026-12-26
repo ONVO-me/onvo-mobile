@@ -54,9 +54,7 @@ interface IosBillingHost {
     fun reconcilePendingEntitlements(callback: IosBillingVoidCallback)
 }
 
-/**
- * Singleton Kotlin <-> Swift StoreKit 2 bridge.
- */
+/** Singleton Kotlin <-> Swift StoreKit 2 bridge. */
 object IosBillingBridge {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -107,11 +105,6 @@ object IosBillingBridge {
             }
     }
 
-    /**
-     * Called by `StoreKitBridge.swift` for every verified StoreKit 2 transaction BEFORE calling
-     * `await transaction.finish()`. Returns `true` via [callback] only when `POST subscriptions/apple`
-     * succeeds with 2xx.
-     */
     fun verifyJws(
         jwsRepresentation: String,
         callback: IosBillingBoolCallback,
@@ -130,12 +123,13 @@ object IosBillingBridge {
 
 class IosBillingManager : BillingManager {
     override val isAvailable: Boolean = true
+    override val platform: BillingPlatform = BillingPlatform.AppStore
     override val products: StateFlow<List<BillingProduct>> = IosBillingBridge.products
     override val entitled: StateFlow<Boolean> = IosBillingBridge.entitled
     override val loadFailed: StateFlow<Boolean> = IosBillingBridge.loadFailed
     override val entitlementEnvironment: StateFlow<BillingEnvironment?> = IosBillingBridge.entitlementEnvironment
 
-    override fun setJwsVerifier(verifier: suspend (jwsRepresentation: String) -> Boolean) {
+    override fun setJwsVerifier(verifier: suspend (tokenOrJws: String) -> Boolean) {
         IosBillingBridge.jwsVerifier = verifier
     }
 

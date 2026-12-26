@@ -1,0 +1,25 @@
+{
+  "data": {
+    "title": "Tidekeeper",
+    "category": "puzzle",
+    "description": "Restore the lighthouse grid before high tide.",
+    "online": false,
+    "min_players": 1,
+    "capacity": 1,
+    "guests": false,
+    "pointer_lock": false,
+    "player": {
+      "layout": "immersive",
+      "orientation": "any",
+      "room_start": "fresh"
+    },
+    "images": [
+      "https://media.onvo.test/cdn/static/d2/a8/game_full/bay-d2a88d08.webp"
+    ],
+    "game": "tidekeeper",
+    "latest": 1,
+    "live": null,
+    "updated_at": "2026-12-24T21:41:25.779Z",
+    "draft_changed": false
+  }
+}

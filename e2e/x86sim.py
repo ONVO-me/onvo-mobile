@@ -1,5 +1,6 @@
 """Harness-side x86sim helpers for iOS E2E on ubuntu-24.04."""
 import json
+import os
 import subprocess
 import time
 
@@ -59,6 +60,9 @@ def launch(
     demo_screen: str | None = None,
 ) -> None:
     cmd = build_launch_cmd(bundle_id, demo=demo, demo_screen=demo_screen)
+    if os.environ.get("ONVO_X86SIM_OSLOG") == "1" and "launch" in cmd:
+        idx = cmd.index("launch") + 1
+        cmd.insert(idx, "--oslog")
     try:
         subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=True)
     except (OSError, subprocess.SubprocessError):

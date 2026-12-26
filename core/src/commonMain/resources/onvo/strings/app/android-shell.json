@@ -1,0 +1,26 @@
+{
+  "shell.missing.title": {
+    "en": "This page is not here yet",
+    "ar": "هذه الصفحة ليست هنا بعد"
+  },
+  "shell.missing.message": {
+    "en": "Update ONVO to open it.",
+    "ar": "حدّث ONVO لفتحها."
+  },
+  "shell.lookAround": {
+    "en": "Look around",
+    "ar": "ألقِ نظرة"
+  },
+  "shell.noApp": {
+    "en": "No app on this phone can open that.",
+    "ar": "لا يوجد تطبيق على هذا الهاتف يمكنه فتح ذلك."
+  },
+  "shell.switchGame.untitled": {
+    "en": "Leave your room to play another game?",
+    "ar": "هل تغادر غرفتك لتلعب لعبة أخرى؟"
+  },
+  "shell.split.build": {
+    "en": "Choose a game",
+    "ar": "اختر لعبة"
+  }
+}

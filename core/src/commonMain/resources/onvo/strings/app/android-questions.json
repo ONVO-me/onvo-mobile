@@ -1,0 +1,266 @@
+{
+  "ask.closed.followed": {
+    "en": "This person only takes messages from people they follow.",
+    "ar": "يستقبل هذا الحساب الرسائل ممن يتابعهم فقط."
+  },
+  "ask.closed.members": {
+    "en": "You need an account to message this person.",
+    "ar": "تحتاج إلى حساب لمراسلة هذا الشخص."
+  },
+  "ask.closed.verified": {
+    "en": "This person only takes messages from verified accounts.",
+    "ar": "يستقبل هذا الحساب الرسائل من الحسابات الموثّقة فقط."
+  },
+  "ask.closed.region": {
+    "en": "This person doesn’t take messages from your country.",
+    "ar": "لا يستقبل هذا الحساب رسائل من بلدك."
+  },
+  "ask.closed.attachment": {
+    "en": "This person doesn’t take this kind of attachment. Remove it and send again.",
+    "ar": "لا يستقبل هذا الحساب هذا النوع من المرفقات. أزله وأرسل مجددًا."
+  },
+  "ask.closed.kept": {
+    "en": "Your text stays here until you leave.",
+    "ar": "يبقى نصّك هنا حتى تغادر."
+  },
+  "ask.error.offline": {
+    "en": "You’re offline. Your message is still here.",
+    "ar": "أنت غير متصل. ما زالت رسالتك هنا."
+  },
+  "ask.error.storage": {
+    "en": "There’s no room for another picture. Send it without one, or get more room with Plus.",
+    "ar": "لا توجد مساحة لصورة أخرى. أرسل الرسالة بدونها أو احصل على مساحة أكبر مع Plus."
+  },
+  "ask.sent.named": {
+    "en": "They’ll see your name. We’ll tell you if they answer.",
+    "ar": "سيظهر لهم اسمك، وسنخبرك عند نشر إجابة."
+  },
+  "ask.sent.guest": {
+    "en": "Your name stays hidden. If they answer, you’ll find it on their profile.",
+    "ar": "يبقى اسمك مخفيًا. إذا أجابوا، ستجد الإجابة في ملفهم."
+  },
+  "ask.identity": {
+    "en": "How to send it",
+    "ar": "طريقة الإرسال"
+  },
+  "ask.prompts.title": {
+    "en": "Not sure what to ask?",
+    "ar": "لا تعرف ماذا تسأل؟"
+  },
+  "ask.prompts.other": {
+    "en": "Other ideas",
+    "ar": "أفكار أخرى"
+  },
+  "ask.prompt.1": {
+    "en": "What are you playing right now?",
+    "ar": "ماذا تلعب هذه الأيام؟"
+  },
+  "ask.prompt.2": {
+    "en": "Which game should I try next?",
+    "ar": "أي لعبة تنصحني بتجربتها؟"
+  },
+  "ask.prompt.3": {
+    "en": "What’s a small thing that made you happy today?",
+    "ar": "ما الشيء البسيط الذي أسعدك اليوم؟"
+  },
+  "ask.prompt.4": {
+    "en": "Which song is stuck in your head?",
+    "ar": "أي أغنية عالقة في ذهنك؟"
+  },
+  "ask.prompt.5": {
+    "en": "What do people often get wrong about you?",
+    "ar": "ما أكثر شيء يخطئ الناس في فهمه عنك؟"
+  },
+  "ask.prompt.6": {
+    "en": "Which film could you watch again and again?",
+    "ar": "أي فيلم يمكنك مشاهدته مرارًا؟"
+  },
+  "ask.prompt.7": {
+    "en": "What are you proud of this year?",
+    "ar": "بماذا تفخر هذا العام؟"
+  },
+  "ask.prompt.8": {
+    "en": "Tea or coffee, and why?",
+    "ar": "شاي أم قهوة، ولماذا؟"
+  },
+  "ask.prompt.9": {
+    "en": "What would you tell yourself five years ago?",
+    "ar": "ماذا تقول لنفسك قبل خمس سنوات؟"
+  },
+  "ask.who.block": {
+    "en": "They can block you, but they never learn your name from us.",
+    "ar": "يمكنه حظرك، لكننا لا نكشف له اسمك أبدًا."
+  },
+  "ask.who.hints": {
+    "en": "With Plus they may see your country and kind of device, never your name.",
+    "ar": "مع Plus قد يرى بلدك ونوع جهازك، لا اسمك."
+  },
+  "composer.drawing": {
+    "en": "Drawing",
+    "ar": "رسم"
+  },
+  "composer.draw": {
+    "en": "Draw something",
+    "ar": "ارسم شيئًا"
+  },
+  "composer.gif": {
+    "en": "Add a GIF",
+    "ar": "إضافة GIF"
+  },
+  "questions.load.failed": {
+    "en": "This message didn’t load.",
+    "ar": "لم تُحمَّل هذه الرسالة."
+  },
+  "questions.about": {
+    "en": "About your post",
+    "ar": "عن منشورك"
+  },
+  "questions.about.sent": {
+    "en": "About this post",
+    "ar": "عن هذا المنشور"
+  },
+  "questions.openPost": {
+    "en": "Open post",
+    "ar": "فتح المنشور"
+  },
+  "questions.asked.anonymous": {
+    "en": "You asked without your name",
+    "ar": "سألت دون إظهار اسمك"
+  },
+  "questions.asked.named": {
+    "en": "You asked with your name",
+    "ar": "سألت باسمك"
+  },
+  "questions.wait.title": {
+    "en": "Waiting for an answer",
+    "ar": "بانتظار إجابة"
+  },
+  "questions.wait.text": {
+    "en": "Only {name} can see this message. If they answer, both appear in their posts and we’ll tell you.",
+    "ar": "يرى هذه الرسالة {name} فقط. عند نشر إجابة، تظهر الرسالتان في منشوراته وسنخبرك."
+  },
+  "questions.answered.text": {
+    "en": "Their answer is public. You can read it and reply there.",
+    "ar": "الإجابة علنية. يمكنك قراءتها والرد هناك."
+  },
+  "questions.answer.everyone": {
+    "en": "Everyone can see it",
+    "ar": "يمكن للجميع رؤيتها"
+  },
+  "questions.answer.needsText": {
+    "en": "Write a few words to go with it.",
+    "ar": "اكتب بضع كلمات معها."
+  },
+  "questions.answer.privately": {
+    "en": "Answer privately",
+    "ar": "ردّ خاص"
+  },
+  "ask.closed.back": {
+    "en": "Back to your message",
+    "ar": "العودة إلى رسالتك"
+  },
+  "ask.sent.another": {
+    "en": "Ask something else",
+    "ar": "اسأل سؤالًا آخر"
+  },
+  "composer.catalog": {
+    "en": "Add a film or song",
+    "ar": "إضافة فيلم أو أغنية"
+  },
+  "composer.gif.name": {
+    "en": "GIF",
+    "ar": "صورة GIF"
+  },
+  "questions.gone.text": {
+    "en": "It was deleted, or the sender took it back.",
+    "ar": "ربما حُذفت الرسالة أو سحبها المرسل."
+  },
+  "questions.block.title": {
+    "en": "Block this sender?",
+    "ar": "حظر هذا المرسل؟"
+  },
+  "questions.block.text": {
+    "en": "You won’t get any more messages from them, with or without their name. They aren’t told, and you won’t learn who they are.",
+    "ar": "لن تصلك منه رسائل أخرى، باسمه أو دون اسمه. لن يُبلَّغ بذلك ولن تعرف هويته."
+  },
+  "questions.sender.blocked": {
+    "en": "Sender blocked",
+    "ar": "تم حظر المرسل"
+  },
+  "questions.sender.unblocked": {
+    "en": "Sender unblocked",
+    "ar": "أُلغي حظر المرسل"
+  },
+  "questions.unsent": {
+    "en": "Message taken back",
+    "ar": "تم سحب الرسالة"
+  },
+  "questions.unsend.text": {
+    "en": "It disappears from their inbox.",
+    "ar": "ستختفي من صندوق الوارد لديهم."
+  },
+  "questions.changeFailed": {
+    "en": "That didn’t work. Try again.",
+    "ar": "لم ينجح ذلك. حاول مجددًا."
+  },
+  "questions.offline": {
+    "en": "You’re offline. Try again when you’re back.",
+    "ar": "أنت غير متصل. حاول مجددًا عند عودة الاتصال."
+  },
+  "questions.alreadyAnswered": {
+    "en": "They have just answered, so it can’t be taken back.",
+    "ar": "تمت الإجابة للتو، لذلك لا يمكن سحبها."
+  },
+  "questions.step.locked": {
+    "en": "See if it was read",
+    "ar": "اعرف إن قُرئت"
+  },
+  "questions.answer.title": {
+    "en": "Your answer",
+    "ar": "إجابتك"
+  },
+  "questions.answer.gone": {
+    "en": "This message is no longer there.",
+    "ar": "لم تعد هذه الرسالة موجودة."
+  },
+  "questions.answer.attachmentGone": {
+    "en": "What you attached is no longer available, so we took it off. Your text is still here.",
+    "ar": "لم يعد المرفق متاحًا فأزلناه. ما زال نصّك هنا."
+  },
+  "questions.answer.tooFast": {
+    "en": "You’re going fast. Wait a moment and try again.",
+    "ar": "أنت سريع جدًا. انتظر قليلًا ثم حاول مجددًا."
+  },
+  "questions.hints.locked.title": {
+    "en": "A few hints, never a name",
+    "ar": "بعض التلميحات، دون كشف الاسم"
+  },
+  "questions.actions": {
+    "en": "More for this message",
+    "ar": "المزيد لهذه الرسالة"
+  },
+  "ask.identity.message": {
+    "en": "Send a message",
+    "ar": "إرسال رسالة"
+  },
+  "questions.openProfile": {
+    "en": "Open profile",
+    "ar": "فتح الملف الشخصي"
+  },
+  "questions.step.done": {
+    "en": "{step}, done",
+    "ar": "{step}، تم"
+  },
+  "questions.step.open": {
+    "en": "{step}, not yet",
+    "ar": "{step}، ليس بعد"
+  },
+  "questions.blockPerson.title": {
+    "en": "Block @{username}?",
+    "ar": "حظر @{username}؟"
+  },
+  "questions.answer.over": {
+    "en": "{count} characters too long",
+    "ar": "أطول من الحد بـ {count} حرفًا"
+  }
+}

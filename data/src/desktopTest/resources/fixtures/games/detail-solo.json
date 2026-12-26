@@ -1,0 +1,49 @@
+{
+  "data": {
+    "title": "Sky Signal",
+    "category": "puzzle",
+    "description": "Light up the radio towers in the mountain pass.",
+    "online": false,
+    "min_players": 1,
+    "capacity": 1,
+    "guests": false,
+    "pointer_lock": false,
+    "player": {
+      "layout": "immersive",
+      "orientation": "any",
+      "room_start": "fresh"
+    },
+    "images": [
+      "https://media.onvo.test/cdn/static/fe/15/game_full/sky-fe15732c.webp"
+    ],
+    "game": "sky-signal",
+    "version": 1,
+    "sha256": "84303cdd90a90742eb11f824b4caabbb5f44579377052979491a3914681dd6dc",
+    "created_at": "2026-12-24T21:41:30.442Z",
+    "creator": "sana",
+    "creator_profile": {
+      "id": "4",
+      "display_name": "Sana Rahimi",
+      "avatar_url": "https://media.onvo.test/cdn/static/fd/53/profile/avatar-4-fd533e3c.webp",
+      "is_verified": true,
+      "membership_badge": "creator",
+      "creator_badge": "creator"
+    },
+    "pinned": false,
+    "saved": false,
+    "plays": 65,
+    "rating_distribution": [
+      5,
+      0,
+      1,
+      0,
+      0
+    ],
+    "rating_average": 4.7,
+    "rating_count": 6,
+    "reply_count": 2,
+    "published_at": "2026-12-24T21:41:30.451Z",
+    "public_rooms": 0,
+    "players_online": 0
+  }
+}

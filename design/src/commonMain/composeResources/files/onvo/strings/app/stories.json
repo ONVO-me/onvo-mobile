@@ -1,0 +1,762 @@
+{
+  "stories.row.title": {
+    "en": "Stories",
+    "ar": "القصص"
+  },
+  "stories.row.firstTitle": {
+    "en": "Add your first story",
+    "ar": "أضف قصتك الأولى"
+  },
+  "stories.row.firstBody": {
+    "en": "Share a photo, game or room invite.",
+    "ar": "شارك صورة أو لعبة أو دعوة لغرفة."
+  },
+  "stories.row.loadError": {
+    "en": "Couldn’t load stories.",
+    "ar": "تعذّر تحميل القصص."
+  },
+  "stories.row.a11y.person": {
+    "en": "{name}’s story",
+    "ar": "قصة {name}"
+  },
+  "stories.row.a11y.unseen": {
+    "en": "New",
+    "ar": "جديدة"
+  },
+  "stories.row.a11y.seen": {
+    "en": "Seen",
+    "ar": "تمت مشاهدتها"
+  },
+  "stories.row.a11y.game": {
+    "en": "Includes a game",
+    "ar": "تتضمن لعبة"
+  },
+  "stories.row.a11y.invite": {
+    "en": "Includes a play invite",
+    "ar": "تتضمن دعوة للعب"
+  },
+  "stories.row.a11y.room": {
+    "en": "Includes a room",
+    "ar": "تتضمن غرفة"
+  },
+  "stories.row.a11y.openHint": {
+    "en": "Opens the story",
+    "ar": "يفتح القصة"
+  },
+  "stories.row.a11y.addHint": {
+    "en": "Creates a new story",
+    "ar": "ينشئ قصة جديدة"
+  },
+  "stories.row.menu.view": {
+    "en": "View story",
+    "ar": "عرض القصة"
+  },
+  "stories.row.add": {
+    "en": "Add story",
+    "ar": "إضافة قصة"
+  },
+  "stories.row.uploaded": {
+    "en": "{done} of {total}",
+    "ar": "{done} من {total}"
+  },
+  "stories.viewer.play": {
+    "en": "Play stories",
+    "ar": "تشغيل القصص"
+  },
+  "stories.viewer.pause": {
+    "en": "Pause stories",
+    "ar": "أوقف القصص مؤقتًا"
+  },
+  "stories.viewer.options": {
+    "en": "Story options",
+    "ar": "خيارات القصة"
+  },
+  "stories.viewer.share": {
+    "en": "Share story",
+    "ar": "مشاركة القصة"
+  },
+  "stories.viewer.profile": {
+    "en": "View profile",
+    "ar": "عرض الملف الشخصي"
+  },
+  "stories.viewer.report": {
+    "en": "Report story",
+    "ar": "الإبلاغ عن القصة"
+  },
+  "stories.viewer.close": {
+    "en": "Close story",
+    "ar": "إغلاق القصة"
+  },
+  "stories.viewer.position": {
+    "en": "Story {n} of {total}",
+    "ar": "القصة {n} من {total}"
+  },
+  "stories.viewer.endsIn": {
+    "en": "Ends in {time}",
+    "ar": "تنتهي بعد {time}"
+  },
+  "stories.viewer.ended": {
+    "en": "This story has ended.",
+    "ar": "انتهت هذه القصة."
+  },
+  "stories.viewer.unavailable": {
+    "en": "Story unavailable",
+    "ar": "القصة غير متاحة"
+  },
+  "stories.viewer.unavailableBody": {
+    "en": "It may have ended, been deleted or be visible to followers only.",
+    "ar": "ربما انتهت أو حُذفت أو أصبحت للمتابعين فقط."
+  },
+  "stories.viewer.loadError": {
+    "en": "Couldn’t load this story.",
+    "ar": "تعذّر تحميل هذه القصة."
+  },
+  "stories.viewer.imageError": {
+    "en": "Couldn’t load this picture.",
+    "ar": "تعذّر تحميل هذه الصورة."
+  },
+  "stories.viewer.retry": {
+    "en": "Try again",
+    "ar": "حاول مجددًا"
+  },
+  "stories.viewer.offline": {
+    "en": "You’re offline",
+    "ar": "أنت غير متصل"
+  },
+  "stories.viewer.offlineBody": {
+    "en": "Connect to the internet to see this story.",
+    "ar": "اتصل بالإنترنت لمشاهدة هذه القصة."
+  },
+  "stories.viewer.offlineAction": {
+    "en": "Connect to the internet to do this.",
+    "ar": "اتصل بالإنترنت لإتمام ذلك."
+  },
+  "stories.viewer.a11y.photo": {
+    "en": "Photo story by {name}",
+    "ar": "قصة مصوّرة من {name}"
+  },
+  "stories.viewer.a11y.game": {
+    "en": "{game} story by {name}",
+    "ar": "قصة عن {game} من {name}"
+  },
+  "stories.viewer.a11y.commentsAction": {
+    "en": "Open comments",
+    "ar": "فتح التعليقات"
+  },
+  "stories.viewer.a11y.activityAction": {
+    "en": "Open viewers",
+    "ar": "فتح قائمة المشاهدين"
+  },
+  "stories.a11y.charactersLeft": {
+    "en": "{count} characters left",
+    "ar": "الأحرف المتبقية: {count}"
+  },
+  "stories.like.undo": {
+    "en": "Unlike",
+    "ar": "إلغاء الإعجاب"
+  },
+  "stories.like.error": {
+    "en": "Couldn’t update your like.",
+    "ar": "تعذّر تحديث إعجابك."
+  },
+  "stories.like.a11y.count": {
+    "en": "Likes: {count}",
+    "ar": "الإعجابات: {count}"
+  },
+  "stories.private.label": {
+    "en": "Reply privately",
+    "ar": "رد خاص"
+  },
+  "stories.private.placeholder": {
+    "en": "Reply privately…",
+    "ar": "رد خاص…"
+  },
+  "stories.private.send": {
+    "en": "Send reply",
+    "ar": "إرسال الرد"
+  },
+  "stories.private.sent": {
+    "en": "Private reply sent",
+    "ar": "أُرسل الرد الخاص"
+  },
+  "stories.private.failed": {
+    "en": "Couldn’t send your reply",
+    "ar": "تعذّر إرسال الرد"
+  },
+  "stories.private.notAccepted": {
+    "en": "@{username} isn’t accepting this message.",
+    "ar": "لا يستقبل ‎@{username}‎ هذه الرسالة."
+  },
+  "stories.private.ended": {
+    "en": "This story has ended, so your reply wasn’t sent.",
+    "ar": "انتهت القصة، لذلك لم يُرسل ردك."
+  },
+  "stories.comments.identity": {
+    "en": "Reply as",
+    "ar": "الرد باسم"
+  },
+  "stories.comments.anonPlaceholder": {
+    "en": "Comment anonymously…",
+    "ar": "علّق بشكل مجهول…"
+  },
+  "stories.comments.anonNote": {
+    "en": "Everyone sees ONVO Guest, including the story owner.",
+    "ar": "يظهر للجميع باسم ضيف ONVO، حتى لصاحب القصة."
+  },
+  "stories.comments.loadError": {
+    "en": "Couldn’t load comments.",
+    "ar": "تعذّر تحميل التعليقات."
+  },
+  "stories.comments.sending": {
+    "en": "Sending…",
+    "ar": "جارٍ الإرسال…"
+  },
+  "stories.comments.notSent": {
+    "en": "Not sent",
+    "ar": "لم يُرسل"
+  },
+  "stories.comments.discard": {
+    "en": "Remove",
+    "ar": "إزالة"
+  },
+  "stories.comments.ended": {
+    "en": "This story has ended, so comments are closed.",
+    "ar": "انتهت القصة وأُغلقت التعليقات."
+  },
+  "stories.comments.parentGone": {
+    "en": "That comment is no longer available. Send yours as a new comment.",
+    "ar": "لم يعد ذلك التعليق متاحًا. أرسل ردك كتعليق جديد."
+  },
+  "stories.comments.copy": {
+    "en": "Copy text",
+    "ar": "نسخ النص"
+  },
+  "stories.comments.reportUser": {
+    "en": "Report @{username}",
+    "ar": "الإبلاغ عن ‎@{username}‎"
+  },
+  "stories.comments.a11y.replyTo": {
+    "en": "Reply to {name}",
+    "ar": "الرد على {name}"
+  },
+  "stories.activity.title": {
+    "en": "Story activity",
+    "ar": "نشاط القصة"
+  },
+  "stories.activity.privateNote": {
+    "en": "Some people view or like privately, so a list can be shorter than its count.",
+    "ar": "بعض الأشخاص يشاهدون أو يعجبون بشكل خاص، لذا قد تكون القائمة أقصر من العدد."
+  },
+  "stories.activity.latest": {
+    "en": "Showing the latest {count}.",
+    "ar": "يظهر أحدث {count}."
+  },
+  "stories.activity.viewersError": {
+    "en": "Couldn’t load viewers.",
+    "ar": "تعذّر تحميل المشاهدين."
+  },
+  "stories.activity.likesError": {
+    "en": "Couldn’t load likes.",
+    "ar": "تعذّر تحميل الإعجابات."
+  },
+  "stories.activity.emptyHint": {
+    "en": "Share it so more people see it.",
+    "ar": "شاركها ليراها المزيد من الأشخاص."
+  },
+  "stories.activity.a11y.liked": {
+    "en": "Liked your story",
+    "ar": "أعجب بقصتك"
+  },
+  "stories.activity.a11y.viewers": {
+    "en": "Viewers: {count}",
+    "ar": "المشاهدون: {count}"
+  },
+  "stories.caption.error": {
+    "en": "Couldn’t save your caption.",
+    "ar": "تعذّر حفظ التعليق."
+  },
+  "stories.caption.linkKept": {
+    "en": "The game link stays on your story.",
+    "ar": "يبقى رابط اللعبة في قصتك."
+  },
+  "stories.share.text": {
+    "en": "Watch @{username}’s story on ONVO",
+    "ar": "شاهد قصة @{username} على ONVO"
+  },
+  "stories.share.privateNote": {
+    "en": "Only your approved followers can open this link.",
+    "ar": "يمكن لمتابعيك المقبولين فقط فتح هذا الرابط."
+  },
+  "stories.share.membersNote": {
+    "en": "Only signed-in members can open this link.",
+    "ar": "يمكن للأعضاء المسجّلين فقط فتح هذا الرابط."
+  },
+  "stories.game.a11y.imInHint": {
+    "en": "Tells the host you want to play. You get an alert when a room opens.",
+    "ar": "يخبر المضيف أنك تريد اللعب، ويصلك تنبيه عند فتح غرفة."
+  },
+  "stories.game.a11y.undoHint": {
+    "en": "Takes back your answer",
+    "ar": "يسحب ردك"
+  },
+  "stories.game.a11y.joinedState": {
+    "en": "You’re in",
+    "ar": "أنت مشارك"
+  },
+  "stories.invite.nobodyYet": {
+    "en": "Nobody has answered yet. You can still open a room.",
+    "ar": "لم يردّ أحد بعد. يمكنك فتح غرفة على أي حال."
+  },
+  "stories.invite.publicOnly": {
+    "en": "Rooms for an invite are public, so everyone who answered can find them.",
+    "ar": "غرف الدعوات عامة، ليتمكن كل من ردّ على دعوتك من العثور عليها."
+  },
+  "stories.invite.current": {
+    "en": "Room on your story",
+    "ar": "الغرفة المضافة إلى قصتك"
+  },
+  "stories.invite.opening": {
+    "en": "Adding your room…",
+    "ar": "جارٍ إضافة غرفتك…"
+  },
+  "stories.invite.changed": {
+    "en": "Your story now points to this room.",
+    "ar": "قصتك مرتبطة الآن بهذه الغرفة."
+  },
+  "stories.invite.attachError": {
+    "en": "Your room is open, but it isn’t on your story yet.",
+    "ar": "غرفتك مفتوحة، لكنها لم تُضف إلى قصتك بعد."
+  },
+  "stories.invite.roomClosed": {
+    "en": "That room just closed. Choose another one.",
+    "ar": "أُغلقت هذه الغرفة للتو. اختر غرفة أخرى."
+  },
+  "stories.invite.roomEnded": {
+    "en": "The room on your story has ended. Choose another one so people can join.",
+    "ar": "انتهت الغرفة المضافة إلى قصتك. اختر غرفة أخرى ليتمكن الآخرون من الانضمام."
+  },
+  "stories.invite.cancelBody": {
+    "en": "Your story stays, but nobody can answer or join from it. This can’t be undone.",
+    "ar": "تبقى قصتك، لكن لن يتمكن أحد من الرد أو الانضمام من خلالها. لا يمكن التراجع."
+  },
+  "stories.composer.game": {
+    "en": "Game",
+    "ar": "لعبة"
+  },
+  "stories.composer.photo": {
+    "en": "Photo",
+    "ar": "صورة"
+  },
+  "stories.composer.choosePhotos": {
+    "en": "Choose photos",
+    "ar": "اختر صورًا"
+  },
+  "stories.composer.photosHint.one": {
+    "en": "One photo",
+    "ar": "صورة واحدة"
+  },
+  "stories.composer.photosHint.two": {
+    "en": "Up to {count} photos",
+    "ar": "حتى صورتين"
+  },
+  "stories.composer.photosHint.few": {
+    "en": "Up to {count} photos",
+    "ar": "حتى {count} صور"
+  },
+  "stories.composer.photosHint.many": {
+    "en": "Up to {count} photos",
+    "ar": "حتى {count} صورة"
+  },
+  "stories.composer.photosHint.other": {
+    "en": "Up to {count} photos",
+    "ar": "حتى {count} صورة"
+  },
+  "stories.composer.addPhotos": {
+    "en": "Add photos",
+    "ar": "أضف صورًا"
+  },
+  "stories.composer.addMore.one": {
+    "en": "Room for one more photo",
+    "ar": "يمكنك إضافة صورة أخرى"
+  },
+  "stories.composer.addMore.two": {
+    "en": "Room for {count} more photos",
+    "ar": "يمكنك إضافة صورتين أخريين"
+  },
+  "stories.composer.addMore.few": {
+    "en": "Room for {count} more photos",
+    "ar": "يمكنك إضافة {count} صور أخرى"
+  },
+  "stories.composer.addMore.many": {
+    "en": "Room for {count} more photos",
+    "ar": "يمكنك إضافة {count} صورة أخرى"
+  },
+  "stories.composer.addMore.other": {
+    "en": "Room for {count} more photos",
+    "ar": "يمكنك إضافة {count} صورة أخرى"
+  },
+  "stories.composer.photoPosition": {
+    "en": "Photo {n} of {total}",
+    "ar": "صورة {n} من {total}"
+  },
+  "stories.composer.reorderHint": {
+    "en": "Hold and drag to reorder",
+    "ar": "اضغط مطولًا واسحب لتغيير الترتيب"
+  },
+  "stories.composer.moveEarlier": {
+    "en": "Move earlier",
+    "ar": "نقل إلى السابق"
+  },
+  "stories.composer.moveLater": {
+    "en": "Move later",
+    "ar": "نقل إلى التالي"
+  },
+  "stories.composer.removePhoto": {
+    "en": "Remove photo",
+    "ar": "إزالة الصورة"
+  },
+  "stories.composer.photoLoading": {
+    "en": "Loading",
+    "ar": "جارٍ التحميل"
+  },
+  "stories.composer.tooLong": {
+    "en": "The caption is too long",
+    "ar": "التعليق أطول من اللازم"
+  },
+  "stories.composer.duration": {
+    "en": "Keep live for",
+    "ar": "المدة"
+  },
+  "stories.composer.duration.label": {
+    "en": "Story duration",
+    "ar": "مدة القصة"
+  },
+  "stories.composer.days.one": {
+    "en": "{count} day",
+    "ar": "يوم"
+  },
+  "stories.composer.days.two": {
+    "en": "{count} days",
+    "ar": "يومان"
+  },
+  "stories.composer.days.few": {
+    "en": "{count} days",
+    "ar": "{count} أيام"
+  },
+  "stories.composer.days.many": {
+    "en": "{count} days",
+    "ar": "{count} يومًا"
+  },
+  "stories.composer.days.other": {
+    "en": "{count} days",
+    "ar": "{count} يوم"
+  },
+  "stories.composer.text": {
+    "en": "Text",
+    "ar": "نص"
+  },
+  "stories.composer.pickGame": {
+    "en": "Share a game or room",
+    "ar": "شارك لعبة أو غرفة"
+  },
+  "stories.composer.changeGame": {
+    "en": "Change",
+    "ar": "تغيير"
+  },
+  "stories.composer.cover": {
+    "en": "Cover",
+    "ar": "الغلاف"
+  },
+  "stories.composer.screenshot": {
+    "en": "Picture {n}",
+    "ar": "الصورة {n}"
+  },
+  "stories.composer.camera": {
+    "en": "Take a photo",
+    "ar": "التقط صورة"
+  },
+  "stories.composer.library": {
+    "en": "Photo library",
+    "ar": "مكتبة الصور"
+  },
+  "stories.composer.changePhoto": {
+    "en": "Choose another photo",
+    "ar": "اختر صورة أخرى"
+  },
+  "stories.composer.frameHint": {
+    "en": "Pinch and drag to frame your photo",
+    "ar": "كبّر الصورة واسحبها لضبط الإطار"
+  },
+  "stories.composer.fit": {
+    "en": "Fit",
+    "ar": "إظهار الصورة كاملة"
+  },
+  "stories.composer.fill": {
+    "en": "Fill",
+    "ar": "ملء الشاشة"
+  },
+  "stories.composer.textPlaceholder": {
+    "en": "Write something…",
+    "ar": "اكتب شيئًا…"
+  },
+  "stories.composer.background.label": {
+    "en": "Background",
+    "ar": "الخلفية"
+  },
+  "stories.composer.background.ink": {
+    "en": "Ink",
+    "ar": "حبر"
+  },
+  "stories.composer.background.lemon": {
+    "en": "Lemon",
+    "ar": "ليموني"
+  },
+  "stories.composer.background.forest": {
+    "en": "Forest",
+    "ar": "غابة"
+  },
+  "stories.composer.background.dusk": {
+    "en": "Dusk",
+    "ar": "غروب"
+  },
+  "stories.composer.background.ocean": {
+    "en": "Ocean",
+    "ar": "محيط"
+  },
+  "stories.composer.preview": {
+    "en": "Story preview",
+    "ar": "معاينة القصة"
+  },
+  "stories.composer.uploading": {
+    "en": "Uploading {done} of {total}",
+    "ar": "جارٍ رفع {done} من {total}"
+  },
+  "stories.composer.sharing": {
+    "en": "Sharing…",
+    "ar": "جارٍ النشر…"
+  },
+  "stories.composer.shareSeveral.one": {
+    "en": "Share story",
+    "ar": "نشر القصة"
+  },
+  "stories.composer.shareSeveral.two": {
+    "en": "Share {count} stories",
+    "ar": "نشر قصتين"
+  },
+  "stories.composer.shareSeveral.few": {
+    "en": "Share {count} stories",
+    "ar": "نشر {count} قصص"
+  },
+  "stories.composer.shareSeveral.many": {
+    "en": "Share {count} stories",
+    "ar": "نشر {count} قصة"
+  },
+  "stories.composer.shareSeveral.other": {
+    "en": "Share {count} stories",
+    "ar": "نشر {count} قصة"
+  },
+  "stories.composer.error": {
+    "en": "Couldn’t share your story. Try again.",
+    "ar": "تعذّر نشر قصتك. حاول مجددًا."
+  },
+  "stories.composer.uploadError": {
+    "en": "Couldn’t upload your photo. Try again.",
+    "ar": "تعذّر رفع صورتك. حاول مجددًا."
+  },
+  "stories.composer.photoUploadError": {
+    "en": "Photo {n} couldn’t upload. Try again or remove it.",
+    "ar": "تعذّر رفع الصورة {n}. حاول مجددًا أو احذفها."
+  },
+  "stories.composer.tooMany.one": {
+    "en": "You can share one story right now. Remove photos or wait until a story expires.",
+    "ar": "يمكنك نشر قصة واحدة الآن. احذف بعض الصور أو انتظر انتهاء إحدى قصصك."
+  },
+  "stories.composer.tooMany.two": {
+    "en": "You can share {count} stories right now. Remove photos or wait until a story expires.",
+    "ar": "يمكنك نشر قصتين الآن. احذف بعض الصور أو انتظر انتهاء إحدى قصصك."
+  },
+  "stories.composer.tooMany.few": {
+    "en": "You can share {count} stories right now. Remove photos or wait until a story expires.",
+    "ar": "يمكنك نشر {count} قصص الآن. احذف بعض الصور أو انتظر انتهاء إحدى قصصك."
+  },
+  "stories.composer.tooMany.many": {
+    "en": "You can share {count} stories right now. Remove photos or wait until a story expires.",
+    "ar": "يمكنك نشر {count} قصة الآن. احذف بعض الصور أو انتظر انتهاء إحدى قصصك."
+  },
+  "stories.composer.tooMany.other": {
+    "en": "You can share {count} stories right now. Remove photos or wait until a story expires.",
+    "ar": "يمكنك نشر {count} قصة الآن. احذف بعض الصور أو انتظر انتهاء إحدى قصصك."
+  },
+  "stories.composer.needsPlan": {
+    "en": "Several stories at once and longer stories need Plus, and your plan has ended.",
+    "ar": "نشر عدة قصص معًا والقصص الأطول يتطلبان بلس، وقد انتهى اشتراكك."
+  },
+  "stories.composer.seriesOff": {
+    "en": "Sharing multiple stories is temporarily unavailable. Try again later, or share one photo.",
+    "ar": "نشر عدة قصص غير متاح حاليًا. حاول لاحقًا أو انشر صورة واحدة."
+  },
+  "stories.composer.photoError": {
+    "en": "Couldn’t open that photo. Choose another one.",
+    "ar": "تعذّر فتح هذه الصورة. اختر صورة أخرى."
+  },
+  "stories.composer.offline": {
+    "en": "You’re offline. Your story is saved here until you share it.",
+    "ar": "أنت غير متصل. ستبقى قصتك محفوظة هنا حتى تنشرها."
+  },
+  "stories.composer.limitTitle": {
+    "en": "One story every 24 hours",
+    "ar": "قصة واحدة كل 24 ساعة"
+  },
+  "stories.composer.limitBody": {
+    "en": "Your story ends in {time}. Replace it to share a new one now.",
+    "ar": "تنتهي قصتك بعد {time}. استبدلها لنشر قصة جديدة الآن."
+  },
+  "stories.composer.limitUnknown": {
+    "en": "You already shared a story in the last 24 hours.",
+    "ar": "سبق أن نشرت قصة خلال آخر 24 ساعة."
+  },
+  "stories.composer.liveTitle": {
+    "en": "Your live stories",
+    "ar": "قصصك الحالية"
+  },
+  "stories.composer.plusPlaces": {
+    "en": "Your story is live. With Plus, share up to 20 stories for up to 3 days each.",
+    "ar": "لديك قصة نشطة. مع بلس يمكنك نشر حتى 20 قصة لمدة تصل إلى 3 أيام."
+  },
+  "stories.composer.full.one": {
+    "en": "You have a live story. Delete it or wait until it expires to add another.",
+    "ar": "لديك قصة نشطة. احذفها أو انتظر انتهاءها لإضافة قصة أخرى."
+  },
+  "stories.composer.full.two": {
+    "en": "You have {count} live stories. Delete one or wait until one expires to add more.",
+    "ar": "لديك قصتان نشطتان. احذف إحداهما أو انتظر انتهاءها لإضافة المزيد."
+  },
+  "stories.composer.full.few": {
+    "en": "You have {count} live stories. Delete one or wait until one expires to add more.",
+    "ar": "لديك {count} قصص نشطة. احذف قصة أو انتظر انتهاء إحداها لإضافة المزيد."
+  },
+  "stories.composer.full.many": {
+    "en": "You have {count} live stories. Delete one or wait until one expires to add more.",
+    "ar": "لديك {count} قصة نشطة. احذف قصة أو انتظر انتهاء إحداها لإضافة المزيد."
+  },
+  "stories.composer.full.other": {
+    "en": "You have {count} live stories. Delete one or wait until one expires to add more.",
+    "ar": "لديك {count} قصة نشطة. احذف قصة أو انتظر انتهاء إحداها لإضافة المزيد."
+  },
+  "stories.composer.replace": {
+    "en": "Replace story",
+    "ar": "استبدال القصة"
+  },
+  "stories.composer.replaceTitle": {
+    "en": "Replace your current story?",
+    "ar": "استبدال قصتك الحالية؟"
+  },
+  "stories.composer.replaceBody": {
+    "en": "Your current story is deleted first, with its views, likes and comments.",
+    "ar": "ستُحذف قصتك الحالية أولًا مع مشاهداتها وإعجاباتها وتعليقاتها."
+  },
+  "stories.composer.viewCurrent": {
+    "en": "View your story",
+    "ar": "عرض قصتك"
+  },
+  "stories.composer.discardTitle": {
+    "en": "Discard this story?",
+    "ar": "تجاهل هذه القصة؟"
+  },
+  "stories.composer.discard": {
+    "en": "Discard",
+    "ar": "تجاهل"
+  },
+  "stories.composer.keep": {
+    "en": "Keep editing",
+    "ar": "متابعة التعديل"
+  },
+  "stories.composer.soloOnly": {
+    "en": "This game is for one player, so it can’t have invites or rooms.",
+    "ar": "هذه اللعبة للاعب واحد، لذلك لا يمكن إنشاء دعوة أو غرفة لها."
+  },
+  "stories.composer.gameGone": {
+    "en": "This game is no longer available. Choose another one.",
+    "ar": "لم تعد هذه اللعبة متاحة. اختر لعبة أخرى."
+  },
+  "stories.composer.roomGone": {
+    "en": "That room has ended. Choose another one.",
+    "ar": "انتهت هذه الغرفة. اختر غرفة أخرى."
+  },
+  "stories.composer.roomClosed": {
+    "en": "That room is full or locked. Choose another one.",
+    "ar": "هذه الغرفة ممتلئة أو مقفلة. اختر غرفة أخرى."
+  },
+  "stories.composer.roomsDown": {
+    "en": "Rooms are unavailable right now. Try again soon.",
+    "ar": "الغرف غير متاحة الآن. حاول بعد قليل."
+  },
+  "stories.composer.storageFull": {
+    "en": "Your ONVO storage is full, so this photo can’t be added.",
+    "ar": "مساحة التخزين ممتلئة، لذلك تعذّرت إضافة هذه الصورة."
+  },
+  "stories.composer.monthlyFull": {
+    "en": "You reached this month’s upload limit. It resets next month.",
+    "ar": "وصلت إلى حد الرفع لهذا الشهر، ويتجدد الشهر القادم."
+  },
+  "stories.composer.plans": {
+    "en": "See plans",
+    "ar": "عرض الباقات"
+  },
+  "stories.composer.cameraOffTitle": {
+    "en": "Camera access is off",
+    "ar": "الوصول إلى الكاميرا متوقف"
+  },
+  "stories.composer.cameraOffBody": {
+    "en": "Allow it in Settings to take a photo for your story.",
+    "ar": "اسمح به من الإعدادات لالتقاط صورة لقصتك."
+  },
+  "stories.composer.openSettings": {
+    "en": "Open Settings",
+    "ar": "فتح الإعدادات"
+  },
+  "stories.guest.prompt": {
+    "en": "Sign in to like, comment and reply.",
+    "ar": "سجّل الدخول للإعجاب والتعليق والرد."
+  },
+  "stories.guest.invitePrompt": {
+    "en": "Sign in to answer this invite.",
+    "ar": "سجّل الدخول للرد على هذه الدعوة."
+  },
+  "stories.notif.repliedComment": {
+    "en": "replied to your comment",
+    "ar": "ردّ على تعليقك"
+  },
+  "stories.delete": {
+    "en": "Delete story",
+    "ar": "حذف القصة"
+  },
+  "stories.deleteConfirmTitle": {
+    "en": "Delete this story?",
+    "ar": "حذف هذه القصة؟"
+  },
+  "stories.deleteError": {
+    "en": "Couldn’t delete the story.",
+    "ar": "تعذّر حذف القصة."
+  },
+  "stories.commentsCount.one": {
+    "en": "{count} comment",
+    "ar": "تعليق واحد"
+  },
+  "stories.commentsCount.two": {
+    "en": "{count} comments",
+    "ar": "تعليقان"
+  },
+  "stories.commentsCount.few": {
+    "en": "{count} comments",
+    "ar": "{count} تعليقات"
+  },
+  "stories.commentsCount.many": {
+    "en": "{count} comments",
+    "ar": "{count} تعليقًا"
+  },
+  "stories.commentsCount.other": {
+    "en": "{count} comments",
+    "ar": "{count} تعليق"
+  }
+}

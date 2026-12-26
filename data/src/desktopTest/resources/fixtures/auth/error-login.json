@@ -1,0 +1,10 @@
+{
+  "error": {
+    "code": "unauthorized",
+    "message": "Invalid credentials",
+    "details": {
+      "reason": "invalid_password"
+    }
+  },
+  "request_id": "2cb9cf21-d518-4d43-8d8f-752a68ca98d2"
+}

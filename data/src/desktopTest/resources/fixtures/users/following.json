@@ -1,0 +1,153 @@
+{
+  "data": [
+    {
+      "id": "12",
+      "username": "menna",
+      "display_name": "Menna",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/cc/75/profile/avatar-4-cc75515e.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/cc/75/profile_large/avatar-4-cc75515e.webp",
+      "bio": "dev account · testing with hydra 🧪",
+      "is_verified": false,
+      "followed_at": "2026-12-21T22:55:10.000Z",
+      "is_following": true,
+      "is_private": true,
+      "follow_requested": false
+    },
+    {
+      "id": "11",
+      "username": "hydra",
+      "display_name": "Hydra",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/f2/0b/profile/avatar-3-f20b394b.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/f2/0b/profile_large/avatar-3-f20b394b.webp",
+      "bio": "dev account · testing ONVO 🧪",
+      "is_verified": false,
+      "followed_at": "2026-11-30T07:52:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "10",
+      "username": "isla",
+      "display_name": "Isla Murphy",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/63/42/profile/avatar-2-63423e9c.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/63/42/profile_large/avatar-2-63423e9c.webp",
+      "bio": null,
+      "is_verified": false,
+      "followed_at": "2026-11-30T09:24:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "9",
+      "username": "tariq",
+      "display_name": "Tariq Mansour",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/6e/08/profile/avatar-1-6e08ae67.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/6e/08/profile_large/avatar-1-6e08ae67.webp",
+      "bio": null,
+      "is_verified": false,
+      "followed_at": "2026-12-11T12:34:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "8",
+      "username": "ava",
+      "display_name": "Ava Stone",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/b5/d7/profile/avatar-0-b5d7fb9d.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/b5/d7/profile_large/avatar-0-b5d7fb9d.webp",
+      "bio": "singer · on tour 🎤 · DMs are questions only",
+      "is_verified": true,
+      "followed_at": "2026-11-30T14:48:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "7",
+      "username": "kenji",
+      "display_name": "Kenji Watanabe",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/91/81/profile/avatar-7-9181f8e0.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/91/81/profile_large/avatar-7-9181f8e0.webp",
+      "bio": "fewer things, done better.",
+      "is_verified": false,
+      "followed_at": "2026-12-11T08:40:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "6",
+      "username": "nour",
+      "display_name": "Nour Haddad",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/3b/11/profile/avatar-6-3b118589.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/3b/11/profile_large/avatar-6-3b118589.webp",
+      "bio": null,
+      "is_verified": false,
+      "followed_at": "2026-12-16T14:05:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "5",
+      "username": "diego",
+      "display_name": "Diego Alvarez",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/db/9f/profile/avatar-5-db9f0af2.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/db/9f/profile_large/avatar-5-db9f0af2.webp",
+      "bio": "6am walks & blurry city photos 📷",
+      "is_verified": false,
+      "followed_at": "2026-11-27T05:08:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "4",
+      "username": "sana",
+      "display_name": "Sana Rahimi",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/fd/53/profile/avatar-4-fd533e3c.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/fd/53/profile_large/avatar-4-fd533e3c.webp",
+      "bio": "designer. recovering perfectionist. ask me anything about starting.",
+      "is_verified": true,
+      "membership_badge": "creator",
+      "creator_badge": "creator",
+      "followed_at": "2026-12-14T19:54:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "3",
+      "username": "leo",
+      "display_name": "Leo Park",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/8f/85/profile/avatar-3-8f85ded8.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/8f/85/profile_large/avatar-3-8f85ded8.webp",
+      "bio": null,
+      "is_verified": false,
+      "followed_at": "2026-12-23T07:08:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "2",
+      "username": "maya",
+      "display_name": "Maya Lin",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/c0/5e/profile/avatar-5-c05eb84b.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/c0/5e/profile_large/avatar-5-c05eb84b.webp",
+      "bio": "Building a village by the sea in Mosslight. Come help!",
+      "is_verified": true,
+      "membership_badge": "plus",
+      "followed_at": "2026-12-11T09:46:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    }
+  ],
+  "meta": {
+    "has_more": false
+  }
+}

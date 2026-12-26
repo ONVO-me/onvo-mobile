@@ -1,0 +1,23 @@
+{
+  "projects.section.page": { "en": "Game page", "ar": "صفحة اللعبة" },
+  "projects.build.savesFirst": { "en": "Your changes are saved first.", "ar": "نحفظ تغييراتك أولًا." },
+  "projects.id.copied": { "en": "Game ID copied", "ar": "نُسخ معرّف اللعبة" },
+  "projects.check.description": { "en": "Description written", "ar": "الوصف مكتوب" },
+  "projects.step.done": { "en": "Done", "ar": "اكتملت" },
+  "projects.expanded": { "en": "Expanded", "ar": "موسّع" },
+  "projects.collapsed": { "en": "Collapsed", "ar": "مطويّ" },
+  "projects.rollback": { "en": "Bring back in the Store", "ar": "إعادتها إلى المتجر" },
+  "projects.progress": { "en": "Progress in rooms", "ar": "التقدّم في الغرف" },
+  "projects.progress.fresh": { "en": "Starts fresh", "ar": "يبدأ من جديد" },
+  "projects.progress.host": { "en": "Host's saved game", "ar": "حفظ المضيف" },
+  "projects.layout.immersive": { "en": "The game fills the screen. The controls float above it.", "ar": "تملأ اللعبة الشاشة، وتطفو أزرار التحكم فوقها." },
+  "projects.layout.standard": { "en": "A bar with the name and the room stays above the game.", "ar": "يبقى فوق اللعبة شريط فيه الاسم والغرفة." },
+  "projects.layout.portrait": { "en": "A tall frame in the middle, for upright games.", "ar": "إطار طويل في المنتصف للألعاب العمودية." },
+  "projects.layout.minimal": { "en": "The controls start folded into one small button.", "ar": "تبدأ أزرار التحكم مطويّة في زر صغير واحد." },
+  "projects.art.hint": { "en": "Hold a picture to move it.", "ar": "اضغط مطوّلًا على صورة لنقلها." },
+  "projects.art.crop": { "en": "Crop", "ar": "قصّ" },
+  "projects.art.actions": { "en": "Show options", "ar": "عرض الخيارات" },
+  "projects.celebration.title": { "en": "{title} is in the Store", "ar": "{title} الآن في المتجر" },
+  "projects.celebration.body": { "en": "Everybody on ONVO can find and play it now. Tell your friends first.", "ar": "يمكن للجميع على ONVO العثور عليها ولعبها الآن. أخبر أصدقاءك أولًا." },
+  "projects.celebration.later": { "en": "Keep working on it", "ar": "متابعة العمل عليها" }
+}

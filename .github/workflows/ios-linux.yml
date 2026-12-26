@@ -118,6 +118,7 @@ jobs:
       X86SIM_OCR: "0"
       A64_BOOTWATCH: "0"
       A64_DROP: com.apple.PosterBoard
+      ONVO_X86SIM_OSLOG: "1"
       UI_TEST_IOS_X86SIM_TEXT_MODE: software-targeted
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
@@ -252,7 +253,7 @@ jobs:
           x86sim --phone "$ONVO_DEVICE" snapshot --json | head -c 4000
           echo ""
           echo "=== x86sim app logs (tail) ==="
-          x86sim --phone "$ONVO_DEVICE" logs "$ONVO_APP" --lines 120 | tail -n 120
+          x86sim --phone "$ONVO_DEVICE" logs "$ONVO_APP" --lines 250 | tail -n 250
           x86sim --phone "$ONVO_DEVICE" screenshot "$ONVO_WORK/screenshots/99-failure-state.png" || true
 
       - name: Validate E2E outcome

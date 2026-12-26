@@ -1,0 +1,1874 @@
+{
+  "studio.list.title": {
+    "en": "My games",
+    "ar": "ألعابي"
+  },
+  "studio.list.section.create": {
+    "en": "Create",
+    "ar": "إنشاء"
+  },
+  "studio.list.new": {
+    "en": "New game",
+    "ar": "لعبة جديدة"
+  },
+  "studio.list.search": {
+    "en": "Find a game",
+    "ar": "ابحث عن لعبة"
+  },
+  "studio.list.filter": {
+    "en": "Publication status",
+    "ar": "حالة النشر"
+  },
+  "studio.list.filter.all": {
+    "en": "All games",
+    "ar": "كل الألعاب"
+  },
+  "studio.list.filter.drafts": {
+    "en": "Drafts",
+    "ar": "المسودات"
+  },
+  "studio.list.filter.link": {
+    "en": "Live by link",
+    "ar": "متاحة برابط"
+  },
+  "studio.list.filter.store": {
+    "en": "Published",
+    "ar": "المنشورة"
+  },
+  "studio.list.loading": {
+    "en": "Loading games",
+    "ar": "جارٍ تحميل الألعاب"
+  },
+  "studio.list.failed": {
+    "en": "Couldn’t load your games.",
+    "ar": "تعذّر تحميل ألعابك."
+  },
+  "studio.list.offline": {
+    "en": "You’re offline. Showing your games as they were last loaded.",
+    "ar": "أنت غير متصل. نعرض ألعابك كما حُمّلت آخر مرة."
+  },
+  "studio.list.offline.empty": {
+    "en": "Connect to the internet to see your games.",
+    "ar": "اتصل بالإنترنت لعرض ألعابك."
+  },
+  "studio.list.signedOut.title": {
+    "en": "Make games on ONVO",
+    "ar": "اصنع ألعابك على ONVO"
+  },
+  "studio.list.signedOut.body": {
+    "en": "Sign in to add your game, share it by link and publish it in the Store.",
+    "ar": "سجّل الدخول لإضافة لعبتك ومشاركتها برابط ونشرها في المتجر."
+  },
+  "studio.list.signedOut.action": {
+    "en": "Sign in",
+    "ar": "تسجيل الدخول"
+  },
+  "studio.list.builder.title": {
+    "en": "Game Builder",
+    "ar": "صانع الألعاب"
+  },
+  "studio.list.builder.body": {
+    "en": "Start with an idea or remix a game.",
+    "ar": "ابدأ بفكرة أو عدّل لعبة موجودة."
+  },
+  "studio.list.builder.action": {
+    "en": "Open builder",
+    "ar": "افتح الصانع"
+  },
+  "studio.card.noBuild": {
+    "en": "No build",
+    "ar": "بدون إصدار"
+  },
+  "studio.card.unsaved": {
+    "en": "Unsaved changes",
+    "ar": "تعديلات غير محفوظة"
+  },
+  "studio.card.a11y": {
+    "en": "{title}. {status}. {details}",
+    "ar": "{title}. {status}. {details}"
+  },
+  "studio.players.max.one": {
+    "en": "1 player",
+    "ar": "لاعب واحد"
+  },
+  "studio.players.max.two": {
+    "en": "Up to {count} players",
+    "ar": "حتى لاعبين"
+  },
+  "studio.players.max.few": {
+    "en": "Up to {count} players",
+    "ar": "حتى {count} لاعبين"
+  },
+  "studio.players.max.many": {
+    "en": "Up to {count} players",
+    "ar": "حتى {count} لاعبًا"
+  },
+  "studio.players.max.other": {
+    "en": "Up to {count} players",
+    "ar": "حتى {count} لاعب"
+  },
+  "studio.status.published": {
+    "en": "Published · v{version}",
+    "ar": "منشورة · v{version}"
+  },
+  "studio.status.publishedUpdate": {
+    "en": "Published · v{version} · Update",
+    "ar": "منشورة · v{version} · تحديث"
+  },
+  "studio.status.link": {
+    "en": "Live by link · v{version}",
+    "ar": "متاحة برابط · v{version}"
+  },
+  "studio.status.linkUpdate": {
+    "en": "Live by link · v{version} · Update",
+    "ar": "متاحة برابط · v{version} · تحديث"
+  },
+  "studio.status.approved": {
+    "en": "Approved",
+    "ar": "مقبولة"
+  },
+  "studio.status.changes": {
+    "en": "Changes requested",
+    "ar": "تحتاج تعديلات"
+  },
+  "studio.status.draft": {
+    "en": "Draft",
+    "ar": "مسودة"
+  },
+  "studio.status.private": {
+    "en": "v{version} · Private",
+    "ar": "v{version} · خاص"
+  },
+  "studio.empty.all.title": {
+    "en": "Create your first game",
+    "ar": "أنشئ لعبتك الأولى"
+  },
+  "studio.empty.all.body": {
+    "en": "Start with an idea or bring your own game files. Your draft stays private until you share it.",
+    "ar": "ابدأ بفكرة أو أضف ملفات لعبتك. تظل المسودة خاصة حتى تشاركها."
+  },
+  "studio.empty.drafts.title": {
+    "en": "No private drafts",
+    "ar": "لا توجد مسودات خاصة"
+  },
+  "studio.empty.link.title": {
+    "en": "Share a game by link",
+    "ar": "شارك لعبة برابط"
+  },
+  "studio.empty.link.body": {
+    "en": "Pick a game and create a play link for friends. No Store review needed.",
+    "ar": "اختر لعبة وأنشئ رابط لعب لأصدقائك دون مراجعة من المتجر."
+  },
+  "studio.empty.link.bodyNoBuild": {
+    "en": "Add your game files to a draft, then create a play link. No Store review needed.",
+    "ar": "أضف ملفات اللعبة إلى مسودة، ثم أنشئ رابط لعب دون مراجعة من المتجر."
+  },
+  "studio.empty.store.title": {
+    "en": "Publish on the ONVO Store",
+    "ar": "انشر في متجر ONVO"
+  },
+  "studio.empty.store.body": {
+    "en": "Prepare your game page and submit it for review. You decide when to publish after approval.",
+    "ar": "جهّز صفحة لعبتك وأرسلها للمراجعة. بعد الموافقة، اختر وقت النشر."
+  },
+  "studio.empty.search.title": {
+    "en": "No matching games",
+    "ar": "لا توجد ألعاب مطابقة"
+  },
+  "studio.empty.search.body": {
+    "en": "Try a different game name.",
+    "ar": "جرّب اسم لعبة آخر."
+  },
+  "studio.empty.search.clear": {
+    "en": "Clear search",
+    "ar": "مسح البحث"
+  },
+  "studio.empty.action.store": {
+    "en": "Store setup",
+    "ar": "تجهيز المتجر"
+  },
+  "studio.empty.action.link": {
+    "en": "Set up link",
+    "ar": "إعداد الرابط"
+  },
+  "studio.empty.action.draft": {
+    "en": "Open draft",
+    "ar": "فتح المسودة"
+  },
+  "studio.empty.action.all": {
+    "en": "View all games",
+    "ar": "عرض كل الألعاب"
+  },
+  "studio.empty.action.files": {
+    "en": "Add game files",
+    "ar": "إضافة ملفات اللعبة"
+  },
+  "studio.new.title": {
+    "en": "New game",
+    "ar": "لعبة جديدة"
+  },
+  "studio.new.files": {
+    "en": "Add game files",
+    "ar": "إضافة ملفات اللعبة"
+  },
+  "studio.new.files.body": {
+    "en": "ZIP, HTML or a folder from Files.",
+    "ar": "ملف ZIP أو HTML أو مجلد من تطبيق الملفات."
+  },
+  "studio.new.empty": {
+    "en": "Start with an empty draft",
+    "ar": "البدء بمسودة فارغة"
+  },
+  "studio.new.empty.body": {
+    "en": "Fill in the game page now and add the files later.",
+    "ar": "جهّز صفحة اللعبة الآن وأضف الملفات لاحقًا."
+  },
+  "studio.new.agent": {
+    "en": "Build with an AI agent",
+    "ar": "الإنشاء مع وكيل ذكي"
+  },
+  "studio.new.agent.body": {
+    "en": "Send your idea to Codex, Claude Code or another agent.",
+    "ar": "أرسل فكرتك إلى Codex أو Claude Code أو وكيل آخر."
+  },
+  "studio.new.creating": {
+    "en": "Creating your draft…",
+    "ar": "جارٍ إنشاء المسودة…"
+  },
+  "studio.new.create": {
+    "en": "Create draft",
+    "ar": "إنشاء مسودة"
+  },
+  "studio.new.untitled": {
+    "en": "Untitled game",
+    "ar": "لعبة بدون اسم"
+  },
+  "studio.new.unconfirmed": {
+    "en": "We couldn’t confirm that the draft was saved. Checking your games…",
+    "ar": "لم نتمكن من تأكيد حفظ المسودة. جارٍ التحقق من ألعابك…"
+  },
+  "studio.project.loading": {
+    "en": "Loading game",
+    "ar": "جارٍ تحميل اللعبة"
+  },
+  "studio.project.failed": {
+    "en": "Couldn’t open this project.",
+    "ar": "تعذّر فتح اللعبة."
+  },
+  "studio.project.offline": {
+    "en": "You’re offline. You can look around, but changes need a connection.",
+    "ar": "أنت غير متصل. يمكنك التصفّح، لكن التعديل يحتاج إلى اتصال."
+  },
+  "studio.project.back": {
+    "en": "Back to my games",
+    "ar": "العودة إلى ألعابي"
+  },
+  "studio.project.multiplayer": {
+    "en": "Multiplayer",
+    "ar": "متعددة اللاعبين"
+  },
+  "studio.project.solo": {
+    "en": "Single player",
+    "ar": "لاعب واحد"
+  },
+  "studio.project.preview": {
+    "en": "Preview",
+    "ar": "معاينة"
+  },
+  "studio.project.openPage": {
+    "en": "Open game page",
+    "ar": "فتح صفحة اللعبة"
+  },
+  "studio.project.copyId": {
+    "en": "Copy game ID",
+    "ar": "نسخ معرّف اللعبة"
+  },
+  "studio.project.more": {
+    "en": "More options",
+    "ar": "خيارات أخرى"
+  },
+  "studio.project.working": {
+    "en": "Working…",
+    "ar": "جارٍ التنفيذ…"
+  },
+  "studio.project.refresh": {
+    "en": "Refresh",
+    "ar": "تحديث"
+  },
+  "studio.section.listing": {
+    "en": "Game details",
+    "ar": "تفاصيل اللعبة"
+  },
+  "studio.section.listing.note": {
+    "en": "Name, description and languages",
+    "ar": "الاسم والوصف واللغات"
+  },
+  "studio.section.artwork": {
+    "en": "Artwork",
+    "ar": "الصور"
+  },
+  "studio.section.artwork.note": {
+    "en": "Cover and screenshots",
+    "ar": "الغلاف ولقطات الشاشة"
+  },
+  "studio.section.players": {
+    "en": "Players & rooms",
+    "ar": "اللاعبون والغرف"
+  },
+  "studio.section.players.note": {
+    "en": "Room size, access and data",
+    "ar": "سعة الغرف والوصول والبيانات"
+  },
+  "studio.section.display": {
+    "en": "Player display",
+    "ar": "شاشة اللعب"
+  },
+  "studio.section.display.note": {
+    "en": "Layout, orientation and controls",
+    "ar": "التخطيط والاتجاه والتحكم"
+  },
+  "studio.section.link": {
+    "en": "Play link",
+    "ar": "رابط اللعب"
+  },
+  "studio.section.link.note": {
+    "en": "Share with friends without Store review",
+    "ar": "شارك مع أصدقائك دون مراجعة المتجر"
+  },
+  "studio.section.store": {
+    "en": "ONVO Store",
+    "ar": "متجر ONVO"
+  },
+  "studio.section.builds": {
+    "en": "Deployments",
+    "ar": "الإصدارات"
+  },
+  "studio.section.agent": {
+    "en": "AI agent",
+    "ar": "الوكيل الذكي"
+  },
+  "studio.section.stats": {
+    "en": "Numbers",
+    "ar": "الأرقام"
+  },
+  "studio.next.addBuild": {
+    "en": "Add your game",
+    "ar": "أضف لعبتك"
+  },
+  "studio.next.addBuild.body": {
+    "en": "Once your game is ready, share a link with friends. No Store review needed.",
+    "ar": "عندما تجهز لعبتك، شارك الرابط مع أصدقائك دون مراجعة من المتجر."
+  },
+  "studio.next.fixReview": {
+    "en": "Fix the listing",
+    "ar": "تعديل الصفحة"
+  },
+  "studio.next.createLink": {
+    "en": "Create play link",
+    "ar": "إنشاء رابط اللعب"
+  },
+  "studio.next.updateStore": {
+    "en": "Update Store version",
+    "ar": "تحديث إصدار المتجر"
+  },
+  "studio.next.updateLink": {
+    "en": "Update live version",
+    "ar": "تحديث الإصدار المتاح"
+  },
+  "studio.next.share": {
+    "en": "Share game",
+    "ar": "مشاركة اللعبة"
+  },
+  "studio.edit.save": {
+    "en": "Save changes",
+    "ar": "حفظ التعديلات"
+  },
+  "studio.edit.saving": {
+    "en": "Saving your listing…",
+    "ar": "جارٍ حفظ صفحة اللعبة…"
+  },
+  "studio.edit.images": {
+    "en": "Uploading images {percent}",
+    "ar": "جارٍ رفع الصور {percent}"
+  },
+  "studio.edit.saved": {
+    "en": "Draft saved.",
+    "ar": "تم حفظ المسودة."
+  },
+  "studio.edit.private": {
+    "en": "Changes stay private until you update a link or publish to the Store.",
+    "ar": "تبقى التعديلات خاصة حتى تحدّث الرابط أو تنشر في المتجر."
+  },
+  "studio.edit.discard.title": {
+    "en": "Discard changes?",
+    "ar": "تجاهل التعديلات؟"
+  },
+  "studio.edit.discard.body": {
+    "en": "Your unsaved edits and new screenshots will be lost.",
+    "ar": "ستفقد التعديلات ولقطات الشاشة التي لم تحفظها."
+  },
+  "studio.edit.discard.keep": {
+    "en": "Keep editing",
+    "ar": "متابعة التعديل"
+  },
+  "studio.edit.discard.confirm": {
+    "en": "Discard changes",
+    "ar": "تجاهل التعديلات"
+  },
+  "studio.edit.restored": {
+    "en": "We kept your unsaved changes.",
+    "ar": "احتفظنا بتعديلاتك غير المحفوظة."
+  },
+  "studio.edit.conflict.title": {
+    "en": "This game changed somewhere else",
+    "ar": "تغيّرت هذه اللعبة من مكان آخر"
+  },
+  "studio.edit.conflict.body": {
+    "en": "Your agent or another device saved a newer draft. Keep your edits and save them over it, or load the newer draft.",
+    "ar": "حفظ وكيلك أو جهاز آخر مسودة أحدث. احتفظ بتعديلاتك واحفظها فوقها، أو حمّل المسودة الأحدث."
+  },
+  "studio.edit.conflict.keep": {
+    "en": "Keep my edits",
+    "ar": "الاحتفاظ بتعديلاتي"
+  },
+  "studio.edit.conflict.load": {
+    "en": "Load newer draft",
+    "ar": "تحميل المسودة الأحدث"
+  },
+  "studio.listing.language": {
+    "en": "Listing language",
+    "ar": "لغة صفحة اللعبة"
+  },
+  "studio.listing.language.default": {
+    "en": "Default when a translation is missing",
+    "ar": "اللغة الأساسية عند عدم توفر ترجمة"
+  },
+  "studio.listing.language.translation": {
+    "en": "Translation",
+    "ar": "ترجمة"
+  },
+  "studio.listing.language.add": {
+    "en": "Add {language}",
+    "ar": "إضافة {language}"
+  },
+  "studio.listing.language.note": {
+    "en": "Add a name and description. Artwork and settings are shared.",
+    "ar": "أضف الاسم والوصف. الصور والإعدادات مشتركة بين اللغات."
+  },
+  "studio.listing.language.makeDefault": {
+    "en": "Make default",
+    "ar": "تعيين كأساسية"
+  },
+  "studio.listing.language.remove": {
+    "en": "Remove translation",
+    "ar": "حذف الترجمة"
+  },
+  "studio.listing.language.remove.body": {
+    "en": "Remove the title and description in {language}? Your default listing will stay available.",
+    "ar": "هل تريد حذف الاسم والوصف بلغة {language}؟ ستبقى الصفحة الأساسية متاحة."
+  },
+  "studio.listing.name": {
+    "en": "Game name",
+    "ar": "اسم اللعبة"
+  },
+  "studio.listing.name.placeholder": {
+    "en": "Untitled game",
+    "ar": "لعبة بدون اسم"
+  },
+  "studio.listing.name.missingArabic": {
+    "en": "Add a game name in Arabic.",
+    "ar": "أضف اسم اللعبة بالعربية."
+  },
+  "studio.listing.name.missingEnglish": {
+    "en": "Add a game name in English.",
+    "ar": "أضف اسم اللعبة بالإنجليزية."
+  },
+  "studio.listing.description": {
+    "en": "Description",
+    "ar": "الوصف"
+  },
+  "studio.listing.description.placeholder": {
+    "en": "Tell players how to play and what to expect.",
+    "ar": "اشرح للاعبين طريقة اللعب وما ينتظرهم."
+  },
+  "studio.listing.counter": {
+    "en": "{count} of {limit} characters",
+    "ar": "{count} من {limit} حرف"
+  },
+  "studio.listing.category": {
+    "en": "Category",
+    "ar": "التصنيف"
+  },
+  "studio.listing.languages": {
+    "en": "In-game languages",
+    "ar": "اللغات داخل اللعبة"
+  },
+  "studio.listing.languages.note": {
+    "en": "Choose the languages players can use inside the game.",
+    "ar": "اختر اللغات التي يمكن للاعبين استخدامها داخل اللعبة."
+  },
+  "studio.listing.languages.none": {
+    "en": "Not set",
+    "ar": "غير محددة"
+  },
+  "studio.art.title": {
+    "en": "Cover & screenshots",
+    "ar": "الغلاف ولقطات الشاشة"
+  },
+  "studio.art.note": {
+    "en": "Your cover appears on shared links and game cards. Drag images to reorder them.",
+    "ar": "يظهر الغلاف على الروابط وبطاقات اللعبة. اسحب الصور لتغيير ترتيبها."
+  },
+  "studio.art.cover": {
+    "en": "Cover",
+    "ar": "الغلاف"
+  },
+  "studio.art.cover.note": {
+    "en": "Your first image appears on cards and shared links.",
+    "ar": "تظهر أول صورة على بطاقات اللعبة والروابط المشتركة."
+  },
+  "studio.art.screenshot": {
+    "en": "Screenshot {number}",
+    "ar": "لقطة شاشة {number}"
+  },
+  "studio.art.screenshots": {
+    "en": "Screenshots",
+    "ar": "لقطات الشاشة"
+  },
+  "studio.art.screenshots.note": {
+    "en": "Show up to seven more moments from your game.",
+    "ar": "أضف ما يصل إلى سبع لقطات أخرى من اللعبة."
+  },
+  "studio.art.best": {
+    "en": "Best at {size}",
+    "ar": "الأفضل {size}"
+  },
+  "studio.art.addCover": {
+    "en": "Add a cover",
+    "ar": "إضافة غلاف"
+  },
+  "studio.art.addScreenshots": {
+    "en": "Add screenshots",
+    "ar": "إضافة لقطات"
+  },
+  "studio.art.add": {
+    "en": "Add images",
+    "ar": "إضافة صور"
+  },
+  "studio.art.change": {
+    "en": "Change artwork",
+    "ar": "تعديل الصور"
+  },
+  "studio.art.optional": {
+    "en": "Optional",
+    "ar": "اختياري"
+  },
+  "studio.art.fromPhotos": {
+    "en": "Choose from Photos",
+    "ar": "اختيار من الصور"
+  },
+  "studio.art.fromFiles": {
+    "en": "Choose from Files",
+    "ar": "اختيار من الملفات"
+  },
+  "studio.art.view": {
+    "en": "View full size",
+    "ar": "عرض بالحجم الكامل"
+  },
+  "studio.art.makeCover": {
+    "en": "Make cover",
+    "ar": "تعيين كغلاف"
+  },
+  "studio.art.replace": {
+    "en": "Replace",
+    "ar": "استبدال"
+  },
+  "studio.art.earlier": {
+    "en": "Move earlier",
+    "ar": "تقديم"
+  },
+  "studio.art.later": {
+    "en": "Move later",
+    "ar": "تأخير"
+  },
+  "studio.art.remove": {
+    "en": "Remove image",
+    "ar": "حذف الصورة"
+  },
+  "studio.art.removed": {
+    "en": "Image removed",
+    "ar": "حُذفت الصورة"
+  },
+  "studio.art.undo": {
+    "en": "Undo",
+    "ar": "تراجع"
+  },
+  "studio.art.checking": {
+    "en": "Checking images…",
+    "ar": "جارٍ التحقق من الصور…"
+  },
+  "studio.art.error.count": {
+    "en": "Choose up to eight images in total.",
+    "ar": "اختر ثماني صور كحد أقصى."
+  },
+  "studio.art.error.file": {
+    "en": "Choose a JPG, PNG or WebP up to 6 MB.",
+    "ar": "اختر صورة JPG أو PNG أو WebP بحجم لا يتجاوز ٦ ميغابايت."
+  },
+  "studio.art.error.open": {
+    "en": "An image couldn’t be opened. Try a different file.",
+    "ar": "تعذّر فتح إحدى الصور. جرّب ملفًا آخر."
+  },
+  "studio.art.error.upload": {
+    "en": "Couldn’t upload that image. Try again.",
+    "ar": "تعذّر رفع الصورة. حاول مرة أخرى."
+  },
+  "studio.players.mode": {
+    "en": "How people play",
+    "ar": "طريقة اللعب"
+  },
+  "studio.players.mode.solo": {
+    "en": "Solo",
+    "ar": "فردي"
+  },
+  "studio.players.mode.multi": {
+    "en": "Multiplayer",
+    "ar": "متعددة اللاعبين"
+  },
+  "studio.players.capacity": {
+    "en": "Room capacity",
+    "ar": "سعة الغرفة"
+  },
+  "studio.players.minimum": {
+    "en": "Minimum players",
+    "ar": "أقل عدد للاعبين"
+  },
+  "studio.players.minimum.error": {
+    "en": "Minimum players must fit the room.",
+    "ar": "عدد اللاعبين الأدنى يتجاوز سعة الغرفة."
+  },
+  "studio.players.guests": {
+    "en": "Allow guests",
+    "ar": "السماح بالضيوف"
+  },
+  "studio.players.guests.on": {
+    "en": "Anyone with your play link can join without signing in.",
+    "ar": "يمكن لأي شخص لديه رابط اللعب الانضمام دون تسجيل الدخول."
+  },
+  "studio.players.guests.off": {
+    "en": "An ONVO account is required to play.",
+    "ar": "يلزم حساب ONVO للعب."
+  },
+  "studio.players.advanced": {
+    "en": "Advanced room settings",
+    "ar": "إعدادات الغرفة المتقدمة"
+  },
+  "studio.players.hostSave": {
+    "en": "Use the host’s solo progress",
+    "ar": "استخدام تقدّم المضيف الفردي"
+  },
+  "studio.players.hostSave.note": {
+    "en": "Start rooms from the host’s checkpoint. Keep personal saves separate.",
+    "ar": "ابدأ الغرفة من آخر نقطة للمضيف وأبقِ تقدّم كل لاعب منفصلًا."
+  },
+  "studio.players.data": {
+    "en": "Room data",
+    "ar": "بيانات الغرفة"
+  },
+  "studio.players.data.note": {
+    "en": "Choose who can edit each collection. Group collections are visible only within each group. Everyone in the room can read the others. Changes apply to the next build.",
+    "ar": "اختر من يمكنه التعديل. بيانات الفريق متاحة لأعضائه فقط، وباقي البيانات متاحة للقراءة لكل الغرفة. تسري التغييرات على الإصدار التالي."
+  },
+  "studio.players.data.name": {
+    "en": "Collection name",
+    "ar": "اسم المجموعة"
+  },
+  "studio.players.data.name.hint": {
+    "en": "Start with a lowercase letter. Use a–z, 0–9, _ or -.",
+    "ar": "ابدأ بحرف لاتيني صغير واستخدم الأحرف الصغيرة والأرقام و _ أو - فقط."
+  },
+  "studio.players.data.duplicate": {
+    "en": "Choose a different name for each collection.",
+    "ar": "اختر اسمًا مختلفًا لكل مجموعة."
+  },
+  "studio.players.data.access": {
+    "en": "Who can edit",
+    "ar": "صلاحية التعديل"
+  },
+  "studio.players.data.owner": {
+    "en": "Item creator only",
+    "ar": "منشئ العنصر فقط"
+  },
+  "studio.players.data.player": {
+    "en": "Each player’s own record",
+    "ar": "لكل لاعب سجلّه فقط"
+  },
+  "studio.players.data.group": {
+    "en": "Group members only",
+    "ar": "أعضاء الفريق فقط"
+  },
+  "studio.players.data.all": {
+    "en": "All players",
+    "ar": "كل اللاعبين"
+  },
+  "studio.players.data.host": {
+    "en": "Current host only",
+    "ar": "المضيف الحالي فقط"
+  },
+  "studio.players.data.add": {
+    "en": "Add collection",
+    "ar": "إضافة مجموعة"
+  },
+  "studio.players.data.remove": {
+    "en": "Remove",
+    "ar": "إزالة"
+  },
+  "studio.display.layout": {
+    "en": "Layout",
+    "ar": "التخطيط"
+  },
+  "studio.display.layout.immersive": {
+    "en": "Immersive",
+    "ar": "غامر"
+  },
+  "studio.display.layout.standard": {
+    "en": "Standard",
+    "ar": "قياسي"
+  },
+  "studio.display.layout.portrait": {
+    "en": "Portrait",
+    "ar": "عمودي"
+  },
+  "studio.display.layout.minimal": {
+    "en": "Minimal",
+    "ar": "مبسّط"
+  },
+  "studio.display.orientation": {
+    "en": "Orientation",
+    "ar": "الاتجاه"
+  },
+  "studio.display.mouse": {
+    "en": "Mouse look",
+    "ar": "التحكم بالفأرة"
+  },
+  "studio.display.mouse.note": {
+    "en": "Let the game lock the cursor for camera controls.",
+    "ar": "اسمح للعبة بتثبيت المؤشر للتحكم بالكاميرا."
+  },
+  "studio.display.note": {
+    "en": "Changes take effect in the next build. Existing rooms keep their current settings.",
+    "ar": "تسري التعديلات على الإصدار التالي. تحتفظ الغرف الحالية بإعداداتها."
+  },
+  "studio.upload.intro": {
+    "en": "Upload game files",
+    "ar": "ارفع ملفات اللعبة"
+  },
+  "studio.upload.kinds": {
+    "en": "ZIP, HTML or SDK script",
+    "ar": "ZIP أو HTML أو ملف SDK"
+  },
+  "studio.upload.limits": {
+    "en": "ZIP, HTML or SDK script · Up to {size} uncompressed",
+    "ar": "ZIP أو HTML أو ملف SDK · حتى {size} بعد فك الضغط"
+  },
+  "studio.upload.size.mib": {
+    "en": "{count} MiB",
+    "ar": "{count} ميبيبايت"
+  },
+  "studio.upload.file": {
+    "en": "Choose file",
+    "ar": "اختر ملفًا"
+  },
+  "studio.upload.folder": {
+    "en": "Choose folder",
+    "ar": "اختر مجلدًا"
+  },
+  "studio.upload.another": {
+    "en": "Choose another file",
+    "ar": "اختر ملفًا آخر"
+  },
+  "studio.upload.remove": {
+    "en": "Remove file",
+    "ar": "إزالة الملف"
+  },
+  "studio.upload.checking": {
+    "en": "Checking game files…",
+    "ar": "جارٍ التحقّق من ملفات اللعبة…"
+  },
+  "studio.upload.checked": {
+    "en": "Files checked",
+    "ar": "اكتمل التحقّق"
+  },
+  "studio.upload.size": {
+    "en": "Build size",
+    "ar": "حجم الإصدار"
+  },
+  "studio.upload.uncompressed": {
+    "en": "Uncompressed",
+    "ar": "بعد فك الضغط"
+  },
+  "studio.upload.remaining": {
+    "en": "{size} remaining",
+    "ar": "{size} متبقية"
+  },
+  "studio.upload.help": {
+    "en": "What should I include?",
+    "ar": "ماذا أضع في المجلد؟"
+  },
+  "studio.upload.help.body": {
+    "en": "Choose a standalone HTML file, or a ZIP or folder containing index.html and all game assets. A bundled ONVO SDK script also works. The total limit is {size} across 2,048 files.",
+    "ar": "اختر ملف HTML مستقلًا أو مجلدًا أو ملف ZIP يحتوي على index.html وكل موارد اللعبة. يمكنك أيضًا رفع ملف ONVO SDK واحد. الحد الإجمالي {size} في 2048 ملفًا."
+  },
+  "studio.upload.private": {
+    "en": "Private version",
+    "ar": "إصدار خاص"
+  },
+  "studio.upload.private.body": {
+    "en": "Your current listing and settings are included. Live versions stay unchanged.",
+    "ar": "يُرفق الإصدار بصفحتك وإعداداتك الحالية وتبقى الإصدارات المتاحة كما هي."
+  },
+  "studio.upload.target": {
+    "en": "Add to",
+    "ar": "الإضافة إلى"
+  },
+  "studio.upload.target.new": {
+    "en": "New game",
+    "ar": "لعبة جديدة"
+  },
+  "studio.upload.action": {
+    "en": "Upload private build",
+    "ar": "رفع إصدار خاص"
+  },
+  "studio.upload.actionCreate": {
+    "en": "Create & upload files",
+    "ar": "إنشاء ورفع الملفات"
+  },
+  "studio.upload.actionSave": {
+    "en": "Save & upload files",
+    "ar": "حفظ ورفع الملفات"
+  },
+  "studio.upload.sending": {
+    "en": "Uploading {percent}",
+    "ar": "جارٍ الرفع {percent}"
+  },
+  "studio.upload.preparing": {
+    "en": "Preparing upload…",
+    "ar": "جارٍ تجهيز الرفع…"
+  },
+  "studio.upload.verifying": {
+    "en": "Verifying upload…",
+    "ar": "جارٍ التحقق من الرفع…"
+  },
+  "studio.upload.step.prepare": {
+    "en": "Prepare",
+    "ar": "التجهيز"
+  },
+  "studio.upload.step.send": {
+    "en": "Upload",
+    "ar": "الرفع"
+  },
+  "studio.upload.step.verify": {
+    "en": "Verify",
+    "ar": "التحقق"
+  },
+  "studio.upload.stay": {
+    "en": "Keep ONVO open. If you leave, the upload continues where it stopped when you come back.",
+    "ar": "أبقِ ONVO مفتوحًا. إذا خرجت، يتابع الرفع من حيث توقف عند عودتك."
+  },
+  "studio.upload.paused": {
+    "en": "Upload paused",
+    "ar": "توقف الرفع مؤقتًا"
+  },
+  "studio.upload.paused.offline": {
+    "en": "There is no connection. The upload continues by itself, and what has arrived stays.",
+    "ar": "لا يوجد اتصال. سيتابع الرفع تلقائيًا، وما وصل من الملفات محفوظ."
+  },
+  "studio.upload.paused.unavailable": {
+    "en": "File storage isn’t answering. ONVO tries again by itself, and what has arrived stays.",
+    "ar": "خدمة حفظ الملفات لا تستجيب. سيحاول ONVO مجددًا تلقائيًا، وما وصل من الملفات محفوظ."
+  },
+  "studio.upload.continue": {
+    "en": "Continue now",
+    "ar": "المتابعة الآن"
+  },
+  "studio.upload.saving": {
+    "en": "Saving your changes…",
+    "ar": "جارٍ حفظ تغييراتك…"
+  },
+  "studio.upload.deploying": {
+    "en": "Deploying…",
+    "ar": "جارٍ رفع الإصدار…"
+  },
+  "studio.upload.cancel.title": {
+    "en": "Stop this upload?",
+    "ar": "إيقاف الرفع؟"
+  },
+  "studio.upload.cancel.body": {
+    "en": "If the files have already arrived, the version will still appear in your list.",
+    "ar": "إذا كانت الملفات قد وصلت، فسيظهر الإصدار في قائمتك."
+  },
+  "studio.upload.cancel.keep": {
+    "en": "Keep uploading",
+    "ar": "متابعة الرفع"
+  },
+  "studio.upload.cancel.confirm": {
+    "en": "Stop upload",
+    "ar": "إيقاف الرفع"
+  },
+  "studio.upload.done": {
+    "en": "v{version} · This version is private. Share it by link when you’re ready.",
+    "ar": "v{version} · هذا الإصدار خاص. شاركه برابط عندما تكون جاهزًا."
+  },
+  "studio.upload.unknown": {
+    "en": "The connection dropped. Checking whether your version arrived…",
+    "ar": "انقطع الاتصال. جارٍ التحقق من وصول الإصدار…"
+  },
+  "studio.upload.lost": {
+    "en": "Your version didn’t arrive. Your files are still here, so you can try again.",
+    "ar": "لم يصل الإصدار. ملفاتك ما زالت هنا ويمكنك المحاولة مجددًا."
+  },
+  "studio.upload.arrived": {
+    "en": "Your version arrived · v{version}",
+    "ar": "وصل الإصدار · v{version}"
+  },
+  "studio.upload.error.tooLarge": {
+    "en": "Select up to 2,048 files, {size} total after extraction.",
+    "ar": "اختر حتى 2048 ملفًا بحجم إجمالي {size} بعد فك الضغط."
+  },
+  "studio.upload.error.tooLargeNow": {
+    "en": "This game is too large for now. ONVO takes up to {size} after extraction at the moment.",
+    "ar": "هذه اللعبة أكبر من المسموح حاليًا. يقبل ONVO الآن حتى {size} بعد فك الضغط."
+  },
+  "studio.upload.error.badPath": {
+    "en": "Use unique files with relative paths inside the export.",
+    "ar": "استخدم ملفات فريدة بمسارات نسبية داخل مجلد اللعبة."
+  },
+  "studio.upload.error.scriptTooLarge": {
+    "en": "SDK scripts must fit within 1.5 MB.",
+    "ar": "الحد الأقصى لملف SDK هو 1.5 ميغابايت."
+  },
+  "studio.upload.error.notAGameScript": {
+    "en": "Select an HTML export or a valid OnvoGame SDK script.",
+    "ar": "اختر لعبة HTML أو ملف OnvoGame SDK صالحًا."
+  },
+  "studio.upload.error.badArchive": {
+    "en": "Couldn’t open this ZIP. Export the game again without a password.",
+    "ar": "تعذر فتح ملف ZIP. صدّر اللعبة مجددًا دون كلمة مرور."
+  },
+  "studio.upload.error.unsupportedFile": {
+    "en": "Choose an HTML file, ZIP or exported folder.",
+    "ar": "اختر ملف HTML أو ZIP أو مجلد اللعبة."
+  },
+  "studio.upload.error.noEntry": {
+    "en": "Include index.html at the top of the game folder.",
+    "ar": "ضع ملف index.html في جذر مجلد اللعبة."
+  },
+  "studio.upload.error.entryIsNotHTML": {
+    "en": "The entry file must contain HTML.",
+    "ar": "يجب أن يحتوي ملف البداية على HTML."
+  },
+  "studio.upload.error.access": {
+    "en": "Couldn’t read this file. Download it in Files and try again.",
+    "ar": "تعذّرت قراءة الملف. نزّله في تطبيق الملفات ثم حاول مجددًا."
+  },
+  "studio.upload.error.space": {
+    "en": "Your phone is full. Free up some space and try again.",
+    "ar": "لا توجد مساحة كافية على هاتفك. وفّر بعض المساحة وحاول مجددًا."
+  },
+  "studio.upload.error.slow": {
+    "en": "ONVO is still checking your files. They have arrived, so try again in a moment.",
+    "ar": "ما زال ONVO يتحقق من ملفاتك. لقد وصلت، فحاول مجددًا بعد قليل."
+  },
+  "studio.upload.error.storage": {
+    "en": "Your files couldn’t be stored. They’re still here, so try again in a moment.",
+    "ar": "تعذّر حفظ ملفاتك. ما زالت هنا، فحاول مجددًا بعد قليل."
+  },
+  "studio.upload.error.request": {
+    "en": "These files are too large to send. Make the game smaller and try again.",
+    "ar": "حجم الملفات أكبر من أن يُرسل. صغّر اللعبة وحاول مجددًا."
+  },
+  "studio.upload.error.script": {
+    "en": "The game script has an error. Check it and export again.",
+    "ar": "يوجد خطأ في برنامج اللعبة. تحقّق منه وصدّر اللعبة مجددًا."
+  },
+  "studio.build.version": {
+    "en": "Version {version}",
+    "ar": "الإصدار {version}"
+  },
+  "studio.build.latest": {
+    "en": "Latest",
+    "ar": "الأحدث"
+  },
+  "studio.build.history": {
+    "en": "Version history",
+    "ar": "سجل الإصدارات"
+  },
+  "studio.build.new": {
+    "en": "New deployment",
+    "ar": "إصدار جديد"
+  },
+  "studio.build.older": {
+    "en": "Load older builds",
+    "ar": "تحميل إصدارات سابقة"
+  },
+  "studio.build.saveFirst": {
+    "en": "Save your changes before deploying or publishing.",
+    "ar": "احفظ تعديلاتك قبل رفع إصدار أو نشره."
+  },
+  "studio.build.empty.title": {
+    "en": "Deploy your first version",
+    "ar": "أضف أول إصدار للعبتك"
+  },
+  "studio.build.empty.body": {
+    "en": "Test it privately before you share a link or submit it to the ONVO Store.",
+    "ar": "جرّب اللعبة بشكل خاص قبل مشاركة رابط أو إرسالها إلى متجر ONVO."
+  },
+  "studio.build.empty.files": {
+    "en": "Already have the files?",
+    "ar": "لديك ملفات اللعبة؟"
+  },
+  "studio.build.empty.files.body": {
+    "en": "Upload a ZIP, HTML file or folder.",
+    "ar": "ارفع ملف ZIP أو HTML أو مجلدًا."
+  },
+  "studio.build.failed": {
+    "en": "Couldn’t load the versions.",
+    "ar": "تعذّر تحميل الإصدارات."
+  },
+  "studio.build.arrived": {
+    "en": "New private build ready · v{version}",
+    "ar": "إصدار خاص جديد جاهز · v{version}"
+  },
+  "studio.build.upToDate": {
+    "en": "Versions up to date",
+    "ar": "الإصدارات محدثة"
+  },
+  "studio.build.state.both": {
+    "en": "Store & link",
+    "ar": "المتجر والرابط"
+  },
+  "studio.build.state.store": {
+    "en": "In Store",
+    "ar": "في المتجر"
+  },
+  "studio.build.state.link": {
+    "en": "Live by link",
+    "ar": "متاحة برابط"
+  },
+  "studio.build.state.approved": {
+    "en": "Approved",
+    "ar": "مقبول"
+  },
+  "studio.build.state.changes": {
+    "en": "Changes needed",
+    "ar": "يتطلب تعديلات"
+  },
+  "studio.build.state.private": {
+    "en": "Private",
+    "ar": "خاص"
+  },
+  "studio.build.details": {
+    "en": "Version details",
+    "ar": "تفاصيل الإصدار"
+  },
+  "studio.build.deployed": {
+    "en": "Deployed",
+    "ar": "تاريخ الرفع"
+  },
+  "studio.build.reviewed": {
+    "en": "Reviewed",
+    "ar": "تاريخ المراجعة"
+  },
+  "studio.build.checksum": {
+    "en": "Build checksum",
+    "ar": "بصمة الإصدار"
+  },
+  "studio.build.checksum.copied": {
+    "en": "Checksum copied",
+    "ar": "نُسخت البصمة"
+  },
+  "studio.build.guests": {
+    "en": "Guests allowed",
+    "ar": "يسمح بالضيوف"
+  },
+  "studio.build.account": {
+    "en": "Account required",
+    "ar": "يلزم حساب"
+  },
+  "studio.build.reuse": {
+    "en": "Reuse with current listing",
+    "ar": "استخدام مع الصفحة الحالية"
+  },
+  "studio.build.reuse.title": {
+    "en": "Reuse game files?",
+    "ar": "استخدام ملفات اللعبة؟"
+  },
+  "studio.build.reuse.body": {
+    "en": "Create a private version using the files from v{version} and your current listing and settings. Players keep their current version.",
+    "ar": "أنشئ إصدارًا خاصًا باستخدام ملفات v{version} مع الصفحة والإعدادات الحالية. سيبقى إصدار اللاعبين كما هو."
+  },
+  "studio.build.reuse.action": {
+    "en": "Create private version",
+    "ar": "إنشاء إصدار خاص"
+  },
+  "studio.build.review": {
+    "en": "Submit for review",
+    "ar": "إرسال للمراجعة"
+  },
+  "studio.build.publish": {
+    "en": "Publish to Store",
+    "ar": "نشر في المتجر"
+  },
+  "studio.build.manage": {
+    "en": "Manage publishing",
+    "ar": "إدارة النشر"
+  },
+  "studio.preview.private": {
+    "en": "Private preview · v{version}",
+    "ar": "معاينة خاصة · v{version}"
+  },
+  "studio.preview.play": {
+    "en": "Play this version",
+    "ar": "العب هذا الإصدار"
+  },
+  "studio.preview.note": {
+    "en": "Only you can open this version. Previews are solo, and progress stays on this device.",
+    "ar": "أنت وحدك من يفتح هذا الإصدار. المعاينة فردية ويُحفظ التقدّم على هذا الجهاز."
+  },
+  "studio.preview.unsaved": {
+    "en": "Preview of your unsaved changes. Save and add a version to play it.",
+    "ar": "معاينة لتعديلات لم تُحفظ. احفظها وأضف إصدارًا لتتمكن من اللعب."
+  },
+  "studio.preview.downloading": {
+    "en": "Downloading v{version}…",
+    "ar": "جارٍ تنزيل v{version}…"
+  },
+  "studio.preview.failed": {
+    "en": "Couldn’t open this version.",
+    "ar": "تعذّر فتح هذا الإصدار."
+  },
+  "studio.link.title": {
+    "en": "Your play link",
+    "ar": "رابط اللعب"
+  },
+  "studio.link.none": {
+    "en": "Share by link",
+    "ar": "المشاركة برابط"
+  },
+  "studio.link.guests": {
+    "en": "Guests can play",
+    "ar": "اللعب متاح للضيوف"
+  },
+  "studio.link.account": {
+    "en": "Sign-in required",
+    "ar": "يلزم تسجيل الدخول"
+  },
+  "studio.link.noReview": {
+    "en": "No Store review needed",
+    "ar": "دون مراجعة من المتجر"
+  },
+  "studio.link.live": {
+    "en": "Live",
+    "ar": "متاحة"
+  },
+  "studio.link.guests.note": {
+    "en": "Anyone with the link can play without signing in.",
+    "ar": "أي شخص لديه الرابط يستطيع اللعب دون تسجيل الدخول."
+  },
+  "studio.link.account.note": {
+    "en": "Only signed-in players can play from this link.",
+    "ar": "اللعب عبر الرابط متاح للمسجّلين فقط."
+  },
+  "studio.link.storeSame": {
+    "en": "Your Store version stays the same.",
+    "ar": "يبقى إصدار المتجر كما هو."
+  },
+  "studio.link.storeHidden": {
+    "en": "Your game stays out of Store search.",
+    "ar": "لن تظهر لعبتك في بحث المتجر."
+  },
+  "studio.link.changed": {
+    "en": "Your changes are private. Update the game on the same link when you’re ready.",
+    "ar": "تعديلاتك خاصة. حدّث اللعبة على الرابط نفسه عندما تكون جاهزًا."
+  },
+  "studio.link.create": {
+    "en": "Create play link",
+    "ar": "إنشاء رابط اللعب"
+  },
+  "studio.link.createSave": {
+    "en": "Save & create link",
+    "ar": "حفظ وإنشاء الرابط"
+  },
+  "studio.link.update": {
+    "en": "Update live version",
+    "ar": "تحديث الإصدار المتاح"
+  },
+  "studio.link.updateSave": {
+    "en": "Save & update link",
+    "ar": "حفظ وتحديث الرابط"
+  },
+  "studio.link.goLive": {
+    "en": "Go live",
+    "ar": "إتاحة اللعبة"
+  },
+  "studio.link.setLive": {
+    "en": "Set live",
+    "ar": "إتاحة الإصدار"
+  },
+  "studio.link.offline": {
+    "en": "Take offline",
+    "ar": "إيقاف الإتاحة"
+  },
+  "studio.link.retire": {
+    "en": "Retire link",
+    "ar": "إيقاف الرابط"
+  },
+  "studio.link.copy": {
+    "en": "Copy link",
+    "ar": "نسخ الرابط"
+  },
+  "studio.link.copied": {
+    "en": "Copied",
+    "ar": "تم النسخ"
+  },
+  "studio.link.share": {
+    "en": "Share link",
+    "ar": "مشاركة الرابط"
+  },
+  "studio.link.qr": {
+    "en": "Show QR code",
+    "ar": "عرض رمز QR"
+  },
+  "studio.link.qr.note": {
+    "en": "Scan with a phone camera to play {title}.",
+    "ar": "امسح الرمز بكاميرا الهاتف للعب {title}."
+  },
+  "studio.link.open": {
+    "en": "Open game page",
+    "ar": "فتح صفحة اللعبة"
+  },
+  "studio.link.isLive": {
+    "en": "v{version} is live",
+    "ar": "v{version} متاح الآن"
+  },
+  "studio.link.done": {
+    "en": "Your game is live. · v{version}",
+    "ar": "لعبتك متاحة الآن. · v{version}"
+  },
+  "studio.link.removed": {
+    "en": "The previous link has expired.",
+    "ar": "انتهت صلاحية الرابط السابق."
+  },
+  "studio.link.draftChanged": {
+    "en": "The draft changed. Check the new version before sharing.",
+    "ar": "تغيّرت المسودة. راجع الإصدار الجديد قبل المشاركة."
+  },
+  "studio.store.published": {
+    "en": "Published",
+    "ar": "منشورة"
+  },
+  "studio.store.changes": {
+    "en": "Changes needed",
+    "ar": "تحتاج تعديلات"
+  },
+  "studio.store.approved": {
+    "en": "Approved",
+    "ar": "مقبولة"
+  },
+  "studio.store.required": {
+    "en": "Review required",
+    "ar": "تتطلب مراجعة"
+  },
+  "studio.store.step.build": {
+    "en": "Deployment",
+    "ar": "الإصدار"
+  },
+  "studio.store.step.review": {
+    "en": "Review",
+    "ar": "المراجعة"
+  },
+  "studio.store.step.publish": {
+    "en": "Publish",
+    "ar": "النشر"
+  },
+  "studio.store.note.published": {
+    "en": "Anyone can find this version in the Store. New deployments stay private until you release them.",
+    "ar": "يمكن للجميع العثور على هذا الإصدار في المتجر. تبقى الإصدارات الجديدة خاصة حتى تتيحها."
+  },
+  "studio.store.note.approved": {
+    "en": "Review passed. Publish this version to make it discoverable in the Store.",
+    "ar": "اجتاز الإصدار المراجعة. انشره ليتمكن الجميع من العثور عليه في المتجر."
+  },
+  "studio.store.note.update": {
+    "en": "Your current Store version stays available while we review this update. You decide when to publish.",
+    "ar": "يبقى إصدار المتجر الحالي متاحًا أثناء مراجعة التحديث. أنت تختار وقت النشر."
+  },
+  "studio.store.note.first": {
+    "en": "Get discovered in search and categories. We review your game and listing first. You choose when to publish.",
+    "ar": "اعرض لعبتك في البحث والتصنيفات. نراجع اللعبة وصفحتها أولًا، وأنت تختار وقت النشر."
+  },
+  "studio.store.submit": {
+    "en": "Submit for review",
+    "ar": "إرسال للمراجعة"
+  },
+  "studio.store.resubmit": {
+    "en": "Resubmit for review",
+    "ar": "إعادة الإرسال للمراجعة"
+  },
+  "studio.store.publish": {
+    "en": "Publish v{version}",
+    "ar": "نشر v{version}"
+  },
+  "studio.store.publishTitle": {
+    "en": "Publish to Store",
+    "ar": "نشر في المتجر"
+  },
+  "studio.store.view": {
+    "en": "View in Store",
+    "ar": "عرض في المتجر"
+  },
+  "studio.store.remove": {
+    "en": "Remove from Store",
+    "ar": "سحب من المتجر"
+  },
+  "studio.store.addBuild": {
+    "en": "Add deployment",
+    "ar": "إضافة إصدار"
+  },
+  "studio.store.details": {
+    "en": "Release details",
+    "ar": "تفاصيل الإصدار"
+  },
+  "studio.store.details.new": {
+    "en": "Going live or submitting for review creates a new version with your saved changes.",
+    "ar": "عند الإتاحة أو الإرسال للمراجعة، يُنشأ إصدار جديد بالتغييرات المحفوظة."
+  },
+  "studio.store.details.listing": {
+    "en": "Listing",
+    "ar": "الصفحة"
+  },
+  "studio.store.details.addDescription": {
+    "en": "Add description",
+    "ar": "أضف وصفًا"
+  },
+  "studio.store.details.artwork": {
+    "en": "Artwork",
+    "ar": "الصور"
+  },
+  "studio.store.details.addCover": {
+    "en": "Add cover",
+    "ar": "أضف غلافًا"
+  },
+  "studio.store.details.coverOnly": {
+    "en": "Cover only",
+    "ar": "الغلاف فقط"
+  },
+  "studio.store.details.coverPlus": {
+    "en": "Cover + {count}",
+    "ar": "الغلاف + {count}"
+  },
+  "studio.store.details.languages": {
+    "en": "In-game languages",
+    "ar": "لغات اللعبة"
+  },
+  "studio.store.details.players": {
+    "en": "Players",
+    "ar": "اللاعبون"
+  },
+  "studio.store.details.access": {
+    "en": "Access",
+    "ar": "الوصول"
+  },
+  "studio.store.details.accountNeeded": {
+    "en": "Sign-in required",
+    "ar": "تسجيل الدخول"
+  },
+  "studio.store.reviewing": {
+    "en": "Checking your listing and files…",
+    "ar": "جارٍ فحص الصفحة والملفات…"
+  },
+  "studio.store.result.approved": {
+    "en": "Approved. You can publish this version.",
+    "ar": "تمت الموافقة. يمكنك نشر هذا الإصدار."
+  },
+  "studio.store.result.changes": {
+    "en": "Changes requested. Reuse the file with a corrected listing.",
+    "ar": "عدّل الصفحة واستخدم الملف مع بياناتها الجديدة."
+  },
+  "studio.store.publishing": {
+    "en": "Publishing v{version}. This can take a minute.",
+    "ar": "جارٍ نشر v{version}. قد يستغرق ذلك دقيقة."
+  },
+  "studio.store.done": {
+    "en": "Published · v{version}",
+    "ar": "تم النشر · v{version}"
+  },
+  "studio.store.done.unreached": {
+    "en": "Published. Some rooms may have missed the update. Players can reload manually.",
+    "ar": "تم النشر. قد لا يصل التنبيه إلى بعض الغرف. يمكن للاعبين إعادة تحميل اللعبة يدويًا."
+  },
+  "studio.store.removed": {
+    "en": "Removed from the catalog. Your builds are saved.",
+    "ar": "تم السحب من المتجر مع حفظ إصداراتك."
+  },
+  "studio.issue.title": {
+    "en": "Remove links or tags and use letters or numbers in your title.",
+    "ar": "احذف الروابط والوسوم واستخدم حروفًا أو أرقامًا في العنوان."
+  },
+  "studio.issue.description": {
+    "en": "Add a description in plain text without embedded code.",
+    "ar": "أضف وصفًا نصيًا دون أكواد مضمّنة."
+  },
+  "studio.issue.cover": {
+    "en": "Add a cover image.",
+    "ar": "أضف صورة غلاف."
+  },
+  "studio.issue.bundle": {
+    "en": "Deploy the complete game again.",
+    "ar": "أعد رفع ملفات اللعبة كاملة."
+  },
+  "studio.issue.unknown": {
+    "en": "Check your game page and submit it again.",
+    "ar": "راجع صفحة اللعبة وأرسلها مجددًا."
+  },
+  "studio.issue.inArabic": {
+    "en": "Arabic · {issue}",
+    "ar": "العربية · {issue}"
+  },
+  "studio.issue.inEnglish": {
+    "en": "English · {issue}",
+    "ar": "الإنجليزية · {issue}"
+  },
+  "studio.confirm.link.create": {
+    "en": "Anyone with the link can open your game page immediately. No Store review is needed.",
+    "ar": "يمكن لأي شخص يملك الرابط فتح صفحة اللعبة فورًا دون مراجعة المتجر."
+  },
+  "studio.confirm.link.update": {
+    "en": "Everyone with the existing link will see this version and its original settings.",
+    "ar": "سيفتح الرابط الحالي هذا الإصدار بإعداداته لكل من يملكه."
+  },
+  "studio.confirm.link.remove": {
+    "en": "The current URL will stop opening your game. Going live again creates a new link.",
+    "ar": "سيتوقف الرابط الحالي عن فتح اللعبة. عند إتاحتها مجددًا ستحصل على رابط جديد."
+  },
+  "studio.confirm.store.publish": {
+    "en": "Players will find this approved version, its screenshots and settings in the ONVO Store.",
+    "ar": "سيجد اللاعبون الإصدار المعتمد وصوره وإعداداته في متجر ONVO."
+  },
+  "studio.confirm.store.remove": {
+    "en": "Your game will leave search and the ONVO Store. Your deployments are saved.",
+    "ar": "ستُسحب اللعبة من البحث ومتجر ONVO. ستبقى إصداراتك محفوظة."
+  },
+  "studio.confirm.newVersion": {
+    "en": "New version with your changes",
+    "ar": "إصدار جديد بتعديلاتك"
+  },
+  "studio.confirm.guests": {
+    "en": "Guests can play without signing in.",
+    "ar": "يمكن للضيوف اللعب دون تسجيل الدخول."
+  },
+  "studio.confirm.account": {
+    "en": "Players must sign in to play.",
+    "ar": "يتطلب اللعب تسجيل الدخول."
+  },
+  "studio.confirm.storeStays": {
+    "en": "Your Store listing stays published.",
+    "ar": "تبقى لعبتك منشورة في المتجر."
+  },
+  "studio.confirm.storeHidden": {
+    "en": "Hidden from the ONVO Store.",
+    "ar": "غير مدرجة في متجر ONVO."
+  },
+  "studio.confirm.linkStays": {
+    "en": "Your live link stays on v{version}",
+    "ar": "يبقى رابطك على الإصدار v{version}"
+  },
+  "studio.confirm.versionChange": {
+    "en": "From v{from} to v{to}",
+    "ar": "من v{from} إلى v{to}"
+  },
+  "studio.confirm.cancel": {
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  "studio.impact.checking": {
+    "en": "Checking active rooms…",
+    "ar": "جارٍ التحقق من الغرف…"
+  },
+  "studio.impact.unavailable": {
+    "en": "Live count unavailable",
+    "ar": "العدد الحالي غير متاح"
+  },
+  "studio.impact.none": {
+    "en": "No one is playing right now.",
+    "ar": "لا أحد يلعب الآن."
+  },
+  "studio.impact.now": {
+    "en": "Playing now: {players} · Rooms: {rooms}",
+    "ar": "يلعب الآن: {players} · الغرف: {rooms}"
+  },
+  "studio.impact.stale": {
+    "en": "The live version changed. Refresh first.",
+    "ar": "تغيّر الإصدار. حدّث الصفحة أولًا."
+  },
+  "studio.impact.restart": {
+    "en": "Restart for everyone after a 15-second warning",
+    "ar": "إعادة التشغيل للجميع بعد تنبيه لمدة 15 ثانية"
+  },
+  "studio.impact.restart.note": {
+    "en": "Players return to the lobby. Unsaved progress may be lost.",
+    "ar": "سيعود اللاعبون إلى الردهة وقد يفقدون التقدم غير المحفوظ."
+  },
+  "studio.impact.notify.note": {
+    "en": "Players get a reload prompt. New sessions use the new release.",
+    "ar": "سيظهر اقتراح بالتحديث للاعبين. تستخدم الجلسات الجديدة الإصدار الجديد."
+  },
+  "studio.stats.plays": {
+    "en": "Plays",
+    "ar": "مرات اللعب"
+  },
+  "studio.stats.playing": {
+    "en": "Playing now",
+    "ar": "يلعب الآن"
+  },
+  "studio.stats.rooms": {
+    "en": "Active rooms",
+    "ar": "الغرف النشطة"
+  },
+  "studio.stats.rating": {
+    "en": "Rating",
+    "ar": "التقييم"
+  },
+  "studio.stats.rating.none": {
+    "en": "No ratings yet",
+    "ar": "لا تقييمات بعد"
+  },
+  "studio.stats.replies": {
+    "en": "Replies",
+    "ar": "الردود"
+  },
+  "studio.stats.published": {
+    "en": "In the Store since",
+    "ar": "في المتجر منذ"
+  },
+  "studio.stats.note": {
+    "en": "Numbers from your Store page. Plays through a private link aren’t counted.",
+    "ar": "أرقام صفحتك في المتجر. لا يُحتسب اللعب عبر الرابط الخاص."
+  },
+  "studio.stats.empty": {
+    "en": "Numbers appear once your game is in the Store.",
+    "ar": "تظهر الأرقام بعد نشر لعبتك في المتجر."
+  },
+  "studio.stats.unavailable": {
+    "en": "Unavailable",
+    "ar": "غير متاح"
+  },
+  "studio.agent.setup": {
+    "en": "Set up with AI",
+    "ar": "الإعداد بالذكاء الاصطناعي"
+  },
+  "studio.agent.setup.note": {
+    "en": "Your agent can set the name, cover and room size, then send your game to ONVO.",
+    "ar": "يستطيع وكيلك ضبط الاسم والغلاف وسعة الغرفة ثم إرسال اللعبة إلى ONVO."
+  },
+  "studio.agent.deploy": {
+    "en": "Deploy with AI",
+    "ar": "رفع الإصدارات بالذكاء الاصطناعي"
+  },
+  "studio.agent.deploy.note": {
+    "en": "Send builds directly from your agent.",
+    "ar": "أرسل إصداراتك من وكيلك مباشرة."
+  },
+  "studio.agent.connected": {
+    "en": "AI agent connected",
+    "ar": "تم ربط وكيل الذكاء الاصطناعي"
+  },
+  "studio.agent.connected.note": {
+    "en": "New versions appear here automatically.",
+    "ar": "تظهر الإصدارات الجديدة هنا تلقائيًا."
+  },
+  "studio.agent.arrived.title": {
+    "en": "v{version} is here",
+    "ar": "وصل الإصدار v{version}"
+  },
+  "studio.agent.arrived.note": {
+    "en": "Your agent sent a private version. Play it before you share it.",
+    "ar": "أرسل وكيلك إصدارًا خاصًا. جرّبه قبل مشاركته."
+  },
+  "studio.agent.arrived.open": {
+    "en": "Open the game",
+    "ar": "فتح اللعبة"
+  },
+  "studio.agent.limited.note": {
+    "en": "Your agent can send game files. Edit the game details here or change its access in Settings.",
+    "ar": "يستطيع وكيلك إرسال ملفات اللعبة. عدّل تفاصيلها هنا أو غيّر صلاحيات الوكيل من الإعدادات."
+  },
+  "studio.create.prompt": {
+    "en": "Describe your game…",
+    "ar": "صف لعبتك…"
+  },
+  "studio.create.idea": {
+    "en": "Try a prompt",
+    "ar": "جرّب فكرة"
+  },
+  "studio.create.reference": {
+    "en": "Add a game or image",
+    "ar": "أضف لعبة أو صورة"
+  },
+  "studio.create.reference.game": {
+    "en": "Add game",
+    "ar": "إضافة لعبة"
+  },
+  "studio.create.reference.change": {
+    "en": "Change game",
+    "ar": "تغيير اللعبة"
+  },
+  "studio.create.reference.remove": {
+    "en": "Remove game",
+    "ar": "إزالة اللعبة"
+  },
+  "studio.create.reference.image": {
+    "en": "Add image",
+    "ar": "إضافة صورة"
+  },
+  "studio.create.reference.imageRemove": {
+    "en": "Remove image",
+    "ar": "إزالة الصورة"
+  },
+  "studio.create.reference.search": {
+    "en": "Find a game by name or paste a link",
+    "ar": "ابحث عن لعبة بالاسم أو الصق رابطًا"
+  },
+  "studio.create.reference.none": {
+    "en": "No matching games",
+    "ar": "لا توجد ألعاب مطابقة"
+  },
+  "studio.create.reference.missing": {
+    "en": "Game unavailable",
+    "ar": "اللعبة غير متاحة"
+  },
+  "studio.create.reference.imageError": {
+    "en": "Choose a PNG, JPEG or WebP up to 2 MB.",
+    "ar": "اختر صورة بصيغة PNG أو JPEG أو WebP حتى 2 ميغابايت."
+  },
+  "studio.create.remix.note": {
+    "en": "A remix starts from the idea of a game. Its files aren’t copied.",
+    "ar": "يبدأ الريمكس من فكرة اللعبة دون نسخ ملفاتها."
+  },
+  "studio.create.continue": {
+    "en": "Plan my game",
+    "ar": "خطّط لعبتي"
+  },
+  "studio.create.resume": {
+    "en": "Continue your plan",
+    "ar": "متابعة خطتك"
+  },
+  "studio.create.startOver": {
+    "en": "Start over",
+    "ar": "البدء من جديد"
+  },
+  "studio.create.startOver.body": {
+    "en": "This removes your plan from this device.",
+    "ar": "سيُحذف مخططك من هذا الجهاز."
+  },
+  "studio.create.headline": {
+    "en": "What will you build?",
+    "ar": "ماذا ستبني؟"
+  },
+  "studio.create.remix.title": {
+    "en": "Start from a game",
+    "ar": "ابدأ من لعبة"
+  },
+  "studio.create.file.guest": {
+    "en": "Sign in to add this file to a game.",
+    "ar": "سجّل الدخول لإضافة هذا الملف إلى لعبة."
+  },
+  "studio.create.startOver.title": {
+    "en": "Start your plan over?",
+    "ar": "هل تريد بدء خطتك من جديد؟"
+  },
+  "studio.create.agent.how": {
+    "en": "ONVO turns your answers into a brief. Your own AI agent writes the game.",
+    "ar": "يحوّل ONVO إجاباتك إلى ملخص، ويكتب وكيلك الذكي اللعبة."
+  },
+  "studio.create.upload": {
+    "en": "Upload game files",
+    "ar": "رفع ملفات اللعبة"
+  },
+  "studio.create.computer": {
+    "en": "You need a computer to write the code. Your new versions appear here to test, share and publish.",
+    "ar": "تحتاج إلى كمبيوتر لكتابة اللعبة. تظهر إصداراتك الجديدة هنا لتجربتها ومشاركتها ونشرها."
+  },
+  "studio.brief.title": {
+    "en": "Your game plan",
+    "ar": "خطة لعبتك"
+  },
+  "studio.brief.note": {
+    "en": "Guided planning on this device. AI is not connected.",
+    "ar": "تخطيط موجّه على جهازك. لم يتم ربط الذكاء الاصطناعي."
+  },
+  "studio.brief.ready": {
+    "en": "Your brief is ready to review.",
+    "ar": "الملخص جاهز للمراجعة."
+  },
+  "studio.brief.answer": {
+    "en": "Add your answer…",
+    "ar": "اكتب إجابتك…"
+  },
+  "studio.brief.details": {
+    "en": "A few last details",
+    "ar": "بعض التفاصيل الأخيرة"
+  },
+  "studio.brief.add": {
+    "en": "Add to brief",
+    "ar": "إضافة إلى الملخص"
+  },
+  "studio.brief.skip": {
+    "en": "Skip",
+    "ar": "تخطٍّ"
+  },
+  "studio.brief.name": {
+    "en": "Game title",
+    "ar": "اسم اللعبة"
+  },
+  "studio.brief.idea": {
+    "en": "Game idea",
+    "ar": "الفكرة"
+  },
+  "studio.brief.goal": {
+    "en": "Goal",
+    "ar": "الهدف"
+  },
+  "studio.brief.goal.question": {
+    "en": "How do players win?",
+    "ar": "كيف يفوز اللاعبون؟"
+  },
+  "studio.brief.controls": {
+    "en": "Controls",
+    "ar": "التحكم"
+  },
+  "studio.brief.controls.question": {
+    "en": "How should the game feel on a phone and a keyboard?",
+    "ar": "كيف يتحكم اللاعبون على الهاتف والكمبيوتر؟"
+  },
+  "studio.brief.style": {
+    "en": "Art direction",
+    "ar": "الأسلوب البصري"
+  },
+  "studio.brief.style.question": {
+    "en": "What should the world look like?",
+    "ar": "كيف تتخيل شكل العالم؟"
+  },
+  "studio.brief.progress": {
+    "en": "Saved progress",
+    "ar": "التقدّم"
+  },
+  "studio.brief.progress.question": {
+    "en": "What should players keep between games?",
+    "ar": "ما الذي يبقى عند عودة اللاعب؟"
+  },
+  "studio.brief.saves": {
+    "en": "Player progress",
+    "ar": "تقدّم اللاعب"
+  },
+  "studio.brief.saves.note": {
+    "en": "Your choice goes into the brief for your agent.",
+    "ar": "يُضاف اختيارك إلى ملخص اللعبة لوكيلك."
+  },
+  "studio.brief.saves.fresh": {
+    "en": "Players start from the beginning each time. Good for quick matches and party games.",
+    "ar": "يبدأ اللاعبون من جديد في كل مرة. يناسب المباريات السريعة والألعاب الجماعية."
+  },
+  "studio.brief.saves.cloud": {
+    "en": "Use ONVO storage so signed-in Store players can continue on any device.",
+    "ar": "استخدم تخزين ONVO ليتمكّن اللاعبون المسجّلون في المتجر من المتابعة على أي جهاز."
+  },
+  "studio.brief.line.fresh": {
+    "en": "Start each session fresh without restoring player progress.",
+    "ar": "ابدأ كل جولة من جديد دون استعادة تقدّم اللاعب."
+  },
+  "studio.brief.line.saved": {
+    "en": "Use game.storage to save and restore progress separately for each player. Keep private saves out of shared room state.",
+    "ar": "استخدم game.storage لحفظ تقدّم كل لاعب على حدة واستعادته عند عودته. افصل التقدّم الخاص عن حالة الغرفة المشتركة."
+  },
+  "studio.brief.line.guests": {
+    "en": "Allow guests on the play link",
+    "ar": "السماح بالضيوف عبر رابط اللعب"
+  },
+  "studio.brief.line.account": {
+    "en": "ONVO account required",
+    "ar": "يلزم حساب ONVO للعب"
+  },
+  "studio.brief.send": {
+    "en": "Send to my agent",
+    "ar": "إرسال إلى وكيلي"
+  },
+  "studio.brief.share": {
+    "en": "Share brief",
+    "ar": "مشاركة الملخص"
+  },
+  "studio.brief.draft": {
+    "en": "Create draft from this plan",
+    "ar": "إنشاء مسودة من الخطة"
+  },
+  "studio.brief.open": {
+    "en": "Open project",
+    "ar": "فتح المشروع"
+  },
+  "studio.error.connection": {
+    "en": "Check your connection and try again.",
+    "ar": "تحقّق من اتصالك بالإنترنت وحاول مرة أخرى."
+  },
+  "studio.error.missing": {
+    "en": "This game or version is unavailable.",
+    "ar": "اللعبة أو الإصدار غير متاح."
+  },
+  "studio.error.exists": {
+    "en": "Check My games for this draft before creating another.",
+    "ar": "تحقّق من وجود المسودة في ألعابي قبل إنشاء مسودة أخرى."
+  },
+  "studio.error.wait": {
+    "en": "Please wait a moment and try again.",
+    "ar": "انتظر قليلًا ثم حاول مرة أخرى."
+  },
+  "studio.error.server": {
+    "en": "ONVO is unavailable right now. Try again in a moment.",
+    "ar": "خدمة ONVO غير متاحة حاليًا. حاول بعد قليل."
+  },
+  "studio.error.account": {
+    "en": "Your account can’t create games right now. Contact support if this looks wrong.",
+    "ar": "لا يمكن لحسابك إنشاء ألعاب حاليًا. تواصل مع الدعم إذا كان ذلك خطأ."
+  },
+  "studio.error.gameLimit": {
+    "en": "The server declined this new game.",
+    "ar": "تعذّر إنشاء لعبة جديدة على الخادم."
+  },
+  "studio.error.buildLimit": {
+    "en": "The server declined this new version.",
+    "ar": "تعذّر إنشاء إصدار جديد على الخادم."
+  },
+  "studio.error.draftChanged": {
+    "en": "The draft changed. Reload it before saving.",
+    "ar": "تغيّرت المسودة. أعد تحميلها قبل الحفظ."
+  },
+  "studio.error.image": {
+    "en": "This image format isn’t supported. Choose a JPG, PNG or WebP.",
+    "ar": "صيغة الصورة غير مدعومة. اختر صورة JPG أو PNG أو WebP."
+  },
+  "studio.error.busy": {
+    "en": "A release is already in progress. Try again in a few minutes.",
+    "ar": "يجري نشر إصدار الآن. حاول بعد بضع دقائق."
+  },
+  "studio.error.files": {
+    "en": "The game files couldn’t be published. The Store version is unchanged.",
+    "ar": "تعذّر نشر ملفات اللعبة. لم يتغيّر إصدار المتجر."
+  },
+  "studio.error.confirmLive": {
+    "en": "Check the live version again before restarting for everyone.",
+    "ar": "راجع الإصدار المتاح مجددًا قبل إعادة التشغيل للجميع."
+  },
+  "studio.error.invalid": {
+    "en": "Some details aren’t valid. Check them and try again.",
+    "ar": "بعض البيانات غير صالحة. راجعها وحاول مجددًا."
+  }
+}

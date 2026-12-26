@@ -1,9 +1,9 @@
 import com.android.build.api.dsl.ApplicationExtension
+import java.util.Properties
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
-import java.util.Properties
 
 /**
  * For `:composeApp` — the Android application entry point. Note: this is intentionally
@@ -19,20 +19,36 @@ class OnvoAndroidApplicationConventionPlugin : Plugin<Project> {
             }
 
             // Read version from gradle.properties (single source of truth — DECISIONS.md A.8)
-            val rootProps = Properties().apply {
-                load(rootProject.file("gradle.properties").inputStream())
-            }
+            val rootProps =
+                Properties().apply {
+                    load(rootProject.file("gradle.properties").inputStream())
+                }
             val onvoVersionName = rootProps.getProperty("onvo.versionName") ?: "0.0.0"
             val onvoVersionCode = rootProps.getProperty("onvo.versionCode")?.toInt() ?: 1
 
             extensions.configure<ApplicationExtension> {
                 namespace = "me.onvo.onvo"
-                compileSdk = libs.findVersion("android-compileSdk").get().requiredVersion.toInt()
+                compileSdk =
+                    libs
+                        .findVersion("android-compileSdk")
+                        .get()
+                        .requiredVersion
+                        .toInt()
 
                 defaultConfig {
                     applicationId = "me.onvo.onvo"
-                    minSdk = libs.findVersion("android-minSdk").get().requiredVersion.toInt()
-                    targetSdk = libs.findVersion("android-targetSdk").get().requiredVersion.toInt()
+                    minSdk =
+                        libs
+                            .findVersion("android-minSdk")
+                            .get()
+                            .requiredVersion
+                            .toInt()
+                    targetSdk =
+                        libs
+                            .findVersion("android-targetSdk")
+                            .get()
+                            .requiredVersion
+                            .toInt()
                     versionCode = onvoVersionCode
                     versionName = onvoVersionName
                     buildConfigField("boolean", "LOCAL_DEVELOPMENT", "false")
@@ -49,9 +65,13 @@ class OnvoAndroidApplicationConventionPlugin : Plugin<Project> {
                         versionNameSuffix = "-dev"
                         resValue("string", "app_name", "ONVO Kotlin Dev")
                         buildConfigField("boolean", "LOCAL_DEVELOPMENT", "true")
+                        resValue("string", "application_id", "me.onvo.onvo.kmp.dev")
                     }
                     getByName("release") {
-                        isMinifyEnabled = false
+                        isMinifyEnabled = true
+                        isShrinkResources = true
+                        // Shortcuts name the package in a file, where no placeholder works.
+                        resValue("string", "application_id", "me.onvo.onvo")
                         proguardFiles(
                             getDefaultProguardFile("proguard-android-optimize.txt"),
                             "proguard-rules.pro",
@@ -70,6 +90,7 @@ class OnvoAndroidApplicationConventionPlugin : Plugin<Project> {
                         matchingFallbacks += "release"
                         resValue("string", "app_name", "ONVO Kotlin Dev")
                         buildConfigField("boolean", "LOCAL_DEVELOPMENT", "true")
+                        resValue("string", "application_id", "me.onvo.onvo.kmp.dev")
                     }
                 }
 

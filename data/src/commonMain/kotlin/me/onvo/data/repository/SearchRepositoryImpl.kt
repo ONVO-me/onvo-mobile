@@ -22,9 +22,16 @@ import me.onvo.domain.feature.profile.User
 import me.onvo.domain.repository.SearchRepository
 
 /**
- * `/v3` implementation of [SearchRepository]:
- *  - `GET /v3/users/search?q=` — prefix user search.
- *  - `GET /v3/users/suggested?limit=` — "who to follow" suggestions for Discover and timeline rail.
+ * onvo-new-api (`/v3`) implementation of [SearchRepository].
+ *
+ * Goes through the shared Ktor client (`<host>/v3/` base + Bearer). Success is the `{ data }`
+ * [Envelope]; failures arrive with a real non-2xx status + `{ error:{code,message} }` mapped by
+ * [toAppErrorOrNull].
+ *
+ * TODO(backend gap): onvo-new-api only ships USER search (`GET /v3/users/search`). There is no
+ * hashtag / post / full-text search endpoint, so [searchUsers] is the only search surface that can
+ * be migrated. If the domain later adds hashtag/post search, those query types have no `/v3` source
+ * and must return empty results or a clean failure until the backend grows an endpoint.
  */
 class SearchRepositoryImpl(
     private val http: HttpClient,
@@ -48,27 +55,6 @@ class SearchRepositoryImpl(
             http.get {
                 url(ApiV3.UsersSearch)
                 parameter("q", q)
-            }
-        val raw = res.bodyAsText()
-        res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
-        val users =
-            json
-                .decodeFromString<Envelope<List<UserSummaryV3Dto>>>(raw)
-                .data
-                .orEmpty()
-                .map { it.toUser() }
-                .filter { it.id.isNotBlank() }
-        AppResult.success(users.toPersistentList())
-    } catch (t: Throwable) {
-        AppResult.failure(t.toAppError())
-    }
-
-    override suspend fun suggestedUsers(limit: Int): AppResult<ImmutableList<User>, AppError> = try {
-        val safeLimit = limit.coerceIn(1, 50)
-        val res =
-            http.get {
-                url(ApiV3.UsersSuggested)
-                parameter("limit", safeLimit)
             }
         val raw = res.bodyAsText()
         res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }

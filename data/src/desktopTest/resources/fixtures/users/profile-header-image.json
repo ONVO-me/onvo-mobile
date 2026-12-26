@@ -1,0 +1,37 @@
+{
+  "data": {
+    "id": "60",
+    "username": "yuna",
+    "display_name": "Yuna",
+    "avatar_url": "http://127.0.0.1:41806/cdn/static/6e/e7/profile/avatar-3-6ee7a07a.webp",
+    "avatar_url_large": "http://127.0.0.1:41806/cdn/static/6e/e7/profile_large/avatar-3-6ee7a07a.webp",
+    "bio": "I made Last Turn and Last Train. Send me your fastest lap.",
+    "is_verified": true,
+    "membership_badge": "creator",
+    "creator_badge": "creator",
+    "profile_skin": "classic",
+    "profile_header": "image",
+    "header_url": "http://127.0.0.1:41806/cdn/static/6f/ac/header/ridge-6fac40e9.webp",
+    "small_avatar": false,
+    "story_id": null,
+    "is_private": false,
+    "given_name": null,
+    "gender": null,
+    "country": null,
+    "plus_active": true,
+    "tagline": null,
+    "status": "active",
+    "counts": {
+      "followers": 0,
+      "following": 0,
+      "posts": 0
+    },
+    "viewer": {
+      "is_following": false,
+      "follow_requested": false,
+      "is_muted": false
+    },
+    "links": [],
+    "created_at": "2026-12-24T21:41:30.713Z"
+  }
+}

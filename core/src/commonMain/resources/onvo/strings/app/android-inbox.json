@@ -1,0 +1,15 @@
+{
+  "inbox.row.draftLabel": {"en": "Draft", "ar": "مسودة"},
+  "inbox.media.drawing": {"en": "Drawing", "ar": "رسمة"},
+  "inbox.media.video": {"en": "Video", "ar": "فيديو"},
+  "inbox.media.movie": {"en": "Movie", "ar": "فيلم"},
+  "inbox.media.song": {"en": "Song", "ar": "أغنية"},
+  "inbox.chat.muted": {"en": "Chat muted", "ar": "كُتم صوت المحادثة"},
+  "inbox.chat.unmuted": {"en": "Chat unmuted", "ar": "أُلغي كتم المحادثة"},
+  "inbox.group.shared": {"en": "Shared in this group", "ar": "شورك في هذه المجموعة"},
+  "inbox.group.you": {"en": "You", "ar": "أنت"},
+  "inbox.swipe.read": {"en": "Read", "ar": "مقروء"},
+  "inbox.swipe.mute": {"en": "Mute", "ar": "كتم"},
+  "inbox.swipe.unmute": {"en": "Unmute", "ar": "إلغاء الكتم"},
+  "inbox.person.blocked": {"en": "@{username} is blocked", "ar": "تم حظر @{username}"}
+}

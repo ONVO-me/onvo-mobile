@@ -1,0 +1,17 @@
+{
+  "data": {
+    "id": "00008850b98b3f98505e",
+    "allowGuests": true,
+    "name": "Quiet builders",
+    "capacity": 8,
+    "creatorCountry": "US",
+    "allowedCountries": [],
+    "occupied": 2,
+    "playing": 2,
+    "listed": true,
+    "requiresApproval": true,
+    "requiresCode": false,
+    "locked": false,
+    "claimOwner": false
+  }
+}

@@ -1,15 +1,18 @@
 package me.onvo.data.config
 
-/**
- * Backend configuration. Per DECISIONS.md A.7, the backend may change later; this
- * is the only place URLs are stored. Swap by changing the [BaseUrlProvider]
- * implementation in the Koin module.
- */
+import me.onvo.core.net.OnvoHosts
+
+/** Which servers this build talks to. Screens and players ask for [OnvoHosts] instead. */
 data class BackendConfig(
+    /** Root of the API, with a slash at the end and without `v3/`. */
     val apiBaseUrl: String,
     val uploadBaseUrl: String,
     val cdnBaseUrl: String,
-)
+    /** Where links lead, and where games come from that are not on the edge. Without a slash at the end. */
+    val webBaseUrl: String = OnvoHosts().site,
+) {
+    fun hosts(isDebug: Boolean) = OnvoHosts(apiBaseUrl, webBaseUrl, allowsLocal = isDebug)
+}
 
 interface BaseUrlProvider {
     fun get(): BackendConfig
@@ -74,16 +77,26 @@ internal fun resolveBackendConfig(
     apiOverride: String?,
     uploadOverride: String?,
     cdnOverride: String?,
+    webOverride: String? = null,
 ): BackendConfig {
+    val web = webOverride?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() }
     val api =
         apiOverride?.takeIf { it.isNotBlank() }?.ensureTrailingSlash()
-            ?: return ProductionBackend.DEFAULT
+            ?: return ProductionBackend.DEFAULT.let { if (web == null) it else it.copy(webBaseUrl = web) }
     val defaultUpload = "${api}upload"
     return BackendConfig(
         apiBaseUrl = api,
         uploadBaseUrl = uploadOverride?.takeIf { it.isNotBlank() }?.ensureTrailingSlash() ?: defaultUpload,
         cdnBaseUrl = cdnOverride?.takeIf { it.isNotBlank() }?.ensureTrailingSlash() ?: defaultUpload,
+        // A test build without a site of its own must not open pages of the live one.
+        webBaseUrl = web ?: localSite(api) ?: api.trimEnd('/'),
     )
+}
+
+/** The local stack serves the site one port below the API. */
+private fun localSite(api: String): String? {
+    val (address, port) = Regex("(http://[^/:]+):(\\d+)/").matchEntire(api)?.destructured ?: return null
+    return "$address:${port.toInt() - 1}"
 }
 
 /**
@@ -101,10 +114,6 @@ expect fun platformBaseUrlProvider(): BaseUrlProvider
 object ApiV3 {
     const val AuthLogin = "auth/login"
     const val AuthRegister = "auth/register"
-    const val AuthRegisterStart = "auth/register/start"
-    const val AuthRegisterVerify = "auth/register/verify"
-    const val AuthRegisterResend = "auth/register/resend"
-    const val AuthToken = "auth/token"
     const val AuthRefresh = "auth/refresh"
     const val AuthLogout = "auth/logout"
     const val AuthStatus = "auth/status"
@@ -112,15 +121,10 @@ object ApiV3 {
     const val AuthResetRequest = "auth/reset/request"
     const val AuthResetSubmit = "auth/reset/submit"
     const val AuthPasswordChange = "auth/password/change"
-    const val AuthVerifyRequest = "auth/verify/request"
     const val AuthApple = "auth/apple"
     const val AuthGoogleUrl = "auth/google/url"
     const val AuthOttExchange = "auth/ott/exchange"
     const val AuthTwitterUrl = "auth/twitter/url"
-
-    fun webviewSeen(id: String) = "webviews/$id/seen"
-
-    fun dialogSeen(id: String) = "dialogs/$id/seen"
 
     // ── Feed (personalized home timeline + impression/event reporting) ──────────────────────────
 
@@ -323,20 +327,4 @@ object ApiV3 {
 
     /** `DELETE /v3/devices/:id` — revoke one device row (and its refresh-token session). */
     fun deviceById(id: String) = "devices/$id"
-
-    // ── Subscriptions (onvo Plus) ────────────────────────────────────────────────────────────────
-
-    const val SubscriptionsMe = "subscriptions/me"
-    const val SubscriptionsPortal = "subscriptions/portal"
-    const val SubscriptionsApple = "subscriptions/apple"
-
-    // ── Notifications mute ───────────────────────────────────────────────────────────────────────
-
-    const val NotificationsMute = "notifications/mute"
-
-    // ── Uploads ──────────────────────────────────────────────────────────────────────────────────
-
-    const val UploadsPermit = "uploads/permit"
-
-    fun uploadStatus(id: String) = "uploads/status/$id"
 }

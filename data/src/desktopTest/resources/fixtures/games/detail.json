@@ -1,0 +1,53 @@
+{
+  "data": {
+    "title": "Mosslight",
+    "category": "sandbox",
+    "description": "Explore the island on foot, race along the coast, tame a dragon and rebuild the world with friends.",
+    "online": true,
+    "min_players": 1,
+    "capacity": 8,
+    "guests": true,
+    "pointer_lock": true,
+    "player": {
+      "layout": "immersive",
+      "orientation": "any",
+      "room_start": "solo"
+    },
+    "images": [
+      "https://media.onvo.test/cdn/static/ce/7e/game_full/mosslight-ce7ef1ab.webp",
+      "https://media.onvo.test/cdn/static/80/bd/game_full/flyfire-80bd7380.webp",
+      "https://media.onvo.test/cdn/static/7f/a6/game_full/curve-7fa62498.webp",
+      "https://media.onvo.test/cdn/static/1b/a5/game_full/moss-sky-1ba582da.webp",
+      "https://media.onvo.test/cdn/static/0a/a6/game_full/flyfrost-0aa6083e.webp",
+      "https://media.onvo.test/cdn/static/c7/0a/game_full/pets-c70a9b40.webp",
+      "https://media.onvo.test/cdn/static/e2/94/game_full/range-e294af92.webp"
+    ],
+    "game": "mosslight",
+    "version": 1,
+    "sha256": "9cc7a4bd40da9358023da3c89e8cdb859bc70bd26b05164a44bd3f500fdaf424",
+    "created_at": "2026-12-24T21:41:14.827Z",
+    "creator": "onvo_games",
+    "creator_profile": {
+      "id": "53",
+      "display_name": "ONVO Games",
+      "avatar_url": "/mark.svg",
+      "is_verified": true
+    },
+    "pinned": false,
+    "saved": true,
+    "plays": 44,
+    "rating_distribution": [
+      5,
+      0,
+      0,
+      0,
+      0
+    ],
+    "rating_average": 5,
+    "rating_count": 5,
+    "reply_count": 2,
+    "published_at": "2026-12-24T21:41:14.874Z",
+    "public_rooms": 2,
+    "players_online": 7
+  }
+}

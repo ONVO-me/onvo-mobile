@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="onvo_lemon">#C1FB55</color>
+  <color name="onvo_ink">#060705</color>
+  <color name="ic_launcher_background">@color/onvo_lemon</color>
+  <color name="splash_background">#FFFFFF</color>
+  <color name="splash_mark">@color/onvo_ink</color>
+  <!-- What Android writes and tints itself, such as the app name in a notification. -->
+  <color name="notification_accent">#4D7000</color>
+</resources>

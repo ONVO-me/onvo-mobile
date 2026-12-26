@@ -1,0 +1,43 @@
+{
+  "data": [
+    {
+      "id": "10",
+      "username": "isla",
+      "display_name": "Isla Murphy",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/63/42/profile/avatar-2-63423e9c.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/63/42/profile_large/avatar-2-63423e9c.webp",
+      "bio": null,
+      "is_verified": false
+    },
+    {
+      "id": "4",
+      "username": "sana",
+      "display_name": "Sana Rahimi",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/fd/53/profile/avatar-4-fd533e3c.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/fd/53/profile_large/avatar-4-fd533e3c.webp",
+      "bio": "designer. recovering perfectionist. ask me anything about starting.",
+      "is_verified": true
+    },
+    {
+      "id": "3",
+      "username": "leo",
+      "display_name": "Leo Park",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/8f/85/profile/avatar-3-8f85ded8.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/8f/85/profile_large/avatar-3-8f85ded8.webp",
+      "bio": null,
+      "is_verified": false
+    },
+    {
+      "id": "2",
+      "username": "maya",
+      "display_name": "Maya Lin",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/c0/5e/profile/avatar-5-c05eb84b.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/c0/5e/profile_large/avatar-5-c05eb84b.webp",
+      "bio": "Building a village by the sea in Mosslight. Come help!",
+      "is_verified": true
+    }
+  ],
+  "meta": {
+    "has_more": false
+  }
+}

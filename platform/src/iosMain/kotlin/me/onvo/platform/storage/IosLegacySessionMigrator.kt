@@ -32,7 +32,6 @@ actual class LegacyIosSessionMigrator {
         var migratedKeys = 0
         var legacyRefreshToken: String? = null
 
-        // Skip Keychain copy if the new service already holds a refresh token (e.g. fresh KMP login).
         if (targetStorage.getString(TARGET_REFRESH_TOKEN_KEY).isNullOrEmpty()) {
             for ((legacyKey, targetKey) in LEGACY_KEY_MAP) {
                 val value = readKeychainString(service = LEGACY_KEYCHAIN_SERVICE, account = legacyKey)
@@ -46,8 +45,6 @@ actual class LegacyIosSessionMigrator {
             }
         }
 
-        // Verify write succeeded before latching the migration flag. Legacy items in
-        // `me.onvo.app.tokens` are intentionally preserved for one release to allow rollback.
         val writeVerified =
             legacyRefreshToken == null ||
                 targetStorage.getString(TARGET_REFRESH_TOKEN_KEY) == legacyRefreshToken

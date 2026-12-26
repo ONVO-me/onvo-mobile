@@ -1,0 +1,17 @@
+{
+  "data": {
+    "tier": "free",
+    "hostedRooms": 2,
+    "playSessions": 4,
+    "lifetimeSeconds": 7200,
+    "prioritySeconds": 0,
+    "audioBitrate": 0,
+    "rates": {
+      "playerHz": 15,
+      "roomHz": 120,
+      "playerEvents": 20,
+      "roomEvents": 160
+    },
+    "voiceIncluded": false
+  }
+}

@@ -37,6 +37,10 @@ gradlePlugin {
             id = "onvo.android.application"
             implementationClass = "OnvoAndroidApplicationConventionPlugin"
         }
+        register("onvoFeature") {
+            id = "onvo.feature"
+            implementationClass = "OnvoFeatureConventionPlugin"
+        }
         register("onvoDetekt") {
             id = "onvo.detekt"
             implementationClass = "OnvoDetektConventionPlugin"

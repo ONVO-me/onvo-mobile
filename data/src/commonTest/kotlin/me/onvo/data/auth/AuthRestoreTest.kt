@@ -289,7 +289,7 @@ class AuthRestoreTest {
             defaultRequest { url("https://auth.test/v3/"); contentType(ContentType.Application.Json) }
         }
         val repository = AuthRepositoryImpl(
-            http = http, secureStorage = storage, passwordHasher = NoOpPasswordHasher(),
+            http = http, secureStorage = storage, passwordHasher = Md5PasswordHasher(),
             webOAuth = object : WebOAuthLauncher {
                 override suspend fun launch(authorizationUrl: String, callbackScheme: String) =
                     callback(requests.last().callback.orEmpty().substringAfter("nonce="))

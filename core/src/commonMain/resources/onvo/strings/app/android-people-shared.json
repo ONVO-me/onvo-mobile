@@ -1,0 +1,19 @@
+{
+  "people.menu": {"en": "More about {name}", "ar": "المزيد عن {name}"},
+  "report.block.title": {"en": "Also block @{username}", "ar": "حظر @{username} أيضًا"},
+  "report.block.text": {"en": "They can’t message you, and you won’t see each other’s posts.", "ar": "لن يتمكن من مراسلتك، ولن يرى أي منكما منشورات الآخر."},
+  "report.success.blocked": {"en": "Thanks, we’ll review it. You blocked @{username}.", "ar": "شكرًا، سنراجعه. لقد حظرت @{username}."},
+  "search.title": {"en": "Search", "ar": "بحث"},
+  "search.prompt": {"en": "People, games and topics", "ar": "أشخاص وألعاب ومواضيع"},
+  "search.tab.all": {"en": "All", "ar": "الكل"},
+  "search.tab.people": {"en": "People", "ar": "أشخاص"},
+  "search.tab.games": {"en": "Games", "ar": "ألعاب"},
+  "search.tab.topics": {"en": "Topics", "ar": "مواضيع"},
+  "search.none.title": {"en": "Nothing found for “{query}”", "ar": "لا نتائج عن «{query}»"},
+  "search.none.hint": {"en": "Check the spelling, or try a shorter word.", "ar": "تأكّد من الكتابة أو جرّب كلمة أقصر."},
+  "search.none.games": {"en": "No games found", "ar": "لا توجد ألعاب مطابقة"},
+  "search.none.topics": {"en": "No matching topics", "ar": "لا توجد مواضيع مطابقة"},
+  "search.topicPosts": {"en": "Posts about this topic", "ar": "منشورات عن هذا الموضوع"},
+  "search.link.open": {"en": "Open this ONVO link", "ar": "افتح رابط ONVO هذا"},
+  "search.offline": {"en": "You’re offline. Connect to the internet to search.", "ar": "أنت غير متصل. اتصل بالإنترنت للبحث."}
+}

@@ -1,0 +1,22 @@
+{
+  "data": {
+    "items": [
+      {
+        "id": 2,
+        "body": "Just past the bridge, by the water.",
+        "username": "leo",
+        "display_name": "Leo Park",
+        "avatar_url": "https://media.onvo.test/cdn/static/8f/85/profile/avatar-3-8f85ded8.webp",
+        "stars": 5,
+        "likes": 0,
+        "liked": false,
+        "mine": false,
+        "created_at": "2026-12-24T21:41:30.464Z",
+        "reply_count": 0
+      }
+    ],
+    "has_more": false,
+    "my_rating": null,
+    "owner": false
+  }
+}

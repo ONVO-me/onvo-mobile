@@ -21,6 +21,7 @@ actual fun platformBaseUrlProvider(): BaseUrlProvider {
             apiOverride = effectiveApi,
             uploadOverride = sysOrEnv("onvo.uploadBaseUrl", "ONVO_UPLOAD_BASE_URL"),
             cdnOverride = sysOrEnv("onvo.cdnBaseUrl", "ONVO_CDN_BASE_URL"),
+            webOverride = sysOrEnv("onvo.webBaseUrl", "ONVO_WEB_BASE_URL"),
         ),
     )
 }

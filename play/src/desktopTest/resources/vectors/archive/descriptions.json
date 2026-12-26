@@ -1,0 +1,10 @@
+{
+  "plain": {
+    "text": "{\"url\":\"https://cdn.oblien.com/static/1/game.zip\",\"file_id\":\"f_1/é\",\"size\":22745,\"sha256\":\"537d24a95299e91a033ea1321fe6c1e9e701182fd52cc2ee61604b962d1258f7\",\"key\":\"cb300f35293aebd3642ab360ffb91ce485bb38dfa8c4f0ff45ac2a638ba4e8ce\",\"files\":[{\"path\":\"index.html\",\"bytes\":55},{\"path\":\"js/a.js\",\"bytes\":22500},{\"path\":\"empty.txt\",\"bytes\":0}]}",
+    "digest": "035812304f4d31449b21a96c09a8f945f8552f672a51839ae510f3e5052d6051"
+  },
+  "odd": {
+    "text": "{\"url\":\"https://cdn.onvo.me/a/b?x=%20&y=\\\"\",\"file_id\":\"f_1/é\",\"size\":22745,\"sha256\":\"537d24a95299e91a033ea1321fe6c1e9e701182fd52cc2ee61604b962d1258f7\",\"key\":\"cb300f35293aebd3642ab360ffb91ce485bb38dfa8c4f0ff45ac2a638ba4e8ce\",\"files\":[{\"path\":\"index.html\",\"bytes\":55},{\"path\":\"déjà \\\"vu\\\"/‮  <🎮>/a.png\",\"bytes\":22500},{\"path\":\"é\",\"bytes\":0},{\"path\":\"é\",\"bytes\":0}]}",
+    "digest": "840cf15fe9374b4ecde82fa44344a204bcdceffd6ec4be705c1d6faf732f38a0"
+  }
+}

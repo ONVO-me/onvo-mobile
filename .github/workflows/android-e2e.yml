@@ -142,7 +142,16 @@ jobs:
       - name: Build Android debug APK
         run: |
           set -euo pipefail
-          ./gradlew --console=plain --stacktrace :composeApp:assembleDebug
+          for attempt in 1 2 3; do
+            if ./gradlew --console=plain --stacktrace :composeApp:assembleDebug; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            echo "Transient Gradle/Maven error on attempt $attempt; retrying in 20s..."
+            sleep 20
+          done
           apk=$(find composeApp/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)
           test -f "$apk"
           echo "ONVO_APP_BUNDLE=$(realpath "$apk")" >> "$GITHUB_ENV"
@@ -188,6 +197,20 @@ jobs:
       - name: Validate E2E outcome
         if: always() && steps.client.outcome == 'success'
         run: python3 -m e2e.check_result
+
+      - name: Capture Android logcat and screenshot on E2E failure
+        if: failure() && env.ONVO_WORK != ''
+        timeout-minutes: 2
+        run: |
+          set +e
+          mkdir -p "$ONVO_WORK/screenshots"
+          echo "=== adb crash logcat ==="
+          timeout 15 adb -s "$ONVO_DEVICE" logcat -d -b crash | tail -n 120
+          echo "=== adb AndroidRuntime / ONVO logcat ==="
+          timeout 15 adb -s "$ONVO_DEVICE" logcat -d *:E | tail -n 120
+          echo "=== emulator stderr tail ==="
+          tail -n 60 "${RUNNER_TEMP:-/tmp}/emulator-5554.log" 2>/dev/null || true
+          timeout 15 adb -s "$ONVO_DEVICE" exec-out screencap -p > "$ONVO_WORK/screenshots/99-failure-state.png" || true
 
       - name: Upload sanitized JUnit report
         if: always() && steps.client.outcome == 'success'

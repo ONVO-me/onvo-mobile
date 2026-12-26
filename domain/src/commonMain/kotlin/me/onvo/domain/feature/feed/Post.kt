@@ -3,6 +3,7 @@ package me.onvo.domain.feature.feed
 import kotlin.time.Instant
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import me.onvo.domain.common.PageCursor
 
 data class Post(
     val id: String,
@@ -63,8 +64,6 @@ data class Post(
     val question: Post? = null,
     val repostedBy: Reposter? = null,
     val repostedAt: Instant? = null,
-    /** Recipient-authorized sender hint on anonymous replies/questions (Plus feature). */
-    val senderHint: me.onvo.domain.feature.messaging.InboxSenderHint? = null,
 )
 
 /**
@@ -220,4 +219,5 @@ data class PostThread(
      * envelope `previous`). Ordered oldest→newest; empty for a top-level post.
      */
     val previous: ImmutableList<Post> = persistentListOf(),
+    val nextReplyCursor: PageCursor? = null,
 )

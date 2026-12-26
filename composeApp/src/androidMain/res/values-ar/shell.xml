@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_post">منشور جديد</string>
+    <string name="share_game">ابنِ لعبة</string>
+    <string name="shortcut_games">الألعاب</string>
+    <string name="shortcut_post">منشور جديد</string>
+    <string name="shortcut_inbox">الرسائل</string>
+    <string name="shortcut_room">أنشئ غرفة</string>
+</resources>

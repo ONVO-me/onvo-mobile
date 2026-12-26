@@ -30,18 +30,18 @@ kotlin {
         }
     }
     jvm("desktop")
+    // Always configure Apple arm64 targets (device + simulator for DarwinKit x86sim).
     listOf(iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
             isStatic = true
             export(projects.domain)
             export(projects.platform)
-            export(projects.presentation)
-            // Apple system frameworks needed by :platform iosMain bridges and iosApp Swift hosts.
+            // Apple system frameworks needed by :platform/:design/:feature:player iosMain bridges
+            // and iosApp Swift hosts. AppTrackingTransparency is intentionally omitted (no IDFA).
             listOf(
                 "AuthenticationServices",
                 "StoreKit",
-                "AppTrackingTransparency",
                 "SafariServices",
                 "LocalAuthentication",
                 "Photos",
@@ -65,8 +65,36 @@ kotlin {
             api(projects.domain)
             implementation(projects.data)
             api(projects.platform)
-            api(projects.presentation)
-            implementation(projects.ui)
+            implementation(projects.design)
+            implementation(projects.navigation)
+            implementation(projects.mvi)
+            implementation(projects.play)
+            implementation(projects.shared.cards)
+            implementation(projects.shared.people)
+            implementation(projects.shared.posts)
+            implementation(projects.shared.tools)
+            implementation(projects.feature.agents)
+            implementation(projects.feature.auth)
+            implementation(projects.feature.chat)
+            implementation(projects.feature.compose)
+            implementation(projects.feature.extras)
+            implementation(projects.feature.games)
+            implementation(projects.feature.home)
+            implementation(projects.feature.inbox)
+            implementation(projects.feature.membership)
+            implementation(projects.feature.notifications)
+            implementation(projects.feature.people)
+            implementation(projects.feature.player)
+            implementation(projects.feature.profile)
+            implementation(projects.feature.projects)
+            implementation(projects.feature.questions)
+            implementation(projects.feature.rooms)
+            implementation(projects.feature.search)
+            implementation(projects.feature.settings)
+            implementation(projects.feature.share)
+            implementation(projects.feature.stories)
+            implementation(projects.feature.studio)
+            implementation(projects.feature.thread)
 
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
@@ -86,6 +114,10 @@ kotlin {
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
 
+            implementation(libs.navigation3.ui)
+            implementation(libs.navigation3.runtime)
+            implementation(libs.lifecycle.viewmodel.navigation3)
+
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
@@ -98,12 +130,8 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.koin.test)
+            implementation(libs.multiplatform.settings.test)
             implementation(libs.turbine)
-            // Navigation 3 — for the NavDisplay-mechanics test in ScreenInteractionTest (:ui exposes
-            // these as `implementation`, so they are not on :composeApp's classpath transitively).
-            implementation(libs.navigation3.ui)
-            implementation(libs.navigation3.runtime)
-            implementation(libs.lifecycle.viewmodel.navigation3)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
@@ -125,6 +153,7 @@ kotlin {
             dependencies {
                 // Compose UI screenshot harness (runDesktopComposeUiTest + captureToImage).
                 implementation(compose.desktop.uiTestJUnit4)
+                implementation(projects.testkit)
             }
         }
     }
@@ -134,6 +163,7 @@ android {
     sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
     sourceSets["main"].res.srcDirs("src/androidMain/res")
     sourceSets["main"].resources.srcDirs("src/androidMain/resources")
+    sourceSets["main"].baselineProfiles.srcDir("src/androidMain/baselineProfiles")
     // The nondebuggable local performance build needs the same narrow loopback HTTP
     // exceptions as debug. Release continues to use only the HTTPS-only main policy.
     sourceSets["performance"].res.srcDir("src/debug/res")
@@ -157,6 +187,23 @@ android {
         // `${admobAppId}`), overridable via -PADMOB_APP_ID / env; published id is the fallback.
         manifestPlaceholders["admobAppId"] =
             secretOrDefault("ADMOB_APP_ID", "ca-app-pub-3956597582282207~3934308288")
+
+        // Push works with google-services.json, or with these four properties, for example in
+        // ~/.gradle/gradle.properties. Without either the app says that push is not configured.
+        if (!file("src/androidMain/google-services.json").exists()) {
+            val firebase =
+                mapOf(
+                    "google_app_id" to "onvo.firebase.appId",
+                    "google_api_key" to "onvo.firebase.apiKey",
+                    "project_id" to "onvo.firebase.projectId",
+                    "gcm_defaultSenderId" to "onvo.firebase.senderId",
+                ).mapValues { (_, property) -> secretOrDefault(property, "") }
+            if (firebase.values.all(String::isNotEmpty)) {
+                firebase.forEach { (name, value) -> resValue("string", name, value) }
+            }
+            // Crashlytics looks for an ID that only its plugin adds, and stops the app without it.
+            resValue("bool", "com.crashlytics.RequireBuildId", "false")
+        }
     }
 }
 
@@ -182,10 +229,7 @@ compose.resources {
     generateResClass = auto
 }
 
-// D6: :composeApp applies the Compose compiler plugin directly (not via the
-// onvo.kmp.compose.android.library convention that wires this for :ui), so feed it the same
-// repo-root stability config — otherwise cross-module immutable types (:domain/:presentation
-// State, kotlinx.collections.immutable) are seen as unstable here and over-recompose.
+// Which types of other modules count as stable.
 composeCompiler {
     stabilityConfigurationFiles.add(
         rootProject.layout.projectDirectory.file("compose_compiler_config.conf"),

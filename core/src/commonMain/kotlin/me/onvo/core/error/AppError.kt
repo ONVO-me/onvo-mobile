@@ -11,6 +11,9 @@ package me.onvo.core.error
 sealed interface AppError {
     val cause: Throwable?
 
+    /** What the server answered, when it was the server that refused. */
+    val refusal: Refusal? get() = null
+
     /** I/O, transport, or remote-side errors. */
     sealed interface Network : AppError {
         data class NoConnection(
@@ -24,12 +27,14 @@ sealed interface AppError {
         data class ServerError(
             val statusCode: Int,
             override val cause: Throwable? = null,
+            override val refusal: Refusal? = null,
         ) : Network
 
         data class ClientError(
             val statusCode: Int,
             val body: String? = null,
             override val cause: Throwable? = null,
+            override val refusal: Refusal? = null,
         ) : Network
 
         data class Serialization(
@@ -40,21 +45,32 @@ sealed interface AppError {
         data class RateLimited(
             val retryAfterSeconds: Long? = null,
             override val cause: Throwable? = null,
+            override val refusal: Refusal? = null,
         ) : Network
 
         /** HTTP 451 — the new onvo-new-api `region_blocked` error code. */
         data class RegionBlocked(
             override val cause: Throwable? = null,
+            override val refusal: Refusal? = null,
         ) : Network
 
         /** HTTP 409 — the new onvo-new-api `conflict` error code (e.g. username/email taken). */
         data class Conflict(
             val message: String? = null,
             override val cause: Throwable? = null,
+            override val refusal: Refusal? = null,
+        ) : Network
+
+        /** Something only a paid plan includes, or a limit that a plan raises. Screens open the plans. */
+        data class PlanRequired(
+            val reason: PlanReason,
+            override val cause: Throwable? = null,
+            override val refusal: Refusal? = null,
         ) : Network
 
         data class Unknown(
             override val cause: Throwable? = null,
+            override val refusal: Refusal? = null,
         ) : Network
     }
 
@@ -82,36 +98,27 @@ sealed interface AppError {
     sealed interface Auth : AppError {
         data class InvalidCredentials(
             override val cause: Throwable? = null,
-            val message: String? = null,
-        ) : Auth
-
-        /** Account has no password, linked provider, or recovery email on file. */
-        data class NoCredentials(
-            override val cause: Throwable? = null,
-            val supportUrl: String? = null,
-        ) : Auth
-
-        /** Account has no password; user must sign in via one of [providers] (or reset if [hasEmail]). */
-        data class OAuthOnly(
-            val providers: List<String>,
-            val hasEmail: Boolean = false,
-            override val cause: Throwable? = null,
+            override val refusal: Refusal? = null,
         ) : Auth
 
         data class SessionExpired(
             override val cause: Throwable? = null,
+            override val refusal: Refusal? = null,
         ) : Auth
 
         data class AccountLocked(
             override val cause: Throwable? = null,
+            override val refusal: Refusal? = null,
         ) : Auth
 
         data class EmailAlreadyTaken(
             override val cause: Throwable? = null,
+            override val refusal: Refusal? = null,
         ) : Auth
 
         data class UsernameAlreadyTaken(
             override val cause: Throwable? = null,
+            override val refusal: Refusal? = null,
         ) : Auth
 
         data class WeakPassword(
@@ -125,7 +132,6 @@ sealed interface AppError {
         data class OAuthFailed(
             val provider: String,
             override val cause: Throwable? = null,
-            val message: String? = null,
         ) : Auth
 
         data class NotSupportedOnPlatform(

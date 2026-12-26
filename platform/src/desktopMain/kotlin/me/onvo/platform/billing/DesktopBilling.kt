@@ -2,17 +2,16 @@ package me.onvo.platform.billing
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 
-/** Status-only stub on Desktop. */
 class DesktopBillingManager : BillingManager {
     override val isAvailable: Boolean = false
-    override val products: StateFlow<List<BillingProduct>> = MutableStateFlow<List<BillingProduct>>(emptyList()).asStateFlow()
-    override val entitled: StateFlow<Boolean> = MutableStateFlow(false).asStateFlow()
-    override val loadFailed: StateFlow<Boolean> = MutableStateFlow(false).asStateFlow()
-    override val entitlementEnvironment: StateFlow<BillingEnvironment?> = MutableStateFlow<BillingEnvironment?>(null).asStateFlow()
+    override val platform: BillingPlatform = BillingPlatform.None
+    override val products: StateFlow<List<BillingProduct>> = MutableStateFlow(emptyList())
+    override val entitled: StateFlow<Boolean> = MutableStateFlow(false)
+    override val loadFailed: StateFlow<Boolean> = MutableStateFlow(false)
+    override val entitlementEnvironment: StateFlow<BillingEnvironment?> = MutableStateFlow(null)
 
-    override fun setJwsVerifier(verifier: suspend (jwsRepresentation: String) -> Boolean) = Unit
+    override fun setJwsVerifier(verifier: suspend (tokenOrJws: String) -> Boolean) = Unit
 
     override suspend fun loadProducts() = Unit
 

@@ -21,7 +21,7 @@ import me.onvo.platform.storage.SecureStorage
 
 /**
  * Shared harness for LOCAL onvo-new-api (`/v3`) integration tests (toggle-gated). Builds a real
- * Ktor client pointed at `http://127.0.0.1:1010/` and logs in via `POST /v3/auth/login` with the
+ * Ktor client pointed at the test stack, `http://127.0.0.1:41851/`, and logs in via `POST /v3/auth/login` with the
  * seeded dev account (`you` / `password123`). Never touches production.
  */
 internal object LiveOnvoApi {
@@ -44,10 +44,10 @@ internal object LiveOnvoApi {
      * NEVER defaults to production.
      */
     fun baseUrlProvider(): BaseUrlProvider {
-        val env = System.getenv("ONVO_API_BASE_URL")?.takeIf { it.isNotBlank() }
+        val env = (System.getProperty("onvo.apiBaseUrl") ?: System.getenv("ONVO_API_BASE_URL"))?.takeIf { it.isNotBlank() }
         val config =
             me.onvo.data.config
-                .resolveBackendConfig(env ?: "http://127.0.0.1:1010/", null, null)
+                .resolveBackendConfig(env ?: "http://127.0.0.1:41851/", null, null)
         return StaticBaseUrlProvider(config)
     }
 

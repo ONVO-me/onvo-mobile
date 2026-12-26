@@ -36,9 +36,13 @@ sealed interface AuthStrategy {
     data object Twitter : AuthStrategy
 }
 
+private val usernamePattern = Regex("(?=[0-9_]*[A-Za-z])[A-Za-z0-9_]{2,30}")
+
+fun isValidUsername(value: String): Boolean = usernamePattern.matches(value)
+
 /**
  * Signup payload for `POST /v3/auth/register`, whose `RegisterBody` REQUIRES an
- * explicit [username] (`^[a-zA-Z0-9_]{2,30}$`) alongside [email] + [password], with
+ * explicit [username] containing a letter alongside [email] + [password], with
  * [name] mapped to the optional `display_name`. The signup screen also collects a
  * `confirmPassword` value, but that's a client-side validation concern (passwords
  * match + length ≥ 6) and does NOT belong on the domain payload that crosses the

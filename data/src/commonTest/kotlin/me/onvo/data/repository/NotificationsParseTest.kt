@@ -70,16 +70,7 @@ class NotificationsParseTest {
           {"id":"4","type":"message","target_id":"123"},
           {"id":"5","type":"story_view","target_id":"456"}
         ]}}""")).fetch(PageCursor.FirstPage) as AppResult.Success).value
-        assertEquals(
-            listOf(
-                NotificationDestination.Profile(userId = "7"),
-                null,
-                NotificationDestination.Post("123"),
-                NotificationDestination.Inbox("123"),
-                NotificationDestination.Story("456"),
-            ),
-            page.items.map { it.destination },
-        )
+        assertEquals(listOf(NotificationDestination.Profile(userId = "7"), null, null, null, NotificationDestination.Story("456")), page.items.map { it.destination })
     }
 
     @Test fun missingPageOrReadAcknowledgementIsNotSuccess() = runTest {

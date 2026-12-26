@@ -1,0 +1,186 @@
+{
+  "data": [
+    {
+      "game": "mosslight",
+      "version": 1,
+      "room": {
+        "id": "0000efd71ce1bffd3003",
+        "allowGuests": true,
+        "name": "Building a treehouse",
+        "capacity": 8,
+        "creatorCountry": null,
+        "allowedCountries": [],
+        "occupied": 5,
+        "playing": 5,
+        "listed": true,
+        "requiresApproval": false,
+        "requiresCode": false,
+        "locked": false
+      }
+    },
+    {
+      "game": "slipstream",
+      "version": 1,
+      "room": {
+        "id": "000045a4212cf8547bce",
+        "allowGuests": true,
+        "name": "Friday laps",
+        "capacity": 4,
+        "creatorCountry": "US",
+        "allowedCountries": [],
+        "occupied": 2,
+        "playing": 2,
+        "listed": true,
+        "requiresApproval": false,
+        "requiresCode": false,
+        "locked": false
+      }
+    },
+    {
+      "game": "mosslight",
+      "version": 1,
+      "room": {
+        "id": "00008850b98b3f98505e",
+        "allowGuests": true,
+        "name": "Quiet builders",
+        "capacity": 8,
+        "creatorCountry": "US",
+        "allowedCountries": [],
+        "occupied": 2,
+        "playing": 2,
+        "listed": true,
+        "requiresApproval": true,
+        "requiresCode": false,
+        "locked": false
+      }
+    },
+    {
+      "game": "rooftails",
+      "version": 1,
+      "room": {
+        "id": "000098adb2c93e8edc6d",
+        "allowGuests": true,
+        "name": "Crew table",
+        "capacity": 8,
+        "creatorCountry": "US",
+        "allowedCountries": [],
+        "occupied": 1,
+        "playing": 1,
+        "listed": true,
+        "requiresApproval": false,
+        "requiresCode": true,
+        "locked": false
+      }
+    },
+    {
+      "game": "afterglow",
+      "version": 1,
+      "room": {
+        "id": "00004aa3e65b6fefa020",
+        "allowGuests": true,
+        "name": "Doors closed",
+        "capacity": 3,
+        "creatorCountry": "US",
+        "allowedCountries": [],
+        "occupied": 1,
+        "playing": 1,
+        "listed": true,
+        "requiresApproval": false,
+        "requiresCode": false,
+        "locked": true
+      }
+    },
+    {
+      "game": "sunwake",
+      "version": 1,
+      "room": {
+        "id": "0000372a886e92dc8721",
+        "allowGuests": true,
+        "name": "Night swim",
+        "capacity": 8,
+        "creatorCountry": "US",
+        "allowedCountries": [],
+        "occupied": 3,
+        "playing": 3,
+        "listed": true,
+        "requiresApproval": false,
+        "requiresCode": false,
+        "locked": false
+      }
+    },
+    {
+      "game": "sunwake",
+      "version": 1,
+      "room": {
+        "id": "00019d7b99bd7f673efe",
+        "allowGuests": true,
+        "name": "Night swim",
+        "capacity": 8,
+        "creatorCountry": "US",
+        "allowedCountries": [],
+        "occupied": 1,
+        "playing": 1,
+        "listed": true,
+        "requiresApproval": false,
+        "requiresCode": false,
+        "locked": false
+      }
+    },
+    {
+      "game": "timberline",
+      "version": 1,
+      "room": {
+        "id": "000105be998ca078e970",
+        "allowGuests": true,
+        "name": "Regulars only",
+        "capacity": 2,
+        "creatorCountry": "US",
+        "allowedCountries": [],
+        "occupied": 1,
+        "playing": 1,
+        "listed": true,
+        "requiresApproval": true,
+        "requiresCode": false,
+        "locked": false
+      }
+    },
+    {
+      "game": "high-wire",
+      "version": 1,
+      "room": {
+        "id": "0001bb9248933069799a",
+        "allowGuests": true,
+        "name": "Two on a wire",
+        "capacity": 2,
+        "creatorCountry": "US",
+        "allowedCountries": [],
+        "occupied": 2,
+        "playing": 2,
+        "listed": true,
+        "requiresApproval": false,
+        "requiresCode": false,
+        "locked": false
+      }
+    },
+    {
+      "game": "switchback",
+      "version": 1,
+      "room": {
+        "id": "0001d140f58431c78fe0",
+        "allowGuests": true,
+        "name": "Berlin laps",
+        "capacity": 4,
+        "creatorCountry": "US",
+        "allowedCountries": [
+          "DE"
+        ],
+        "occupied": 1,
+        "playing": 1,
+        "listed": true,
+        "requiresApproval": false,
+        "requiresCode": false,
+        "locked": false
+      }
+    }
+  ]
+}

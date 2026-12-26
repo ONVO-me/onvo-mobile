@@ -5,7 +5,13 @@ import android.os.Build
 actual fun providePlatformInfo(): PlatformInfo = PlatformInfo(
     name = "Android",
     version = Build.VERSION.RELEASE.orEmpty(),
-    deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}",
+    // Many makers repeat their name in the model.
+    deviceModel =
+        if (Build.MODEL.orEmpty().startsWith(Build.MANUFACTURER.orEmpty(), ignoreCase = true)) {
+            Build.MODEL.orEmpty()
+        } else {
+            "${Build.MANUFACTURER} ${Build.MODEL}"
+        },
     // Fail CLOSED when the context is absent: a missing context must not enable
     // full-body/credential request logging in a release-flavoured build.
     isDebug =
@@ -13,7 +19,16 @@ actual fun providePlatformInfo(): PlatformInfo = PlatformInfo(
             (AppContextHolder.applicationContext?.applicationInfo?.flags ?: 0)
                 and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE
         ) != 0,
+    appVersion = AppContextHolder.applicationContext?.let(::versionName) ?: "0.0.0",
+    cacheFolder = AppContextHolder.applicationContext?.cacheDir?.path,
+    privateFolder = AppContextHolder.applicationContext?.noBackupFilesDir?.path,
 )
+
+private fun versionName(context: android.content.Context): String? = try {
+    context.packageManager.getPackageInfo(context.packageName, 0).versionName
+} catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+    null
+}
 
 /**
  * Holder so commonMain can access the Application context without forcing every

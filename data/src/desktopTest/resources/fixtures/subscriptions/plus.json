@@ -1,0 +1,17 @@
+{
+  "data": {
+    "plus_active": true,
+    "apple_available": false,
+    "google_available": false,
+    "web_available": false,
+    "web_offers": {
+      "plus_monthly": 600,
+      "plus_annual": 6000
+    },
+    "plan": "plus_annual",
+    "state": "active",
+    "provider": "local",
+    "current_period_end": "2027-12-24T21:41:25.784Z",
+    "checkout": null
+  }
+}

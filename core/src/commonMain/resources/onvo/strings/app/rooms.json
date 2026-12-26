@@ -1,0 +1,910 @@
+{
+  "rooms.title": {
+    "en": "Rooms",
+    "ar": "الغرف"
+  },
+  "rooms.public": {
+    "en": "Public rooms",
+    "ar": "الغرف العامة"
+  },
+  "rooms.create": {
+    "en": "Create room",
+    "ar": "أنشئ غرفة"
+  },
+  "rooms.signInToHost": {
+    "en": "Sign in to host",
+    "ar": "سجّل الدخول للاستضافة"
+  },
+  "rooms.seeAll": {
+    "en": "See all",
+    "ar": "عرض الكل"
+  },
+  "rooms.seeAllRooms": {
+    "en": "See all rooms",
+    "ar": "عرض كل الغرف"
+  },
+  "rooms.playingNow": {
+    "en": "Playing now",
+    "ar": "يلعبون الآن"
+  },
+  "rooms.startWithFriends": {
+    "en": "Pick a game to start a room with friends",
+    "ar": "اختر لعبة لفتح غرفة ودعوة أصدقائك"
+  },
+  "rooms.search": {
+    "en": "Search rooms or games",
+    "ar": "ابحث عن غرفة أو لعبة"
+  },
+  "rooms.view.grid": {
+    "en": "Grid",
+    "ar": "شبكة"
+  },
+  "rooms.view.list": {
+    "en": "List",
+    "ar": "قائمة"
+  },
+  "rooms.view.label": {
+    "en": "Room layout",
+    "ar": "طريقة عرض الغرف"
+  },
+  "rooms.filter.openSeats": {
+    "en": "Open seats",
+    "ar": "غرف متاحة"
+  },
+  "rooms.filter.guests": {
+    "en": "Guests welcome",
+    "ar": "تسمح بالضيوف"
+  },
+  "rooms.filter.game": {
+    "en": "Filter by game",
+    "ar": "تصفية حسب اللعبة"
+  },
+  "rooms.filter.allGames": {
+    "en": "All games",
+    "ar": "كل الألعاب"
+  },
+  "rooms.filter.games": {
+    "en": "{count} games",
+    "ar": "الألعاب المحددة ({count})"
+  },
+  "rooms.filter.clearGames": {
+    "en": "Clear game filter",
+    "ar": "مسح فلتر الألعاب"
+  },
+  "rooms.filter.clearAll": {
+    "en": "Clear all",
+    "ar": "مسح الكل"
+  },
+  "rooms.filter.max": {
+    "en": "Max. {max} games",
+    "ar": "الحد الأقصى {max}"
+  },
+  "rooms.filter.selected": {
+    "en": "{count} selected",
+    "ar": "المحدد {count}"
+  },
+  "rooms.filter.apply": {
+    "en": "Apply",
+    "ar": "تطبيق"
+  },
+  "rooms.filter.clear": {
+    "en": "Clear filters",
+    "ar": "مسح الفلاتر"
+  },
+  "rooms.filter.searchGames": {
+    "en": "Search games",
+    "ar": "ابحث عن لعبة"
+  },
+  "rooms.filter.noGames": {
+    "en": "No games found",
+    "ar": "لم نجد ألعابًا بهذا الاسم"
+  },
+  "rooms.error": {
+    "en": "Couldn’t load rooms.",
+    "ar": "تعذّر تحميل الغرف."
+  },
+  "rooms.retry": {
+    "en": "Try again",
+    "ar": "حاول مجددًا"
+  },
+  "rooms.stale": {
+    "en": "Couldn’t refresh rooms.",
+    "ar": "تعذّر تحديث الغرف."
+  },
+  "rooms.offline.title": {
+    "en": "You’re offline",
+    "ar": "أنت غير متصل"
+  },
+  "rooms.offline.body": {
+    "en": "Rooms are live, so you need a connection to see them.",
+    "ar": "الغرف مباشرة، وتحتاج إلى اتصال بالإنترنت لعرضها."
+  },
+  "rooms.newRooms": {
+    "en": "New rooms",
+    "ar": "غرف جديدة"
+  },
+  "rooms.empty.title": {
+    "en": "Start a room",
+    "ar": "افتح غرفة"
+  },
+  "rooms.empty.body": {
+    "en": "No rooms are open right now. Pick a game and invite your friends with one link.",
+    "ar": "لا توجد غرف مفتوحة الآن. اختر لعبة وادعُ أصدقاءك برابط واحد."
+  },
+  "rooms.empty.pick": {
+    "en": "Pick a game to host",
+    "ar": "اختر لعبة للاستضافة"
+  },
+  "rooms.empty.noGames": {
+    "en": "No rooms are open right now. Use a multiplayer game link to invite your friends.",
+    "ar": "لا توجد غرف مفتوحة الآن. استخدم رابط لعبة جماعية وادعُ أصدقاءك للعب."
+  },
+  "rooms.empty.ideas": {
+    "en": "Multiplayer ideas",
+    "ar": "أفكار لألعاب جماعية"
+  },
+  "rooms.how.title": {
+    "en": "How to invite friends",
+    "ar": "كيف تدعو أصدقاءك؟"
+  },
+  "rooms.how.game": {
+    "en": "Choose a multiplayer game or open its link, then name your room.",
+    "ar": "اختر لعبة جماعية أو افتح رابطها، ثم سمِّ الغرفة."
+  },
+  "rooms.how.approval": {
+    "en": "Turn on approval if you want to decide who joins.",
+    "ar": "فعّل الموافقة إذا أردت اختيار من ينضم."
+  },
+  "rooms.how.share": {
+    "en": "Share the room link with friends, in a post or in your story.",
+    "ar": "شارك رابط الغرفة مع أصدقائك أو في منشور أو قصة."
+  },
+  "rooms.none.title": {
+    "en": "No matching rooms",
+    "ar": "لا توجد غرف مطابقة"
+  },
+  "rooms.none.body": {
+    "en": "Try a different room or game name.",
+    "ar": "جرّب البحث باسم غرفة أو لعبة أخرى."
+  },
+  "rooms.none.clearSearch": {
+    "en": "Clear search",
+    "ar": "مسح البحث"
+  },
+  "rooms.game.empty": {
+    "en": "Start a room and invite friends with a link.",
+    "ar": "أنشئ غرفة وشارك رابطها مع أصدقائك."
+  },
+  "rooms.game.signIn": {
+    "en": "Sign in to join a room.",
+    "ar": "سجّل الدخول للانضمام إلى غرفة."
+  },
+  "rooms.game.link.host": {
+    "en": "Create a room and share the invite link with friends.",
+    "ar": "أنشئ غرفة وشارك رابط الدعوة مع أصدقائك."
+  },
+  "rooms.game.link.signIn": {
+    "en": "Sign in to create a room and invite friends.",
+    "ar": "سجّل الدخول لإنشاء غرفة ودعوة أصدقائك."
+  },
+  "rooms.paste.label": {
+    "en": "Paste an ONVO game link",
+    "ar": "الصق رابط لعبة من ONVO"
+  },
+  "rooms.paste.hint": {
+    "en": "You can host a multiplayer game even if it’s not in the Store.",
+    "ar": "يمكنك استضافة لعبة جماعية حتى لو لم تُنشر في المتجر."
+  },
+  "rooms.paste.invalid": {
+    "en": "Couldn’t open this game. Check the link.",
+    "ar": "تعذّر فتح اللعبة. تحقّق من الرابط."
+  },
+  "rooms.paste.solo": {
+    "en": "This is a solo game. Choose a multiplayer game.",
+    "ar": "هذه لعبة فردية. اختر لعبة جماعية."
+  },
+  "rooms.state.open": {
+    "en": "Open room",
+    "ar": "غرفة مفتوحة"
+  },
+  "rooms.state.approval": {
+    "en": "Host approval",
+    "ar": "بموافقة المضيف"
+  },
+  "rooms.state.locked": {
+    "en": "Locked",
+    "ar": "مقفلة"
+  },
+  "rooms.state.full": {
+    "en": "Full",
+    "ar": "ممتلئة"
+  },
+  "rooms.state.gone": {
+    "en": "Room unavailable",
+    "ar": "الغرفة غير متاحة"
+  },
+  "rooms.state.ended": {
+    "en": "Room ended",
+    "ar": "انتهت الغرفة"
+  },
+  "rooms.state.code": {
+    "en": "Code required",
+    "ar": "رمز الدخول مطلوب"
+  },
+  "rooms.state.guests": {
+    "en": "Guests welcome",
+    "ar": "الضيوف مرحّب بهم"
+  },
+  "rooms.state.private": {
+    "en": "Private link",
+    "ar": "رابط خاص"
+  },
+  "rooms.state.yours": {
+    "en": "Your room",
+    "ar": "غرفتك"
+  },
+  "rooms.seats": {
+    "en": "{occupied}/{capacity} seats taken",
+    "ar": "{occupied}/{capacity} مقاعد محجوزة"
+  },
+  "rooms.playing": {
+    "en": "{count} playing",
+    "ar": "يلعب الآن: {count}"
+  },
+  "rooms.join": {
+    "en": "Join",
+    "ar": "انضم"
+  },
+  "rooms.joinGuest": {
+    "en": "Join as guest",
+    "ar": "انضم كضيف"
+  },
+  "rooms.joinSignIn": {
+    "en": "Sign in to join",
+    "ar": "سجّل الدخول للانضمام"
+  },
+  "rooms.request": {
+    "en": "Request to join",
+    "ar": "طلب الانضمام"
+  },
+  "rooms.request.short": {
+    "en": "Request",
+    "ar": "طلب انضمام"
+  },
+  "rooms.back": {
+    "en": "Return to room",
+    "ar": "عُد إلى الغرفة"
+  },
+  "rooms.startHosting": {
+    "en": "Start hosting",
+    "ar": "بدء الاستضافة"
+  },
+  "rooms.gameDetails": {
+    "en": "Game details",
+    "ar": "تفاصيل اللعبة"
+  },
+  "rooms.preview.checking": {
+    "en": "Checking invite…",
+    "ar": "جارٍ التحقق من الدعوة…"
+  },
+  "rooms.preview.code": {
+    "en": "Room code",
+    "ar": "رمز الغرفة"
+  },
+  "rooms.preview.code.rule": {
+    "en": "Use 4–32 letters, numbers, underscores or dashes.",
+    "ar": "استخدم من 4 إلى 32 حرفًا إنجليزيًا أو رقمًا أو شرطة أو شرطة سفلية."
+  },
+  "rooms.preview.playAs": {
+    "en": "Play as",
+    "ar": "العب باسم"
+  },
+  "rooms.preview.profile": {
+    "en": "My profile",
+    "ar": "حسابي"
+  },
+  "rooms.preview.anonymous": {
+    "en": "Anonymous",
+    "ar": "مجهول"
+  },
+  "rooms.preview.anonymous.note": {
+    "en": "Your profile stays hidden. Players can see your country.",
+    "ar": "يبقى حسابك مخفيًا. يمكن للاعبين رؤية بلدك."
+  },
+  "rooms.preview.guest": {
+    "en": "Joining as a guest",
+    "ar": "ستدخل كضيف"
+  },
+  "rooms.preview.others": {
+    "en": "Other open rooms",
+    "ar": "غرف أخرى مفتوحة"
+  },
+  "rooms.preview.recover": {
+    "en": "Checking your seat…",
+    "ar": "جارٍ التحقق من مقعدك…"
+  },
+  "rooms.preview.recover.body": {
+    "en": "The connection dropped while you were joining. We’ll try again in a few seconds.",
+    "ar": "انقطع الاتصال أثناء انضمامك. سنحاول مجددًا بعد ثوانٍ."
+  },
+  "rooms.guest.title": {
+    "en": "Join without an account",
+    "ar": "انضم بدون حساب"
+  },
+  "rooms.guest.body": {
+    "en": "You’ll play as a guest. Sign in any time to host rooms and invite friends.",
+    "ar": "ستلعب كضيف. سجّل الدخول متى شئت لاستضافة الغرف ودعوة أصدقائك."
+  },
+  "rooms.signIn": {
+    "en": "Sign in",
+    "ar": "تسجيل الدخول"
+  },
+  "rooms.setup.game": {
+    "en": "Game",
+    "ar": "اللعبة"
+  },
+  "rooms.setup.changeGame": {
+    "en": "Choose another game",
+    "ar": "اختر لعبة أخرى"
+  },
+  "rooms.setup.name": {
+    "en": "Room name",
+    "ar": "اسم الغرفة"
+  },
+  "rooms.setup.name.empty": {
+    "en": "Give your room a name.",
+    "ar": "اكتب اسمًا للغرفة."
+  },
+  "rooms.setup.players": {
+    "en": "Players",
+    "ar": "اللاعبون"
+  },
+  "rooms.setup.access": {
+    "en": "Room access",
+    "ar": "الدخول إلى الغرفة"
+  },
+  "rooms.setup.visibility": {
+    "en": "Room visibility",
+    "ar": "ظهور الغرفة"
+  },
+  "rooms.setup.link": {
+    "en": "Private link",
+    "ar": "رابط خاص"
+  },
+  "rooms.setup.link.hint": {
+    "en": "This room is unlisted. Share the link to invite people.",
+    "ar": "لن تظهر الغرفة في القوائم العامة. شارك الرابط لدعوة الآخرين."
+  },
+  "rooms.setup.public": {
+    "en": "Public room",
+    "ar": "غرفة عامة"
+  },
+  "rooms.setup.public.hint": {
+    "en": "People can find this room on Home and in Rooms.",
+    "ar": "يمكن العثور على الغرفة في الرئيسية وفي صفحة الغرف."
+  },
+  "rooms.setup.gamePage": {
+    "en": "Game page",
+    "ar": "صفحة اللعبة"
+  },
+  "rooms.setup.gamePage.hint": {
+    "en": "Visible to anyone with this game link.",
+    "ar": "تظهر الغرفة لمن يملك رابط اللعبة."
+  },
+  "rooms.setup.code": {
+    "en": "Private with a code",
+    "ar": "خاصة برمز"
+  },
+  "rooms.setup.code.field": {
+    "en": "Choose a code · 4 to 32 characters",
+    "ar": "اختر رمزًا من 4 إلى 32 حرفًا"
+  },
+  "rooms.setup.code.hint": {
+    "en": "Send the code separately from the invite.",
+    "ar": "أرسل الرمز بشكل منفصل عن الدعوة."
+  },
+  "rooms.setup.joining": {
+    "en": "Joining",
+    "ar": "الانضمام"
+  },
+  "rooms.setup.joining.now": {
+    "en": "Join immediately",
+    "ar": "انضمام مباشر"
+  },
+  "rooms.setup.joining.approval": {
+    "en": "Require approval",
+    "ar": "يتطلب موافقة"
+  },
+  "rooms.setup.countries": {
+    "en": "Allowed countries",
+    "ar": "الدول المسموح بها"
+  },
+  "rooms.setup.countries.everyone": {
+    "en": "Everyone",
+    "ar": "الجميع"
+  },
+  "rooms.setup.countries.add": {
+    "en": "Add a country",
+    "ar": "أضف دولة"
+  },
+  "rooms.setup.countries.remove": {
+    "en": "Remove {country}",
+    "ar": "إزالة {country}"
+  },
+  "rooms.setup.countries.search": {
+    "en": "Search countries",
+    "ar": "ابحث عن دولة"
+  },
+  "rooms.setup.countries.note": {
+    "en": "An empty list lets anyone join. Changes apply to new players.",
+    "ar": "القائمة الفارغة تسمح للجميع بالانضمام. التغييرات تخص اللاعبين الجدد."
+  },
+  "rooms.setup.countries.host": {
+    "en": "You can host even if your own country isn’t on the list.",
+    "ar": "يمكنك الاستضافة حتى لو لم تكن دولتك في القائمة."
+  },
+  "rooms.setup.identity": {
+    "en": "Identity and access",
+    "ar": "الهوية والدخول"
+  },
+  "rooms.setup.anonymous": {
+    "en": "Host anonymously",
+    "ar": "الاستضافة كمجهول"
+  },
+  "rooms.setup.anonymous.hint": {
+    "en": "Your profile stays hidden and you keep host controls. Players can see your country.",
+    "ar": "يبقى حسابك مخفيًا وتحتفظ بإدارة الغرفة. يمكن للاعبين رؤية بلدك."
+  },
+  "rooms.setup.guests": {
+    "en": "Allow guests",
+    "ar": "السماح للضيوف"
+  },
+  "rooms.setup.guests.hint": {
+    "en": "Let people join without signing in.",
+    "ar": "اسمح بالدخول من دون تسجيل الدخول."
+  },
+  "rooms.setup.communication": {
+    "en": "Communication",
+    "ar": "التواصل"
+  },
+  "rooms.setup.chat": {
+    "en": "Room chat",
+    "ar": "دردشة الغرفة"
+  },
+  "rooms.setup.chat.hint": {
+    "en": "Text chat for everyone in the room.",
+    "ar": "رسائل نصية يراها جميع اللاعبين."
+  },
+  "rooms.setup.voice": {
+    "en": "Voice chat",
+    "ar": "الدردشة الصوتية"
+  },
+  "rooms.setup.voice.hint": {
+    "en": "Players and guests can talk together.",
+    "ar": "يمكن للاعبين والضيوف التحدث معًا."
+  },
+  "rooms.setup.voice.plus": {
+    "en": "Voice comes with Plus. Only the host needs it.",
+    "ar": "الصوت متاح مع بلس، ويكفي أن يكون المضيف مشتركًا."
+  },
+  "rooms.setup.direct": {
+    "en": "Private messages",
+    "ar": "الرسائل الخاصة"
+  },
+  "rooms.setup.direct.hint": {
+    "en": "Let players message each other privately while playing.",
+    "ar": "يمكن للاعبين مراسلة بعضهم أثناء اللعب."
+  },
+  "rooms.setup.more": {
+    "en": "More options",
+    "ar": "خيارات أخرى"
+  },
+  "rooms.setup.opening": {
+    "en": "Opening your room…",
+    "ar": "جارٍ فتح غرفتك…"
+  },
+  "rooms.setup.opened": {
+    "en": "Your room is open",
+    "ar": "غرفتك مفتوحة الآن"
+  },
+  "rooms.plan.title": {
+    "en": "Hosting benefits",
+    "ar": "مزايا الاستضافة"
+  },
+  "rooms.plan.headline": {
+    "en": "Stay in the game",
+    "ar": "العبوا على راحتكم"
+  },
+  "rooms.plan.voice": {
+    "en": "Voice chat for everyone, including guests",
+    "ar": "محادثة صوتية تشمل الضيوف"
+  },
+  "rooms.plan.time": {
+    "en": "No room time limit",
+    "ar": "غرف بدون حد زمني"
+  },
+  "rooms.plan.rooms": {
+    "en": "Host more rooms at once",
+    "ar": "استضف غرفًا أكثر في نفس الوقت"
+  },
+  "rooms.plan.explore": {
+    "en": "Explore Plus",
+    "ar": "استكشف بلس"
+  },
+  "rooms.plan.lifetime": {
+    "en": "Room time limit: {time}",
+    "ar": "مدة الغرفة: {time}"
+  },
+  "rooms.plan.hosted": {
+    "en": "Rooms you can host at once: {count}",
+    "ar": "عدد الغرف التي يمكنك استضافتها معًا: {count}"
+  },
+  "rooms.hosting.title": {
+    "en": "Your open rooms",
+    "ar": "غرفك المفتوحة"
+  },
+  "rooms.hosting.elsewhere": {
+    "en": "Rooms you opened on another device aren’t listed here. End them there, or wait for them to close.",
+    "ar": "لا تظهر هنا الغرف التي فتحتها على جهاز آخر. أنهِها من ذلك الجهاز أو انتظر حتى تُغلق."
+  },
+  "rooms.hosting.left": {
+    "en": "Time left: {time}",
+    "ar": "الوقت المتبقي: {time}"
+  },
+  "rooms.presence.hosting": {
+    "en": "Hosting now",
+    "ar": "يستضيف الآن"
+  },
+  "rooms.presence.playing": {
+    "en": "Playing now",
+    "ar": "يلعب الآن"
+  },
+  "rooms.presence.heading": {
+    "en": "Profile display",
+    "ar": "عرض الملف الشخصي"
+  },
+  "rooms.presence.setting": {
+    "en": "Show when I’m playing",
+    "ar": "إظهار نشاطي أثناء اللعب"
+  },
+  "rooms.presence.setting.hint": {
+    "en": "Let visitors join your public room from your profile.",
+    "ar": "يمكن للزوار الانضمام إلى غرفتك العامة من ملفك الشخصي."
+  },
+  "rooms.a11y.card": {
+    "en": "{room}, {game}. {state}. {occupied} of {capacity} seats taken.",
+    "ar": "{room}، {game}. {state}. المقاعد المحجوزة: {occupied} من {capacity}."
+  },
+  "rooms.a11y.seats": {
+    "en": "{occupied} of {capacity} seats taken",
+    "ar": "المقاعد المحجوزة: {occupied} من {capacity}"
+  },
+  "rooms.a11y.host": {
+    "en": "Host from {country}",
+    "ar": "المضيف من {country}"
+  },
+  "rooms.a11y.countries": {
+    "en": "Allowed countries: {countries}",
+    "ar": "الدول المسموح بها: {countries}"
+  },
+  "rooms.a11y.open": {
+    "en": "Shows room details",
+    "ar": "يعرض تفاصيل الغرفة"
+  },
+  "invite.title.room": {
+    "en": "Invite friends",
+    "ar": "دعوة أصدقاء"
+  },
+  "invite.title.game": {
+    "en": "Share game",
+    "ar": "مشاركة اللعبة"
+  },
+  "invite.title.solo": {
+    "en": "Send to friends",
+    "ar": "إرسال للأصدقاء"
+  },
+  "invite.as": {
+    "en": "Share as",
+    "ar": "نوع المشاركة"
+  },
+  "invite.as.game": {
+    "en": "Game",
+    "ar": "لعبة"
+  },
+  "invite.as.play": {
+    "en": "Play invite",
+    "ar": "دعوة للعب"
+  },
+  "invite.as.room": {
+    "en": "Room invite",
+    "ar": "دعوة إلى غرفة"
+  },
+  "invite.as.play.help": {
+    "en": "See who’s interested, then start a room from your invite.",
+    "ar": "اعرف من يريد المشاركة ثم ابدأ غرفة من دعوتك."
+  },
+  "invite.ask.play": {
+    "en": "Who wants to play?",
+    "ar": "من يريد اللعب؟"
+  },
+  "invite.ask.room": {
+    "en": "Invite friends to your room…",
+    "ar": "ادعُ أصدقاءك إلى الغرفة…"
+  },
+  "invite.ask.game": {
+    "en": "Say something about this game…",
+    "ar": "اكتب شيئًا عن هذه اللعبة…"
+  },
+  "invite.message.room": {
+    "en": "Join my room",
+    "ar": "انضم إلى غرفتي"
+  },
+  "invite.message.play": {
+    "en": "Let’s play together",
+    "ar": "لنلعب معًا"
+  },
+  "invite.message.game": {
+    "en": "Try this game",
+    "ar": "جرّب هذه اللعبة"
+  },
+  "invite.find": {
+    "en": "Find someone",
+    "ar": "ابحث عن شخص"
+  },
+  "invite.searching": {
+    "en": "Searching…",
+    "ar": "جارٍ البحث…"
+  },
+  "invite.nobody": {
+    "en": "Try another username.",
+    "ar": "جرّب اسم مستخدم آخر."
+  },
+  "invite.retry": {
+    "en": "Try again",
+    "ar": "إعادة المحاولة"
+  },
+  "invite.send": {
+    "en": "Send",
+    "ar": "إرسال"
+  },
+  "invite.sent": {
+    "en": "Sent",
+    "ar": "تم الإرسال"
+  },
+  "invite.openChat": {
+    "en": "Open chat",
+    "ar": "المحادثة"
+  },
+  "invite.failed": {
+    "en": "Couldn’t send. Check messaging permissions and try again.",
+    "ar": "تعذّر إرسال الدعوة. تحقّق من إعدادات الرسائل وحاول مجددًا."
+  },
+  "invite.group.one": {
+    "en": "Group · {count} member",
+    "ar": "مجموعة · عضو واحد"
+  },
+  "invite.group.two": {
+    "en": "Group · {count} members",
+    "ar": "مجموعة · عضوان"
+  },
+  "invite.group.few": {
+    "en": "Group · {count} members",
+    "ar": "مجموعة · {count} أعضاء"
+  },
+  "invite.group.many": {
+    "en": "Group · {count} members",
+    "ar": "مجموعة · {count} عضوًا"
+  },
+  "invite.group.other": {
+    "en": "Group · {count} members",
+    "ar": "مجموعة · {count} عضو"
+  },
+  "invite.group": {
+    "en": "Group · {count} members",
+    "ar": "مجموعة · {count} أعضاء"
+  },
+  "invite.target": {
+    "en": "Share to",
+    "ar": "وجهة المشاركة"
+  },
+  "invite.onvo": {
+    "en": "On ONVO",
+    "ar": "داخل ONVO"
+  },
+  "invite.social": {
+    "en": "Social media",
+    "ar": "التواصل الاجتماعي"
+  },
+  "invite.link": {
+    "en": "Share link",
+    "ar": "رابط المشاركة"
+  },
+  "invite.linkFailed": {
+    "en": "Couldn’t open sharing. Try copying the link.",
+    "ar": "تعذّرت المشاركة. انسخ الرابط بدلًا من ذلك."
+  },
+  "invite.post": {
+    "en": "Post",
+    "ar": "منشور"
+  },
+  "invite.story": {
+    "en": "Story",
+    "ar": "قصة"
+  },
+  "invite.addToStory": {
+    "en": "Add to story",
+    "ar": "إضافة إلى القصة"
+  },
+  "invite.sendTo": {
+    "en": "Send to {name}",
+    "ar": "إرسال إلى {name}"
+  },
+  "invite.sentTo": {
+    "en": "Sent to {name}",
+    "ar": "تم الإرسال إلى {name}"
+  },
+  "invite.message.edit": {
+    "en": "Add a message…",
+    "ar": "أضف رسالة…"
+  },
+  "invite.unlisted": {
+    "en": "This room isn’t public, so friends get the link as a message.",
+    "ar": "هذه الغرفة ليست عامة، لذلك يصل الرابط إلى أصدقائك كرسالة."
+  },
+  "invite.unlisted.publish": {
+    "en": "Posts and stories need a public room.",
+    "ar": "يلزم أن تكون الغرفة عامة لمشاركتها في منشور أو قصة."
+  },
+  "invite.unlisted.action": {
+    "en": "Make room public",
+    "ar": "اجعل الغرفة عامة"
+  },
+  "invite.linkOnly": {
+    "en": "This game is shared by link, so friends get the link as a message.",
+    "ar": "هذه اللعبة متاحة عبر رابط، لذلك يصل الرابط إلى أصدقائك كرسالة."
+  },
+  "invite.code": {
+    "en": "Your friends also need the room code.",
+    "ar": "يحتاج أصدقاؤك أيضًا إلى رمز الغرفة."
+  },
+  "invite.code.copy": {
+    "en": "Copy code",
+    "ar": "نسخ الرمز"
+  },
+  "invite.code.copied": {
+    "en": "Code copied",
+    "ar": "تم نسخ الرمز"
+  },
+  "invite.locked": {
+    "en": "The room is locked. Unlock it so friends can join.",
+    "ar": "الغرفة مقفلة. افتحها ليتمكن أصدقاؤك من الانضمام."
+  },
+  "invite.full": {
+    "en": "The room is full. Friends can join when a seat opens.",
+    "ar": "الغرفة ممتلئة. يمكن لأصدقائك الانضمام عند توفر مقعد."
+  },
+  "invite.accountOnly": {
+    "en": "People need an ONVO account to join this room.",
+    "ar": "يلزم حساب ONVO للانضمام إلى هذه الغرفة."
+  },
+  "invite.story.limit": {
+    "en": "You can add one story a day. Share a post or send it to friends instead.",
+    "ar": "يمكنك إضافة قصة واحدة في اليوم. انشرها في منشور أو أرسلها إلى أصدقائك."
+  },
+  "invite.chat.createRoom": {
+    "en": "Create a room and send it here",
+    "ar": "أنشئ غرفة وأرسلها هنا"
+  },
+  "invite.card.ended": {
+    "en": "Invite ended",
+    "ar": "انتهت الدعوة"
+  },
+  "invite.card.roomEnded": {
+    "en": "Room ended",
+    "ar": "انتهت الغرفة"
+  },
+  "invite.card.missing": {
+    "en": "Game unavailable",
+    "ar": "تعذّر عرض اللعبة"
+  },
+  "invite.card.viewGame": {
+    "en": "View game",
+    "ar": "عرض اللعبة"
+  },
+  "invite.card.viewRoom": {
+    "en": "View room",
+    "ar": "عرض الغرفة"
+  },
+  "invite.card.play": {
+    "en": "Play now",
+    "ar": "العب الآن"
+  },
+  "invite.in": {
+    "en": "I’m in",
+    "ar": "أنا معكم"
+  },
+  "invite.joined": {
+    "en": "Joined ✓",
+    "ar": "سأنضم ✓"
+  },
+  "invite.interested": {
+    "en": "{count} interested",
+    "ar": "المهتمون: {count}"
+  },
+  "invite.looking": {
+    "en": "Looking for players",
+    "ar": "نبحث عن لاعبين"
+  },
+  "invite.wait": {
+    "en": "We’ll let you know when the room opens.",
+    "ar": "سنُعلمك عند فتح الغرفة."
+  },
+  "invite.reply.failed": {
+    "en": "Couldn’t update the invite",
+    "ar": "تعذّر تحديث الدعوة"
+  },
+  "invite.manage": {
+    "en": "Manage",
+    "ar": "إدارة"
+  },
+  "invite.manage.body": {
+    "en": "Create a listed room or choose an open room so interested players can join.",
+    "ar": "أنشئ غرفة عامة أو اختر غرفة مفتوحة ليتمكن المهتمون من الانضمام."
+  },
+  "invite.manage.start": {
+    "en": "Start room",
+    "ar": "ابدأ غرفة"
+  },
+  "invite.manage.choose": {
+    "en": "Choose an open room",
+    "ar": "اختر غرفة مفتوحة"
+  },
+  "invite.manage.replace": {
+    "en": "Choose another room",
+    "ar": "اختر غرفة أخرى"
+  },
+  "invite.manage.none": {
+    "en": "No public rooms yet",
+    "ar": "لا توجد غرف عامة حاليًا"
+  },
+  "invite.manage.notify": {
+    "en": "Interested players will see it in their ONVO notifications.",
+    "ar": "سيظهر ذلك للمهتمين في إشعارات ONVO."
+  },
+  "invite.manage.attached": {
+    "en": "Your room is on the invite",
+    "ar": "أُضيفت غرفتك إلى الدعوة"
+  },
+  "invite.manage.cancel": {
+    "en": "Cancel invite",
+    "ar": "إلغاء الدعوة"
+  },
+  "invite.manage.cancel.ask": {
+    "en": "Cancel this invite?",
+    "ar": "هل تريد إلغاء هذه الدعوة؟"
+  },
+  "invite.manage.cancel.body": {
+    "en": "Your post stays as a game card. No one can join from it anymore.",
+    "ar": "سيبقى منشورك كبطاقة لعبة، ولن يتمكن أحد من الانضمام من خلاله."
+  },
+  "invite.manage.keep": {
+    "en": "Keep invite",
+    "ar": "إبقاء الدعوة"
+  },
+  "invite.manage.cancelled": {
+    "en": "Invite cancelled",
+    "ar": "أُلغيت الدعوة"
+  },
+  "invite.manage.release": {
+    "en": "The game was updated after you shared this invite. Share a new one.",
+    "ar": "حُدّثت اللعبة بعد مشاركة هذه الدعوة. شارك دعوة جديدة."
+  },
+  "invite.manage.failed": {
+    "en": "Couldn’t update the invite",
+    "ar": "تعذّر تعديل الدعوة"
+  },
+  "invite.opened": {
+    "en": "{name} opened the game room",
+    "ar": "{name} فتح غرفة اللعب"
+  }
+}

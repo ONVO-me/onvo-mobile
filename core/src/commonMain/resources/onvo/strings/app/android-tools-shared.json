@@ -1,0 +1,522 @@
+{
+  "tools.catalog.add": {
+    "en": "Add",
+    "ar": "إضافة"
+  },
+  "tools.code.a11y": {
+    "en": "Code in {language}",
+    "ar": "كود بلغة {language}"
+  },
+  "tools.code.all.few": {
+    "en": "Show all {count} lines",
+    "ar": "عرض الأسطر كلها ({count})"
+  },
+  "tools.code.all.one": {
+    "en": "Show {count} line",
+    "ar": "عرض سطر واحد"
+  },
+  "tools.code.all.other": {
+    "en": "Show all {count} lines",
+    "ar": "عرض الأسطر كلها ({count})"
+  },
+  "tools.code.all.two": {
+    "en": "Show all {count} lines",
+    "ar": "عرض السطرين"
+  },
+  "tools.code.copied": {
+    "en": "Code copied",
+    "ar": "تم نسخ الكود"
+  },
+  "tools.code.copy": {
+    "en": "Copy code",
+    "ar": "نسخ الكود"
+  },
+  "tools.code.field": {
+    "en": "Code",
+    "ar": "الكود"
+  },
+  "tools.code.indent": {
+    "en": "Indent",
+    "ar": "إزاحة السطر"
+  },
+  "tools.code.language": {
+    "en": "Choose the language",
+    "ar": "اختيار اللغة"
+  },
+  "tools.code.less": {
+    "en": "Show less",
+    "ar": "عرض أقل"
+  },
+  "tools.code.picture": {
+    "en": "Add as a picture",
+    "ar": "إضافة كصورة"
+  },
+  "tools.code.prompt": {
+    "en": "Type or paste code",
+    "ar": "اكتب الكود أو الصقه"
+  },
+  "tools.code.tooLong": {
+    "en": "Too long for this post by {count} characters. Add it as a picture or shorten it.",
+    "ar": "أطول من المتاح في هذا المنشور بمقدار {count} حرفًا. أضفه كصورة أو اختصره."
+  },
+  "tools.code.use": {
+    "en": "Add code",
+    "ar": "إضافة الكود"
+  },
+  "tools.comments.title": {
+    "en": "My comments",
+    "ar": "تعليقاتي"
+  },
+  "tools.draw.arrow": {
+    "en": "Arrow",
+    "ar": "سهم"
+  },
+  "tools.draw.clear": {
+    "en": "Clear drawing",
+    "ar": "مسح الرسم"
+  },
+  "tools.draw.color": {
+    "en": "Color",
+    "ar": "اللون"
+  },
+  "tools.draw.colorCode": {
+    "en": "Color {code}",
+    "ar": "اللون {code}"
+  },
+  "tools.draw.ellipse": {
+    "en": "Circle",
+    "ar": "دائرة"
+  },
+  "tools.draw.eraser": {
+    "en": "Eraser",
+    "ar": "ممحاة"
+  },
+  "tools.draw.fill": {
+    "en": "Fill an area",
+    "ar": "تلوين مساحة"
+  },
+  "tools.draw.fit": {
+    "en": "Show all",
+    "ar": "عرض الكل"
+  },
+  "tools.draw.hex": {
+    "en": "Color code",
+    "ar": "رمز اللون"
+  },
+  "tools.draw.highlighter": {
+    "en": "Highlighter",
+    "ar": "قلم تظليل"
+  },
+  "tools.draw.hue": {
+    "en": "Hue",
+    "ar": "درجة اللون"
+  },
+  "tools.draw.line": {
+    "en": "Line",
+    "ar": "خط"
+  },
+  "tools.draw.marker": {
+    "en": "Marker",
+    "ar": "قلم عريض"
+  },
+  "tools.draw.more": {
+    "en": "More",
+    "ar": "المزيد"
+  },
+  "tools.draw.moreColors": {
+    "en": "More colors",
+    "ar": "ألوان أخرى"
+  },
+  "tools.draw.opacity": {
+    "en": "Opacity",
+    "ar": "الشفافية"
+  },
+  "tools.draw.paper": {
+    "en": "Paper. Draw with one finger, move with two.",
+    "ar": "الورقة. ارسم بإصبع واحد وحرّكها بإصبعين."
+  },
+  "tools.draw.paperColor": {
+    "en": "Paper color",
+    "ar": "لون الورقة"
+  },
+  "tools.draw.pen": {
+    "en": "Pen",
+    "ar": "قلم"
+  },
+  "tools.draw.percent": {
+    "en": "{n}%",
+    "ar": "{n}%"
+  },
+  "tools.draw.pick": {
+    "en": "From drawing",
+    "ar": "من الرسم"
+  },
+  "tools.draw.rectangle": {
+    "en": "Rectangle",
+    "ar": "مستطيل"
+  },
+  "tools.draw.redo": {
+    "en": "Redo",
+    "ar": "إعادة"
+  },
+  "tools.draw.save": {
+    "en": "Save to phone",
+    "ar": "حفظ في الهاتف"
+  },
+  "tools.draw.saveFailed": {
+    "en": "Couldn’t save this drawing. Try again.",
+    "ar": "تعذّر حفظ الرسم. حاول مرة أخرى."
+  },
+  "tools.draw.saved": {
+    "en": "Drawing saved",
+    "ar": "تم حفظ الرسم"
+  },
+  "tools.draw.settings": {
+    "en": "Tool settings",
+    "ar": "إعدادات الأداة"
+  },
+  "tools.draw.shade": {
+    "en": "Strength and brightness",
+    "ar": "القوة والسطوع"
+  },
+  "tools.draw.shapes": {
+    "en": "Shapes",
+    "ar": "أشكال"
+  },
+  "tools.draw.size": {
+    "en": "Size",
+    "ar": "الحجم"
+  },
+  "tools.draw.smoothing": {
+    "en": "Smoothing",
+    "ar": "تنعيم"
+  },
+  "tools.draw.smoothingHint": {
+    "en": "Calms a shaky line. Less follows your finger more closely.",
+    "ar": "يهدّئ الخط المهتز. كلما قلّ تبع إصبعك أكثر."
+  },
+  "tools.draw.tolerance": {
+    "en": "Spread",
+    "ar": "الانتشار"
+  },
+  "tools.draw.toleranceHint": {
+    "en": "How far the color flows into similar colors.",
+    "ar": "إلى أي مدى ينساب اللون في الألوان المشابهة."
+  },
+  "tools.draw.undo": {
+    "en": "Undo",
+    "ar": "تراجع"
+  },
+  "tools.draw.use": {
+    "en": "Use drawing",
+    "ar": "استخدام الرسم"
+  },
+  "tools.draw.useColor": {
+    "en": "Use color",
+    "ar": "استخدام اللون"
+  },
+  "tools.gif.noneHint": {
+    "en": "Try another word.",
+    "ar": "جرّب كلمة أخرى."
+  },
+  "tools.gif.search": {
+    "en": "Search GIFs",
+    "ar": "ابحث عن صورة متحركة"
+  },
+  "tools.gif.title": {
+    "en": "GIFs",
+    "ar": "صور متحركة"
+  },
+  "tools.gif.unnamed": {
+    "en": "GIF",
+    "ar": "صورة متحركة"
+  },
+  "tools.movies.title": {
+    "en": "Movies and TV shows",
+    "ar": "أفلام ومسلسلات"
+  },
+  "tools.music.addLast": {
+    "en": "Add to queue",
+    "ar": "إضافة إلى القائمة"
+  },
+  "tools.music.addTitle": {
+    "en": "Add {title} to the queue",
+    "ar": "إضافة {title} إلى القائمة"
+  },
+  "tools.music.addedLast": {
+    "en": "Added to the queue",
+    "ar": "أُضيفت إلى القائمة"
+  },
+  "tools.music.addedNext": {
+    "en": "Plays next",
+    "ar": "ستُشغَّل بعد الحالية"
+  },
+  "tools.music.failed": {
+    "en": "Couldn’t play this song",
+    "ar": "تعذّر تشغيل هذه الأغنية"
+  },
+  "tools.music.failedHint": {
+    "en": "Couldn’t play this song. Check your connection and try again.",
+    "ar": "تعذّر تشغيل هذه الأغنية. تحقّق من اتصالك وحاول مرة أخرى."
+  },
+  "tools.music.failedRetry": {
+    "en": "Couldn’t play {title}. Try again",
+    "ar": "تعذّر تشغيل {title}. حاول مرة أخرى"
+  },
+  "tools.music.findLyrics": {
+    "en": "Find lyrics",
+    "ar": "البحث عن الكلمات"
+  },
+  "tools.music.inQueue": {
+    "en": "{title} is in the queue",
+    "ar": "{title} في القائمة"
+  },
+  "tools.music.lyrics": {
+    "en": "Lyrics",
+    "ar": "الكلمات"
+  },
+  "tools.music.moveDown": {
+    "en": "Move down",
+    "ar": "نقل لأسفل"
+  },
+  "tools.music.moveUp": {
+    "en": "Move up",
+    "ar": "نقل لأعلى"
+  },
+  "tools.music.next": {
+    "en": "Next song",
+    "ar": "الأغنية التالية"
+  },
+  "tools.music.noLyrics": {
+    "en": "No lyrics here",
+    "ar": "لا توجد كلمات هنا"
+  },
+  "tools.music.noLyricsHint": {
+    "en": "Look for them on the web while the song plays.",
+    "ar": "ابحث عنها على الويب أثناء تشغيل الأغنية."
+  },
+  "tools.music.noPreview": {
+    "en": "This song can’t be played here.",
+    "ar": "لا يمكن تشغيل هذه الأغنية هنا."
+  },
+  "tools.music.noRelated": {
+    "en": "No other songs found",
+    "ar": "لم يُعثر على أغانٍ أخرى"
+  },
+  "tools.music.nowPlaying": {
+    "en": "Now playing",
+    "ar": "يُشغَّل الآن"
+  },
+  "tools.music.onlySpotify": {
+    "en": "Only in Spotify",
+    "ar": "في Spotify فقط"
+  },
+  "tools.music.openFull": {
+    "en": "Open in Spotify",
+    "ar": "فتح في Spotify"
+  },
+  "tools.music.openPlayer": {
+    "en": "Open the player",
+    "ar": "فتح المشغّل"
+  },
+  "tools.music.options": {
+    "en": "Options for {title}",
+    "ar": "خيارات {title}"
+  },
+  "tools.music.pausePreview": {
+    "en": "Pause {title}",
+    "ar": "إيقاف {title} مؤقتًا"
+  },
+  "tools.music.playNext": {
+    "en": "Play next",
+    "ar": "تشغيل بعد الحالية"
+  },
+  "tools.music.playPreview": {
+    "en": "Play {title}",
+    "ar": "تشغيل {title}"
+  },
+  "tools.music.position": {
+    "en": "Position in the song",
+    "ar": "الموضع في الأغنية"
+  },
+  "tools.music.preview": {
+    "en": "You hear a preview.",
+    "ar": "تستمع إلى مقطع قصير."
+  },
+  "tools.music.previewOf": {
+    "en": "You hear a preview. The whole song has {total}.",
+    "ar": "تستمع إلى مقطع قصير. مدة الأغنية كاملة {total}."
+  },
+  "tools.music.previous": {
+    "en": "Previous song",
+    "ar": "الأغنية السابقة"
+  },
+  "tools.music.queue": {
+    "en": "Up next",
+    "ar": "التالي"
+  },
+  "tools.music.related": {
+    "en": "More like this",
+    "ar": "المزيد"
+  },
+  "tools.music.remove": {
+    "en": "Remove from queue",
+    "ar": "إزالة من القائمة"
+  },
+  "tools.music.search": {
+    "en": "Songs and artists",
+    "ar": "الأغاني والفنانون"
+  },
+  "tools.music.start": {
+    "en": "Find a song",
+    "ar": "ابحث عن أغنية"
+  },
+  "tools.music.startHint": {
+    "en": "Listen to a preview here and go on browsing while it plays.",
+    "ar": "استمع إلى مقطع هنا وواصل التصفح أثناء تشغيله."
+  },
+  "tools.music.stop": {
+    "en": "Stop music",
+    "ar": "إيقاف الموسيقى"
+  },
+  "tools.music.title": {
+    "en": "Music",
+    "ar": "الموسيقى"
+  },
+  "tools.voice.again": {
+    "en": "Record again",
+    "ar": "تسجيل من جديد"
+  },
+  "tools.voice.allow": {
+    "en": "Allow",
+    "ar": "السماح"
+  },
+  "tools.voice.blocked": {
+    "en": "The microphone is off for ONVO. You can turn it on in the settings.",
+    "ar": "الميكروفون مغلق لتطبيق ONVO. يمكنك تفعيله من الإعدادات."
+  },
+  "tools.voice.broken": {
+    "en": "The microphone is busy. Close the other app and try again.",
+    "ar": "الميكروفون مشغول. أغلق التطبيق الآخر وحاول مرة أخرى."
+  },
+  "tools.voice.denied": {
+    "en": "ONVO needs the microphone to record.",
+    "ar": "يحتاج ONVO إلى الميكروفون للتسجيل."
+  },
+  "tools.voice.discard": {
+    "en": "Delete recording",
+    "ar": "حذف التسجيل"
+  },
+  "tools.voice.done": {
+    "en": "Finish recording",
+    "ar": "إنهاء التسجيل"
+  },
+  "tools.voice.recording": {
+    "en": "Recording, {time}",
+    "ar": "جارٍ التسجيل، {time}"
+  },
+  "tools.voice.settings": {
+    "en": "Settings",
+    "ar": "الإعدادات"
+  },
+  "tools.voice.tooShort": {
+    "en": "That was too short.",
+    "ar": "كان التسجيل قصيرًا جدًا."
+  },
+  "tools.web.back": {
+    "en": "Back",
+    "ar": "رجوع"
+  },
+  "tools.web.copied": {
+    "en": "Link copied",
+    "ar": "تم نسخ الرابط"
+  },
+  "tools.web.copy": {
+    "en": "Copy link",
+    "ar": "نسخ الرابط"
+  },
+  "tools.web.crashed.text": {
+    "en": "It is too heavy to show here. Your browser may manage it.",
+    "ar": "إنها أثقل من أن تُعرض هنا. قد يتمكن متصفحك من فتحها."
+  },
+  "tools.web.crashed.title": {
+    "en": "This page stopped working",
+    "ar": "توقفت هذه الصفحة عن العمل"
+  },
+  "tools.web.forward": {
+    "en": "Forward",
+    "ar": "تقدّم"
+  },
+  "tools.web.menu": {
+    "en": "Page options",
+    "ar": "خيارات الصفحة"
+  },
+  "tools.web.outside": {
+    "en": "Open in browser",
+    "ar": "فتح في المتصفح"
+  },
+  "tools.web.refused": {
+    "en": "This link can’t be opened here.",
+    "ar": "لا يمكن فتح هذا الرابط هنا."
+  },
+  "tools.web.refused.text": {
+    "en": "ONVO only opens secure web pages.",
+    "ar": "يفتح ONVO صفحات الويب الآمنة فقط."
+  },
+  "tools.web.refused.title": {
+    "en": "This link can’t be opened",
+    "ar": "لا يمكن فتح هذا الرابط"
+  },
+  "tools.web.reload": {
+    "en": "Reload",
+    "ar": "إعادة التحميل"
+  },
+  "tools.web.safe": {
+    "en": "{host}, secure connection",
+    "ar": "{host}، اتصال آمن"
+  },
+  "tools.web.share": {
+    "en": "Share page",
+    "ar": "مشاركة الصفحة"
+  },
+  "tools.web.stop": {
+    "en": "Stop loading",
+    "ar": "إيقاف التحميل"
+  },
+  "tools.web.unreachable.text": {
+    "en": "Check your connection and try again.",
+    "ar": "تحقّق من اتصالك وحاول مرة أخرى."
+  },
+  "tools.web.unreachable.title": {
+    "en": "This page didn’t load",
+    "ar": "لم تُحمَّل هذه الصفحة"
+  },
+  "tools.web.unsafe": {
+    "en": "{host}, not secure",
+    "ar": "{host}، غير آمن"
+  },
+  "tools.web.unsafe.text": {
+    "en": "Somebody could be pretending to be this site. ONVO doesn’t open it.",
+    "ar": "قد يكون أحدهم ينتحل هوية هذا الموقع، لذلك لا يفتحه ONVO."
+  },
+  "tools.web.unsafe.title": {
+    "en": "This page is not safe",
+    "ar": "هذه الصفحة غير آمنة"
+  },
+  "tools.comments.note": {
+    "en": "Only you can see this list. Your comments stay in their conversations.",
+    "ar": "هذه القائمة خاصة بك. تعليقاتك تظل ظاهرة داخل محادثاتها."
+  },
+  "tools.comments.emptyTitle": {
+    "en": "No comments yet",
+    "ar": "لا تعليقات بعد"
+  },
+  "tools.comments.emptyText": {
+    "en": "What you write below a post appears here.",
+    "ar": "ما تكتبه تحت أي منشور يظهر هنا."
+  },
+  "tools.comments.find": {
+    "en": "Find a conversation",
+    "ar": "ابحث عن محادثة"
+  }
+}

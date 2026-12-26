@@ -30,6 +30,7 @@ data class User(
     val isFollowedBy: Boolean,
     val isPrivate: Boolean = false,
     val followRequested: Boolean = false,
+    val country: String? = null,
 ) {
     companion object {
         val EMPTY =

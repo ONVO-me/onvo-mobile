@@ -1,0 +1,25 @@
+{
+  "data": {
+    "title": "Coastline",
+    "category": "racing",
+    "description": "Sail between islands before the light goes. Now with a slower tide.",
+    "online": true,
+    "min_players": 1,
+    "capacity": 2,
+    "guests": true,
+    "pointer_lock": false,
+    "player": {
+      "layout": "immersive",
+      "orientation": "any",
+      "room_start": "fresh"
+    },
+    "images": [
+      "https://media.onvo.test/cdn/static/e7/a4/game_full/bend-e7a4a413.webp"
+    ],
+    "game": "coastline",
+    "latest": 2,
+    "live": null,
+    "updated_at": "2026-12-24T21:50:15.400Z",
+    "draft_changed": true
+  }
+}

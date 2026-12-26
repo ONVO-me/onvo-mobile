@@ -39,14 +39,8 @@ import platform.Security.kSecReturnData
 import platform.Security.kSecValueData
 import platform.posix.memcpy
 
-/** Dedicated Keychain service so clearing secure storage can never touch unrelated or legacy items. */
 internal const val SECURE_KEYCHAIN_SERVICE = "me.onvo.secure"
 
-/**
- * Direct Keychain-backed [SecureStorage] (`kSecClassGenericPassword`, service `"me.onvo.secure"`)
- * with explicit `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` so background refresh works
- * while secrets never leave the device or enter iCloud backups.
- */
 class IosKeychainStorage(
     private val service: String = SECURE_KEYCHAIN_SERVICE,
 ) : SecureStorage {

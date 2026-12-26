@@ -145,67 +145,6 @@ class AndroidAudioPlayer : AudioPlayer {
     }
 }
 
-/**
- * Real Android video playback control backed by Media3 ExoPlayer (the same engine as audio).
- * [player] is exposed so an Android rendering surface (a `PlayerView` hosted via `AndroidView`)
- * can attach to it — that surface + the feed/story UI wiring is the remaining feature work; this
- * class makes the control real (load/play/pause/release) instead of a no-op.
- *
- * iOS (AVPlayer) and Desktop (VLCJ) video controls remain stubs, mirroring their audio status.
- */
-class AndroidVideoPlayer : VideoPlayer {
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private var exoPlayer: ExoPlayer? = null
-
-    /** The underlying player, for an Android rendering surface to bind (null until first load). */
-    val player: ExoPlayer? get() = exoPlayer
-
-    private fun ensurePlayer(): ExoPlayer = exoPlayer ?: ExoPlayer.Builder(AppContextHolder.require()).build().also { exoPlayer = it }
-
-    override suspend fun load(sourceUrl: String) {
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            ensurePlayer().apply {
-                setMediaItem(MediaItem.fromUri(sourceUrl))
-                prepare()
-            }
-        } else {
-            kotlinx.coroutines.suspendCancellableCoroutine<Unit> { cont ->
-                mainHandler.post {
-                    runCatching {
-                        ensurePlayer().apply {
-                            setMediaItem(MediaItem.fromUri(sourceUrl))
-                            prepare()
-                        }
-                    }.fold({ cont.resume(Unit) {} }, { cont.cancel(it) })
-                }
-            }
-        }
-    }
-
-    override fun play() = onMain { exoPlayer?.play() }
-
-    override fun pause() = onMain { exoPlayer?.pause() }
-
-    override fun setMuted(muted: Boolean) = onMain {
-        exoPlayer?.volume = if (muted) 0f else 1f
-    }
-
-    override fun platformHandle(): Any? = exoPlayer
-
-    override fun release() = onMain {
-        exoPlayer?.release()
-        exoPlayer = null
-    }
-
-    private fun onMain(block: () -> Unit) {
-        if (Looper.myLooper() == Looper.getMainLooper()) block() else mainHandler.post { block() }
-    }
-}
-
 actual class AudioPlayerFactory {
     actual fun create(): AudioPlayer = AndroidAudioPlayer()
-}
-
-actual class VideoPlayerFactory {
-    actual fun create(): VideoPlayer = AndroidVideoPlayer()
 }

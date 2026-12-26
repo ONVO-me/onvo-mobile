@@ -1,5 +1,7 @@
 package me.onvo.core.ui
 
+import me.onvo.core.text.Strings
+
 /**
  * Localization-ready string descriptor that can flow from `:presentation` / `:domain`
  * to `:ui` without requiring direct resource access from the lower layers.
@@ -26,4 +28,18 @@ sealed interface UiText {
     data class DynamicString(
         val value: String,
     ) : UiText
+}
+
+/** The text in the language of the app. Values of [UiText.Resource] are pairs of a name and what stands for it. */
+fun UiText.text(): String = when (this) {
+    is UiText.DynamicString -> value
+    is UiText.Resource ->
+        Strings.text(
+            resourceKey,
+            Strings.language.value,
+            args.filterIsInstance<Pair<*, *>>().associate { (name, value) ->
+                name.toString() to
+                    value
+            },
+        )
 }

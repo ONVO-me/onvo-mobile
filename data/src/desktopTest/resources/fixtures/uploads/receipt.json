@@ -1,0 +1,74 @@
+{
+  "success": true,
+  "file_id": "4eac6c75-f5c5-450f-b407-311ee2f98e87",
+  "url": "http://127.0.0.1:41806/cdn/static/4e/ac/game_full/ridge-4eac6c75.webp",
+  "filename": "ridge-4eac6c75.webp",
+  "size": 87260,
+  "mime": "image/webp",
+  "variants": [
+    {
+      "variant": "game_thumb",
+      "url": "http://127.0.0.1:41806/cdn/static/4e/ac/game_thumb/ridge-4eac6c75.webp",
+      "size": 13688,
+      "width": 480,
+      "height": 270,
+      "mime": "image/webp"
+    },
+    {
+      "variant": "game_card",
+      "url": "http://127.0.0.1:41806/cdn/static/4e/ac/game_card/ridge-4eac6c75.webp",
+      "size": 35760,
+      "width": 896,
+      "height": 504,
+      "mime": "image/webp"
+    },
+    {
+      "variant": "game_full",
+      "url": "http://127.0.0.1:41806/cdn/static/4e/ac/game_full/ridge-4eac6c75.webp",
+      "size": 87260,
+      "width": 1600,
+      "height": 900,
+      "mime": "image/webp"
+    }
+  ],
+  "recorded": true,
+  "kind": "image",
+  "totalBytes": 136708,
+  "data": {
+    "success": true,
+    "file_id": "4eac6c75-f5c5-450f-b407-311ee2f98e87",
+    "url": "http://127.0.0.1:41806/cdn/static/4e/ac/game_full/ridge-4eac6c75.webp",
+    "filename": "ridge-4eac6c75.webp",
+    "size": 87260,
+    "mime": "image/webp",
+    "variants": [
+      {
+        "variant": "game_thumb",
+        "url": "http://127.0.0.1:41806/cdn/static/4e/ac/game_thumb/ridge-4eac6c75.webp",
+        "size": 13688,
+        "width": 480,
+        "height": 270,
+        "mime": "image/webp"
+      },
+      {
+        "variant": "game_card",
+        "url": "http://127.0.0.1:41806/cdn/static/4e/ac/game_card/ridge-4eac6c75.webp",
+        "size": 35760,
+        "width": 896,
+        "height": 504,
+        "mime": "image/webp"
+      },
+      {
+        "variant": "game_full",
+        "url": "http://127.0.0.1:41806/cdn/static/4e/ac/game_full/ridge-4eac6c75.webp",
+        "size": 87260,
+        "width": 1600,
+        "height": 900,
+        "mime": "image/webp"
+      }
+    ],
+    "recorded": true,
+    "kind": "image",
+    "totalBytes": 136708
+  }
+}

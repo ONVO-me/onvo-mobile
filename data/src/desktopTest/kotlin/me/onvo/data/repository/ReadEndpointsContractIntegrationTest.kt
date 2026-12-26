@@ -15,7 +15,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
 import me.onvo.data.LiveOnvoApi
-import me.onvo.data.auth.NoOpPasswordHasher
+import me.onvo.data.auth.Md5PasswordHasher
 import me.onvo.domain.common.PageCursor
 import me.onvo.platform.storage.LocalFileReader
 
@@ -48,7 +48,7 @@ class ReadEndpointsContractIntegrationTest {
         val search = SearchRepositoryImpl(http)
         val stories = StoriesRepositoryImpl(http = http, baseUrlProvider = base, fileReader = files)
         val notifications = NotificationsRepositoryImpl(http)
-        val settings = SettingsRepositoryImpl(http = http, passwordHasher = NoOpPasswordHasher())
+        val settings = SettingsRepositoryImpl(http = http, passwordHasher = Md5PasswordHasher())
 
         // Resolve a real profile id at runtime: a suggested user if any, else the caller's own id.
         val me =

@@ -1,0 +1,20 @@
+{
+  "data": {
+    "game": "sunwake",
+    "room": {
+      "id": "0000372a886e92dc8721",
+      "allowGuests": true,
+      "name": "Night swim",
+      "capacity": 8,
+      "creatorCountry": "US",
+      "allowedCountries": [],
+      "occupied": 3,
+      "playing": 3,
+      "listed": true,
+      "requiresApproval": false,
+      "requiresCode": false,
+      "locked": false
+    },
+    "hosting": true
+  }
+}

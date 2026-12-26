@@ -1,0 +1,858 @@
+{
+  "profile.copyLink": {
+    "en": "Copy public link",
+    "ar": "نسخ الرابط العام"
+  },
+  "profile.editShort": {
+    "en": "Edit profile",
+    "ar": "تعديل الملف"
+  },
+  "profile.sendAnonymous": {
+    "en": "Send an anonymous message",
+    "ar": "أرسل رسالة مجهولة"
+  },
+  "profile.story": {
+    "en": "Stories · {username}",
+    "ar": "القصص · {username}"
+  },
+  "profile.links": {
+    "en": "Social links",
+    "ar": "روابط التواصل الاجتماعي"
+  },
+  "profile.plays.one": {
+    "en": "{count} play",
+    "ar": "مرة لعب واحدة"
+  },
+  "profile.plays.two": {
+    "en": "{count} plays",
+    "ar": "مرتا لعب"
+  },
+  "profile.plays.few": {
+    "en": "{count} plays",
+    "ar": "{count} مرات لعب"
+  },
+  "profile.plays.many": {
+    "en": "{count} plays",
+    "ar": "{count} مرة لعب"
+  },
+  "profile.plays.other": {
+    "en": "{count} plays",
+    "ar": "{count} مرة لعب"
+  },
+  "profile.tabs.posts": {
+    "en": "Posts",
+    "ar": "المنشورات"
+  },
+  "profile.tabs.games": {
+    "en": "Games",
+    "ar": "الألعاب"
+  },
+  "profile.tabs.answers": {
+    "en": "Answers",
+    "ar": "الإجابات"
+  },
+  "profile.tabs.saved": {
+    "en": "Saved",
+    "ar": "المحفوظات"
+  },
+  "profile.empty.posts.title": {
+    "en": "No posts yet",
+    "ar": "لا منشورات بعد"
+  },
+  "profile.empty.posts.text": {
+    "en": "Start a conversation with @{username}.",
+    "ar": "ابدأ محادثة مع @{username}."
+  },
+  "profile.empty.own.title": {
+    "en": "Share your first post",
+    "ar": "شارك أول منشور لك"
+  },
+  "profile.empty.own.text": {
+    "en": "Tell people what you’re playing or invite them to join you.",
+    "ar": "أخبر الآخرين بما تلعبه أو ادعُهم للانضمام."
+  },
+  "profile.empty.own.write": {
+    "en": "Write a post",
+    "ar": "اكتب منشورًا"
+  },
+  "profile.empty.own.game": {
+    "en": "Share a game",
+    "ar": "شارك لعبة"
+  },
+  "profile.empty.answers.title": {
+    "en": "No answers yet",
+    "ar": "لا إجابات بعد"
+  },
+  "profile.empty.answers.own": {
+    "en": "Answer a question in public and it shows up here.",
+    "ar": "أجب عن سؤال علنًا ليظهر هنا."
+  },
+  "profile.empty.answers.other": {
+    "en": "Public answers by @{username} show up here.",
+    "ar": "تظهر هنا إجابات @{username} العلنية."
+  },
+  "profile.empty.answers.share": {
+    "en": "Share your link",
+    "ar": "شارك رابطك"
+  },
+  "profile.empty.saved.title": {
+    "en": "Save posts to come back to",
+    "ar": "احفظ المنشورات لتعود إليها"
+  },
+  "profile.empty.saved.text": {
+    "en": "Tap the bookmark under a post. Only you can see your saved posts.",
+    "ar": "اضغط على علامة الحفظ تحت المنشور. أنت وحدك ترى ما تحفظه."
+  },
+  "profile.empty.saved.action": {
+    "en": "Browse posts",
+    "ar": "تصفح المنشورات"
+  },
+  "profile.games.pin": {
+    "en": "Pin to profile",
+    "ar": "تثبيت في ملفي"
+  },
+  "profile.games.unpin": {
+    "en": "Unpin from profile",
+    "ar": "إلغاء التثبيت"
+  },
+  "profile.games.pinnedMark": {
+    "en": "Pinned",
+    "ar": "مثبّتة"
+  },
+  "profile.games.pinnedToast": {
+    "en": "Pinned to your profile.",
+    "ar": "ثُبّتت في ملفك."
+  },
+  "profile.games.unpinnedToast": {
+    "en": "Unpinned.",
+    "ar": "أُلغي التثبيت."
+  },
+  "profile.live.hosting": {
+    "en": "Hosting now",
+    "ar": "يستضيف الآن"
+  },
+  "profile.live.playing": {
+    "en": "Playing now",
+    "ar": "يلعب الآن"
+  },
+  "profile.live.join": {
+    "en": "Join",
+    "ar": "انضم"
+  },
+  "profile.live.requestToJoin": {
+    "en": "Request to join",
+    "ar": "طلب الانضمام"
+  },
+  "profile.live.joinAsGuest": {
+    "en": "Join as guest",
+    "ar": "انضم كضيف"
+  },
+  "profile.live.signIn": {
+    "en": "Sign in to join",
+    "ar": "سجّل الدخول للانضمام"
+  },
+  "profile.live.full": {
+    "en": "Full",
+    "ar": "مكتملة"
+  },
+  "profile.live.locked": {
+    "en": "Locked",
+    "ar": "مغلقة"
+  },
+  "profile.live.countries": {
+    "en": "Allowed countries",
+    "ar": "الدول المسموح بها"
+  },
+  "profile.live.summary": {
+    "en": "{state}: {game}, {room}. {occupied} of {capacity} players.",
+    "ar": "{state}: {game}، {room}. اللاعبون {occupied} من {capacity}."
+  },
+  "profile.follow.follow": {
+    "en": "Follow",
+    "ar": "متابعة"
+  },
+  "profile.follow.following": {
+    "en": "Following",
+    "ar": "متابَع"
+  },
+  "profile.follow.requested": {
+    "en": "Requested",
+    "ar": "تم الطلب"
+  },
+  "profile.follow.unavailable": {
+    "en": "You can’t follow this account.",
+    "ar": "لا يمكنك متابعة هذا الحساب."
+  },
+  "profile.follow.signIn": {
+    "en": "Sign in to follow @{username}",
+    "ar": "سجّل الدخول لمتابعة @{username}"
+  },
+  "profile.message.signIn": {
+    "en": "Sign in to message @{username}",
+    "ar": "سجّل الدخول لمراسلة @{username}"
+  },
+  "profile.unfollow.title": {
+    "en": "Unfollow @{username}?",
+    "ar": "إلغاء متابعة @{username}؟"
+  },
+  "profile.unfollow.text": {
+    "en": "This account is private. You’ll need a new approval to see its posts.",
+    "ar": "هذا الحساب خاص. ستحتاج إلى موافقة جديدة لرؤية منشوراته."
+  },
+  "profile.unfollow.action": {
+    "en": "Unfollow",
+    "ar": "إلغاء المتابعة"
+  },
+  "profile.country": {
+    "en": "From {country}",
+    "ar": "من {country}"
+  },
+  "profile.handleCopied": {
+    "en": "Username copied.",
+    "ar": "نُسخ اسم المستخدم."
+  },
+  "profile.error.title": {
+    "en": "Couldn’t load this profile",
+    "ar": "تعذّر تحميل هذا الملف"
+  },
+  "profile.offline.title": {
+    "en": "You’re offline",
+    "ar": "أنت غير متصل"
+  },
+  "profile.offline.text": {
+    "en": "Connect to the internet to open this profile.",
+    "ar": "اتصل بالإنترنت لفتح هذا الملف."
+  },
+  "profile.offline.saved": {
+    "en": "You’re offline. Showing what loaded earlier.",
+    "ar": "أنت غير متصل. نعرض ما حُمّل سابقًا."
+  },
+  "profile.openWeb": {
+    "en": "Open on the web",
+    "ar": "الفتح على الويب"
+  },
+  "privacy.cancel": {
+    "en": "Cancel request",
+    "ar": "إلغاء الطلب"
+  },
+  "error.title": {
+    "en": "Couldn't connect",
+    "ar": "تعذّر الاتصال"
+  },
+  "error.hint": {
+    "en": "Check your connection and try again.",
+    "ar": "تحقّق من اتصالك وحاول مرة أخرى."
+  },
+  "ask.box.placeholder": {
+    "en": "Send me a message…",
+    "ar": "أرسل لي رسالة…"
+  },
+  "ask.box.anonymous": {
+    "en": "Anonymous",
+    "ar": "مجهول"
+  },
+  "ask.box.send": {
+    "en": "Send",
+    "ar": "إرسال"
+  },
+  "ask.box.sent": {
+    "en": "Your anonymous message was sent.",
+    "ar": "تم إرسال رسالتك المجهولة."
+  },
+  "ask.box.follow": {
+    "en": "Your name stays hidden. We’ll tell you if they answer.",
+    "ar": "يبقى اسمك مخفيًا، وسنخبرك عند نشر إجابة."
+  },
+  "ask.box.left": {
+    "en": "{count} characters left",
+    "ar": "الأحرف المتبقية: {count}"
+  },
+  "ask.box.expand": {
+    "en": "Open the full editor",
+    "ar": "فتح المحرر الكامل"
+  },
+  "ask.box.who.title": {
+    "en": "Who can see my message?",
+    "ar": "من يرى رسالتي؟"
+  },
+  "ask.box.who.private": {
+    "en": "Only the recipient sees it in their inbox. Your name is hidden.",
+    "ar": "يراها المستلم فقط في الوارد، واسمك مخفي."
+  },
+  "ask.box.who.public": {
+    "en": "If they publish a reply, everyone can read both messages. Your name stays hidden.",
+    "ar": "إذا نُشر الرد، يمكن للجميع قراءة الرسالة والرد دون إظهار اسمك."
+  },
+  "ask.box.who.hints": {
+    "en": "They may be able to see your country and the kind of device you use.",
+    "ar": "قد يتمكن المستلم من رؤية بلدك ونوع جهازك."
+  },
+  "ask.box.error.content": {
+    "en": "Check the content and length of your message.",
+    "ar": "تحقّق من نص الرسالة وطولها."
+  },
+  "ask.box.error.unavailable": {
+    "en": "This account is unavailable.",
+    "ar": "هذا الحساب غير متاح."
+  },
+  "ask.box.error.limited": {
+    "en": "Too many requests from this network. Try again later.",
+    "ar": "طلبات كثيرة من هذه الشبكة. حاول لاحقًا."
+  },
+  "ask.box.error.closed": {
+    "en": "This account can’t receive anonymous messages right now.",
+    "ar": "لا يمكن إرسال رسالة مجهولة لهذا الحساب حاليًا."
+  },
+  "ask.subheadingNamed": {
+    "en": "@{username} will see this is from you.",
+    "ar": "سيرى @{username} أن هذا السؤال منك."
+  },
+  "ask.join.title": {
+    "en": "Message sent",
+    "ar": "تم إرسال الرسالة"
+  },
+  "ask.join.text": {
+    "en": "Join ONVO to see if {who} replies and start receiving your own anonymous messages.",
+    "ar": "انضم إلى ONVO لتتابع ردّ {who} وتتلقى رسائل مجهولة."
+  },
+  "ask.join.action": {
+    "en": "Join ONVO — it’s free",
+    "ar": "انضم إلى ONVO مجانًا"
+  },
+  "ask.join.later": {
+    "en": "Maybe later",
+    "ar": "ربما لاحقًا"
+  },
+  "people.find": {
+    "en": "Find people",
+    "ar": "ابحث عن أشخاص"
+  },
+  "people.search": {
+    "en": "Search by name or username",
+    "ar": "ابحث بالاسم أو اسم المستخدم"
+  },
+  "people.none": {
+    "en": "No people found.",
+    "ar": "لا توجد نتائج."
+  },
+  "people.noneHint": {
+    "en": "Check the spelling or try their username.",
+    "ar": "تأكّد من الكتابة أو جرّب اسم المستخدم."
+  },
+  "people.similar": {
+    "en": "Similar profiles",
+    "ar": "ملفات مشابهة"
+  },
+  "people.suggested": {
+    "en": "People to follow",
+    "ar": "أشخاص للمتابعة"
+  },
+  "people.seeAll": {
+    "en": "See all",
+    "ar": "عرض الكل"
+  },
+  "people.recent": {
+    "en": "Recent",
+    "ar": "عمليات البحث الأخيرة"
+  },
+  "people.clearRecent": {
+    "en": "Clear",
+    "ar": "مسح"
+  },
+  "people.forget": {
+    "en": "Remove {name} from recent searches",
+    "ar": "إزالة {name} من عمليات البحث الأخيرة"
+  },
+  "people.you": {
+    "en": "You",
+    "ar": "أنت"
+  },
+  "people.followers.empty": {
+    "en": "No followers yet",
+    "ar": "لا متابِعين بعد"
+  },
+  "people.followers.emptyOwn": {
+    "en": "Share your link so people can find you.",
+    "ar": "شارك رابطك ليجدك الآخرون."
+  },
+  "people.following.empty": {
+    "en": "Not following anyone yet",
+    "ar": "لا يتابع أحدًا بعد"
+  },
+  "people.following.emptyOwn": {
+    "en": "You’re not following anyone yet",
+    "ar": "لا تتابع أحدًا بعد"
+  },
+  "people.removed": {
+    "en": "Removed @{username} from your followers.",
+    "ar": "أُزيل @{username} من متابعيك."
+  },
+  "people.error": {
+    "en": "Couldn’t load people",
+    "ar": "تعذّر تحميل الأشخاص"
+  },
+  "people.offline": {
+    "en": "Connect to the internet to search.",
+    "ar": "اتصل بالإنترنت للبحث."
+  },
+  "alerts.filter.games": {
+    "en": "Games",
+    "ar": "الألعاب"
+  },
+  "alerts.today": {
+    "en": "Today",
+    "ar": "اليوم"
+  },
+  "alerts.earlier": {
+    "en": "Earlier",
+    "ar": "سابقًا"
+  },
+  "alerts.markAll": {
+    "en": "Mark all as read",
+    "ar": "تحديد الكل كمقروء"
+  },
+  "alerts.markRead": {
+    "en": "Mark as read",
+    "ar": "تحديد كمقروء"
+  },
+  "alerts.preferences": {
+    "en": "Notification preferences",
+    "ar": "تفضيلات الإشعارات"
+  },
+  "alerts.allSettings": {
+    "en": "All settings",
+    "ar": "كل الإعدادات"
+  },
+  "alerts.unread": {
+    "en": "Unread",
+    "ar": "غير مقروء"
+  },
+  "alerts.empty.title": {
+    "en": "You’re all caught up",
+    "ar": "لا توجد إشعارات جديدة"
+  },
+  "alerts.empty.text": {
+    "en": "Follow people to hear when they share games or open rooms.",
+    "ar": "تابع أشخاصًا لتعرف متى ينشرون ألعابًا أو يفتحون غرفًا."
+  },
+  "alerts.filtered.title": {
+    "en": "No notifications in this filter",
+    "ar": "لا توجد إشعارات في هذا القسم"
+  },
+  "alerts.filtered.action": {
+    "en": "View all notifications",
+    "ar": "عرض كل الإشعارات"
+  },
+  "alerts.updates": {
+    "en": "Show updates",
+    "ar": "عرض التحديثات"
+  },
+  "alerts.error": {
+    "en": "Couldn’t load notifications",
+    "ar": "تعذّر تحميل الإشعارات"
+  },
+  "alerts.offline.text": {
+    "en": "Connect to the internet to see your notifications.",
+    "ar": "اتصل بالإنترنت لرؤية إشعاراتك."
+  },
+  "alerts.text.gameComment": {
+    "en": "replied in a game discussion",
+    "ar": "كتب ردًا على لعبة"
+  },
+  "alerts.text.roomReady": {
+    "en": "opened the game room",
+    "ar": "فتح غرفة اللعب"
+  },
+  "alerts.text.answer": {
+    "en": "answered your question",
+    "ar": "أجاب عن سؤالك"
+  },
+  "alerts.who.someone": {
+    "en": "Someone",
+    "ar": "شخص ما"
+  },
+  "alerts.who.several": {
+    "en": "{a}, {b} and others",
+    "ar": "{a} و{b} وآخرون"
+  },
+  "alerts.who.others.one": {
+    "en": "{a} and {count} other",
+    "ar": "{a} وشخص آخر"
+  },
+  "alerts.who.others.two": {
+    "en": "{a} and {count} others",
+    "ar": "{a} وشخصان آخران"
+  },
+  "alerts.who.others.few": {
+    "en": "{a} and {count} others",
+    "ar": "{a} و{count} آخرون"
+  },
+  "alerts.who.others.many": {
+    "en": "{a} and {count} others",
+    "ar": "{a} و{count} شخصًا آخر"
+  },
+  "alerts.who.others.other": {
+    "en": "{a} and {count} others",
+    "ar": "{a} و{count} شخص آخر"
+  },
+  "alerts.requests.from": {
+    "en": "{name} wants to follow you",
+    "ar": "يريد {name} متابعتك"
+  },
+  "alerts.requests.more.one": {
+    "en": "{name} and {count} other want to follow you",
+    "ar": "يريد {name} وشخص آخر متابعتك"
+  },
+  "alerts.requests.more.two": {
+    "en": "{name} and {count} others want to follow you",
+    "ar": "يريد {name} وشخصان آخران متابعتك"
+  },
+  "alerts.requests.more.few": {
+    "en": "{name} and {count} others want to follow you",
+    "ar": "يريد {name} و{count} آخرون متابعتك"
+  },
+  "alerts.requests.more.many": {
+    "en": "{name} and {count} others want to follow you",
+    "ar": "يريد {name} و{count} شخصًا آخر متابعتك"
+  },
+  "alerts.requests.more.other": {
+    "en": "{name} and {count} others want to follow you",
+    "ar": "يريد {name} و{count} شخص آخر متابعتك"
+  },
+  "alerts.requests.empty": {
+    "en": "No follow requests",
+    "ar": "لا توجد طلبات متابعة"
+  },
+  "alerts.requests.gone": {
+    "en": "This request was cancelled.",
+    "ar": "أُلغي هذا الطلب."
+  },
+  "alerts.push.title": {
+    "en": "Turn on push notifications",
+    "ar": "فعّل الإشعارات الفورية"
+  },
+  "alerts.push.text": {
+    "en": "Hear about replies, messages and new followers right away.",
+    "ar": "اعرف بالردود والرسائل والمتابعين الجدد فورًا."
+  },
+  "alerts.push.action": {
+    "en": "Turn on",
+    "ar": "تفعيل"
+  },
+  "alerts.push.settings": {
+    "en": "Open Settings",
+    "ar": "فتح الإعدادات"
+  },
+  "alerts.push.later": {
+    "en": "Not now",
+    "ar": "ليس الآن"
+  },
+  "alerts.settings.activity": {
+    "en": "Messages and activity",
+    "ar": "الرسائل والتفاعلات"
+  },
+  "alerts.settings.games": {
+    "en": "Games and rooms",
+    "ar": "الألعاب والغرف"
+  },
+  "alerts.settings.stories": {
+    "en": "Stories",
+    "ar": "القصص"
+  },
+  "alerts.settings.roomReady": {
+    "en": "When a host opens a room you asked to join.",
+    "ar": "عندما يفتح المضيف غرفة طلبت إشعارًا ببدئها."
+  },
+  "alerts.settings.privacy": {
+    "en": "Profile privacy",
+    "ar": "خصوصية الحساب"
+  },
+  "badge.plus": {
+    "en": "Verified Plus",
+    "ar": "عضو بلس موثّق"
+  },
+  "badge.creator": {
+    "en": "Verified game creator",
+    "ar": "صانع ألعاب موثّق"
+  },
+  "badge.onvo": {
+    "en": "ONVO admin",
+    "ar": "مشرف ONVO"
+  },
+  "badge.arcade": {
+    "en": "Arcade",
+    "ar": "أركيد"
+  },
+  "badge.crown": {
+    "en": "Crown",
+    "ar": "تاج"
+  },
+  "badge.play": {
+    "en": "Play",
+    "ar": "لعب"
+  },
+  "badge.verified": {
+    "en": "Verified",
+    "ar": "موثّق"
+  },
+  "badge.award": {
+    "en": "Awarded by ONVO",
+    "ar": "وسام من ONVO"
+  },
+  "badge.picker.title": {
+    "en": "Creator badge",
+    "ar": "شارة صانع الألعاب"
+  },
+  "badge.picker.text": {
+    "en": "Choose the badge next to your name on ONVO.",
+    "ar": "اختر الشارة التي تظهر بجانب اسمك على ONVO."
+  },
+  "badge.picker.creator": {
+    "en": "Creator",
+    "ar": "صانع"
+  },
+  "badge.picker.plus": {
+    "en": "Plus",
+    "ar": "بلس"
+  },
+  "badge.picker.error": {
+    "en": "Couldn’t save your badge. Try again.",
+    "ar": "تعذّر حفظ الشارة. حاول مرة أخرى."
+  },
+  "mylink.title": {
+    "en": "Your ONVO link",
+    "ar": "رابطك في ONVO"
+  },
+  "mylink.qr": {
+    "en": "QR code",
+    "ar": "رمز الاستجابة السريعة"
+  },
+  "mylink.qrLabel": {
+    "en": "QR code for onvo.me/{username}",
+    "ar": "رمز الاستجابة السريعة للرابط onvo.me/{username}"
+  },
+  "mylink.copied": {
+    "en": "Copied",
+    "ar": "نُسخ الرابط"
+  },
+  "mylink.testQuestion": {
+    "en": "What is a hidden talent of yours?",
+    "ar": "ما هي موهبتك الخفية؟"
+  },
+  "mylink.error": {
+    "en": "Couldn’t load your settings",
+    "ar": "تعذّر تحميل الإعدادات"
+  },
+  "mylink.photosDenied": {
+    "en": "Allow ONVO to add photos in Settings to save your QR code.",
+    "ar": "اسمح لـ ONVO بإضافة الصور من الإعدادات لحفظ الرمز."
+  },
+  "mylink.noUsername": {
+    "en": "Choose a username to get your link.",
+    "ar": "اختر اسم مستخدم للحصول على رابطك."
+  },
+  "mylink.chooseUsername": {
+    "en": "Choose username",
+    "ar": "اختر اسم مستخدم"
+  },
+  "share.profileTitle": {
+    "en": "Share profile",
+    "ar": "مشاركة الملف الشخصي"
+  },
+  "share.asCard": {
+    "en": "Card",
+    "ar": "بطاقة"
+  },
+  "share.asLink": {
+    "en": "Link",
+    "ar": "رابط"
+  },
+  "share.instagramStory": {
+    "en": "Instagram Story",
+    "ar": "قصة إنستغرام"
+  },
+  "share.snapchat": {
+    "en": "Snapchat",
+    "ar": "سناب شات"
+  },
+  "share.saveImage": {
+    "en": "Save image",
+    "ar": "حفظ الصورة"
+  },
+  "share.savedImage": {
+    "en": "Saved to Photos",
+    "ar": "تم الحفظ في الصور"
+  },
+  "share.shareImage": {
+    "en": "More apps",
+    "ar": "تطبيقات أخرى"
+  },
+  "share.notInstalled": {
+    "en": "{app} isn’t installed.",
+    "ar": "{app} غير مُثبّت."
+  },
+  "share.cardCta": {
+    "en": "Ask me anything",
+    "ar": "اسألني أي شيء"
+  },
+  "share.tryCardTitle": {
+    "en": "Share as a story card",
+    "ar": "شاركها كبطاقة قصة"
+  },
+  "share.tryCardSub": {
+    "en": "Post to Instagram, Snapchat & more",
+    "ar": "انشرها في قصة إنستغرام وسناب شات والمزيد"
+  },
+  "editProfile.loadError": {
+    "en": "Couldn’t load your profile.",
+    "ar": "تعذّر تحميل الملف الشخصي."
+  },
+  "editProfile.saveShort": {
+    "en": "Save",
+    "ar": "حفظ"
+  },
+  "editProfile.cover": {
+    "en": "Cover",
+    "ar": "الغلاف"
+  },
+  "editProfile.cover.change": {
+    "en": "Change cover",
+    "ar": "تغيير الغلاف"
+  },
+  "editProfile.cover.upload": {
+    "en": "Upload cover",
+    "ar": "رفع غلاف"
+  },
+  "editProfile.cover.uploading": {
+    "en": "Uploading…",
+    "ar": "جارٍ الرفع…"
+  },
+  "editProfile.cover.none": {
+    "en": "None",
+    "ar": "بدون"
+  },
+  "editProfile.cover.game": {
+    "en": "Pinned game",
+    "ar": "لعبة مثبّتة"
+  },
+  "editProfile.cover.photo": {
+    "en": "Photo",
+    "ar": "صورة"
+  },
+  "editProfile.cover.pick": {
+    "en": "Select a game to pin it to your profile immediately.",
+    "ar": "اختر لعبة لتثبيتها على ملفك فورًا."
+  },
+  "editProfile.cover.noGames": {
+    "en": "Your first published game will appear here.",
+    "ar": "ستظهر أول لعبة تنشرها هنا."
+  },
+  "editProfile.cover.gamesError": {
+    "en": "Couldn’t load your games. Retry",
+    "ar": "تعذّر تحميل ألعابك. أعد المحاولة"
+  },
+  "editProfile.cover.pinError": {
+    "en": "Couldn’t pin this game.",
+    "ar": "تعذّر تثبيت اللعبة."
+  },
+  "editProfile.photo.remove": {
+    "en": "Remove photo",
+    "ar": "إزالة الصورة الشخصية"
+  },
+  "editProfile.photo.take": {
+    "en": "Take photo",
+    "ar": "التقاط صورة"
+  },
+  "editProfile.photo.choose": {
+    "en": "Choose photo",
+    "ar": "اختيار صورة"
+  },
+  "editProfile.photo.rule": {
+    "en": "Choose a JPG, PNG, WebP or AVIF up to 6 MB.",
+    "ar": "اختر صورة JPG أو PNG أو WebP أو AVIF بحجم 6 م.ب أو أقل."
+  },
+  "editProfile.crop.cover": {
+    "en": "Crop cover",
+    "ar": "اقتصاص الغلاف"
+  },
+  "editProfile.crop.useCover": {
+    "en": "Use cover",
+    "ar": "استخدام الغلاف"
+  },
+  "editProfile.crop.position": {
+    "en": "Photo position",
+    "ar": "موضع الصورة"
+  },
+  "editProfile.crop.hint": {
+    "en": "Drag to position. Pinch or use the slider to zoom.",
+    "ar": "اسحب لتغيير الموضع، واستخدم إصبعين أو شريط التكبير لتعديل الحجم."
+  },
+  "editProfile.skin.title": {
+    "en": "Public profile",
+    "ar": "مظهر الملف العام"
+  },
+  "editProfile.skin.preview": {
+    "en": "Preview",
+    "ar": "معاينة"
+  },
+  "editProfile.skin.classic": {
+    "en": "Classic",
+    "ar": "كلاسيكي"
+  },
+  "editProfile.skin.classicText": {
+    "en": "Put anonymous messages and your public replies first.",
+    "ar": "ركّز على الرسائل المجهولة وردودك العلنية."
+  },
+  "editProfile.skin.gamer": {
+    "en": "Gamer",
+    "ar": "اللاعب"
+  },
+  "editProfile.skin.gamerText": {
+    "en": "Showcase your games, live rooms and posts.",
+    "ar": "اعرض ألعابك وغرفك المباشرة ومنشوراتك."
+  },
+  "editProfile.display.title": {
+    "en": "Profile display",
+    "ar": "عرض الملف الشخصي"
+  },
+  "editProfile.display.country": {
+    "en": "Show country on profile",
+    "ar": "إظهار الدولة في الملف الشخصي"
+  },
+  "editProfile.display.countryText": {
+    "en": "Display your flag next to your username ({country}).",
+    "ar": "تظهر الدولة بجانب اسم المستخدم ({country})."
+  },
+  "editProfile.display.noCountry": {
+    "en": "Choose a country in account settings first.",
+    "ar": "اختر دولة في إعدادات الحساب أولًا."
+  },
+  "editProfile.display.room": {
+    "en": "Show when I’m playing",
+    "ar": "إظهار نشاطي أثناء اللعب"
+  },
+  "editProfile.display.roomText": {
+    "en": "Let visitors join your public room from your profile.",
+    "ar": "يمكن للزوار الانضمام إلى غرفتك العامة من ملفك الشخصي."
+  },
+  "editProfile.display.smallPhoto": {
+    "en": "Small profile photo",
+    "ar": "صورة شخصية صغيرة"
+  },
+  "editProfile.link.invalid": {
+    "en": "Enter a web address that starts with https.",
+    "ar": "أدخل عنوان ويب يبدأ بـ https."
+  },
+  "editProfile.discard.title": {
+    "en": "Discard your changes?",
+    "ar": "تجاهل التغييرات؟"
+  },
+  "editProfile.discard.action": {
+    "en": "Discard",
+    "ar": "تجاهل"
+  },
+  "editProfile.discard.keep": {
+    "en": "Keep editing",
+    "ar": "متابعة التعديل"
+  }
+}

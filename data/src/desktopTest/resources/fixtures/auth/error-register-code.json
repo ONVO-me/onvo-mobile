@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "unauthorized",
+    "message": "Invalid verification code"
+  },
+  "request_id": "66b9cf7f-80d6-4323-ab16-7c377571d01a"
+}

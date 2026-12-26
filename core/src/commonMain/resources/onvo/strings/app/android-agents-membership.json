@@ -1,0 +1,130 @@
+{
+  "agents.owner.reason": {
+    "en": "Confirm it’s you to give access to your account",
+    "ar": "أكّد هويتك للسماح بالوصول إلى حسابك"
+  },
+  "agents.android.computer": {
+    "en": "Is your agent on a computer? Share the message to yourself, then paste it there.",
+    "ar": "هل وكيلك على الكمبيوتر؟ شارك الرسالة مع نفسك ثم الصقها هناك."
+  },
+  "agents.android.elsewhere": {
+    "en": "This app can’t be approved in the ONVO app. Open the request in the browser where you started and approve it there.",
+    "ar": "لا يمكن الموافقة على هذا التطبيق من تطبيق ONVO. افتح الطلب في المتصفح الذي بدأت منه ووافق عليه هناك."
+  },
+  "agents.approve.choose": {
+    "en": "Choose what it may do first.",
+    "ar": "اختر أولًا ما يُسمح له بفعله."
+  },
+  "agents.approve.refuse": {
+    "en": "Don’t allow",
+    "ar": "عدم السماح"
+  },
+  "agents.approve.questionNoName": {
+    "en": "Connect {name} to your account?",
+    "ar": "ربط {name} بحسابك؟"
+  },
+  "agents.approve.allowed": {
+    "en": "Access allowed",
+    "ar": "تم السماح بالوصول"
+  },
+  "membership.android.creator": {
+    "en": "ONVO Creator",
+    "ar": "ONVO Creator"
+  },
+  "membership.android.purposeCreator": {
+    "en": "For people who make games on ONVO.",
+    "ar": "لمن يصنعون الألعاب على ONVO."
+  },
+  "membership.android.badgeText": {
+    "en": "Stand out with a badge on your profile and every post.",
+    "ar": "تميّز بشارة على ملفك وكل منشوراتك."
+  },
+  "membership.android.elsewhere": {
+    "en": "If you already have a plan, it works here too once you’re signed in to the same account.",
+    "ar": "إذا كانت لديك باقة بالفعل، فستعمل هنا أيضًا عند تسجيل الدخول إلى الحساب نفسه."
+  },
+  "membership.android.refresh": {
+    "en": "Refresh plan",
+    "ar": "تحديث الباقة"
+  },
+  "membership.android.upToDate": {
+    "en": "Your plan is up to date",
+    "ar": "باقتك محدّثة"
+  },
+  "membership.android.offline": {
+    "en": "You’re offline. Connect to the internet to refresh your plan.",
+    "ar": "لا يوجد اتصال بالإنترنت. اتصل بالشبكة لتحديث باقتك."
+  },
+  "membership.android.billedApple": {
+    "en": "Billed by Apple",
+    "ar": "الفوترة عبر Apple"
+  },
+  "membership.android.closeApple": {
+    "en": "Closing your ONVO account doesn’t cancel the subscription that Apple bills. Cancel it first so you aren’t charged again.",
+    "ar": "إغلاق حسابك في ONVO لا يلغي الاشتراك الذي تحصّله Apple. ألغِه أولًا حتى لا يُخصم منك مجددًا."
+  },
+  "membership.android.linkLocked": {
+    "en": "Write your own line for your profile link with ONVO Plus.",
+    "ar": "اكتب عبارتك الخاصة لرابط ملفك الشخصي مع ONVO Plus."
+  },
+  "membership.gate.open": {
+    "en": "See plans",
+    "ar": "عرض الباقات"
+  },
+  "membership.gate.creator": {
+    "en": "Included with Creator",
+    "ar": "متاح مع صانع الألعاب"
+  },
+  "membership.table.title": {
+    "en": "Compare plans",
+    "ar": "مقارنة الباقات"
+  },
+  "membership.table.badge": {
+    "en": "Verified badge",
+    "ar": "شارة التوثيق"
+  },
+  "membership.table.voice": {
+    "en": "Voice chat in your rooms",
+    "ar": "محادثة صوتية في غرفك"
+  },
+  "membership.table.roomTime": {
+    "en": "Time in your rooms",
+    "ar": "مدة غرفك"
+  },
+  "membership.table.limited": {
+    "en": "2 hours",
+    "ar": "ساعتان"
+  },
+  "membership.table.unlimited": {
+    "en": "No limit",
+    "ar": "بلا حد"
+  },
+  "membership.table.stories": {
+    "en": "Stories at a time",
+    "ar": "عدد القصص معًا"
+  },
+  "membership.table.storyDays": {
+    "en": "Days a story stays",
+    "ar": "أيام بقاء القصة"
+  },
+  "membership.table.receipts": {
+    "en": "See who has read your messages",
+    "ar": "معرفة من قرأ رسائلك"
+  },
+  "membership.table.link": {
+    "en": "Your own link preview",
+    "ar": "معاينة خاصة لرابطك"
+  },
+  "membership.table.cards": {
+    "en": "More share card styles",
+    "ar": "أنماط إضافية للبطاقات"
+  },
+  "membership.table.yes": {
+    "en": "Included",
+    "ar": "متاح"
+  },
+  "membership.table.no": {
+    "en": "Not included",
+    "ar": "غير متاح"
+  }
+}

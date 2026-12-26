@@ -1,0 +1,9 @@
+{
+  "data": {
+    "country": "US",
+    "city": null,
+    "lat": 39.8,
+    "lng": -98.6,
+    "precise": false
+  }
+}

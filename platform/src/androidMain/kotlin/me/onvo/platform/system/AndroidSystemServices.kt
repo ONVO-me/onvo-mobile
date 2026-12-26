@@ -1,10 +1,7 @@
 package me.onvo.platform.system
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import android.os.VibrationEffect
@@ -14,16 +11,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
-import androidx.browser.customtabs.CustomTabsIntent
-import androidx.core.content.FileProvider
-import java.io.File
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import me.onvo.platform.AppContextHolder
-import me.onvo.platform.config.providePlatformConfig
 
 class AndroidHaptics : Haptics {
     private fun vibrator(): Vibrator? = AppContextHolder.applicationContext?.let { ctx ->
@@ -58,44 +51,7 @@ class AndroidHaptics : Haptics {
     override fun error() = vibrate(50)
 }
 
-class AndroidClipboard : Clipboard {
-    private fun manager(): ClipboardManager? = AppContextHolder.applicationContext
-        ?.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-
-    override fun copy(text: String) {
-        manager()?.setPrimaryClip(ClipData.newPlainText("onvo", text))
-    }
-
-    override fun paste(): String? = manager()
-        ?.primaryClip
-        ?.getItemAt(0)
-        ?.text
-        ?.toString()
-}
-
 class AndroidShareSheet : ShareSheet {
-    override val supportsImageSharing: Boolean = true
-
-    override val isInstagramStoriesAvailable: Boolean
-        get() {
-            val ctx = AppContextHolder.applicationContext ?: return false
-            if (providePlatformConfig().facebookAppId == null) return false
-            val intent =
-                Intent("com.instagram.share.ADD_TO_STORY").apply {
-                    type = "image/png"
-                    setPackage("com.instagram.android")
-                }
-            return intent.resolveActivity(ctx.packageManager) != null
-        }
-
-    override val isSnapchatAvailable: Boolean
-        get() {
-            val ctx = AppContextHolder.applicationContext ?: return false
-            return runCatching {
-                ctx.packageManager.getLaunchIntentForPackage("com.snapchat.android") != null
-            }.getOrDefault(false)
-        }
-
     private fun launchSendIntent(content: Intent): Boolean {
         val context = AppContextHolder.applicationContext ?: return false
         return try {
@@ -129,99 +85,10 @@ class AndroidShareSheet : ShareSheet {
     override suspend fun shareImage(
         imagePath: String,
         mimeType: String,
-    ): Boolean = withContext(Dispatchers.IO) {
-        val ctx = AppContextHolder.applicationContext ?: return@withContext false
-        val uri =
-            when {
-                imagePath.startsWith("content://") -> Uri.parse(imagePath)
-                else -> {
-                    val file =
-                        if (imagePath.startsWith("file://")) {
-                            File(Uri.parse(imagePath).path.orEmpty())
-                        } else {
-                            File(imagePath)
-                        }
-                    if (!file.isFile) return@withContext false
-                    val staged = stageSharedCacheFile(ctx, file.readBytes(), file.name) ?: return@withContext false
-                    runCatching {
-                        FileProvider.getUriForFile(ctx, "${ctx.packageName}.onvo.fileprovider", staged)
-                    }.getOrNull() ?: return@withContext false
-                }
-            }
-        launchSendIntent(
-            Intent(Intent.ACTION_SEND).apply {
-                type = mimeType
-                putExtra(Intent.EXTRA_STREAM, uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            },
-        )
+    ): Boolean {
+        // Stub for Phase 3 — proper impl requires FileProvider setup
+        return false
     }
-
-    override suspend fun sharePngToInstagramStory(
-        pngBytes: ByteArray,
-        sourceApplication: String?,
-    ): Boolean = withContext(Dispatchers.IO) {
-        if (pngBytes.isEmpty()) return@withContext false
-        val ctx = AppContextHolder.applicationContext ?: return@withContext false
-        val appId =
-            sourceApplication?.trim()?.takeIf(String::isNotEmpty)
-                ?: providePlatformConfig().facebookAppId
-                ?: return@withContext false
-        val file = stageSharedCacheFile(ctx, pngBytes, "onvo-story-card.png") ?: return@withContext false
-        val uri =
-            runCatching {
-                FileProvider.getUriForFile(ctx, "${ctx.packageName}.onvo.fileprovider", file)
-            }.getOrNull() ?: return@withContext false
-
-        val intent =
-            Intent("com.instagram.share.ADD_TO_STORY").apply {
-                setDataAndType(uri, "image/png")
-                setPackage("com.instagram.android")
-                putExtra("source_application", appId)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-        runCatching {
-            ctx.grantUriPermission("com.instagram.android", uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            ctx.startActivity(intent)
-            true
-        }.getOrDefault(false)
-    }
-
-    override suspend fun sharePngToSnapchat(
-        pngBytes: ByteArray,
-        fileName: String,
-    ): Boolean = sharePngImage(pngBytes, fileName)
-
-    override suspend fun sharePngImage(
-        pngBytes: ByteArray,
-        fileName: String,
-    ): Boolean = withContext(Dispatchers.IO) {
-        if (pngBytes.isEmpty()) return@withContext false
-        val ctx = AppContextHolder.applicationContext ?: return@withContext false
-        val safe = fileName.ifBlank { "onvo-card.png" }.replace(Regex("[^A-Za-z0-9._-]"), "_")
-        val finalName = if (safe.endsWith(".png", ignoreCase = true)) safe else "$safe.png"
-        val file = stageSharedCacheFile(ctx, pngBytes, finalName) ?: return@withContext false
-        val uri =
-            runCatching {
-                FileProvider.getUriForFile(ctx, "${ctx.packageName}.onvo.fileprovider", file)
-            }.getOrNull() ?: return@withContext false
-        launchSendIntent(
-            Intent(Intent.ACTION_SEND).apply {
-                type = "image/png"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            },
-        )
-    }
-
-    private fun stageSharedCacheFile(
-        ctx: Context,
-        bytes: ByteArray,
-        fileName: String,
-    ): File? = runCatching {
-        val dir = File(ctx.cacheDir, "shared_images").apply { mkdirs() }
-        File(dir, fileName).apply { writeBytes(bytes) }
-    }.getOrNull()
 }
 
 class AndroidImagePicker : ImagePicker {
@@ -267,40 +134,8 @@ class AndroidImagePicker : ImagePicker {
     override suspend fun pickFromCamera(): String? = null
 }
 
-class AndroidBiometricAuth : BiometricAuth {
-    override suspend fun canAuthenticate(): Boolean = false // Wired via BiometricPrompt in Phase 5+
-
-    override suspend fun authenticate(reason: String): BiometricResult = BiometricResult.NotAvailable
-}
-
 class AndroidDeepLinkHandler : DeepLinkHandler {
-    override fun isEnabled(): Boolean = true
-}
-
-class AndroidInAppBrowser : InAppBrowser {
-    override fun open(url: String): Boolean {
-        val context = AppContextHolder.applicationContext ?: return false
-        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return false
-        val scheme = uri.scheme?.lowercase()
-        if (scheme != "http" && scheme != "https") return false
-        return runCatching {
-            val customTabs = CustomTabsIntent.Builder().build()
-            customTabs.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            customTabs.launchUrl(context, uri)
-            true
-        }.getOrElse {
-            runCatching {
-                context.startActivity(
-                    Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-                true
-            }.getOrDefault(false)
-        }
-    }
-}
-
-class AndroidTrackingPermission : TrackingPermission {
-    override suspend fun requestIfNeeded(): TrackingStatus = TrackingStatus.NotApplicable
+    override fun isEnabled(): Boolean = false // DECISIONS.md B.3
 }
 
 actual class HapticsFactory {
@@ -370,12 +205,4 @@ class AndroidGallerySaver : GallerySaver {
 
 actual class GallerySaverFactory {
     actual fun create(): GallerySaver = AndroidGallerySaver()
-}
-
-actual class InAppBrowserFactory {
-    actual fun create(): InAppBrowser = AndroidInAppBrowser()
-}
-
-actual class TrackingPermissionFactory {
-    actual fun create(): TrackingPermission = AndroidTrackingPermission()
 }

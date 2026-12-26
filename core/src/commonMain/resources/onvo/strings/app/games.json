@@ -1,0 +1,882 @@
+{
+  "games.title": {
+    "en": "Games",
+    "ar": "الألعاب"
+  },
+  "games.section.label": {
+    "en": "Games sections",
+    "ar": "أقسام الألعاب"
+  },
+  "games.section.store": {
+    "en": "Store",
+    "ar": "المتجر"
+  },
+  "games.section.rooms": {
+    "en": "Rooms",
+    "ar": "الغرف"
+  },
+  "games.section.library": {
+    "en": "Library",
+    "ar": "المكتبة"
+  },
+  "games.search.placeholder": {
+    "en": "Search games or creators",
+    "ar": "ابحث عن لعبة أو صانع ألعاب"
+  },
+  "games.search.clear": {
+    "en": "Clear search",
+    "ar": "مسح البحث"
+  },
+  "games.search.recent": {
+    "en": "Recent searches",
+    "ar": "عمليات البحث الأخيرة"
+  },
+  "games.search.recent.clear": {
+    "en": "Clear history",
+    "ar": "مسح السجل"
+  },
+  "games.search.recent.remove": {
+    "en": "Remove {query} from recent searches",
+    "ar": "إزالة {query} من عمليات البحث الأخيرة"
+  },
+  "games.search.updated": {
+    "en": "Results updated",
+    "ar": "تم تحديث النتائج"
+  },
+  "games.featured": {
+    "en": "Featured",
+    "ar": "مختارات"
+  },
+  "games.featured.position": {
+    "en": "{index} of {count}",
+    "ar": "{index} من {count}"
+  },
+  "games.continue.title": {
+    "en": "Jump back in",
+    "ar": "تابع اللعب"
+  },
+  "games.continue.open": {
+    "en": "Continue {title}",
+    "ar": "متابعة {title}"
+  },
+  "games.topRated": {
+    "en": "Top rated",
+    "ar": "الأعلى تقييمًا"
+  },
+  "games.topRated.all": {
+    "en": "See all by rating",
+    "ar": "عرض الكل حسب التقييم"
+  },
+  "games.topRated.rank": {
+    "en": "Number {rank}",
+    "ar": "المركز {rank}"
+  },
+  "games.more": {
+    "en": "More games",
+    "ar": "ألعاب أخرى"
+  },
+  "games.genre.label": {
+    "en": "Genre",
+    "ar": "التصنيف"
+  },
+  "games.genre.all": {
+    "en": "All games",
+    "ar": "كل الألعاب"
+  },
+  "games.genre.adventure": {
+    "en": "Adventure",
+    "ar": "مغامرة"
+  },
+  "games.genre.sandbox": {
+    "en": "Sandbox",
+    "ar": "عالم مفتوح"
+  },
+  "games.genre.action": {
+    "en": "Action",
+    "ar": "أكشن"
+  },
+  "games.genre.racing": {
+    "en": "Racing",
+    "ar": "سباق"
+  },
+  "games.genre.party": {
+    "en": "Party",
+    "ar": "جماعية"
+  },
+  "games.genre.simulation": {
+    "en": "Simulation",
+    "ar": "محاكاة"
+  },
+  "games.genre.puzzle": {
+    "en": "Puzzle",
+    "ar": "ألغاز"
+  },
+  "games.genre.strategy": {
+    "en": "Strategy",
+    "ar": "استراتيجية"
+  },
+  "games.genre.sports": {
+    "en": "Sports",
+    "ar": "رياضة"
+  },
+  "games.genre.other": {
+    "en": "Other",
+    "ar": "أخرى"
+  },
+  "games.filters": {
+    "en": "Filters",
+    "ar": "الفلاتر"
+  },
+  "games.filters.active": {
+    "en": "Filtered",
+    "ar": "تمت التصفية"
+  },
+  "games.filters.clear": {
+    "en": "Clear filters",
+    "ar": "مسح الفلاتر"
+  },
+  "games.filters.mode": {
+    "en": "Play mode",
+    "ar": "وضع اللعب"
+  },
+  "games.filters.mode.all": {
+    "en": "All modes",
+    "ar": "كل الأنماط"
+  },
+  "games.filters.mode.solo": {
+    "en": "Solo",
+    "ar": "فردي"
+  },
+  "games.filters.multiplayer": {
+    "en": "Multiplayer",
+    "ar": "جماعي"
+  },
+  "games.filters.sort": {
+    "en": "Sort by",
+    "ar": "الترتيب"
+  },
+  "games.sort.newest": {
+    "en": "Newest",
+    "ar": "الأحدث"
+  },
+  "games.sort.saved": {
+    "en": "Last saved",
+    "ar": "آخر حفظ"
+  },
+  "games.sort.played": {
+    "en": "Last played",
+    "ar": "آخر لعب"
+  },
+  "games.sort.popular": {
+    "en": "Most played",
+    "ar": "الأكثر لعبًا"
+  },
+  "games.sort.rating": {
+    "en": "Top rated",
+    "ar": "الأعلى تقييمًا"
+  },
+  "games.card.new": {
+    "en": "New",
+    "ar": "جديدة"
+  },
+  "games.card.solo": {
+    "en": "Solo",
+    "ar": "فردي"
+  },
+  "games.card.players.two": {
+    "en": "{range} players",
+    "ar": "لاعبان"
+  },
+  "games.card.players.many": {
+    "en": "{range} players",
+    "ar": "{range} لاعبًا"
+  },
+  "games.card.players.other": {
+    "en": "{range} players",
+    "ar": "{range} لاعبين"
+  },
+  "games.card.plays.one": {
+    "en": "{count} play",
+    "ar": "مرة لعب واحدة"
+  },
+  "games.card.plays.two": {
+    "en": "{count} plays",
+    "ar": "مرتا لعب"
+  },
+  "games.card.plays.few": {
+    "en": "{count} plays",
+    "ar": "{count} مرات لعب"
+  },
+  "games.card.plays.other": {
+    "en": "{count} plays",
+    "ar": "{count} مرة لعب"
+  },
+  "games.card.playing": {
+    "en": "{count} playing now",
+    "ar": "يلعب الآن: {count}"
+  },
+  "games.card.rating": {
+    "en": "Rated {average} out of 5",
+    "ar": "التقييم {average} من 5"
+  },
+  "games.card.by": {
+    "en": "by {name}",
+    "ar": "من {name}"
+  },
+  "games.menu.creator": {
+    "en": "Go to {name}",
+    "ar": "افتح صفحة {name}"
+  },
+  "games.seeAll": {
+    "en": "See all",
+    "ar": "عرض الكل"
+  },
+  "games.play": {
+    "en": "Play now",
+    "ar": "العب الآن"
+  },
+  "games.play.short": {
+    "en": "Play",
+    "ar": "العب"
+  },
+  "games.play.signIn": {
+    "en": "Sign in to play",
+    "ar": "سجّل الدخول للعب"
+  },
+  "games.playTogether": {
+    "en": "Play together",
+    "ar": "العبوا معًا"
+  },
+  "games.remix": {
+    "en": "Remix",
+    "ar": "ريمكس"
+  },
+  "games.save": {
+    "en": "Save game",
+    "ar": "حفظ اللعبة"
+  },
+  "games.unsave": {
+    "en": "Remove from saved",
+    "ar": "إزالة من المحفوظات"
+  },
+  "games.save.done": {
+    "en": "Game saved",
+    "ar": "حُفظت اللعبة"
+  },
+  "games.unsave.done": {
+    "en": "Removed from saved",
+    "ar": "أُزيلت من المحفوظات"
+  },
+  "games.save.failed": {
+    "en": "Couldn’t update your library. Try again.",
+    "ar": "تعذّر تحديث مكتبتك. حاول مجددًا."
+  },
+  "games.undo": {
+    "en": "Undo",
+    "ar": "تراجع"
+  },
+  "games.error.load": {
+    "en": "Couldn’t load games.",
+    "ar": "تعذّر تحميل الألعاب."
+  },
+  "games.error.retry": {
+    "en": "Try again",
+    "ar": "حاول مجددًا"
+  },
+  "games.error.more": {
+    "en": "Couldn’t load more games.",
+    "ar": "تعذّر تحميل المزيد من الألعاب."
+  },
+  "games.none.title": {
+    "en": "No matches",
+    "ar": "لا نتائج"
+  },
+  "games.none.body": {
+    "en": "Try a different title, creator or category.",
+    "ar": "جرّب اسمًا أو تصنيفًا آخر."
+  },
+  "games.offline.saved": {
+    "en": "You’re offline. Showing games loaded earlier.",
+    "ar": "أنت غير متصل. نعرض الألعاب التي حُمّلت سابقًا."
+  },
+  "games.offline.title": {
+    "en": "You’re offline",
+    "ar": "أنت غير متصل"
+  },
+  "games.offline.body": {
+    "en": "Connect to the internet to browse games.",
+    "ar": "اتصل بالإنترنت لتصفح الألعاب."
+  },
+  "games.offline.action": {
+    "en": "Connect to the internet and try again.",
+    "ar": "اتصل بالإنترنت وحاول مجددًا."
+  },
+  "games.empty.title": {
+    "en": "Make the first game",
+    "ar": "اصنع أول لعبة"
+  },
+  "games.empty.body": {
+    "en": "Nothing is published yet. Yours could be the first game here.",
+    "ar": "لا ألعاب منشورة بعد. قد تكون لعبتك أول لعبة هنا."
+  },
+  "games.empty.action": {
+    "en": "Open Game Builder",
+    "ar": "افتح صانع الألعاب"
+  },
+  "games.library.saved": {
+    "en": "Saved games",
+    "ar": "الألعاب المحفوظة"
+  },
+  "games.library.played": {
+    "en": "Recently played",
+    "ar": "لعبت مؤخرًا"
+  },
+  "games.library.posts": {
+    "en": "Saved posts",
+    "ar": "المنشورات المحفوظة"
+  },
+  "games.library.saved.empty.title": {
+    "en": "Save games for later",
+    "ar": "احفظ ألعابك لوقت لاحق"
+  },
+  "games.library.saved.empty.body": {
+    "en": "Bookmark a game to find it here the next time you want to play.",
+    "ar": "اضغط على علامة الحفظ في أي لعبة لتجدها هنا عند العودة."
+  },
+  "games.library.saved.empty.try": {
+    "en": "Try saving a game",
+    "ar": "جرّب حفظ لعبة"
+  },
+  "games.library.played.empty.title": {
+    "en": "Find your next game",
+    "ar": "اكتشف لعبتك التالية"
+  },
+  "games.library.played.empty.body": {
+    "en": "Games you play will appear here.",
+    "ar": "ستجد هنا الألعاب التي تلعبها."
+  },
+  "games.library.browse": {
+    "en": "Browse games",
+    "ar": "تصفح الألعاب"
+  },
+  "games.library.signIn": {
+    "en": "Sign in to keep your games",
+    "ar": "سجّل الدخول لتحتفظ بألعابك"
+  },
+  "games.library.signIn.body": {
+    "en": "Saved games and your play history follow your account.",
+    "ar": "ألعابك المحفوظة وسجل لعبك مرتبطان بحسابك."
+  },
+  "games.page.screenshots": {
+    "en": "Screenshots",
+    "ar": "صور اللعبة"
+  },
+  "games.page.screenshot": {
+    "en": "Screenshot {n}",
+    "ar": "لقطة شاشة {n}"
+  },
+  "games.page.screenshotCount.one": {
+    "en": "{count} screenshot",
+    "ar": "صورة واحدة"
+  },
+  "games.page.screenshotCount.two": {
+    "en": "{count} screenshots",
+    "ar": "صورتان"
+  },
+  "games.page.screenshotCount.few": {
+    "en": "{count} screenshots",
+    "ar": "{count} صور"
+  },
+  "games.page.screenshotCount.many": {
+    "en": "{count} screenshots",
+    "ar": "{count} صورة"
+  },
+  "games.page.screenshotCount.other": {
+    "en": "{count} screenshots",
+    "ar": "{count} صورة"
+  },
+  "games.page.readMore": {
+    "en": "Read more",
+    "ar": "اقرأ المزيد"
+  },
+  "games.page.showLess": {
+    "en": "Show less",
+    "ar": "عرض أقل"
+  },
+  "games.page.guests": {
+    "en": "Guests",
+    "ar": "ضيوف"
+  },
+  "games.page.guests.rooms": {
+    "en": "Guests can join rooms",
+    "ar": "الغرف متاحة للضيوف"
+  },
+  "games.page.account": {
+    "en": "Account required",
+    "ar": "يلزم حساب"
+  },
+  "games.page.updated": {
+    "en": "This game was just updated.",
+    "ar": "حُدّثت هذه اللعبة للتو."
+  },
+  "games.page.moreFrom": {
+    "en": "More from {name}",
+    "ar": "المزيد من {name}"
+  },
+  "games.link.label": {
+    "en": "Shared by link",
+    "ar": "متاحة عبر رابط"
+  },
+  "games.link.anyone": {
+    "en": "Anyone with the link can play",
+    "ar": "يمكن لأي شخص لديه الرابط اللعب"
+  },
+  "games.link.noAccount": {
+    "en": "No account needed to play",
+    "ar": "يمكنك اللعب بدون حساب"
+  },
+  "games.link.signIn": {
+    "en": "Sign in required to play",
+    "ar": "يتطلب اللعب تسجيل الدخول"
+  },
+  "games.link.gone": {
+    "en": "This game link is no longer active.",
+    "ar": "لم يعد رابط اللعبة نشطًا."
+  },
+  "games.link.gone.body": {
+    "en": "The creator turned it off or shared a new one. Ask them for the current link.",
+    "ar": "أوقفه صانع اللعبة أو شارك رابطًا جديدًا. اطلب منه الرابط الحالي."
+  },
+  "games.unavailable.title": {
+    "en": "Game unavailable",
+    "ar": "اللعبة غير متاحة"
+  },
+  "games.unavailable.body": {
+    "en": "It may have been removed from the Store, or the link is wrong.",
+    "ar": "ربما أُزيلت من المتجر أو أن الرابط غير صحيح."
+  },
+  "games.unavailable.service": {
+    "en": "Game service unavailable",
+    "ar": "خدمة الألعاب غير متاحة حاليًا"
+  },
+  "games.rating.title": {
+    "en": "Player ratings",
+    "ar": "تقييمات اللاعبين"
+  },
+  "games.rating.count.one": {
+    "en": "{count} rating",
+    "ar": "تقييم واحد"
+  },
+  "games.rating.count.two": {
+    "en": "{count} ratings",
+    "ar": "تقييمان"
+  },
+  "games.rating.count.few": {
+    "en": "{count} ratings",
+    "ar": "{count} تقييمات"
+  },
+  "games.rating.count.many": {
+    "en": "{count} ratings",
+    "ar": "{count} تقييمًا"
+  },
+  "games.rating.count.other": {
+    "en": "{count} ratings",
+    "ar": "{count} تقييم"
+  },
+  "games.rating.first": {
+    "en": "Be the first to rate this game.",
+    "ar": "كن أول من يقيّم هذه اللعبة."
+  },
+  "games.rating.signIn": {
+    "en": "Sign in to rate",
+    "ar": "سجّل دخولك للتقييم"
+  },
+  "games.rating.rate": {
+    "en": "Rate this game",
+    "ar": "قيّم اللعبة"
+  },
+  "games.rating.yours": {
+    "en": "Your rating",
+    "ar": "تقييمك"
+  },
+  "games.rating.remove": {
+    "en": "Remove",
+    "ar": "إزالة"
+  },
+  "games.rating.star.one": {
+    "en": "{count} star",
+    "ar": "{count} من ٥"
+  },
+  "games.rating.star.other": {
+    "en": "{count} stars",
+    "ar": "{count} من ٥"
+  },
+  "games.rating.failed": {
+    "en": "Couldn’t save your rating.",
+    "ar": "تعذّر حفظ التقييم."
+  },
+  "games.owner.manage": {
+    "en": "Manage game",
+    "ar": "إدارة اللعبة"
+  },
+  "games.owner.pin": {
+    "en": "Pin to profile",
+    "ar": "تثبيت في ملفي"
+  },
+  "games.owner.unpin": {
+    "en": "Unpin from profile",
+    "ar": "إلغاء التثبيت"
+  },
+  "games.owner.pin.failed": {
+    "en": "Couldn’t update your profile.",
+    "ar": "تعذّر تحديث الملف."
+  },
+  "games.owner.pin.done": {
+    "en": "Pinned to your profile",
+    "ar": "ثُبّتت اللعبة في ملفك"
+  },
+  "games.owner.unpin.done": {
+    "en": "Unpinned from your profile",
+    "ar": "أُلغي تثبيت اللعبة في ملفك"
+  },
+  "games.replies.title": {
+    "en": "Replies",
+    "ar": "الردود"
+  },
+  "games.replies.write": {
+    "en": "What did you think of the game?",
+    "ar": "ما رأيك في اللعبة؟"
+  },
+  "games.replies.writeReply": {
+    "en": "Write a reply…",
+    "ar": "اكتب ردًا…"
+  },
+  "games.replies.send": {
+    "en": "Send reply",
+    "ar": "إرسال الرد"
+  },
+  "games.replies.failed": {
+    "en": "Couldn’t send your reply.",
+    "ar": "تعذّر إرسال الرد."
+  },
+  "games.replies.signIn": {
+    "en": "Sign in to reply",
+    "ar": "سجّل دخولك للرد"
+  },
+  "games.replies.creator": {
+    "en": "Creator",
+    "ar": "الصانع"
+  },
+  "games.replies.like": {
+    "en": "Like",
+    "ar": "أعجبني"
+  },
+  "games.replies.like.failed": {
+    "en": "Couldn’t update like",
+    "ar": "تعذر التحديث"
+  },
+  "games.replies.reply": {
+    "en": "Reply",
+    "ar": "رد"
+  },
+  "games.replies.view.one": {
+    "en": "View {count} reply",
+    "ar": "عرض الردود ({count})"
+  },
+  "games.replies.view.other": {
+    "en": "View {count} replies",
+    "ar": "عرض الردود ({count})"
+  },
+  "games.replies.hide": {
+    "en": "Hide replies",
+    "ar": "إخفاء الردود"
+  },
+  "games.replies.more": {
+    "en": "More replies",
+    "ar": "المزيد من الردود"
+  },
+  "games.replies.all": {
+    "en": "See all replies",
+    "ar": "عرض كل الردود"
+  },
+  "games.replies.to": {
+    "en": "Replying to {name}",
+    "ar": "الرد على {name}"
+  },
+  "games.replies.delete": {
+    "en": "Delete reply",
+    "ar": "حذف الرد"
+  },
+  "games.replies.delete.thread": {
+    "en": "This also deletes replies in this thread.",
+    "ar": "سيُحذف هذا الرد وجميع الردود عليه."
+  },
+  "games.replies.delete.failed": {
+    "en": "Couldn’t delete this reply.",
+    "ar": "تعذّر الحذف."
+  },
+  "games.replies.empty": {
+    "en": "Start the conversation.",
+    "ar": "ابدأ النقاش."
+  },
+  "games.replies.load.failed": {
+    "en": "Couldn’t load replies.",
+    "ar": "تعذّر تحميل الردود."
+  },
+  "games.replies.left.one": {
+    "en": "{count} character left",
+    "ar": "الأحرف المتبقية: {count}"
+  },
+  "games.replies.left.other": {
+    "en": "{count} characters left",
+    "ar": "الأحرف المتبقية: {count}"
+  },
+  "games.replies.gone": {
+    "en": "This reply was deleted.",
+    "ar": "حُذف هذا الرد."
+  },
+  "games.replies.stars": {
+    "en": "Rated the game {n} out of 5",
+    "ar": "قيّم اللعبة {n} من 5"
+  },
+  "games.replies.now": {
+    "en": "now",
+    "ar": "الآن"
+  },
+  "games.replies.copy": {
+    "en": "Copy text",
+    "ar": "نسخ النص"
+  },
+  "games.report.game": {
+    "en": "Report game",
+    "ar": "أبلغ عن اللعبة"
+  },
+  "games.report.reply": {
+    "en": "Report reply",
+    "ar": "أبلغ عن الرد"
+  },
+  "games.report.room": {
+    "en": "Report room",
+    "ar": "أبلغ عن الغرفة"
+  },
+  "games.report.body": {
+    "en": "Describe what happened. Leave out personal information.",
+    "ar": "اشرح ما حدث دون إضافة بيانات خاصة."
+  },
+  "games.report.send": {
+    "en": "Send report",
+    "ar": "إرسال البلاغ"
+  },
+  "games.report.done": {
+    "en": "Report sent",
+    "ar": "تم إرسال البلاغ"
+  },
+  "games.report.failed": {
+    "en": "Couldn’t send the report.",
+    "ar": "تعذّر إرسال البلاغ."
+  },
+  "games.report.creator": {
+    "en": "Report creator",
+    "ar": "أبلغ عن صانع اللعبة"
+  },
+  "games.info.title": {
+    "en": "Game info",
+    "ar": "معلومات اللعبة"
+  },
+  "games.info.languages": {
+    "en": "Languages",
+    "ar": "اللغات"
+  },
+  "games.language.en": {
+    "en": "English",
+    "ar": "English"
+  },
+  "games.language.ar": {
+    "en": "العربية",
+    "ar": "العربية"
+  },
+  "games.info.players": {
+    "en": "Players",
+    "ar": "اللاعبون"
+  },
+  "games.info.orientation": {
+    "en": "Preferred orientation",
+    "ar": "الاتجاه المفضّل"
+  },
+  "games.info.orientation.landscape": {
+    "en": "Landscape",
+    "ar": "أفقي"
+  },
+  "games.info.orientation.portrait": {
+    "en": "Portrait",
+    "ar": "عمودي"
+  },
+  "games.info.orientation.any": {
+    "en": "Any orientation",
+    "ar": "كل الاتجاهات"
+  },
+  "games.info.updated": {
+    "en": "Last updated",
+    "ar": "آخر تحديث"
+  },
+  "games.info.version": {
+    "en": "Version",
+    "ar": "الإصدار"
+  },
+  "games.info.size": {
+    "en": "Game size",
+    "ar": "حجم اللعبة"
+  },
+  "games.info.size.bytes": {
+    "en": "{n} B",
+    "ar": "{n} بايت"
+  },
+  "games.info.size.kb": {
+    "en": "{n} KB",
+    "ar": "{n} ك.ب"
+  },
+  "games.info.size.mb": {
+    "en": "{n} MB",
+    "ar": "{n} م.ب"
+  },
+  "games.info.size.single": {
+    "en": "Single file",
+    "ar": "ملف واحد"
+  },
+  "games.info.size.assets.one": {
+    "en": "{count} asset",
+    "ar": "مورد واحد"
+  },
+  "games.info.size.assets.two": {
+    "en": "{count} assets",
+    "ar": "موردان"
+  },
+  "games.info.size.assets.few": {
+    "en": "{count} assets",
+    "ar": "{count} موارد"
+  },
+  "games.info.size.assets.many": {
+    "en": "{count} assets",
+    "ar": "{count} موردًا"
+  },
+  "games.info.size.assets.other": {
+    "en": "{count} assets",
+    "ar": "{count} مورد"
+  },
+  "games.info.size.images": {
+    "en": "Images & textures",
+    "ar": "الصور والخامات"
+  },
+  "games.info.size.models": {
+    "en": "3D models",
+    "ar": "المجسّمات"
+  },
+  "games.info.size.audio": {
+    "en": "Audio",
+    "ar": "الصوت"
+  },
+  "games.info.size.code": {
+    "en": "Scripts & styles",
+    "ar": "البرامج والأنماط"
+  },
+  "games.info.size.otherFiles": {
+    "en": "Other files",
+    "ar": "ملفات أخرى"
+  },
+  "games.info.size.entry": {
+    "en": "Game entry",
+    "ar": "ملف التشغيل"
+  },
+  "games.info.size.single.note": {
+    "en": "The entire game is packaged in one file.",
+    "ar": "كل محتوى اللعبة مضمّن في ملف واحد."
+  },
+  "games.info.size.note": {
+    "en": "Includes the game entry and its assets before compression.",
+    "ar": "يشمل الحجم ملف التشغيل والموارد بعد فك الضغط."
+  },
+  "games.info.size.data": {
+    "en": "Data use may vary when you play.",
+    "ar": "قد يختلف استهلاك البيانات عند اللعب."
+  },
+  "games.info.progress": {
+    "en": "Progress",
+    "ar": "التقدّم"
+  },
+  "games.info.progress.fresh": {
+    "en": "Fresh start",
+    "ar": "بداية جديدة"
+  },
+  "games.info.progress.fresh.note": {
+    "en": "You start from the beginning each time you play.",
+    "ar": "تبدأ من جديد في كل مرة تلعب فيها."
+  },
+  "games.info.progress.cloud": {
+    "en": "Cloud saves",
+    "ar": "حفظ سحابي"
+  },
+  "games.info.progress.cloud.note": {
+    "en": "Your progress follows your ONVO account across devices.",
+    "ar": "يُحفظ تقدّمك في حساب ONVO لتتابع اللعب على أي جهاز."
+  },
+  "games.info.progress.device": {
+    "en": "Saved on this device",
+    "ar": "يُحفظ على هذا الجهاز"
+  },
+  "games.info.progress.link.note": {
+    "en": "Progress on this link stays on this device, even when signed in.",
+    "ar": "يُحفظ تقدّمك عبر هذا الرابط على هذا الجهاز فقط، حتى بعد تسجيل الدخول."
+  },
+  "games.info.progress.guest.note": {
+    "en": "Guest progress stays on this device. Sign in before playing to continue on other devices.",
+    "ar": "يُحفظ تقدّم الضيف على هذا الجهاز فقط. سجّل الدخول قبل اللعب لتتابع على أجهزة أخرى."
+  },
+  "games.info.world": {
+    "en": "World",
+    "ar": "العالم"
+  },
+  "games.info.world.persistent": {
+    "en": "Persistent",
+    "ar": "مستمر"
+  },
+  "games.info.world.note": {
+    "en": "Return to the same world and keep what you built together, even after everyone leaves.",
+    "ar": "عُد إلى العالم نفسه لتجد ما بنيته مع أصدقائك حتى بعد مغادرة الجميع."
+  },
+  "games.info.download": {
+    "en": "Downloaded game",
+    "ar": "اللعبة المنزّلة"
+  },
+  "games.info.download.remove": {
+    "en": "Remove download",
+    "ar": "إزالة التنزيل"
+  },
+  "games.info.download.note": {
+    "en": "Kept on this device so the game opens faster. Removing it keeps your progress.",
+    "ar": "محفوظة على هذا الجهاز لتفتح اللعبة أسرع. لن تفقد تقدّمك عند إزالتها."
+  },
+  "games.share": {
+    "en": "Share game",
+    "ar": "مشاركة اللعبة"
+  },
+  "games.share.short": {
+    "en": "Share",
+    "ar": "مشاركة"
+  },
+  "games.region.title": {
+    "en": "ONVO isn’t available in your region",
+    "ar": "ONVO غير متاح في منطقتك"
+  },
+  "games.region.body": {
+    "en": "Games and accounts can’t be opened from where you are right now.",
+    "ar": "لا يمكن فتح الألعاب أو الحسابات من مكانك الحالي."
+  },
+  "games.signIn.title": {
+    "en": "Sign in to join in",
+    "ar": "سجّل الدخول لتشارك"
+  },
+  "games.signIn.body": {
+    "en": "Save games, rate them and talk with other players.",
+    "ar": "احفظ الألعاب وقيّمها وتحدّث مع اللاعبين."
+  }
+}

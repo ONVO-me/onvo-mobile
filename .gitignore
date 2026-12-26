@@ -3,6 +3,8 @@
 .kotlin/
 build/
 **/build/
+# Packages may be called "build".
+!**/src/**/build/
 gradle.properties.local
 *.hprof
 

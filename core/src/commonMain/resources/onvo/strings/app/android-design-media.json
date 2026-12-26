@@ -1,0 +1,19 @@
+{
+  "media.shareFailed": { "en": "Could not share this. Try again.", "ar": "تعذّرت المشاركة. حاول مرة أخرى." },
+  "media.video": { "en": "Video", "ar": "فيديو" },
+  "media.play": { "en": "Play", "ar": "تشغيل" },
+  "media.pause": { "en": "Pause", "ar": "إيقاف مؤقت" },
+  "media.soundOn": { "en": "Turn sound on", "ar": "تشغيل الصوت" },
+  "media.soundOff": { "en": "Turn sound off", "ar": "كتم الصوت" },
+  "media.videoFailed": { "en": "This video could not be played.", "ar": "تعذّر تشغيل هذا الفيديو." },
+  "media.time": { "en": "Position", "ar": "موضع التشغيل" },
+  "media.timeOf": { "en": "{time} of {total}", "ar": "{time} من {total}" },
+  "media.voiceNote": { "en": "Voice note", "ar": "رسالة صوتية" },
+  "media.cameraDenied": { "en": "Allow camera access in Settings to take a photo.", "ar": "اسمح بالوصول إلى الكاميرا من الإعدادات لالتقاط صورة." },
+  "media.cameraMissing": { "en": "No camera app was found.", "ar": "لم يتم العثور على تطبيق كاميرا." },
+  "media.zoomIn": { "en": "Zoom in", "ar": "تكبير" },
+  "media.zoomOut": { "en": "Zoom out", "ar": "تصغير" },
+  "media.shape.square": { "en": "Square", "ar": "مربع" },
+  "media.shape.round": { "en": "Round", "ar": "دائري" },
+  "media.shape.free": { "en": "Free", "ar": "حر" }
+}

@@ -1,0 +1,106 @@
+{
+  "auth.android.with": {
+    "en": "Continue with {provider}",
+    "ar": "المتابعة باستخدام {provider}"
+  },
+  "auth.android.or": {
+    "en": "or",
+    "ar": "أو"
+  },
+  "auth.face.continue": {
+    "en": "Continue as {name}",
+    "ar": "المتابعة باسم {name}"
+  },
+  "auth.face.text": {
+    "en": "Sign in again to go on where you were.",
+    "ar": "سجّل الدخول مجددًا لتكمل من حيث توقفت."
+  },
+  "auth.face.other": {
+    "en": "Use another account",
+    "ar": "استخدام حساب آخر"
+  },
+  "auth.name.free": {
+    "en": "This username is free.",
+    "ar": "اسم المستخدم هذا متاح."
+  },
+  "auth.name.checking": {
+    "en": "Checking…",
+    "ar": "جارٍ التحقق…"
+  },
+  "auth.name.rule": {
+    "en": "2–30 letters, numbers or underscores.",
+    "ar": "من 2 إلى 30 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية."
+  },
+  "auth.name.ideas": {
+    "en": "Suggestions",
+    "ar": "اقتراحات"
+  },
+  "auth.name.taken": {
+    "en": "Somebody already has this username.",
+    "ar": "اسم المستخدم هذا محجوز."
+  },
+  "auth.strength.short": {
+    "en": "At least 8 characters",
+    "ar": "8 أحرف على الأقل"
+  },
+  "auth.strength.weak": {
+    "en": "Easy to guess. Make it longer.",
+    "ar": "سهلة التخمين. اجعلها أطول."
+  },
+  "auth.strength.good": {
+    "en": "Good password",
+    "ar": "كلمة مرور جيدة"
+  },
+  "auth.strength.strong": {
+    "en": "Strong password",
+    "ar": "كلمة مرور قوية"
+  },
+  "auth.strength.hint": {
+    "en": "Three random words are hard to guess and easy to remember.",
+    "ar": "ثلاث كلمات عشوائية يصعب تخمينها ويسهل تذكّرها."
+  },
+  "auth.code.paste": {
+    "en": "Paste code",
+    "ar": "لصق الرمز"
+  },
+  "auth.code.openMail": {
+    "en": "Open email app",
+    "ar": "فتح تطبيق البريد"
+  },
+  "auth.recover.noAddress": {
+    "en": "We can only send a code if your account has an email. Otherwise sign in with Google or X, or contact support.",
+    "ar": "يمكننا إرسال الرمز فقط إذا كان لحسابك بريد إلكتروني. وإلا فسجّل الدخول عبر Google أو X أو تواصل مع الدعم."
+  },
+  "auth.login.elsewhere": {
+    "en": "This account signs in with {providers}, which doesn’t work in this app. We can email you a code to create a password instead.",
+    "ar": "يسجّل هذا الحساب الدخول عبر {providers}، وهذا غير متاح في هذا التطبيق. يمكننا أن نرسل إليك رمزًا بالبريد لإنشاء كلمة مرور بدلًا من ذلك."
+  },
+  "auth.login.elsewhereNoEmail": {
+    "en": "This account signs in with {providers}, which doesn’t work in this app, and it has no email. Contact support and we’ll help you.",
+    "ar": "يسجّل هذا الحساب الدخول عبر {providers}، وهذا غير متاح في هذا التطبيق، ولا يوجد له بريد إلكتروني. تواصل مع الدعم وسنساعدك."
+  },
+  "auth.login.createPassword": {
+    "en": "Create a password",
+    "ar": "إنشاء كلمة مرور"
+  },
+  "auth.login.noWay": {
+    "en": "This account has no password, no email and no linked account. Contact support and we’ll help you get back in.",
+    "ar": "لا توجد لهذا الحساب كلمة مرور ولا بريد إلكتروني ولا حساب مرتبط. تواصل مع الدعم وسنساعدك على استعادته."
+  },
+  "auth.art.label": {
+    "en": "Scenes from games on ONVO",
+    "ar": "مشاهد من ألعاب على ONVO"
+  },
+  "auth.ended.expiredAs": {
+    "en": "{name}, this can happen after a new password or when you sign out on another device. What you haven’t sent yet is still here.",
+    "ar": "{name}، قد يحدث هذا بعد تغيير كلمة المرور أو عند تسجيل الخروج من جهاز آخر. ما لم ترسله بعد ما زال محفوظًا هنا."
+  },
+  "auth.code.pasteNothing": {
+    "en": "There’s no code on the clipboard. Copy it from the email first.",
+    "ar": "لا يوجد رمز في الحافظة. انسخه من الرسالة أولًا."
+  },
+  "auth.verifyEmail.canClose": {
+    "en": "You can keep using ONVO while we check.",
+    "ar": "يمكنك متابعة استخدام ONVO أثناء التحقق."
+  }
+}

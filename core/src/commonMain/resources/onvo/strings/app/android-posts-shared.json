@@ -1,0 +1,98 @@
+{
+  "posts.flagged.title": {
+    "en": "Content warning",
+    "ar": "تنبيه محتوى"
+  },
+  "posts.flagged.show": {
+    "en": "Show content",
+    "ar": "عرض المحتوى"
+  },
+  "posts.flagged.hide": {
+    "en": "Hide content",
+    "ar": "إخفاء المحتوى"
+  },
+  "posts.flagged.harassment": {
+    "en": "May contain harassment or bullying.",
+    "ar": "قد يتضمن مضايقات أو تنمّرًا."
+  },
+  "posts.flagged.hate": {
+    "en": "May contain hate speech.",
+    "ar": "قد يتضمن خطاب كراهية."
+  },
+  "posts.flagged.sexual": {
+    "en": "May contain sexual content.",
+    "ar": "قد يتضمن محتوى جنسيًا."
+  },
+  "posts.flagged.violence": {
+    "en": "May contain violence.",
+    "ar": "قد يتضمن مشاهد أو عبارات عنيفة."
+  },
+  "posts.flagged.selfHarm": {
+    "en": "May contain references to self-harm.",
+    "ar": "قد يتضمن إشارات إلى إيذاء النفس."
+  },
+  "posts.flagged.other": {
+    "en": "This content may be harmful. You can choose to view it.",
+    "ar": "قد يكون هذا المحتوى مؤذيًا. يمكنك اختيار عرضه."
+  },
+  "posts.code.copy": {
+    "en": "Copy code",
+    "ar": "نسخ الكود"
+  },
+  "posts.code.copied": {
+    "en": "Code copied.",
+    "ar": "تم نسخ الكود."
+  },
+  "posts.song.play": {
+    "en": "Play preview",
+    "ar": "تشغيل المقطع"
+  },
+  "posts.song.pause": {
+    "en": "Pause",
+    "ar": "إيقاف مؤقت"
+  },
+  "posts.a11y.drawing": {
+    "en": "Drawing by {name}",
+    "ar": "رسم من {name}"
+  },
+  "posts.a11y.video": {
+    "en": "Video by {name}",
+    "ar": "فيديو من {name}"
+  },
+  "posts.sponsored": {
+    "en": "Sponsored",
+    "ar": "إعلان"
+  },
+  "posts.sort.oldest": {
+    "en": "Oldest first",
+    "ar": "الأقدم أولًا"
+  },
+  "posts.sort.newest": {
+    "en": "Newest first",
+    "ar": "الأحدث أولًا"
+  },
+  "posts.sort.top": {
+    "en": "Most liked",
+    "ar": "الأكثر إعجابًا"
+  },
+  "posts.sort.label": {
+    "en": "Sort replies",
+    "ar": "ترتيب الردود"
+  },
+  "posts.replies.show": {
+    "en": "Show replies ({count})",
+    "ar": "عرض الردود ({count})"
+  },
+  "posts.replies.hide": {
+    "en": "Hide replies",
+    "ar": "إخفاء الردود"
+  },
+  "posts.a11y.open": {
+    "en": "Open",
+    "ar": "مفتوح"
+  },
+  "posts.a11y.closed": {
+    "en": "Closed",
+    "ar": "مغلق"
+  }
+}

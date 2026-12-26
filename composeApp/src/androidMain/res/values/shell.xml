@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the system shows of the app outside of it. Everything else is in :core. -->
+<resources>
+    <string name="share_post">New post</string>
+    <string name="share_game">Build a game</string>
+    <string name="shortcut_games">Games</string>
+    <string name="shortcut_post">New post</string>
+    <string name="shortcut_inbox">Inbox</string>
+    <string name="shortcut_room">Create a room</string>
+</resources>

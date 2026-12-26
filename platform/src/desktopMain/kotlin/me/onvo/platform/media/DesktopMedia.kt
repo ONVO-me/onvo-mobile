@@ -72,12 +72,25 @@ class DesktopAudioPlayer : AudioPlayer {
     override fun position(): Flow<Long> = pos.asStateFlow()
 }
 
-class DesktopVideoPlayer : VideoPlayer {
-    override suspend fun load(sourceUrl: String) = Unit
+/** The desktop is our test bench and shows the poster only. */
+internal class DesktopVideoPlayer : VideoPlayer {
+    override val state = MutableStateFlow(VideoState())
+    override val position = MutableStateFlow(0L)
+
+    override fun load(
+        url: String,
+        loops: Boolean,
+    ) = Unit
 
     override fun play() = Unit
 
     override fun pause() = Unit
+
+    override fun seekTo(positionMs: Long) = Unit
+
+    override fun setMuted(isMuted: Boolean) = Unit
+
+    override fun attach(surface: Any?) = Unit
 
     override fun release() = Unit
 }

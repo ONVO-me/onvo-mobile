@@ -1,0 +1,290 @@
+{
+  "auth.help.menu": {
+    "en": "Help",
+    "ar": "مساعدة"
+  },
+  "auth.help.privacy": {
+    "en": "Privacy Policy",
+    "ar": "سياسة الخصوصية"
+  },
+  "auth.help.support": {
+    "en": "Help & Support",
+    "ar": "المساعدة والدعم"
+  },
+  "auth.help.terms": {
+    "en": "Terms of Service",
+    "ar": "شروط الخدمة"
+  },
+  "auth.login.errorCredentials": {
+    "en": "Wrong email or password.",
+    "ar": "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+  },
+  "auth.reset.success": {
+    "en": "Password updated. Please sign in.",
+    "ar": "تم تحديث كلمة المرور. يُرجى تسجيل الدخول."
+  },
+  "auth.signup.terms": {
+    "en": "By creating an account you agree to our [Terms]({terms}) and [Privacy Policy]({privacy}).",
+    "ar": "بإنشاء حساب فإنك توافق على [الشروط]({terms}) و[سياسة الخصوصية]({privacy})."
+  },
+  "auth.slider.chat.desc": {
+    "en": "Reply, react, and message — talk with your people without the noise.",
+    "ar": "ردّ وتفاعل وراسِل — تحدّث مع أشخاصك دون ضوضاء."
+  },
+  "auth.slider.chat.title": {
+    "en": "Real conversations",
+    "ar": "محادثات حقيقية"
+  },
+  "auth.slider.people.desc": {
+    "en": "Follow friends and creators, and build a circle that feels like home.",
+    "ar": "تابِع الأصدقاء والمبدعين، وكوّن دائرة تشعر فيها بأنك في بيتك."
+  },
+  "auth.slider.people.title": {
+    "en": "Find your people",
+    "ar": "اعثر على أشخاصك"
+  },
+  "auth.slider.timeline.desc": {
+    "en": "A clean, chronological feed of the people you actually care about.",
+    "ar": "موجز نظيف ومُرتّب زمنيًا للأشخاص الذين تهتم بهم فعلًا."
+  },
+  "auth.slider.timeline.title": {
+    "en": "Your timeline, your way",
+    "ar": "موجزك، بطريقتك"
+  },
+  "common.cancel": {
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  "common.done": {
+    "en": "Done",
+    "ar": "تم"
+  },
+  "common.error": {
+    "en": "Something went wrong",
+    "ar": "حدث خطأ ما"
+  },
+  "common.retry": {
+    "en": "Try again",
+    "ar": "حاول مرة أخرى"
+  },
+  "common.save": {
+    "en": "Save",
+    "ar": "حفظ"
+  },
+  "compose.replyPlaceholderAnon": {
+    "en": "Reply anonymously…",
+    "ar": "ردّ بشكل مجهول…"
+  },
+  "compose.switchIdentity": {
+    "en": "Switch between anonymous and your account",
+    "ar": "التبديل بين المجهول وحسابك"
+  },
+  "crop.use": {
+    "en": "Use photo",
+    "ar": "استخدام الصورة"
+  },
+  "dm.earlier": {
+    "en": "Earlier messages",
+    "ar": "رسائل أقدم"
+  },
+  "dm.long": {
+    "en": "Messages are limited to 5,000 characters.",
+    "ar": "الحد الأقصى للرسالة ٥٠٠٠ حرف."
+  },
+  "hours.archiveHint": {
+    "en": "Send new questions directly to Archive during these hours every day. Times are in UTC.",
+    "ar": "تُنقل الأسئلة الجديدة إلى الأرشيف خلال هذه الأوقات يوميًا. الأوقات بالتوقيت العالمي UTC."
+  },
+  "hours.hint": {
+    "en": "Pause push notifications every day. Times are in UTC.",
+    "ar": "أوقف الإشعارات يوميًا. الأوقات بالتوقيت العالمي UTC."
+  },
+  "hours.schedule": {
+    "en": "Add schedule",
+    "ar": "إضافة فترة"
+  },
+  "hours.title": {
+    "en": "Quiet hours",
+    "ar": "ساعات الهدوء"
+  },
+  "inbox.block": {
+    "en": "Block sender",
+    "ar": "حظر المرسل"
+  },
+  "inbox.blocked": {
+    "en": "Blocked",
+    "ar": "محظور"
+  },
+  "inbox.shareProfile": {
+    "en": "Share your profile",
+    "ar": "شارك ملفك الشخصي"
+  },
+  "inbox.unblock": {
+    "en": "Unblock sender",
+    "ar": "إلغاء حظر المرسل"
+  },
+  "media.attach": {
+    "en": "Add media",
+    "ar": "إضافة وسائط"
+  },
+  "media.searchSongs": {
+    "en": "Search songs",
+    "ar": "ابحث عن أغانٍ"
+  },
+  "notif.emptyHint": {
+    "en": "New likes, follows, replies and more will show up here.",
+    "ar": "ستظهر هنا الإعجابات والمتابعات والردود الجديدة وغيرها."
+  },
+  "post.likes": {
+    "en": "Likes",
+    "ar": "إعجابات"
+  },
+  "post.reposts": {
+    "en": "Reposts",
+    "ar": "إعادات نشر"
+  },
+  "post.thread": {
+    "en": "Post",
+    "ar": "منشور"
+  },
+  "premium.errorRestore": {
+    "en": "No active subscription to restore on this Apple ID.",
+    "ar": "لا يوجد اشتراك نشط لاستعادته."
+  },
+  "premium.errorSync": {
+    "en": "Couldn’t finish activation. Please try again in a moment.",
+    "ar": "تعذّر إكمال التفعيل. حاول مرة أخرى بعد قليل."
+  },
+  "premium.restore": {
+    "en": "Restore purchases",
+    "ar": "استعادة المشتريات"
+  },
+  "premium.syncBody": {
+    "en": "Your subscription is confirmed with Apple — we’re syncing it to your account.",
+    "ar": "تم تأكيد اشتراكك مع آبل — نقوم بمزامنته مع حسابك."
+  },
+  "premium.syncRetry": {
+    "en": "Sync now",
+    "ar": "مزامنة الآن"
+  },
+  "premium.syncTitle": {
+    "en": "Finishing activation",
+    "ar": "جارٍ إكمال التفعيل"
+  },
+  "profile.blocked": {
+    "en": "Account blocked",
+    "ar": "حساب محظور"
+  },
+  "profile.noThreads.hintOther": {
+    "en": "Nothing here yet — check back later.",
+    "ar": "لا شيء هنا بعد — تحقّق لاحقًا."
+  },
+  "profile.noThreads.hintYou": {
+    "en": "Your threads will show up here. Post your first one to get started.",
+    "ar": "ستظهر منشوراتك هنا. انشر أول منشور للبدء."
+  },
+  "reply.failed": {
+    "en": "Failed to send",
+    "ar": "تعذّر الإرسال"
+  },
+  "reply.sending": {
+    "en": "Sending…",
+    "ar": "جارٍ الإرسال…"
+  },
+  "sent.unsendConfirm": {
+    "en": "Unsend this question?",
+    "ar": "إلغاء إرسال هذا السؤال؟"
+  },
+  "share.cardHeading": {
+    "en": "Share as a card",
+    "ar": "المشاركة كبطاقة"
+  },
+  "share.cardSub": {
+    "en": "on onvo",
+    "ar": "على onvo"
+  },
+  "share.linkHeading": {
+    "en": "Share a link",
+    "ar": "مشاركة رابط"
+  },
+  "share.template.aurora": {
+    "en": "Aurora",
+    "ar": "أورورا"
+  },
+  "share.template.bubble": {
+    "en": "Chat",
+    "ar": "محادثة"
+  },
+  "share.template.container": {
+    "en": "Classic",
+    "ar": "كلاسيكي"
+  },
+  "share.template.frost": {
+    "en": "Frost",
+    "ar": "صقيع"
+  },
+  "share.template.locked": {
+    "en": "Unlock more card styles with onvo Plus.",
+    "ar": "افتح المزيد من تصاميم البطاقات مع onvo Plus."
+  },
+  "share.template.midnight": {
+    "en": "Midnight",
+    "ar": "منتصف الليل"
+  },
+  "share.template.minimal": {
+    "en": "Minimal",
+    "ar": "مينيمال"
+  },
+  "share.template.mono": {
+    "en": "Mono",
+    "ar": "أحادي"
+  },
+  "share.template.noir": {
+    "en": "Noir",
+    "ar": "نوار"
+  },
+  "share.template.ocean": {
+    "en": "Ocean",
+    "ar": "محيط"
+  },
+  "share.template.retro": {
+    "en": "Retro",
+    "ar": "ريترو"
+  },
+  "share.template.spotlight": {
+    "en": "Spotlight",
+    "ar": "سبوتلايت"
+  },
+  "share.template.sunset": {
+    "en": "Sunset",
+    "ar": "غروب"
+  },
+  "share.x": {
+    "en": "X",
+    "ar": "X"
+  },
+  "shell.compose": {
+    "en": "Compose",
+    "ar": "إنشاء"
+  },
+  "shell.nav.discover": {
+    "en": "Discover",
+    "ar": "استكشاف"
+  },
+  "stories.addCommentAnon": {
+    "en": "Comment anonymously…",
+    "ar": "علّق بشكل مجهول…"
+  },
+  "stories.editCaption": {
+    "en": "Edit caption",
+    "ar": "تعديل التعليق"
+  },
+  "verifyBanner.sentBody": {
+    "en": "Check your inbox to confirm your email.",
+    "ar": "تحقق من صندوق الوارد لتأكيد بريدك."
+  },
+  "verifyBanner.sentTitle": {
+    "en": "Verification sent",
+    "ar": "تم إرسال التأكيد"
+  }
+}

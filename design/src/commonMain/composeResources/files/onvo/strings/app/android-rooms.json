@@ -1,0 +1,86 @@
+{
+  "rooms.link.title": {
+    "en": "Join with a link",
+    "ar": "انضمّ برابط"
+  },
+  "rooms.link.body": {
+    "en": "Paste a link to a room or a game that a friend sent you.",
+    "ar": "الصق رابط غرفة أو لعبة أرسله لك صديق."
+  },
+  "rooms.link.paste": {
+    "en": "Paste link",
+    "ar": "لصق الرابط"
+  },
+  "rooms.link.empty": {
+    "en": "Copy a link first, then paste it here.",
+    "ar": "انسخ رابطًا أولًا، ثم الصقه هنا."
+  },
+  "rooms.recent": {
+    "en": "Played recently",
+    "ar": "لُعبت مؤخرًا"
+  },
+  "rooms.saved": {
+    "en": "Saved games",
+    "ar": "الألعاب المحفوظة"
+  },
+  "rooms.popular": {
+    "en": "Popular with friends",
+    "ar": "ألعاب جماعية رائجة"
+  },
+  "rooms.time.hours.one": {
+    "en": "{count} hour",
+    "ar": "ساعة واحدة"
+  },
+  "rooms.time.hours.two": {
+    "en": "{count} hours",
+    "ar": "ساعتان"
+  },
+  "rooms.time.hours.few": {
+    "en": "{count} hours",
+    "ar": "{count} ساعات"
+  },
+  "rooms.time.hours.many": {
+    "en": "{count} hours",
+    "ar": "{count} ساعة"
+  },
+  "rooms.time.hours.other": {
+    "en": "{count} hours",
+    "ar": "{count} ساعة"
+  },
+  "rooms.time.minutes.one": {
+    "en": "{count} minute",
+    "ar": "دقيقة واحدة"
+  },
+  "rooms.time.minutes.two": {
+    "en": "{count} minutes",
+    "ar": "دقيقتان"
+  },
+  "rooms.time.minutes.few": {
+    "en": "{count} minutes",
+    "ar": "{count} دقائق"
+  },
+  "rooms.time.minutes.many": {
+    "en": "{count} minutes",
+    "ar": "{count} دقيقة"
+  },
+  "rooms.time.minutes.other": {
+    "en": "{count} minutes",
+    "ar": "{count} دقيقة"
+  },
+  "rooms.preview.watch": {
+    "en": "Just watch",
+    "ar": "المشاهدة فقط"
+  },
+  "rooms.preview.watch.hint": {
+    "en": "You take a seat, but you do not play along.",
+    "ar": "تأخذ مقعدًا لكنك لا تشارك في اللعب."
+  },
+  "rooms.report.prompt": {
+    "en": "What happened in this room?",
+    "ar": "ماذا حدث في هذه الغرفة؟"
+  },
+  "rooms.setup.countries.none": {
+    "en": "No country has this name",
+    "ar": "لا توجد دولة بهذا الاسم"
+  }
+}

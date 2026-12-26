@@ -1,0 +1,9 @@
+{
+  "data": {
+    "upload_token": "<redacted>",
+    "upload_id": "up_a138132d63564780ab8aab033b109899",
+    "upload_url": "http://127.0.0.1:41806/cdn/api/upload",
+    "ttl": 300,
+    "kind": "game_image"
+  }
+}

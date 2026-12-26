@@ -1,5 +1,7 @@
 package me.onvo.data.repository
 
+import me.onvo.domain.repository.FollowState
+import me.onvo.domain.repository.FollowerAction
 import io.ktor.client.HttpClient
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -13,7 +15,6 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -37,10 +38,7 @@ import me.onvo.domain.common.PagedResult
 import me.onvo.domain.feature.profile.CurrentUser
 import me.onvo.domain.feature.profile.SocialLink
 import me.onvo.domain.feature.profile.User
-import me.onvo.domain.repository.FollowState
-import me.onvo.domain.repository.FollowerAction
 import me.onvo.domain.repository.SocialLinkInput
-import me.onvo.domain.repository.StatusRepository
 import me.onvo.domain.repository.UserRepository
 import me.onvo.domain.session.SessionScopedCache
 
@@ -67,7 +65,6 @@ class UserRepositoryImpl(
     private val http: HttpClient,
     @Suppress("unused") private val baseUrlProvider: me.onvo.data.config.BaseUrlProvider,
     @Suppress("unused") private val fileReader: me.onvo.platform.storage.LocalFileReader,
-    private val statusRepository: StatusRepository? = null,
 ) : UserRepository,
     SessionScopedCache {
     private val json =
@@ -78,14 +75,7 @@ class UserRepositoryImpl(
         }
 
     private val _currentUser = MutableStateFlow<CurrentUser?>(null)
-    override val currentUser: Flow<CurrentUser?> =
-        if (statusRepository != null) {
-            combine(_currentUser, statusRepository.status) { cached, status ->
-                cached ?: status?.toCurrentUser()
-            }
-        } else {
-            _currentUser.asStateFlow()
-        }
+    override val currentUser: Flow<CurrentUser?> = _currentUser.asStateFlow()
 
     /**
      * Drop the cached signed-in user on logout. Without this, the previous account's profile lingers
@@ -211,9 +201,6 @@ class UserRepositoryImpl(
                 applyOpaqueCursor(cursor)
             }
         val raw = res.bodyAsText()
-        if (type == "requests" && res.status.value == 404) {
-            return AppResult.success(PagedResult.empty())
-        }
         res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
         val envelope = json.decodeFromString<Envelope<List<FollowerListItemV3Dto>>>(raw)
         val users =
@@ -245,39 +232,15 @@ class UserRepositoryImpl(
         bio: String?,
         socialLinks: List<SocialLinkInput>?,
         avatarUrl: String?,
-    ): EmptyResult<AppError> = updateProfile(
-        fullName = fullName,
-        nickname = nickname,
-        bio = bio,
-        socialLinks = socialLinks,
-        avatarUrl = avatarUrl,
-        country = null,
-        avatarUploadId = null,
-    )
-
-    override suspend fun updateProfile(
-        fullName: String?,
-        nickname: String?,
-        bio: String?,
-        socialLinks: List<SocialLinkInput>?,
-        avatarUrl: String?,
-        country: String?,
-        avatarUploadId: String?,
     ): EmptyResult<AppError> = try {
-        val needsProfile =
-            fullName != null || nickname != null || bio != null || avatarUrl != null || country != null || avatarUploadId != null
+        val needsProfile = fullName != null || nickname != null || bio != null || avatarUrl != null
         if (needsProfile) {
             val payload =
                 buildJsonObject {
                     fullName?.let { put("display_name", it) }
                     nickname?.let { put("given_name", it) }
                     bio?.let { put("bio", it) }
-                    country?.let { put("country", it) }
-                    if (!avatarUploadId.isNullOrBlank()) {
-                        put("avatar_upload_id", avatarUploadId)
-                    } else {
-                        avatarUrl?.let { put("avatar_url", it) }
-                    }
+                    avatarUrl?.let { put("avatar_url", it) }
                 }
             val res =
                 http.post {
@@ -298,7 +261,6 @@ class UserRepositoryImpl(
                                     buildJsonObject {
                                         put("type", link.type)
                                         put("url", link.url)
-                                        link.title?.takeIf { it.isNotBlank() }?.let { put("title", it) }
                                     },
                                 )
                             }
@@ -525,6 +487,7 @@ private fun UserProfileV3Dto.toUser(): User = User(
     isMuted = viewer.isMuted,
     isFollowing = viewer.isFollowing,
     followRequested = viewer.followRequested,
+    country = country?.uppercase(),
     isPrivate = isPrivate,
     isFollowedBy = false,
 )

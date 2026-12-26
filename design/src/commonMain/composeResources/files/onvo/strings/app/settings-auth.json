@@ -1,0 +1,1754 @@
+{
+  "settings.home.signIn": {
+    "en": "Sign-in and security",
+    "ar": "تسجيل الدخول والأمان"
+  },
+  "settings.home.signInText": {
+    "en": "Username, email, phone and password",
+    "ar": "اسم المستخدم والبريد ورقم الهاتف وكلمة المرور"
+  },
+  "settings.home.sessions": {
+    "en": "Devices and sessions",
+    "ar": "الأجهزة والجلسات"
+  },
+  "settings.home.safety": {
+    "en": "Privacy and safety",
+    "ar": "الخصوصية والأمان"
+  },
+  "settings.home.agents": {
+    "en": "AI agents",
+    "ar": "وكلاء الذكاء الاصطناعي"
+  },
+  "settings.home.agentsText": {
+    "en": "Connect your agent with one message or MCP",
+    "ar": "اربط وكيلك برسالة واحدة أو عبر MCP"
+  },
+  "settings.home.membershipText": {
+    "en": "ONVO Plus and Creator",
+    "ar": "بلس وصانع الألعاب"
+  },
+  "settings.home.preferences": {
+    "en": "Preferences",
+    "ar": "التفضيلات"
+  },
+  "settings.home.appearance": {
+    "en": "Appearance and language",
+    "ar": "المظهر واللغة"
+  },
+  "settings.home.loading": {
+    "en": "Loading settings",
+    "ar": "جارٍ تحميل الإعدادات"
+  },
+  "settings.home.error": {
+    "en": "Couldn’t load your settings",
+    "ar": "تعذّر تحميل الإعدادات"
+  },
+  "settings.home.offline": {
+    "en": "You’re offline. Showing your last saved settings.",
+    "ar": "أنت غير متصل. نعرض آخر إعدادات محفوظة."
+  },
+  "settings.save.offline": {
+    "en": "You’re offline. Connect to save changes.",
+    "ar": "أنت غير متصل. اتصل بالإنترنت لحفظ التغييرات."
+  },
+  "settings.save.error": {
+    "en": "Couldn’t save this change. Try again.",
+    "ar": "تعذّر حفظ هذا التغيير. حاول مجددًا."
+  },
+  "settings.save.limited": {
+    "en": "Too many changes at once. Wait a few seconds and try again.",
+    "ar": "تغييرات كثيرة في وقت قصير. انتظر بضع ثوانٍ ثم حاول مجددًا."
+  },
+  "settings.signOut.title": {
+    "en": "Sign out of ONVO?",
+    "ar": "هل تريد تسجيل الخروج من ONVO؟"
+  },
+  "settings.signOut.text": {
+    "en": "You can sign back in anytime.",
+    "ar": "يمكنك تسجيل الدخول مجددًا في أي وقت."
+  },
+  "settings.signOut.roomText": {
+    "en": "This also ends your current game room and voice chat.",
+    "ar": "سينهي هذا أيضًا غرفة اللعب والمحادثة الصوتية الحالية."
+  },
+  "settings.about.title": {
+    "en": "About",
+    "ar": "حول التطبيق"
+  },
+  "settings.about.help": {
+    "en": "Help and support",
+    "ar": "المساعدة والدعم"
+  },
+  "settings.about.terms": {
+    "en": "Terms of Service",
+    "ar": "شروط الخدمة"
+  },
+  "settings.about.privacy": {
+    "en": "Privacy Policy",
+    "ar": "سياسة الخصوصية"
+  },
+  "settings.about.data": {
+    "en": "Get a copy of your data",
+    "ar": "الحصول على نسخة من بياناتك"
+  },
+  "settings.about.dataSubject": {
+    "en": "My ONVO data",
+    "ar": "بياناتي على ONVO"
+  },
+  "settings.about.dataText": {
+    "en": "Email us and we’ll help you with your request.",
+    "ar": "راسلنا وسنساعدك في طلبك."
+  },
+  "settings.about.licenses": {
+    "en": "Licenses",
+    "ar": "التراخيص"
+  },
+  "settings.about.licensesText": {
+    "en": "ONVO uses these open source projects.",
+    "ar": "يستخدم ONVO هذه المشاريع مفتوحة المصدر."
+  },
+  "settings.about.version": {
+    "en": "Version {version} ({build})",
+    "ar": "الإصدار {version} ({build})"
+  },
+  "settings.about.versionCopied": {
+    "en": "Version copied",
+    "ar": "نُسخ رقم الإصدار"
+  },
+  "settings.about.emailCopied": {
+    "en": "Email address copied: {email}",
+    "ar": "نُسخ عنوان البريد: {email}"
+  },
+  "settings.security.signIn": {
+    "en": "Sign-in details",
+    "ar": "بيانات تسجيل الدخول"
+  },
+  "settings.security.personal": {
+    "en": "Personal details",
+    "ar": "البيانات الشخصية"
+  },
+  "settings.security.title": {
+    "en": "Security",
+    "ar": "الأمان"
+  },
+  "settings.security.linked": {
+    "en": "Connected accounts",
+    "ar": "الحسابات المرتبطة"
+  },
+  "settings.security.verified": {
+    "en": "Verified",
+    "ar": "مؤكد"
+  },
+  "settings.security.phoneInvalid": {
+    "en": "Enter 6–20 digits with no spaces. You can start with +.",
+    "ar": "أدخل رقم هاتف من 6 إلى 20 رقمًا، دون مسافات."
+  },
+  "settings.security.notVerified": {
+    "en": "Not verified",
+    "ar": "غير مؤكد"
+  },
+  "settings.security.emailTaken": {
+    "en": "Another account already uses this email.",
+    "ar": "هذا البريد مستخدم في حساب آخر."
+  },
+  "settings.security.phoneTaken": {
+    "en": "Another account already uses this phone number.",
+    "ar": "هذا الرقم مستخدم في حساب آخر."
+  },
+  "settings.security.checking": {
+    "en": "Checking…",
+    "ar": "جارٍ التحقق…"
+  },
+  "settings.security.available": {
+    "en": "{handle} is available",
+    "ar": "{handle} متاح"
+  },
+  "settings.security.checkFailed": {
+    "en": "Couldn’t check this username. Check your connection.",
+    "ar": "تعذّر التحقق من اسم المستخدم. تأكد من اتصالك."
+  },
+  "settings.security.usernameNote": {
+    "en": "Your profile link becomes {link}. Your old link stops working and someone else can take your old username.",
+    "ar": "سيصبح رابط ملفك {link}. سيتوقف رابطك القديم عن العمل ويمكن لغيرك أخذ اسمك القديم."
+  },
+  "settings.security.phoneNote": {
+    "en": "You can use it to sign in. It isn’t shown on your profile.",
+    "ar": "يمكنك استخدامه لتسجيل الدخول. لا يظهر في ملفك الشخصي."
+  },
+  "settings.security.countryNote": {
+    "en": "Your country decides which messages “My country only” lets through. It shows on your profile only if you turn that on.",
+    "ar": "تحدد دولتك الرسائل المسموح بها عند اختيار «دولتي فقط». لا تظهر في ملفك إلا إذا فعّلت ذلك."
+  },
+  "settings.security.linkedNote": {
+    "en": "To connect Google or Apple, sign in with the one that uses the same email address.",
+    "ar": "لربط Google أو Apple، سجّل الدخول بالحساب الذي يستخدم عنوان البريد نفسه."
+  },
+  "settings.security.passwordHelp": {
+    "en": "Forgot it, or never set one? We can email you a reset code.",
+    "ar": "نسيتها أو لم تعيّن كلمة مرور من قبل؟ يمكننا إرسال رمز إلى بريدك."
+  },
+  "settings.security.passwordReset": {
+    "en": "Email me a code",
+    "ar": "أرسل لي رمزًا"
+  },
+  "settings.security.passwordNoEmail": {
+    "en": "Add an email address first, then you can set a password.",
+    "ar": "أضف بريدًا إلكترونيًا أولًا لتتمكن من تعيين كلمة مرور."
+  },
+  "settings.security.emailUse": {
+    "en": "You can use it to sign in and to reset your password. We ask you to confirm a new address.",
+    "ar": "يمكنك استخدامه لتسجيل الدخول واستعادة كلمة المرور. نطلب منك تأكيد كل عنوان جديد."
+  },
+  "settings.security.emailUnverified": {
+    "en": "Email updated. {email} isn’t verified yet.",
+    "ar": "تم تحديث البريد. لم يتم تأكيد {email} بعد."
+  },
+  "settings.security.confirmReason": {
+    "en": "Confirm that it’s you to make this change.",
+    "ar": "أكّد هويتك لإجراء هذا التغيير."
+  },
+  "settings.security.agentsStay": {
+    "en": "Your AI agents stay connected after a password change. Check who has access.",
+    "ar": "يبقى وكلاء الذكاء الاصطناعي متصلين بعد تغيير كلمة المرور. راجع من لديه وصول."
+  },
+  "settings.close.restorable.text": {
+    "en": "Your profile, posts and games disappear from ONVO and your stories are removed. Signing in again brings your account back.",
+    "ar": "يختفي ملفك ومنشوراتك وألعابك من ONVO وتُزال قصصك. تسجيل الدخول مجددًا يعيد حسابك."
+  },
+  "settings.close.restorable.confirm": {
+    "en": "You’ll be signed out everywhere and someone else can take your username. If you sign in again, your account comes back.",
+    "ar": "سيتم تسجيل خروجك من كل الأجهزة ويمكن لغيرك أخذ اسم المستخدم. إذا سجّلت الدخول مجددًا، سيعود حسابك."
+  },
+  "settings.close.final.text": {
+    "en": "Your account is hidden right away and permanently deleted after {days} days. Sign in before then to keep it.",
+    "ar": "يُخفى حسابك فورًا ويُحذف نهائيًا بعد {days} يومًا. سجّل الدخول قبل ذلك للاحتفاظ به."
+  },
+  "settings.close.final.confirm": {
+    "en": "You’ll be signed out everywhere. After {days} days your profile, posts, games and messages are permanently deleted and can’t be recovered.",
+    "ar": "سيتم تسجيل خروجك من كل الأجهزة. بعد {days} يومًا يُحذف ملفك ومنشوراتك وألعابك ورسائلك نهائيًا ولا يمكن استعادتها."
+  },
+  "settings.close.deactivated": {
+    "en": "Your account is deactivated. Sign in whenever you want it back.",
+    "ar": "عُطّل حسابك. سجّل الدخول متى أردت استعادته."
+  },
+  "settings.close.deleted": {
+    "en": "Your account was deleted.",
+    "ar": "حُذف حسابك."
+  },
+  "settings.close.softer": {
+    "en": "Just need a break? Deactivating hides your profile and keeps your username.",
+    "ar": "تحتاج إلى استراحة فقط؟ التعطيل يخفي ملفك ويحتفظ باسم المستخدم."
+  },
+  "settings.close.effects.hidden": {
+    "en": "Your profile, posts and games disappear from ONVO.",
+    "ar": "يختفي ملفك ومنشوراتك وألعابك من ONVO."
+  },
+  "settings.close.effects.stories": {
+    "en": "Your stories are removed.",
+    "ar": "تُحذف قصصك."
+  },
+  "settings.close.effects.name": {
+    "en": "Someone else can take your username.",
+    "ar": "يمكن لشخص آخر أخذ اسم المستخدم الخاص بك."
+  },
+  "settings.close.effects.back": {
+    "en": "Signing in again brings your account back.",
+    "ar": "تسجيل الدخول مرة أخرى يعيد حسابك."
+  },
+  "settings.devices.other": {
+    "en": "Other sessions",
+    "ar": "الجلسات الأخرى"
+  },
+  "settings.devices.onlyThis": {
+    "en": "You’re signed in on this device only.",
+    "ar": "لم تسجّل الدخول على أي جهاز آخر."
+  },
+  "settings.devices.web": {
+    "en": "Web browser",
+    "ar": "متصفح ويب"
+  },
+  "settings.devices.android": {
+    "en": "Android device",
+    "ar": "جهاز Android"
+  },
+  "settings.devices.error": {
+    "en": "Couldn’t load your devices",
+    "ar": "تعذّر تحميل أجهزتك"
+  },
+  "settings.devices.signedOut": {
+    "en": "Logged out of {device}",
+    "ar": "تم تسجيل الخروج من {device}"
+  },
+  "settings.devices.signOutError": {
+    "en": "Couldn’t log out that device. Try again.",
+    "ar": "تعذّر تسجيل خروج هذا الجهاز. حاول مجددًا."
+  },
+  "settings.devices.signOutAll": {
+    "en": "Log out of all devices",
+    "ar": "تسجيل الخروج من كل الأجهزة"
+  },
+  "settings.devices.signOutAllText": {
+    "en": "You’ll be signed out on this device too.",
+    "ar": "سيتم تسجيل خروجك من هذا الجهاز أيضًا."
+  },
+  "settings.devices.help": {
+    "en": "Don’t recognize a device? Log it out, then change your password.",
+    "ar": "لا تعرف أحد الأجهزة؟ سجّل خروجه ثم غيّر كلمة المرور."
+  },
+  "settings.devices.system": {
+    "en": "System",
+    "ar": "النظام"
+  },
+  "settings.devices.app": {
+    "en": "App version",
+    "ar": "إصدار التطبيق"
+  },
+  "settings.devices.address": {
+    "en": "IP address",
+    "ar": "عنوان IP"
+  },
+  "settings.devices.since": {
+    "en": "Signed in on",
+    "ar": "تاريخ تسجيل الدخول"
+  },
+  "settings.devices.seen": {
+    "en": "Last active",
+    "ar": "آخر نشاط"
+  },
+  "settings.devices.unknown": {
+    "en": "Unknown device",
+    "ar": "جهاز غير معروف"
+  },
+  "settings.privacy.profile": {
+    "en": "Profile privacy",
+    "ar": "خصوصية الحساب"
+  },
+  "settings.privacy.filters": {
+    "en": "Message filters",
+    "ar": "تصفية الرسائل"
+  },
+  "settings.privacy.byCountry": {
+    "en": "Messages by country",
+    "ar": "الرسائل حسب الدولة"
+  },
+  "settings.privacy.byCountryText": {
+    "en": "Members use their account country. Guests use the country of their connection. Other inbox limits still apply.",
+    "ar": "نستخدم دولة الحساب للأعضاء ودولة الاتصال للضيوف. تظل قيود صندوق الوارد الأخرى سارية."
+  },
+  "settings.privacy.direct": {
+    "en": "Direct messages",
+    "ar": "الرسائل الخاصة"
+  },
+  "settings.privacy.questions": {
+    "en": "Public questions",
+    "ar": "الأسئلة العامة"
+  },
+  "settings.privacy.publicTitle": {
+    "en": "Make your account public?",
+    "ar": "هل تريد جعل حسابك عامًا؟"
+  },
+  "settings.privacy.publicText": {
+    "en": "Anyone can see your posts and stories, and the follow requests waiting for you are deleted.",
+    "ar": "سيتمكن الجميع من رؤية منشوراتك وقصصك، وستُحذف طلبات المتابعة التي تنتظرك."
+  },
+  "settings.privacy.publicAction": {
+    "en": "Make public",
+    "ar": "جعله عامًا"
+  },
+  "settings.privacy.storiesText": {
+    "en": "Your name won’t appear to people whose stories you watch.",
+    "ar": "لن يظهر اسمك لأصحاب القصص التي تشاهدها."
+  },
+  "settings.privacy.likesText": {
+    "en": "Your name stays out of lists of likes, and people aren’t notified when you like something.",
+    "ar": "لن يظهر اسمك في قوائم الإعجابات، ولن يصل إشعار عند إعجابك بشيء."
+  },
+  "settings.privacy.anonStoriesText": {
+    "en": "Anyone with your profile link can watch them without an account.",
+    "ar": "يمكن لأي شخص لديه رابط ملفك مشاهدتها دون حساب."
+  },
+  "settings.privacy.anonStoriesPrivate": {
+    "en": "Your account is private, so only approved followers see your stories.",
+    "ar": "حسابك خاص، لذلك يرى قصصك المتابعون المقبولون فقط."
+  },
+  "settings.privacy.registeredText": {
+    "en": "People who aren’t signed in can’t send you questions.",
+    "ar": "لن يتمكن غير المسجّلين من إرسال أسئلة إليك."
+  },
+  "settings.privacy.verifiedText": {
+    "en": "Only accounts with a verified badge can send you questions and messages.",
+    "ar": "يمكن فقط للحسابات الموثّقة إرسال الأسئلة والرسائل إليك."
+  },
+  "settings.privacy.filterText": {
+    "en": "Questions that may be offensive arrive blurred. You choose whether to read them.",
+    "ar": "تصلك الأسئلة التي قد تكون مسيئة مموّهة، وأنت تقرر قراءتها."
+  },
+  "settings.privacy.countries.one": {
+    "en": "{count} country",
+    "ar": "دولة واحدة"
+  },
+  "settings.privacy.countries.two": {
+    "en": "{count} countries",
+    "ar": "دولتان"
+  },
+  "settings.privacy.countries.few": {
+    "en": "{count} countries",
+    "ar": "{count} دول"
+  },
+  "settings.privacy.countries.many": {
+    "en": "{count} countries",
+    "ar": "{count} دولة"
+  },
+  "settings.privacy.countries.other": {
+    "en": "{count} countries",
+    "ar": "{count} دولة"
+  },
+  "settings.country.all": {
+    "en": "Everyone",
+    "ar": "الجميع"
+  },
+  "settings.country.same": {
+    "en": "My country only",
+    "ar": "دولتي فقط"
+  },
+  "settings.country.allow": {
+    "en": "Only selected countries",
+    "ar": "السماح لدول محددة فقط"
+  },
+  "settings.country.block": {
+    "en": "Block selected countries",
+    "ar": "حظر دول محددة"
+  },
+  "settings.country.none": {
+    "en": "Nobody",
+    "ar": "لا أحد"
+  },
+  "settings.country.countries": {
+    "en": "Countries",
+    "ar": "الدول"
+  },
+  "settings.country.add": {
+    "en": "Add a country",
+    "ar": "أضف دولة"
+  },
+  "settings.country.remove": {
+    "en": "Remove {country}",
+    "ar": "إزالة {country}"
+  },
+  "settings.country.search": {
+    "en": "Search countries",
+    "ar": "ابحث عن دولة"
+  },
+  "settings.country.selected": {
+    "en": "Selected countries",
+    "ar": "الدول المحددة"
+  },
+  "settings.country.noResults": {
+    "en": "No country matches your search.",
+    "ar": "لا توجد دولة تطابق بحثك."
+  },
+  "settings.country.pickOne": {
+    "en": "Choose at least one country.",
+    "ar": "اختر دولة واحدة على الأقل."
+  },
+  "settings.country.unknown": {
+    "en": "Messages from people whose country we can’t tell are only let through with “Everyone”.",
+    "ar": "الرسائل ممن لا نعرف دولتهم تصلك فقط عند اختيار «الجميع»."
+  },
+  "settings.country.noneSet": {
+    "en": "Choose your country in Sign-in and security to use this option.",
+    "ar": "اختر دولتك من «تسجيل الدخول والأمان» لاستخدام هذا الخيار."
+  },
+  "settings.country.allText": {
+    "en": "Any country, and people whose country we can’t tell.",
+    "ar": "كل الدول، ومن لا نعرف دولتهم."
+  },
+  "settings.words.text": {
+    "en": "Messages that contain any of these words, even inside a longer word, won’t reach you. The sender sees that the message wasn’t sent.",
+    "ar": "لن تصلك الرسائل التي تحتوي على أي من هذه الكلمات، حتى لو كانت جزءًا من كلمة أطول. سيعرف المرسل أن الرسالة لم تُرسل."
+  },
+  "settings.words.emptyTitle": {
+    "en": "No blocked words yet",
+    "ar": "لا توجد كلمات محظورة بعد"
+  },
+  "settings.words.emptyText": {
+    "en": "Add words you don’t want to see in questions and messages.",
+    "ar": "أضف الكلمات التي لا تريد رؤيتها في الأسئلة والرسائل."
+  },
+  "settings.words.short": {
+    "en": "Use at least 2 characters.",
+    "ar": "استخدم حرفين على الأقل."
+  },
+  "settings.words.duplicate": {
+    "en": "This word is already on your list.",
+    "ar": "هذه الكلمة موجودة في قائمتك."
+  },
+  "settings.words.limit": {
+    "en": "You can block up to {count} words. Remove one to add another.",
+    "ar": "يمكنك حظر {count} كلمة كحد أقصى. أزل كلمة لإضافة أخرى."
+  },
+  "settings.words.count": {
+    "en": "{count} of {max}",
+    "ar": "{count} من {max}"
+  },
+  "settings.words.error": {
+    "en": "Couldn’t load your blocked words",
+    "ar": "تعذّر تحميل الكلمات المحظورة"
+  },
+  "settings.words.saveError": {
+    "en": "Couldn’t update your blocked words. Try again.",
+    "ar": "تعذّر تحديث الكلمات المحظورة. حاول مجددًا."
+  },
+  "settings.words.placeholder": {
+    "en": "Word or list of words",
+    "ar": "كلمة أو قائمة كلمات"
+  },
+  "settings.blocked.emptyText": {
+    "en": "People you block appear here.",
+    "ar": "يظهر هنا من تحظرهم."
+  },
+  "settings.blocked.deleted": {
+    "en": "Deleted account",
+    "ar": "حساب محذوف"
+  },
+  "settings.blocked.since": {
+    "en": "Blocked on {date}",
+    "ar": "حُظر في {date}"
+  },
+  "settings.blocked.unblockTitle": {
+    "en": "Unblock {name}?",
+    "ar": "هل تريد إلغاء حظر {name}؟"
+  },
+  "settings.blocked.unblockText": {
+    "en": "They can see your profile and message you again. You won’t follow each other until you both choose to.",
+    "ar": "سيتمكن من رؤية ملفك ومراسلتك مجددًا. لن تعود المتابعة بينكما تلقائيًا."
+  },
+  "settings.blocked.unblockGuestText": {
+    "en": "This anonymous sender can send you questions again.",
+    "ar": "سيتمكن هذا المرسل المجهول من إرسال الأسئلة إليك مجددًا."
+  },
+  "settings.blocked.unblocked": {
+    "en": "Unblocked {name}",
+    "ar": "أُلغي حظر {name}"
+  },
+  "settings.blocked.unblockError": {
+    "en": "Couldn’t unblock this account. Try again.",
+    "ar": "تعذّر إلغاء حظر هذا الحساب. حاول مجددًا."
+  },
+  "settings.blocked.error": {
+    "en": "Couldn’t load blocked accounts",
+    "ar": "تعذّر تحميل الحسابات المحظورة"
+  },
+  "settings.inbox.who": {
+    "en": "Who can message me",
+    "ar": "من يمكنه مراسلتي؟"
+  },
+  "settings.inbox.content": {
+    "en": "Message content",
+    "ar": "محتوى الرسائل"
+  },
+  "settings.inbox.followingText": {
+    "en": "This also applies to questions.",
+    "ar": "يشمل هذا الأسئلة أيضًا."
+  },
+  "settings.inbox.pausedText": {
+    "en": "People who write to you are told you aren’t accepting messages.",
+    "ar": "سيعرف من يراسلك أنك لا تستقبل الرسائل حاليًا."
+  },
+  "settings.inbox.contentText": {
+    "en": "Applies to questions and direct messages.",
+    "ar": "يشمل الأسئلة والرسائل الخاصة."
+  },
+  "settings.hours.quietText": {
+    "en": "Pause push notifications during these hours every day. You’ll still find everything in ONVO.",
+    "ar": "أوقف الإشعارات خلال هذه الساعات يوميًا. ستجد كل شيء داخل ONVO."
+  },
+  "settings.hours.archiveText": {
+    "en": "New questions go straight to Archive during these hours every day.",
+    "ar": "تنتقل الأسئلة الجديدة مباشرة إلى الأرشيف خلال هذه الساعات يوميًا."
+  },
+  "settings.hours.local": {
+    "en": "Times are in your current time zone. If your clocks change, check them again.",
+    "ar": "الأوقات حسب منطقتك الزمنية الحالية. إذا تغيّر التوقيت لديك، راجعها مجددًا."
+  },
+  "settings.hours.range": {
+    "en": "{start} to {end}",
+    "ar": "من {start} إلى {end}"
+  },
+  "settings.hours.empty": {
+    "en": "No schedule yet",
+    "ar": "لا توجد فترات بعد"
+  },
+  "settings.hours.same": {
+    "en": "Choose a different end time.",
+    "ar": "اختر وقت نهاية مختلفًا."
+  },
+  "settings.hours.duplicate": {
+    "en": "You already have this schedule.",
+    "ar": "هذه الفترة مضافة بالفعل."
+  },
+  "settings.hours.error": {
+    "en": "Couldn’t load your schedules",
+    "ar": "تعذّر تحميل الفترات"
+  },
+  "settings.hours.saveError": {
+    "en": "Couldn’t save this schedule. Try again.",
+    "ar": "تعذّر حفظ هذه الفترة. حاول مجددًا."
+  },
+  "settings.hours.removed": {
+    "en": "Schedule removed",
+    "ar": "أُزيلت الفترة"
+  },
+  "settings.hours.undo": {
+    "en": "Undo",
+    "ar": "تراجع"
+  },
+  "settings.alerts.footer": {
+    "en": "These choices also decide what appears in your notifications list.",
+    "ar": "تحدد هذه الخيارات أيضًا ما يظهر في قائمة إشعاراتك."
+  },
+  "settings.alerts.offTitle": {
+    "en": "Notifications are off for ONVO",
+    "ar": "إشعارات ONVO متوقفة"
+  },
+  "settings.alerts.offText": {
+    "en": "Turn them on in the Settings app to use the choices below on this device.",
+    "ar": "فعّلها من تطبيق الإعدادات لتعمل الخيارات أدناه على هذا الجهاز."
+  },
+  "settings.look.text": {
+    "en": "Saved on this device only.",
+    "ar": "يُحفظ على هذا الجهاز فقط."
+  },
+  "auth.welcome.email": {
+    "en": "Continue with email",
+    "ar": "المتابعة بالبريد الإلكتروني"
+  },
+  "auth.welcome.browse": {
+    "en": "Look around first",
+    "ar": "تصفّح أولًا"
+  },
+  "auth.welcome.terms": {
+    "en": "By continuing, you agree to our [Terms](/terms) and [Privacy Policy](/privacy).",
+    "ar": "بالمتابعة، أنت توافق على [الشروط](/terms) و[سياسة الخصوصية](/privacy)."
+  },
+  "auth.welcome.lastUsed": {
+    "en": "Last used",
+    "ar": "آخر طريقة استخدمتها"
+  },
+  "auth.menu.title": {
+    "en": "Help",
+    "ar": "مساعدة"
+  },
+  "auth.menu.terms": {
+    "en": "Terms of Service",
+    "ar": "شروط الخدمة"
+  },
+  "auth.menu.privacy": {
+    "en": "Privacy Policy",
+    "ar": "سياسة الخصوصية"
+  },
+  "auth.menu.support": {
+    "en": "Contact support",
+    "ar": "التواصل مع الدعم"
+  },
+  "auth.menu.supportCopied": {
+    "en": "Write to {address}. The address is copied.",
+    "ar": "راسلنا على {address}. تم نسخ العنوان."
+  },
+  "auth.reason.any": {
+    "en": "Sign in to continue",
+    "ar": "سجّل الدخول للمتابعة"
+  },
+  "auth.reason.text": {
+    "en": "You’ll come right back to where you were.",
+    "ar": "ستعود مباشرة إلى حيث كنت."
+  },
+  "auth.reason.bookmarks": {
+    "en": "Sign in to save posts",
+    "ar": "سجّل الدخول لحفظ المنشورات"
+  },
+  "auth.reason.notifications": {
+    "en": "Sign in to see your notifications",
+    "ar": "سجّل الدخول لرؤية إشعاراتك"
+  },
+  "auth.reason.messages": {
+    "en": "Sign in to message friends",
+    "ar": "سجّل الدخول لمراسلة أصدقائك"
+  },
+  "auth.reason.library": {
+    "en": "Sign in to save games",
+    "ar": "سجّل الدخول لحفظ الألعاب"
+  },
+  "auth.reason.build": {
+    "en": "Sign in to make games",
+    "ar": "سجّل الدخول لصنع الألعاب"
+  },
+  "auth.reason.host": {
+    "en": "Sign in to create a room",
+    "ar": "سجّل الدخول لإنشاء غرفة"
+  },
+  "auth.reason.play": {
+    "en": "Sign in to play",
+    "ar": "سجّل الدخول للعب"
+  },
+  "auth.reason.rate": {
+    "en": "Sign in to rate games",
+    "ar": "سجّل الدخول لتقييم الألعاب"
+  },
+  "auth.reason.follow": {
+    "en": "Sign in to follow people",
+    "ar": "سجّل الدخول لمتابعة الآخرين"
+  },
+  "auth.reason.post": {
+    "en": "Sign in to join the conversation",
+    "ar": "سجّل الدخول للمشاركة في المحادثة"
+  },
+  "auth.reason.profile": {
+    "en": "Sign in to get your own profile",
+    "ar": "سجّل الدخول ليكون لك ملفك الخاص"
+  },
+  "auth.reason.settings": {
+    "en": "Sign in to open your settings",
+    "ar": "سجّل الدخول لفتح إعداداتك"
+  },
+  "auth.step.continue": {
+    "en": "Continue",
+    "ar": "متابعة"
+  },
+  "auth.step.back": {
+    "en": "Back",
+    "ar": "رجوع"
+  },
+  "auth.step.skip": {
+    "en": "Skip",
+    "ar": "تخطٍّ"
+  },
+  "auth.step.progress": {
+    "en": "Step {step} of {count}",
+    "ar": "الخطوة {step} من {count}"
+  },
+  "auth.step.email.title": {
+    "en": "What’s your email?",
+    "ar": "ما بريدك الإلكتروني؟"
+  },
+  "auth.step.email.text": {
+    "en": "Sign in or create an account. Your username or phone number works too if you already have one.",
+    "ar": "سجّل الدخول أو أنشئ حسابًا. يمكنك أيضًا استخدام اسم المستخدم أو رقم الهاتف إذا كان لديك حساب."
+  },
+  "auth.step.email.unknown": {
+    "en": "No account uses {identifier}. Enter your email to create one.",
+    "ar": "لا يوجد حساب باسم {identifier}. أدخل بريدك الإلكتروني لإنشاء حساب."
+  },
+  "auth.step.email.taken": {
+    "en": "This email already has an account. Sign in with it instead.",
+    "ar": "هذا البريد مرتبط بحساب بالفعل. سجّل الدخول به."
+  },
+  "auth.step.email.create": {
+    "en": "Create an account with {email}",
+    "ar": "إنشاء حساب باستخدام {email}"
+  },
+  "auth.step.password.title": {
+    "en": "Enter your password",
+    "ar": "أدخل كلمة المرور"
+  },
+  "auth.step.password.for": {
+    "en": "Signing in as {identifier}",
+    "ar": "تسجيل الدخول باسم {identifier}"
+  },
+  "auth.step.password.other": {
+    "en": "Or sign in another way",
+    "ar": "أو سجّل الدخول بطريقة أخرى"
+  },
+  "auth.step.username.title": {
+    "en": "Choose a username",
+    "ar": "اختر اسم مستخدم"
+  },
+  "auth.step.username.text": {
+    "en": "Friends find you with it. You can change it later.",
+    "ar": "يجدك أصدقاؤك من خلاله. يمكنك تغييره لاحقًا."
+  },
+  "auth.step.username.keep": {
+    "en": "Keep {handle}",
+    "ar": "الإبقاء على {handle}"
+  },
+  "auth.step.name.title": {
+    "en": "What should people call you?",
+    "ar": "ما الاسم الذي يناديك به الآخرون؟"
+  },
+  "auth.step.name.text": {
+    "en": "This name appears on your profile and in game rooms.",
+    "ar": "يظهر هذا الاسم في ملفك وفي غرف اللعب."
+  },
+  "auth.step.newPassword.title": {
+    "en": "Create a password",
+    "ar": "أنشئ كلمة مرور"
+  },
+  "auth.step.code.title": {
+    "en": "Enter the code",
+    "ar": "أدخل الرمز"
+  },
+  "auth.step.code.validFor": {
+    "en": "The code works for {time}",
+    "ar": "الرمز صالح لمدة {time}"
+  },
+  "auth.step.code.resendIn": {
+    "en": "Resend in {time}",
+    "ar": "إعادة الإرسال بعد {time}"
+  },
+  "auth.step.code.openMail": {
+    "en": "Open Mail",
+    "ar": "فتح البريد"
+  },
+  "auth.step.code.spam": {
+    "en": "Can’t find it? Check Spam and Promotions.",
+    "ar": "لم تجده؟ تحقق من البريد المزعج والعروض."
+  },
+  "auth.step.code.done": {
+    "en": "Welcome to ONVO",
+    "ar": "مرحبًا بك في ONVO"
+  },
+  "auth.password.show": {
+    "en": "Show password",
+    "ar": "إظهار كلمة المرور"
+  },
+  "auth.password.hide": {
+    "en": "Hide password",
+    "ar": "إخفاء كلمة المرور"
+  },
+  "auth.resume.title": {
+    "en": "Finish creating your account",
+    "ar": "أكمل إنشاء حسابك"
+  },
+  "auth.resume.text": {
+    "en": "Enter the code we sent to {email}.",
+    "ar": "أدخل الرمز الذي أرسلناه إلى {email}."
+  },
+  "auth.resume.action": {
+    "en": "Enter code",
+    "ar": "إدخال الرمز"
+  },
+  "auth.resume.discard": {
+    "en": "Start over",
+    "ar": "البدء من جديد"
+  },
+  "auth.login.errorOauth": {
+    "en": "This account signs in with {providers}. Use the button below, no password needed.",
+    "ar": "يسجّل هذا الحساب الدخول عبر {providers}. استخدم الزر أدناه، دون كلمة مرور."
+  },
+  "auth.login.errorOauthNoEmail": {
+    "en": "This account signs in with {providers}. It has no email, so a password reset isn’t possible. Use the button below.",
+    "ar": "يسجّل هذا الحساب الدخول عبر {providers}. لا يوجد بريد إلكتروني له، لذا لا يمكن إعادة تعيين كلمة المرور. استخدم الزر أدناه."
+  },
+  "auth.recover.send": {
+    "en": "Send code",
+    "ar": "إرسال الرمز"
+  },
+  "auth.recover.noEmail": {
+    "en": "We can only send a code if your account has an email. Otherwise sign in with Google, Apple or X, or contact support.",
+    "ar": "يمكننا إرسال الرمز فقط إذا كان لحسابك بريد إلكتروني. وإلا فسجّل الدخول عبر Google أو Apple أو X أو تواصل مع الدعم."
+  },
+  "auth.recover.done": {
+    "en": "Password updated. Sign in with your new password.",
+    "ar": "تم تحديث كلمة المرور. سجّل الدخول بكلمة المرور الجديدة."
+  },
+  "auth.error.offline": {
+    "en": "You’re offline. Connect to the internet to continue.",
+    "ar": "أنت غير متصل. اتصل بالإنترنت للمتابعة."
+  },
+  "auth.error.unreachable": {
+    "en": "Couldn’t reach ONVO. Try again in a moment.",
+    "ar": "تعذّر الوصول إلى ONVO. حاول بعد قليل."
+  },
+  "auth.error.mail": {
+    "en": "We can’t send emails right now. Try again in a few minutes.",
+    "ar": "يتعذّر إرسال الرسائل الآن. حاول مجددًا بعد بضع دقائق."
+  },
+  "auth.error.wait.one": {
+    "en": "Too many requests. Try again in {count} minute.",
+    "ar": "طلبات كثيرة. حاول مجددًا بعد دقيقة."
+  },
+  "auth.error.wait.two": {
+    "en": "Too many requests. Try again in {count} minutes.",
+    "ar": "طلبات كثيرة. حاول مجددًا بعد دقيقتين."
+  },
+  "auth.error.wait.few": {
+    "en": "Too many requests. Try again in {count} minutes.",
+    "ar": "طلبات كثيرة. حاول مجددًا بعد {count} دقائق."
+  },
+  "auth.error.wait.many": {
+    "en": "Too many requests. Try again in {count} minutes.",
+    "ar": "طلبات كثيرة. حاول مجددًا بعد {count} دقيقة."
+  },
+  "auth.error.wait.other": {
+    "en": "Too many requests. Try again in {count} minutes.",
+    "ar": "طلبات كثيرة. حاول مجددًا بعد {count} دقيقة."
+  },
+  "auth.ended.title": {
+    "en": "You were signed out",
+    "ar": "تم تسجيل خروجك"
+  },
+  "auth.ended.expired": {
+    "en": "This can happen after a new password or when you sign out on another device. What you haven’t sent yet is still here.",
+    "ar": "قد يحدث هذا بعد تغيير كلمة المرور أو عند تسجيل الخروج من جهاز آخر. ما لم ترسله بعد ما زال محفوظًا هنا."
+  },
+  "auth.ended.signIn": {
+    "en": "Sign in",
+    "ar": "تسجيل الدخول"
+  },
+  "auth.ended.later": {
+    "en": "Later",
+    "ar": "لاحقًا"
+  },
+  "auth.unheard.title": {
+    "en": "Signed out on this device",
+    "ar": "تم تسجيل الخروج من هذا الجهاز"
+  },
+  "auth.unheard.device": {
+    "en": "ONVO couldn’t be reached. This device may still show in your list of devices. You can remove it there when you sign in again.",
+    "ar": "تعذّر الوصول إلى ONVO. قد يبقى هذا الجهاز ظاهرًا في قائمة أجهزتك، ويمكنك إزالته منها عند تسجيل الدخول مجددًا."
+  },
+  "auth.unheard.everywhere": {
+    "en": "ONVO couldn’t be reached, so your other devices are still signed in. Sign in again when you’re online to sign them out.",
+    "ar": "تعذّر الوصول إلى ONVO، لذلك ما زالت أجهزتك الأخرى مسجّلة الدخول. سجّل الدخول مجددًا عند توفر الاتصال لتسجيل خروجها."
+  },
+  "auth.ended.blocked": {
+    "en": "This account can’t use ONVO right now. Contact support if you think this is a mistake.",
+    "ar": "لا يمكن لهذا الحساب استخدام ONVO حاليًا. تواصل مع الدعم إذا كنت ترى أن هذا خطأ."
+  },
+  "agents.title": {
+    "en": "AI agents",
+    "ar": "وكلاء الذكاء الاصطناعي"
+  },
+  "agents.loading": {
+    "en": "Loading agents",
+    "ar": "جارٍ تحميل الوكلاء"
+  },
+  "agents.done": {
+    "en": "Done",
+    "ar": "تم"
+  },
+  "agents.entry.connected": {
+    "en": "Your agent is connected",
+    "ar": "تم ربط وكيلك"
+  },
+  "agents.entry.connectedMany": {
+    "en": "Your agents are connected",
+    "ar": "تم ربط وكلائك"
+  },
+  "agents.entry.connectedText": {
+    "en": "Review access or connect another agent.",
+    "ar": "راجع الصلاحيات أو اربط وكيلًا آخر."
+  },
+  "agents.entry.manage": {
+    "en": "Manage agents",
+    "ar": "إدارة الوكلاء"
+  },
+  "agents.entry.waiting": {
+    "en": "Waiting for your agent",
+    "ar": "بانتظار وكيلك"
+  },
+  "agents.entry.waitingText": {
+    "en": "Paste your message into your AI chat to finish connecting.",
+    "ar": "أكمل الربط بلصق الرسالة في محادثة الوكيل."
+  },
+  "agents.entry.status": {
+    "en": "View status",
+    "ar": "عرض الحالة"
+  },
+  "agents.entry.connect": {
+    "en": "Connect agent",
+    "ar": "ربط الوكيل"
+  },
+  "agents.entry.count.one": {
+    "en": "{count} connected",
+    "ar": "وكيل واحد متصل"
+  },
+  "agents.entry.count.two": {
+    "en": "{count} connected",
+    "ar": "وكيلان متصلان"
+  },
+  "agents.entry.count.few": {
+    "en": "{count} connected",
+    "ar": "{count} وكلاء متصلون"
+  },
+  "agents.entry.count.many": {
+    "en": "{count} connected",
+    "ar": "{count} وكيلًا متصلًا"
+  },
+  "agents.entry.count.other": {
+    "en": "{count} connected",
+    "ar": "{count} وكيل متصل"
+  },
+  "agents.error.unavailable": {
+    "en": "MCP is unavailable on this server.",
+    "ar": "خدمة MCP غير متاحة على هذا الخادم."
+  },
+  "agents.error.full": {
+    "en": "You have 20 connections. Disconnect one to add another.",
+    "ar": "لديك 20 اتصالًا. افصل أحدها لإضافة اتصال جديد."
+  },
+  "agents.error.limited": {
+    "en": "Too many requests. Try again in a minute.",
+    "ar": "طلبات كثيرة. حاول بعد دقيقة."
+  },
+  "agents.error.denied": {
+    "en": "Access denied. Check your account and the available permissions.",
+    "ar": "تعذّر منح الوصول. تحقق من حسابك والصلاحيات المتاحة."
+  },
+  "agents.error.network": {
+    "en": "Couldn’t reach ONVO. Please try again.",
+    "ar": "تعذّر الاتصال بـ ONVO. حاول مجددًا."
+  },
+  "agents.offline": {
+    "en": "You’re offline. Connect to see and manage your agents.",
+    "ar": "أنت غير متصل. اتصل بالإنترنت لعرض وكلائك وإدارتهم."
+  },
+  "agents.connect.title": {
+    "en": "Connect your agent",
+    "ar": "اربط وكيلك الذكي"
+  },
+  "agents.connect.another": {
+    "en": "Connect another agent",
+    "ar": "اربط وكيلًا آخر"
+  },
+  "agents.connect.text": {
+    "en": "Choose your agent, then copy and paste one message into its chat to build games on ONVO.",
+    "ar": "اختر وكيلك، ثم انسخ رسالة واحدة والصقها في محادثته لتصنع ألعابك على ONVO."
+  },
+  "agents.type.title": {
+    "en": "Choose your agent",
+    "ar": "اختر وكيلك"
+  },
+  "agents.type.chatgpt": {
+    "en": "ChatGPT",
+    "ar": "ChatGPT"
+  },
+  "agents.type.claude": {
+    "en": "Claude",
+    "ar": "Claude"
+  },
+  "agents.type.gemini": {
+    "en": "Gemini",
+    "ar": "Gemini"
+  },
+  "agents.type.codex": {
+    "en": "Codex",
+    "ar": "Codex"
+  },
+  "agents.type.other": {
+    "en": "Other",
+    "ar": "آخر"
+  },
+  "agents.connect.copy": {
+    "en": "Copy for my agent",
+    "ar": "نسخ للوكيل"
+  },
+  "agents.connect.mcp": {
+    "en": "Use MCP",
+    "ar": "الربط عبر MCP"
+  },
+  "agents.connect.back": {
+    "en": "Back to connections",
+    "ar": "العودة إلى الاتصالات"
+  },
+  "agents.connect.waitingText": {
+    "en": "Paste your message into your AI chat, or copy a new one below.",
+    "ar": "الصق رسالتك في محادثة وكيلك أو انسخ رسالة جديدة من هنا."
+  },
+  "agents.connect.sentTitle": {
+    "en": "Message copied",
+    "ar": "تم نسخ الرسالة"
+  },
+  "agents.connect.sentText": {
+    "en": "Paste it into your agent’s chat. This link works once.",
+    "ar": "الصقها في محادثة وكيلك. يعمل الرابط مرة واحدة."
+  },
+  "agents.connect.copiedAgain": {
+    "en": "Message copied again",
+    "ar": "تم نسخ الرسالة مجددًا"
+  },
+  "agents.connect.expiredTitle": {
+    "en": "Link expired",
+    "ar": "انتهت صلاحية الرابط"
+  },
+  "agents.connect.expiredText": {
+    "en": "Your agent didn’t connect. Copy a new message to try again.",
+    "ar": "لم يتصل وكيلك. انسخ رسالة جديدة للمحاولة مجددًا."
+  },
+  "agents.connect.changed": {
+    "en": "This link changed. Check your connections.",
+    "ar": "تغيّر هذا الرابط. تحقّق من اتصالاتك."
+  },
+  "agents.connect.expiresIn": {
+    "en": "Link expires in {time}",
+    "ar": "ينتهي الرابط خلال {time}"
+  },
+  "agents.connect.cancelLink": {
+    "en": "Cancel link",
+    "ar": "إلغاء الرابط"
+  },
+  "agents.connect.briefIncluded": {
+    "en": "Your game instructions are included.",
+    "ar": "تتضمن الرسالة تعليمات لعبتك."
+  },
+  "agents.connect.briefImage": {
+    "en": "Attach the reference image separately.",
+    "ar": "أرفق الصورة المرجعية بشكل منفصل."
+  },
+  "agents.connect.share": {
+    "en": "Share message",
+    "ar": "مشاركة الرسالة"
+  },
+  "agents.connect.computer": {
+    "en": "Is your agent on a computer? Copy here and paste there if it uses your Apple Account, or share the message to yourself.",
+    "ar": "هل يعمل وكيلك على الكمبيوتر؟ انسخ هنا والصق هناك إذا كان يستخدم حساب Apple نفسه، أو شارك الرسالة مع نفسك."
+  },
+  "agents.connect.private": {
+    "en": "Keep this message to yourself. Anyone who has it can connect to your account until it’s used or expires.",
+    "ar": "احتفظ بهذه الرسالة لنفسك. يمكن لأي شخص يحصل عليها الاتصال بحسابك حتى تُستخدم أو تنتهي صلاحيتها."
+  },
+  "agents.message.intro": {
+    "en": "Connect to my ONVO account. Follow the instructions at the link below using the one-time code after #. Store the key privately. Never show the link or key in chat or logs. Ask before publishing or sending messages.",
+    "ar": "اربط حسابي في ONVO. اتبع تعليمات الرابط أدناه واستخدم الرمز بعد علامة # لمرة واحدة. احفظ المفتاح بسرية ولا تعرضه أو الرابط في المحادثة أو السجلات. استأذن قبل النشر أو إرسال الرسائل."
+  },
+  "agents.access.title": {
+    "en": "Agent access",
+    "ar": "صلاحيات الوكيل"
+  },
+  "agents.access.full": {
+    "en": "Full account access",
+    "ar": "وصول كامل للحساب"
+  },
+  "agents.access.fullText": {
+    "en": "Build and publish games, manage your profile, and read and send messages.",
+    "ar": "بناء الألعاب ونشرها وإدارة ملفك الشخصي وقراءة الرسائل وإرسالها."
+  },
+  "agents.access.game": {
+    "en": "One game",
+    "ar": "لعبة واحدة"
+  },
+  "agents.access.gameText": {
+    "en": "Edit one game and send you private builds. You decide when to publish.",
+    "ar": "تعديل لعبة واحدة وإرسال نسخ خاصة لك. أنت من يقرر متى تنشرها."
+  },
+  "agents.access.read": {
+    "en": "View only",
+    "ar": "عرض فقط"
+  },
+  "agents.access.readText": {
+    "en": "Look up creator profiles without making changes.",
+    "ar": "الاطّلاع على ملفات صنّاع الألعاب دون إجراء أي تغييرات."
+  },
+  "agents.access.custom": {
+    "en": "Custom access",
+    "ar": "وصول مخصّص"
+  },
+  "agents.access.limited": {
+    "en": "Limited access",
+    "ar": "وصول محدود"
+  },
+  "agents.access.fullShort": {
+    "en": "Full access",
+    "ar": "وصول كامل"
+  },
+  "agents.access.gameField": {
+    "en": "Game",
+    "ar": "اللعبة"
+  },
+  "agents.access.chooseGame": {
+    "en": "Choose a game",
+    "ar": "اختر لعبة"
+  },
+  "agents.access.newGameHint": {
+    "en": "Choose custom permissions to start a new game or use a published game link.",
+    "ar": "خصّص الصلاحيات لبدء لعبة جديدة أو استخدام رابط لعبة منشورة."
+  },
+  "agents.access.duration": {
+    "en": "Duration",
+    "ar": "مدة الوصول"
+  },
+  "agents.access.customize": {
+    "en": "Customize permissions",
+    "ar": "تخصيص الصلاحيات"
+  },
+  "agents.access.save": {
+    "en": "Save access",
+    "ar": "حفظ الصلاحيات"
+  },
+  "agents.duration.none": {
+    "en": "Until you disconnect",
+    "ar": "حتى تفصل الاتصال"
+  },
+  "agents.duration.hour": {
+    "en": "1 hour",
+    "ar": "ساعة واحدة"
+  },
+  "agents.duration.day": {
+    "en": "24 hours",
+    "ar": "24 ساعة"
+  },
+  "agents.duration.week": {
+    "en": "7 days",
+    "ar": "7 أيام"
+  },
+  "agents.limits.access": {
+    "en": "Access",
+    "ar": "الوصول"
+  },
+  "agents.limits.account": {
+    "en": "Account & community",
+    "ar": "الحساب والمجتمع"
+  },
+  "agents.limits.accountText": {
+    "en": "Choose what your agent can read or do as you. Game deployments stay off.",
+    "ar": "اختر ما يمكن لوكيلك قراءته أو فعله باسمك. يظل نشر إصدارات الألعاب معطّلًا."
+  },
+  "agents.limits.project": {
+    "en": "Project",
+    "ar": "المشروع"
+  },
+  "agents.limits.newGame": {
+    "en": "New game",
+    "ar": "لعبة جديدة"
+  },
+  "agents.limits.published": {
+    "en": "Published game by link",
+    "ar": "لعبة منشورة عبر الرابط"
+  },
+  "agents.limits.myGames": {
+    "en": "My games",
+    "ar": "ألعابي"
+  },
+  "agents.limits.duration": {
+    "en": "Access duration",
+    "ar": "مدة الوصول"
+  },
+  "agents.limits.link": {
+    "en": "Game link or ID",
+    "ar": "رابط اللعبة أو معرّفها"
+  },
+  "agents.limits.linkError": {
+    "en": "Enter a published ONVO game link or ID.",
+    "ar": "أدخل رابط لعبة منشورة على ONVO أو معرّفها."
+  },
+  "agents.limits.id": {
+    "en": "Game ID",
+    "ar": "معرّف اللعبة"
+  },
+  "agents.limits.idError": {
+    "en": "Enter an unused ID starting with a letter or number. Use a–z, 0–9, - or _.",
+    "ar": "أدخل معرّفًا متاحًا يبدأ بحرف إنجليزي أو رقم، ويحتوي على حروف إنجليزية وأرقام وشرطة أو شرطة سفلية فقط."
+  },
+  "agents.limits.idExists": {
+    "en": "Choose that game from the project list.",
+    "ar": "اختر اللعبة من قائمة المشاريع."
+  },
+  "agents.limits.unavailable": {
+    "en": "This game is unavailable.",
+    "ar": "هذه اللعبة غير متاحة."
+  },
+  "agents.limits.remix": {
+    "en": "Remix reference",
+    "ar": "مرجع الريمكس"
+  },
+  "agents.limits.gamesError": {
+    "en": "Couldn’t load your games.",
+    "ar": "تعذّر تحميل ألعابك."
+  },
+  "agents.limits.permissions": {
+    "en": "Permissions",
+    "ar": "الصلاحيات"
+  },
+  "agents.limits.presets": {
+    "en": "Permission presets",
+    "ar": "مجموعات الصلاحيات"
+  },
+  "agents.limits.presetPeople": {
+    "en": "Find people",
+    "ar": "البحث عن أشخاص"
+  },
+  "agents.limits.presetCommunity": {
+    "en": "Community",
+    "ar": "المجتمع"
+  },
+  "agents.limits.presetBuild": {
+    "en": "Build privately",
+    "ar": "البناء الخاص"
+  },
+  "agents.limits.presetReleases": {
+    "en": "Releases",
+    "ar": "الإصدارات"
+  },
+  "agents.limits.search": {
+    "en": "Find a permission or action",
+    "ar": "ابحث عن صلاحية أو إجراء"
+  },
+  "agents.limits.filter": {
+    "en": "Filter permissions",
+    "ar": "تصفية الصلاحيات"
+  },
+  "agents.limits.noMatch": {
+    "en": "No matching permissions.",
+    "ar": "لا توجد صلاحيات مطابقة."
+  },
+  "agents.limits.actions": {
+    "en": "Actions",
+    "ar": "الإجراءات"
+  },
+  "agents.limits.selectOne": {
+    "en": "Select at least one permission.",
+    "ar": "اختر صلاحية واحدة على الأقل."
+  },
+  "agents.limits.sensitive": {
+    "en": "I authorize these sensitive actions",
+    "ar": "أوافق على الإجراءات الحساسة التالية"
+  },
+  "agents.limits.needsGame": {
+    "en": "This key can only work after the game is registered.",
+    "ar": "لا يعمل هذا المفتاح إلا بعد تسجيل اللعبة."
+  },
+  "agents.limits.apply": {
+    "en": "Apply limits",
+    "ar": "تطبيق الحدود"
+  },
+  "agents.limits.loading": {
+    "en": "Loading permissions",
+    "ar": "تحميل الصلاحيات"
+  },
+  "agents.limits.retry": {
+    "en": "Retry loading permissions",
+    "ar": "أعد تحميل الصلاحيات"
+  },
+  "agents.limits.count.one": {
+    "en": "{count} permission",
+    "ar": "صلاحية واحدة"
+  },
+  "agents.limits.count.two": {
+    "en": "{count} permissions",
+    "ar": "صلاحيتان"
+  },
+  "agents.limits.count.few": {
+    "en": "{count} permissions",
+    "ar": "{count} صلاحيات"
+  },
+  "agents.limits.count.many": {
+    "en": "{count} permissions",
+    "ar": "{count} صلاحية"
+  },
+  "agents.limits.count.other": {
+    "en": "{count} permissions",
+    "ar": "{count} صلاحية"
+  },
+  "agents.limits.destructive": {
+    "en": "Can delete",
+    "ar": "يمكنه الحذف"
+  },
+  "agents.group.games": {
+    "en": "Games",
+    "ar": "الألعاب"
+  },
+  "agents.group.deployments": {
+    "en": "Deployments",
+    "ar": "الإصدارات"
+  },
+  "agents.group.data": {
+    "en": "Game data",
+    "ar": "بيانات الألعاب"
+  },
+  "agents.group.rooms": {
+    "en": "Rooms",
+    "ar": "الغرف"
+  },
+  "agents.group.library": {
+    "en": "Library",
+    "ar": "المكتبة"
+  },
+  "agents.group.profile": {
+    "en": "Profile and followers",
+    "ar": "الملف الشخصي والمتابعون"
+  },
+  "agents.group.posts": {
+    "en": "Posts",
+    "ar": "المنشورات"
+  },
+  "agents.group.stories": {
+    "en": "Stories",
+    "ar": "القصص"
+  },
+  "agents.group.inbox": {
+    "en": "Inbox and chats",
+    "ar": "الوارد والمحادثات"
+  },
+  "agents.group.notifications": {
+    "en": "Notifications",
+    "ar": "الإشعارات"
+  },
+  "agents.group.other": {
+    "en": "Other permissions",
+    "ar": "صلاحيات أخرى"
+  },
+  "agents.list.connected": {
+    "en": "Connected agents",
+    "ar": "الوكلاء المرتبطون"
+  },
+  "agents.list.pending": {
+    "en": "Pending links",
+    "ar": "روابط بانتظار الربط"
+  },
+  "agents.list.ended": {
+    "en": "Access ended",
+    "ar": "انتهى الوصول"
+  },
+  "agents.list.another": {
+    "en": "Connect another",
+    "ar": "ربط وكيل آخر"
+  },
+  "agents.list.add": {
+    "en": "Add",
+    "ar": "إضافة"
+  },
+  "agents.row.agent": {
+    "en": "AI agent",
+    "ar": "وكيل ذكي"
+  },
+  "agents.row.link": {
+    "en": "Agent link",
+    "ar": "رابط الوكيل"
+  },
+  "agents.row.waiting": {
+    "en": "Waiting for agent",
+    "ar": "بانتظار الوكيل"
+  },
+  "agents.row.unused": {
+    "en": "Unused link",
+    "ar": "رابط غير مستخدم"
+  },
+  "agents.row.connected": {
+    "en": "Connected",
+    "ar": "متصل"
+  },
+  "agents.row.disconnected": {
+    "en": "Disconnected",
+    "ar": "غير متصل"
+  },
+  "agents.row.justNow": {
+    "en": "Just now",
+    "ar": "الآن"
+  },
+  "agents.row.lastUsed": {
+    "en": "Last used {when}",
+    "ar": "آخر استخدام {when}"
+  },
+  "agents.row.linkExpires": {
+    "en": "Link expires {date}",
+    "ar": "تنتهي صلاحية الرابط في {date}"
+  },
+  "agents.detail.title": {
+    "en": "Connection details",
+    "ar": "تفاصيل الاتصال"
+  },
+  "agents.detail.connection": {
+    "en": "Connection",
+    "ar": "الاتصال"
+  },
+  "agents.detail.oneTime": {
+    "en": "One-time link",
+    "ar": "رابط لمرة واحدة"
+  },
+  "agents.detail.key": {
+    "en": "Access key",
+    "ar": "مفتاح وصول"
+  },
+  "agents.detail.created": {
+    "en": "Created",
+    "ar": "تاريخ الإنشاء"
+  },
+  "agents.detail.expires": {
+    "en": "Expires",
+    "ar": "انتهاء الصلاحية"
+  },
+  "agents.detail.duration": {
+    "en": "Duration",
+    "ar": "المدة"
+  },
+  "agents.detail.lastUsed": {
+    "en": "Last used",
+    "ar": "آخر استخدام"
+  },
+  "agents.detail.never": {
+    "en": "Not yet",
+    "ar": "لم يُستخدم بعد"
+  },
+  "agents.detail.fullText": {
+    "en": "Full access includes your games, profile and messages.",
+    "ar": "يشمل الوصول الكامل ألعابك وملفك الشخصي ورسائلك."
+  },
+  "agents.detail.gameText": {
+    "en": "This connection only has access to the selected game.",
+    "ar": "يقتصر وصول هذا الاتصال على اللعبة المحددة."
+  },
+  "agents.detail.customText": {
+    "en": "This agent can only use the permissions you selected.",
+    "ar": "لا يمكن لهذا الوكيل إلا استخدام الصلاحيات التي اخترتها."
+  },
+  "agents.detail.build": {
+    "en": "View build · v{version}",
+    "ar": "عرض الإصدار · v{version}"
+  },
+  "agents.detail.draft": {
+    "en": "Open draft",
+    "ar": "فتح المسودة"
+  },
+  "agents.detail.disconnect": {
+    "en": "Disconnect",
+    "ar": "فصل الاتصال"
+  },
+  "agents.detail.remove": {
+    "en": "Remove",
+    "ar": "إزالة"
+  },
+  "agents.end.disconnectTitle": {
+    "en": "Disconnect this agent?",
+    "ar": "فصل هذا الوكيل؟"
+  },
+  "agents.end.disconnectText": {
+    "en": "Access ends immediately. Your games and builds stay in ONVO.",
+    "ar": "ينتهي الوصول فورًا وتبقى ألعابك وإصداراتك في ONVO."
+  },
+  "agents.end.disconnected": {
+    "en": "Agent disconnected",
+    "ar": "تم فصل الوكيل"
+  },
+  "agents.end.cancelTitle": {
+    "en": "Cancel this link?",
+    "ar": "إلغاء هذا الرابط؟"
+  },
+  "agents.end.cancelText": {
+    "en": "This link will stop working.",
+    "ar": "سيتوقف الرابط عن العمل."
+  },
+  "agents.end.canceled": {
+    "en": "Link canceled",
+    "ar": "تم إلغاء الرابط"
+  },
+  "agents.end.removeTitle": {
+    "en": "Remove from your list?",
+    "ar": "إزالة الاتصال من قائمتك؟"
+  },
+  "agents.end.removeText": {
+    "en": "Access has already ended.",
+    "ar": "انتهى الوصول بالفعل."
+  },
+  "agents.end.removed": {
+    "en": "Removed from your list",
+    "ar": "تمت الإزالة من قائمتك"
+  },
+  "agents.brief.title": {
+    "en": "Give your agent the brief",
+    "ar": "أرسل الملخص إلى وكيلك"
+  },
+  "agents.brief.text": {
+    "en": "Paste these instructions into your connected agent’s chat.",
+    "ar": "الصق التعليمات في محادثة الوكيل. لا يحتوي الملخص على المفتاح."
+  },
+  "agents.brief.image": {
+    "en": "Attach your reference image separately in the chat.",
+    "ar": "أرفق الصورة المرجعية بشكل منفصل في المحادثة."
+  },
+  "agents.brief.open": {
+    "en": "Game instructions",
+    "ar": "تعليمات اللعبة"
+  },
+  "agents.brief.preview": {
+    "en": "Preview instructions",
+    "ar": "عرض التعليمات"
+  },
+  "agents.brief.copy": {
+    "en": "Copy instructions",
+    "ar": "نسخ التعليمات"
+  },
+  "agents.brief.copied": {
+    "en": "Copied",
+    "ar": "تم النسخ"
+  },
+  "agents.brief.needsBuilder": {
+    "en": "To use this brief, connect an agent that can edit this game.",
+    "ar": "لاستخدام هذا الملخص، اربط وكيلًا لديه صلاحية تعديل هذه اللعبة."
+  },
+  "agents.mcp.title": {
+    "en": "Connect with MCP",
+    "ar": "الربط عبر MCP"
+  },
+  "agents.mcp.text": {
+    "en": "In your AI app, choose Add connector. Name it ONVO and paste this link.",
+    "ar": "اختر «إضافة موصّل» في تطبيق الذكاء الاصطناعي، ثم اكتب ONVO في خانة الاسم والصق الرابط."
+  },
+  "agents.mcp.after": {
+    "en": "Paste the link into your AI app, then approve the connection in ONVO.",
+    "ar": "الصق الرابط في تطبيق الذكاء الاصطناعي، ثم وافق على الاتصال في ONVO."
+  },
+  "agents.mcp.copy": {
+    "en": "Copy MCP link",
+    "ar": "نسخ رابط MCP"
+  },
+  "agents.mcp.guide": {
+    "en": "Game skill and SDK guide",
+    "ar": "مهارة الألعاب ودليل التطوير"
+  },
+  "agents.mcp.browser": {
+    "en": "Approval opens in your browser. Sign in there with the same ONVO account.",
+    "ar": "تتم الموافقة في المتصفح. سجّل الدخول هناك بحساب ONVO نفسه."
+  },
+  "agents.mcp.waiting": {
+    "en": "Waiting for your app to connect",
+    "ar": "بانتظار اتصال تطبيقك"
+  },
+  "agents.approve.question": {
+    "en": "Connect {name} to {handle}?",
+    "ar": "ربط {name} بحساب {handle}؟"
+  },
+  "agents.approve.device": {
+    "en": "Only approve if you started this connection on this device.",
+    "ar": "وافِق فقط إذا بدأت هذا الاتصال على هذا الجهاز."
+  },
+  "agents.approve.app": {
+    "en": "Only approve if you started this connection in the app.",
+    "ar": "وافِق فقط إذا بدأت هذا الاتصال من داخل التطبيق."
+  },
+  "agents.approve.returnTo": {
+    "en": "Return to {destination}",
+    "ar": "العودة إلى {destination}"
+  },
+  "agents.approve.allow": {
+    "en": "Allow access",
+    "ar": "السماح بالوصول"
+  },
+  "agents.approve.expired": {
+    "en": "This request has expired. Start a new connection in your app.",
+    "ar": "انتهت صلاحية الطلب. ابدأ اتصالًا جديدًا من تطبيقك."
+  },
+  "agents.approve.unavailable": {
+    "en": "Connection unavailable",
+    "ar": "الاتصال غير متاح"
+  },
+  "agents.approve.computer": {
+    "en": "This connection started on a computer. Approve it there, in the browser that opened.",
+    "ar": "بدأ هذا الاتصال على جهاز كمبيوتر. وافق عليه هناك في المتصفح الذي فُتح."
+  },
+  "agents.approve.back": {
+    "en": "Back to AI agents",
+    "ar": "العودة إلى الوكلاء"
+  },
+  "agents.approve.elsewhere": {
+    "en": "This app can’t be approved in ONVO for iPhone. Open the request in the browser where you started and approve it there.",
+    "ar": "لا يمكن الموافقة على هذا التطبيق من ONVO على iPhone. افتح الطلب في المتصفح الذي بدأت منه ووافق عليه هناك."
+  },
+  "agents.help.title": {
+    "en": "What can my agent do?",
+    "ar": "ماذا يمكن لوكيلي أن يفعل؟"
+  },
+  "agents.help.text": {
+    "en": "Ask your agent to make a game, update a draft or publish a new version. Full access also lets it manage your profile and messages. You can disconnect it here at any time.",
+    "ar": "اطلب من وكيلك صنع لعبة أو تعديل مسودة أو نشر إصدار جديد. يتيح الوصول الكامل إدارة ملفك ورسائلك أيضًا. يمكنك فصل الاتصال من هنا في أي وقت."
+  },
+  "agents.start.title": {
+    "en": "Start a game",
+    "ar": "ابدأ لعبة"
+  },
+  "agents.start.text": {
+    "en": "Copy a prompt and paste it into your agent’s chat.",
+    "ar": "انسخ فكرة والصقها في محادثة وكيلك."
+  },
+  "agents.start.copy": {
+    "en": "Copy prompt",
+    "ar": "نسخ الفكرة"
+  },
+  "agents.start.copied": {
+    "en": "Prompt copied",
+    "ar": "تم نسخ الفكرة"
+  },
+  "agents.idea.wave.title": {
+    "en": "Wave race",
+    "ar": "سباق الأمواج"
+  },
+  "agents.idea.wave.text": {
+    "en": "Make a team race across the ocean. Catch waves to jump through stone arches and beat the tide.",
+    "ar": "اصنع سباقًا جماعيًا فوق المحيط. اركبوا الأمواج واقفزوا عبر الأقواس الحجرية قبل المدّ."
+  },
+  "agents.idea.rally.title": {
+    "en": "Co-op rally",
+    "ar": "رالي ثنائي"
+  },
+  "agents.idea.rally.text": {
+    "en": "Make a rally with a driver and a navigator. Only the navigator sees the route.",
+    "ar": "اصنع سباق رالي فيه سائق وملّاح. الملّاح وحده يرى الطريق."
+  },
+  "agents.idea.skate.title": {
+    "en": "Skate duel",
+    "ar": "تحدي التزلج"
+  },
+  "agents.idea.skate.text": {
+    "en": "Build a nighttime skate park where friends take turns setting tricks for each other to match.",
+    "ar": "اصنع ساحة تزلج ليلية يتبادل فيها الأصدقاء الأدوار لتحدّي بعضهم بحركات جديدة."
+  },
+  "agents.idea.hide.title": {
+    "en": "Hide & seek",
+    "ar": "غميضة"
+  },
+  "agents.idea.hide.text": {
+    "en": "Build a rooftop hide-and-seek game. One team leaves paw prints, the other follows the trail.",
+    "ar": "اصنع لعبة غميضة فوق الأسطح. يترك فريق آثار أقدام ويتبع الفريق الآخر الأثر."
+  },
+  "agents.guide.use": {
+    "en": "Use your ONVO connection.",
+    "ar": "استخدم اتصالك بـ ONVO."
+  },
+  "agents.guide.read": {
+    "en": "Read the ONVO game skill (onvo://skills/onvo-games/SKILL.md) and SDK (onvo://docs/sdk). For tools-only clients use games_guide if available, or open the public guides at {url}",
+    "ar": "اقرأ مهارة ألعاب ONVO ‏(onvo://skills/onvo-games/SKILL.md) ودليل التطوير (onvo://docs/sdk). استخدم games_guide إذا كان متاحًا أو افتح الأدلة على {url}"
+  },
+  "agents.guide.only": {
+    "en": "Work only on game \"{id}\".",
+    "ar": "اعمل فقط على اللعبة \"{id}\"."
+  },
+  "agents.guide.ask": {
+    "en": "Ask me what I want to build before starting.",
+    "ar": "اسألني عما أريد إنشاءه قبل البدء."
+  },
+  "agents.guide.reference": {
+    "en": "Game reference — {url}",
+    "ar": "مرجع اللعبة — {url}"
+  },
+  "agents.guide.register": {
+    "en": "If needed, create a private draft with games_register.",
+    "ar": "أنشئ مسودة خاصة باستخدام games_register عند الحاجة."
+  },
+  "agents.guide.draft": {
+    "en": "Read the draft with games_draft. Use games_update for the name, play mode, room size and guest access. Keep any settings I haven’t asked to change.",
+    "ar": "اقرأ المسودة عبر games_draft واستخدم games_update لضبط الاسم وطريقة اللعب وسعة الغرفة ودخول الضيوف. احتفظ بالإعدادات التي لم أطلب تغييرها."
+  },
+  "agents.guide.cover": {
+    "en": "For a new cover, use games_upload_image and check games_image_status if needed. Put the returned file ID first in the games_update gallery and keep the other screenshots.",
+    "ar": "لتغيير الغلاف، استخدم games_upload_image وتحقّق من games_image_status عند الحاجة. ضع معرّف الملف أولًا في معرض الصور عبر games_update واحتفظ بباقي اللقطات."
+  },
+  "agents.guide.stage": {
+    "en": "Read the ONVO game skill and upload the game the way it describes. Give me the owner-only preview URL. I can play with friends by link without a Store review.",
+    "ar": "اقرأ مهارة ألعاب ONVO وارفع اللعبة بالطريقة الموضحة فيها. أعطني رابط المعاينة الخاص بي. يمكنني اللعب مع أصدقائي برابط دون مراجعة المتجر."
+  },
+  "agents.guide.private": {
+    "en": "Keep the build private by default. Ask before creating or updating a play link, submitting for Store review, publishing or changing live content.",
+    "ar": "أبقِ الإصدار خاصًا. اطلب موافقتي قبل إنشاء رابط لعب أو تحديثه أو الإرسال لمراجعة المتجر أو النشر أو تعديل المحتوى المباشر."
+  },
+  "agents.guide.confirm": {
+    "en": "Ask me what I want to do. Confirm the audience and exact wording before sharing anything.",
+    "ar": "اسألني عما أريد فعله. أكّد معي الجمهور والنص قبل مشاركة أي شيء."
+  },
+  "auth.signup.errorUsername": {
+    "en": "Use 2–30 letters, numbers or underscores. Include at least one English letter.",
+    "ar": "استخدم من 2 إلى 30 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية، مع حرف إنجليزي واحد على الأقل."
+  },
+  "settings.account.usernameInvalid": {
+    "en": "Use 2–30 letters, numbers or underscores. Include at least one English letter.",
+    "ar": "استخدم من 2 إلى 30 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية، مع حرف إنجليزي واحد على الأقل."
+  }
+}

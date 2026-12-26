@@ -1,0 +1,1782 @@
+{
+  "player.load.opening": {
+    "en": "Opening game…",
+    "ar": "جارٍ فتح اللعبة…"
+  },
+  "player.load.downloading": {
+    "en": "Downloading {percent}%",
+    "ar": "جارٍ التنزيل {percent}%"
+  },
+  "player.load.failed": {
+    "en": "Game failed to start. Try reloading.",
+    "ar": "تعذّر تشغيل اللعبة. أعد تحميلها."
+  },
+  "player.load.unavailable": {
+    "en": "Game unavailable. Please reload.",
+    "ar": "اللعبة غير متاحة. أعد تحميلها."
+  },
+  "player.load.stopped": {
+    "en": "The game stopped. Reload to play again.",
+    "ar": "توقفت اللعبة. أعد تحميلها للعب مجددًا."
+  },
+  "player.load.missing": {
+    "en": "Game unavailable",
+    "ar": "اللعبة غير متاحة"
+  },
+  "player.load.service": {
+    "en": "Game service unavailable",
+    "ar": "خدمة الألعاب غير متاحة حاليًا"
+  },
+  "player.load.offlineSaved": {
+    "en": "You’re offline. Solo play still works.",
+    "ar": "أنت غير متصل. ما زال بإمكانك اللعب الفردي."
+  },
+  "player.load.offlineMissing": {
+    "en": "This game isn’t saved on your device. Connect to the internet to download it.",
+    "ar": "هذه اللعبة غير محفوظة على جهازك. اتصل بالإنترنت لتنزيلها."
+  },
+  "player.load.signIn": {
+    "en": "Sign in to play this game.",
+    "ar": "سجّل الدخول لتلعب هذه اللعبة."
+  },
+  "player.load.storageFull": {
+    "en": "There isn’t enough space on your device for this game. Free up some space and try again.",
+    "ar": "لا توجد مساحة كافية على جهازك لهذه اللعبة. وفّر بعض المساحة ثم حاول مجددًا."
+  },
+  "player.load.region": {
+    "en": "This game isn’t available in your region.",
+    "ar": "هذه اللعبة غير متاحة في منطقتك."
+  },
+  "player.load.reload": {
+    "en": "Reload game",
+    "ar": "إعادة تحميل اللعبة"
+  },
+  "player.activity.one": {
+    "en": "{playing} playing in {rooms} public room",
+    "ar": "اللاعبون في الغرف العامة {playing}  ·  الغرف {rooms}"
+  },
+  "player.activity.other": {
+    "en": "{playing} playing in {rooms} public rooms",
+    "ar": "اللاعبون في الغرف العامة {playing}  ·  الغرف {rooms}"
+  },
+  "player.activity.unavailable": {
+    "en": "Activity unavailable",
+    "ar": "النشاط غير متاح"
+  },
+  "player.bar.minimize": {
+    "en": "Minimize game",
+    "ar": "تصغير اللعبة"
+  },
+  "player.bar.close": {
+    "en": "Close game",
+    "ar": "إغلاق اللعبة"
+  },
+  "player.bar.settings": {
+    "en": "Game settings",
+    "ar": "إعدادات اللعبة"
+  },
+  "player.bar.people": {
+    "en": "People and rooms",
+    "ar": "اللاعبون والغرف"
+  },
+  "player.bar.chat": {
+    "en": "Chat",
+    "ar": "المحادثة"
+  },
+  "player.bar.invite": {
+    "en": "Invite",
+    "ar": "دعوة"
+  },
+  "player.bar.inviteFriends": {
+    "en": "Invite friends",
+    "ar": "دعوة الأصدقاء"
+  },
+  "player.bar.collapse": {
+    "en": "Minimize controls",
+    "ar": "تصغير الأدوات"
+  },
+  "player.bar.expand": {
+    "en": "Expand controls",
+    "ar": "إظهار الأدوات"
+  },
+  "player.bar.menu": {
+    "en": "Game menu",
+    "ar": "قائمة اللعبة"
+  },
+  "player.bar.back": {
+    "en": "Back to game",
+    "ar": "العودة للعبة"
+  },
+  "player.tab.room": {
+    "en": "Room",
+    "ar": "الغرفة"
+  },
+  "player.tab.chat": {
+    "en": "Chat",
+    "ar": "المحادثة"
+  },
+  "player.tab.settings": {
+    "en": "Settings",
+    "ar": "الإعدادات"
+  },
+  "player.presence.solo": {
+    "en": "Solo",
+    "ar": "لعب فردي"
+  },
+  "player.presence.connected": {
+    "en": "Connected",
+    "ar": "متصل"
+  },
+  "player.presence.reconnecting": {
+    "en": "Reconnecting…",
+    "ar": "جارٍ إعادة الاتصال…"
+  },
+  "player.presence.offline": {
+    "en": "Offline",
+    "ar": "غير متصل"
+  },
+  "player.entry.together": {
+    "en": "Play together",
+    "ar": "اللعب معًا"
+  },
+  "player.entry.joinFriend": {
+    "en": "Join a friend",
+    "ar": "الانضمام لصديق"
+  },
+  "player.entry.yourRoom": {
+    "en": "Your room",
+    "ar": "غرفتك"
+  },
+  "player.entry.playAs": {
+    "en": "Play as",
+    "ar": "العب باسم"
+  },
+  "player.entry.myProfile": {
+    "en": "My profile",
+    "ar": "حسابي"
+  },
+  "player.entry.anonymous": {
+    "en": "Anonymous",
+    "ar": "مجهول"
+  },
+  "player.entry.hideProfile": {
+    "en": "Hide profile",
+    "ar": "إخفاء الحساب"
+  },
+  "player.entry.privateHint": {
+    "en": "Your profile stays hidden. Players can see your country.",
+    "ar": "يبقى حسابك مخفيًا. يمكن للاعبين رؤية بلدك."
+  },
+  "player.entry.guestName": {
+    "en": "Guest name",
+    "ar": "اسم الضيف"
+  },
+  "player.entry.guestNamePrompt": {
+    "en": "Optional, for this room only",
+    "ar": "اختياري، لهذه الغرفة فقط"
+  },
+  "player.entry.guest": {
+    "en": "Joining as a guest",
+    "ar": "ستدخل كضيف"
+  },
+  "player.entry.visibility": {
+    "en": "Room visibility",
+    "ar": "ظهور الغرفة"
+  },
+  "player.entry.access": {
+    "en": "Room access",
+    "ar": "دخول الغرفة"
+  },
+  "player.entry.accessLink": {
+    "en": "Private link",
+    "ar": "رابط خاص"
+  },
+  "player.entry.accessPublic": {
+    "en": "Public room",
+    "ar": "غرفة عامة"
+  },
+  "player.entry.accessCode": {
+    "en": "Private with a code",
+    "ar": "خاصة برمز"
+  },
+  "player.entry.code": {
+    "en": "Room code",
+    "ar": "رمز الغرفة"
+  },
+  "player.entry.codeIfNeeded": {
+    "en": "Room code, if required",
+    "ar": "رمز الغرفة إن لزم"
+  },
+  "player.entry.codeChoose": {
+    "en": "Choose a code · 4 to 32 characters",
+    "ar": "اختر رمزًا من 4 إلى 32 حرفًا"
+  },
+  "player.entry.codeInvalid": {
+    "en": "Use 4–32 letters, numbers, underscores or dashes.",
+    "ar": "استخدم من 4 إلى 32 حرفًا إنجليزيًا أو رقمًا أو شرطة أو شرطة سفلية."
+  },
+  "player.entry.approval": {
+    "en": "Approve join requests",
+    "ar": "الموافقة على طلبات الانضمام"
+  },
+  "player.entry.options": {
+    "en": "Room options",
+    "ar": "خيارات الغرفة"
+  },
+  "player.entry.name": {
+    "en": "Room name",
+    "ar": "اسم الغرفة"
+  },
+  "player.entry.seats": {
+    "en": "Seats",
+    "ar": "المقاعد"
+  },
+  "player.entry.allowGuests": {
+    "en": "Allow guests without signing in",
+    "ar": "السماح للضيوف بالدخول من دون تسجيل"
+  },
+  "player.entry.roomChat": {
+    "en": "Room chat",
+    "ar": "محادثة الغرفة"
+  },
+  "player.entry.voiceChat": {
+    "en": "Voice chat",
+    "ar": "المحادثة الصوتية"
+  },
+  "player.entry.direct": {
+    "en": "Private messages",
+    "ar": "الرسائل الخاصة"
+  },
+  "player.entry.soloSave": {
+    "en": "Your solo save will be shared with this room.",
+    "ar": "ستتم مشاركة تقدّمك الفردي مع هذه الغرفة."
+  },
+  "player.entry.create": {
+    "en": "Create room",
+    "ar": "إنشاء غرفة"
+  },
+  "player.entry.join": {
+    "en": "Join room",
+    "ar": "الانضمام للغرفة"
+  },
+  "player.entry.request": {
+    "en": "Request to join",
+    "ar": "طلب الانضمام"
+  },
+  "player.entry.return": {
+    "en": "Return to room",
+    "ar": "عُد إلى الغرفة"
+  },
+  "player.entry.host": {
+    "en": "Start hosting",
+    "ar": "بدء الاستضافة"
+  },
+  "player.entry.signInToCreate": {
+    "en": "Sign in to create a room",
+    "ar": "سجّل دخولك لإنشاء غرفة"
+  },
+  "player.entry.signInToPlay": {
+    "en": "Sign in to play online",
+    "ar": "سجّل دخولك للعب عبر الإنترنت"
+  },
+  "player.entry.alone": {
+    "en": "Play on my own",
+    "ar": "اللعب بمفردي"
+  },
+  "player.entry.checking": {
+    "en": "Checking invite…",
+    "ar": "جارٍ التحقق من الدعوة…"
+  },
+  "player.entry.detailsUnavailable": {
+    "en": "Room details unavailable",
+    "ar": "تفاصيل الغرفة غير متاحة"
+  },
+  "player.entry.pasteLink": {
+    "en": "Paste invite link",
+    "ar": "لصق رابط الدعوة"
+  },
+  "player.entry.pasteInvalid": {
+    "en": "That isn’t an ONVO room link.",
+    "ar": "هذا ليس رابط غرفة في ONVO."
+  },
+  "player.rooms.title": {
+    "en": "Public rooms",
+    "ar": "الغرف العامة"
+  },
+  "player.rooms.refresh": {
+    "en": "Refresh",
+    "ar": "تحديث"
+  },
+  "player.rooms.loading": {
+    "en": "Looking for open rooms…",
+    "ar": "جارٍ البحث عن غرف مفتوحة…"
+  },
+  "player.rooms.empty": {
+    "en": "No open rooms right now.",
+    "ar": "لا توجد غرف مفتوحة حاليًا."
+  },
+  "player.rooms.failed": {
+    "en": "Room list unavailable.",
+    "ar": "قائمة الغرف غير متاحة."
+  },
+  "player.facts.public": {
+    "en": "Public",
+    "ar": "عامة"
+  },
+  "player.facts.private": {
+    "en": "Private link",
+    "ar": "رابط خاص"
+  },
+  "player.facts.playing": {
+    "en": "{count} playing",
+    "ar": "اللاعبون {count}"
+  },
+  "player.facts.seats": {
+    "en": "⁦{occupied} / {capacity}⁩ seats",
+    "ar": "⁦{occupied} / {capacity}⁩ مقاعد"
+  },
+  "player.facts.countries": {
+    "en": "Allowed countries",
+    "ar": "الدول المسموح بها"
+  },
+  "player.facts.locked": {
+    "en": "Locked",
+    "ar": "مقفلة"
+  },
+  "player.facts.full": {
+    "en": "Full",
+    "ar": "ممتلئة"
+  },
+  "player.facts.code": {
+    "en": "Code required",
+    "ar": "يتطلب رمزًا"
+  },
+  "player.facts.approval": {
+    "en": "Approval required",
+    "ar": "يتطلب موافقة"
+  },
+  "player.facts.open": {
+    "en": "Open to join",
+    "ar": "مفتوحة للانضمام"
+  },
+  "player.plan.free": {
+    "en": "Free",
+    "ar": "مجاني"
+  },
+  "player.plan.plus": {
+    "en": "Plus",
+    "ar": "بلس"
+  },
+  "player.plan.noLimit": {
+    "en": "No time limit",
+    "ar": "بدون حد زمني"
+  },
+  "player.plan.minutes": {
+    "en": "{minutes} min",
+    "ar": "{minutes} د"
+  },
+  "player.plan.hosted": {
+    "en": "{count} hosted rooms",
+    "ar": "{count} غرف مستضافة"
+  },
+  "player.plan.sessions": {
+    "en": "{count} active sessions",
+    "ar": "{count} جلسات نشطة"
+  },
+  "player.plan.hosted.one": {
+    "en": "{count} hosted room",
+    "ar": "غرفة مستضافة واحدة"
+  },
+  "player.plan.hosted.two": {
+    "en": "{count} hosted rooms",
+    "ar": "غرفتان مستضافتان"
+  },
+  "player.plan.hosted.many": {
+    "en": "{count} hosted rooms",
+    "ar": "{count} غرفة مستضافة"
+  },
+  "player.plan.sessions.one": {
+    "en": "{count} active session",
+    "ar": "جلسة نشطة واحدة"
+  },
+  "player.plan.sessions.two": {
+    "en": "{count} active sessions",
+    "ar": "جلستان نشطتان"
+  },
+  "player.plan.sessions.many": {
+    "en": "{count} active sessions",
+    "ar": "{count} جلسة نشطة"
+  },
+  "player.plan.voice": {
+    "en": "{kbps} kbps voice",
+    "ar": "{kbps} كيلوبت/ث للصوت"
+  },
+  "player.plan.voiceNeedsPlus": {
+    "en": "Voice requires a Plus room",
+    "ar": "المحادثة الصوتية متاحة في غرف بلس فقط"
+  },
+  "player.plan.priority": {
+    "en": "Priority queue",
+    "ar": "أولوية الانتظار"
+  },
+  "player.plan.ends": {
+    "en": "Ends {time}",
+    "ar": "تنتهي في {time}"
+  },
+  "player.plan.voiceOff": {
+    "en": "Voice is off",
+    "ar": "الصوت معطّل"
+  },
+  "player.wait.approval": {
+    "en": "Waiting for approval",
+    "ar": "بانتظار الموافقة"
+  },
+  "player.wait.approvalBody": {
+    "en": "The owner or a moderator can let you in.",
+    "ar": "يمكن للمالك أو المشرف قبول طلبك."
+  },
+  "player.wait.queue": {
+    "en": "Creating room · #{position}",
+    "ar": "إنشاء غرفة · #{position}"
+  },
+  "player.wait.queueBody": {
+    "en": "Waiting for capacity. Your place is saved.",
+    "ar": "ننتظر توفر مساحة. مكانك محفوظ."
+  },
+  "player.wait.capacity": {
+    "en": "Waiting to connect",
+    "ar": "بانتظار الاتصال"
+  },
+  "player.wait.capacityBody": {
+    "en": "Trying again automatically. No seat has been reserved.",
+    "ar": "سنعيد المحاولة تلقائيًا. لم يُحجز مقعد بعد."
+  },
+  "player.wait.cancel": {
+    "en": "Cancel request",
+    "ar": "إلغاء الطلب"
+  },
+  "player.wait.joining": {
+    "en": "Joining room…",
+    "ar": "جارٍ الانضمام إلى الغرفة…"
+  },
+  "player.wait.creating": {
+    "en": "Creating room…",
+    "ar": "جارٍ إنشاء الغرفة…"
+  },
+  "player.wait.expires": {
+    "en": "This request ends in",
+    "ar": "ينتهي هذا الطلب خلال"
+  },
+  "player.wait.keepPlaying": {
+    "en": "You can keep playing while you wait.",
+    "ar": "يمكنك متابعة اللعب أثناء الانتظار."
+  },
+  "player.room.requests": {
+    "en": "Join requests",
+    "ar": "طلبات الانضمام"
+  },
+  "player.room.approve": {
+    "en": "Approve",
+    "ar": "قبول"
+  },
+  "player.room.decline": {
+    "en": "Decline",
+    "ar": "رفض"
+  },
+  "player.room.newRequest": {
+    "en": "New join request",
+    "ar": "طلب انضمام جديد"
+  },
+  "player.room.copy": {
+    "en": "Copy invite",
+    "ar": "نسخ الدعوة"
+  },
+  "player.room.copied": {
+    "en": "Copied ✓",
+    "ar": "تم النسخ ✓"
+  },
+  "player.room.share": {
+    "en": "Share",
+    "ar": "مشاركة"
+  },
+  "player.room.link": {
+    "en": "Invite link",
+    "ar": "رابط الدعوة"
+  },
+  "player.room.lock": {
+    "en": "Lock room",
+    "ar": "قفل الغرفة"
+  },
+  "player.room.unlock": {
+    "en": "Unlock room",
+    "ar": "فتح الغرفة"
+  },
+  "player.room.noteLocked": {
+    "en": "New players can’t join while the room is locked.",
+    "ar": "لا يمكن للاعبين الجدد الانضمام والغرفة مقفلة."
+  },
+  "player.room.noteCode": {
+    "en": "Send the code separately from the invite.",
+    "ar": "أرسل الرمز بشكل منفصل عن الدعوة."
+  },
+  "player.room.notePublic": {
+    "en": "Anyone can find this room.",
+    "ar": "يمكن للجميع العثور على هذه الغرفة."
+  },
+  "player.room.notePrivate": {
+    "en": "Only people with the invite link can find this room.",
+    "ar": "لا تظهر هذه الغرفة إلا لمن يملك رابط الدعوة."
+  },
+  "player.room.sendInOnvo": {
+    "en": "Send in ONVO",
+    "ar": "إرسال في ONVO"
+  },
+  "player.room.public": {
+    "en": "Public room",
+    "ar": "غرفة عامة"
+  },
+  "player.room.approval": {
+    "en": "Approve join requests",
+    "ar": "الموافقة على طلبات الانضمام"
+  },
+  "player.room.people": {
+    "en": "People",
+    "ar": "اللاعبون"
+  },
+  "player.room.controls": {
+    "en": "Room controls",
+    "ar": "إدارة الغرفة"
+  },
+  "player.room.chat": {
+    "en": "Room chat",
+    "ar": "محادثة الغرفة"
+  },
+  "player.room.voice": {
+    "en": "Voice chat",
+    "ar": "المحادثة الصوتية"
+  },
+  "player.room.banned": {
+    "en": "Banned players",
+    "ar": "اللاعبون المحظورون"
+  },
+  "player.room.unban": {
+    "en": "Unban",
+    "ar": "إلغاء الحظر"
+  },
+  "player.room.hostNote": {
+    "en": "If you leave the app, the game can pause for everyone. Make someone else host first.",
+    "ar": "إذا خرجت من التطبيق فقد تتوقف اللعبة لدى الجميع. انقل الملكية إلى لاعب آخر أولًا."
+  },
+  "player.room.leave": {
+    "en": "Leave room",
+    "ar": "مغادرة الغرفة"
+  },
+  "player.room.report": {
+    "en": "Report room",
+    "ar": "أبلغ عن الغرفة"
+  },
+  "player.room.end": {
+    "en": "End room",
+    "ar": "إنهاء الغرفة"
+  },
+  "player.room.endAsk": {
+    "en": "End this room for everyone?",
+    "ar": "إنهاء الغرفة للجميع؟"
+  },
+  "player.room.endBody": {
+    "en": "Everyone leaves and the room closes now.",
+    "ar": "سيغادر الجميع وتُغلق الغرفة الآن."
+  },
+  "player.member.anonymous": {
+    "en": "Anonymous {code}",
+    "ar": "مجهول {code}"
+  },
+  "player.member.guest": {
+    "en": "Guest {code}",
+    "ar": "ضيف {code}"
+  },
+  "player.member.player": {
+    "en": "Player {code}",
+    "ar": "لاعب {code}"
+  },
+  "player.member.you": {
+    "en": "You",
+    "ar": "أنت"
+  },
+  "player.member.owner": {
+    "en": "Owner",
+    "ar": "المالك"
+  },
+  "player.member.moderator": {
+    "en": "Moderator",
+    "ar": "مشرف"
+  },
+  "player.member.spectator": {
+    "en": "Spectator",
+    "ar": "مشاهد"
+  },
+  "player.member.role": {
+    "en": "Player",
+    "ar": "لاعب"
+  },
+  "player.member.reconnecting": {
+    "en": "Reconnecting",
+    "ar": "يعيد الاتصال"
+  },
+  "player.member.gameRole": {
+    "en": "Role · {role}",
+    "ar": "الدور · {role}"
+  },
+  "player.member.muted": {
+    "en": "Muted",
+    "ar": "مكتوم"
+  },
+  "player.member.textMuted": {
+    "en": "Text muted",
+    "ar": "الكتابة معطلة"
+  },
+  "player.member.micMuted": {
+    "en": "Mic muted",
+    "ar": "الميكروفون مكتوم"
+  },
+  "player.member.manage": {
+    "en": "Manage {name}",
+    "ar": "إدارة {name}"
+  },
+  "player.member.makeHost": {
+    "en": "Make host",
+    "ar": "نقل الملكية"
+  },
+  "player.member.silence": {
+    "en": "Silence for me",
+    "ar": "كتم لديّ"
+  },
+  "player.member.hear": {
+    "en": "Hear player",
+    "ar": "سماع اللاعب"
+  },
+  "player.member.mute": {
+    "en": "Mute",
+    "ar": "كتم"
+  },
+  "player.member.unmute": {
+    "en": "Unmute",
+    "ar": "إلغاء الكتم"
+  },
+  "player.member.muteText": {
+    "en": "Mute text",
+    "ar": "منع الكتابة"
+  },
+  "player.member.allowText": {
+    "en": "Allow text",
+    "ar": "السماح بالكتابة"
+  },
+  "player.member.muteMic": {
+    "en": "Mute mic",
+    "ar": "كتم الميكروفون"
+  },
+  "player.member.allowMic": {
+    "en": "Allow mic",
+    "ar": "السماح بالميكروفون"
+  },
+  "player.member.makeModerator": {
+    "en": "Make moderator",
+    "ar": "تعيين مشرف"
+  },
+  "player.member.removeModerator": {
+    "en": "Remove moderator",
+    "ar": "إلغاء الإشراف"
+  },
+  "player.member.permissions": {
+    "en": "Moderator permissions",
+    "ar": "صلاحيات المشرف"
+  },
+  "player.member.kick": {
+    "en": "Kick for 1 minute",
+    "ar": "طرد لدقيقة"
+  },
+  "player.member.ban": {
+    "en": "Ban from room",
+    "ar": "حظر من الغرفة"
+  },
+  "player.member.assign": {
+    "en": "Assign groups",
+    "ar": "تعيين المجموعات"
+  },
+  "player.member.group": {
+    "en": "Group",
+    "ar": "المجموعة"
+  },
+  "player.member.noGroup": {
+    "en": "No group",
+    "ar": "بدون مجموعة"
+  },
+  "player.member.volume": {
+    "en": "Volume for {name}",
+    "ar": "مستوى صوت {name}"
+  },
+  "player.member.volumeNote": {
+    "en": "Only you hear this change.",
+    "ar": "هذا التغيير يخصك وحدك."
+  },
+  "player.member.volumeReset": {
+    "en": "Reset volume",
+    "ar": "إعادة مستوى الصوت"
+  },
+  "player.member.viewProfile": {
+    "en": "View profile",
+    "ar": "عرض الحساب"
+  },
+  "player.member.message": {
+    "en": "Private message",
+    "ar": "رسالة خاصة"
+  },
+  "player.confirm.makeHost": {
+    "en": "Make host · {name}?",
+    "ar": "نقل الملكية · {name}؟"
+  },
+  "player.confirm.makeHostBody": {
+    "en": "They get the owner controls and you lose them. The room stays open.",
+    "ar": "ستنتقل صلاحيات المالك إليه وتفقدها أنت. ستبقى الغرفة مفتوحة."
+  },
+  "player.confirm.kick": {
+    "en": "Kick for 1 minute · {name}?",
+    "ar": "طرد لدقيقة · {name}؟"
+  },
+  "player.confirm.kickBody": {
+    "en": "They can try to come back in one minute.",
+    "ar": "يمكنه محاولة العودة بعد دقيقة."
+  },
+  "player.confirm.ban": {
+    "en": "Ban from room · {name}?",
+    "ar": "حظر من الغرفة · {name}؟"
+  },
+  "player.confirm.banBody": {
+    "en": "They can’t come back unless the owner unbans them.",
+    "ar": "لن يتمكن من العودة إلا إذا ألغى المالك الحظر."
+  },
+  "player.channels.title": {
+    "en": "Groups and channels",
+    "ar": "المجموعات والقنوات"
+  },
+  "player.channels.text": {
+    "en": "Text channels",
+    "ar": "قنوات الدردشة"
+  },
+  "player.channels.voice": {
+    "en": "Voice channel",
+    "ar": "قناة الصوت"
+  },
+  "player.channels.room": {
+    "en": "Room",
+    "ar": "الغرفة"
+  },
+  "player.channels.both": {
+    "en": "Room and group",
+    "ar": "الغرفة والمجموعة"
+  },
+  "player.channels.group": {
+    "en": "Group only",
+    "ar": "المجموعة فقط"
+  },
+  "player.channels.choice": {
+    "en": "Player chooses",
+    "ar": "يختار اللاعب"
+  },
+  "player.channels.direct": {
+    "en": "Private messages",
+    "ar": "الرسائل الخاصة"
+  },
+  "player.channels.groupName": {
+    "en": "Group name",
+    "ar": "اسم المجموعة"
+  },
+  "player.channels.add": {
+    "en": "Add group",
+    "ar": "إضافة مجموعة"
+  },
+  "player.channels.remove": {
+    "en": "Remove",
+    "ar": "إزالة"
+  },
+  "player.channels.removeAsk": {
+    "en": "Remove group and disconnect its channels?",
+    "ar": "هل تريد إزالة المجموعة وفصل قنواتها؟"
+  },
+  "player.channels.hint": {
+    "en": "Assign players from the People menu. Group-only channels require membership.",
+    "ar": "عيّن اللاعبين من قائمة الأشخاص. تتطلب قنوات المجموعة عضوية فيها."
+  },
+  "player.channels.range": {
+    "en": "Voice range",
+    "ar": "مدى الصوت"
+  },
+  "player.channels.rangeOff": {
+    "en": "Off",
+    "ar": "إيقاف"
+  },
+  "player.channels.rangeHint": {
+    "en": "Optional distance effect in supported games. Everyone in the channel can still receive audio.",
+    "ar": "تأثير اختياري للمسافة في الألعاب المدعومة. يمكن لكل من في القناة استقبال الصوت."
+  },
+  "player.channels.managed": {
+    "en": "Game controls channels · {group}",
+    "ar": "تدير اللعبة القنوات · {group}"
+  },
+  "player.channels.noVoice": {
+    "en": "No voice channel",
+    "ar": "لا توجد قناة صوتية"
+  },
+  "player.countries.title": {
+    "en": "Allowed countries",
+    "ar": "الدول المسموح بها"
+  },
+  "player.countries.everyone": {
+    "en": "Everyone",
+    "ar": "الجميع"
+  },
+  "player.countries.add": {
+    "en": "Add a country",
+    "ar": "أضف دولة"
+  },
+  "player.countries.remove": {
+    "en": "Remove {country}",
+    "ar": "إزالة {country}"
+  },
+  "player.countries.note": {
+    "en": "An empty list lets anyone join. Changes apply to new players.",
+    "ar": "القائمة الفارغة تسمح للجميع بالانضمام. التغييرات تخص اللاعبين الجدد."
+  },
+  "player.chat.title": {
+    "en": "Room chat",
+    "ar": "محادثة الغرفة"
+  },
+  "player.chat.joinHint": {
+    "en": "Join or start a room to chat with other players.",
+    "ar": "انضم إلى غرفة أو أنشئ واحدة للتحدث مع اللاعبين."
+  },
+  "player.chat.find": {
+    "en": "Find a room",
+    "ar": "البحث عن غرفة"
+  },
+  "player.chat.empty": {
+    "en": "Be the first to say hello.",
+    "ar": "كن أول من يكتب رسالة."
+  },
+  "player.chat.conversation": {
+    "en": "Conversation",
+    "ar": "المحادثة"
+  },
+  "player.chat.targetRoom": {
+    "en": "Room",
+    "ar": "الغرفة"
+  },
+  "player.chat.targetGroup": {
+    "en": "Group · {group}",
+    "ar": "المجموعة · {group}"
+  },
+  "player.chat.targetPrivate": {
+    "en": "Private · {name}",
+    "ar": "خاص · {name}"
+  },
+  "player.chat.messageRoom": {
+    "en": "Message the room",
+    "ar": "اكتب رسالة للغرفة"
+  },
+  "player.chat.messageGroup": {
+    "en": "Message your group",
+    "ar": "راسل مجموعتك"
+  },
+  "player.chat.messagePrivate": {
+    "en": "Private message",
+    "ar": "رسالة خاصة"
+  },
+  "player.chat.message": {
+    "en": "Message",
+    "ar": "رسالة"
+  },
+  "player.chat.send": {
+    "en": "Send",
+    "ar": "إرسال"
+  },
+  "player.chat.muted": {
+    "en": "You are muted",
+    "ar": "أنت مكتوم في المحادثة"
+  },
+  "player.chat.readOnly": {
+    "en": "Read only",
+    "ar": "للقراءة فقط"
+  },
+  "player.chat.off": {
+    "en": "Room chat is off",
+    "ar": "محادثة الغرفة معطّلة"
+  },
+  "player.chat.today": {
+    "en": "Today",
+    "ar": "اليوم"
+  },
+  "player.chat.yesterday": {
+    "en": "Yesterday",
+    "ar": "أمس"
+  },
+  "player.chat.notSaved": {
+    "en": "Messages aren’t saved.",
+    "ar": "لا تُحفظ الرسائل."
+  },
+  "player.chat.newMessages": {
+    "en": "New messages",
+    "ar": "رسائل جديدة"
+  },
+  "player.chat.copy": {
+    "en": "Copy text",
+    "ar": "نسخ النص"
+  },
+  "player.chat.left": {
+    "en": "{count} left",
+    "ar": "المتبقي {count}"
+  },
+  "player.chat.hidePlayer": {
+    "en": "Hide messages",
+    "ar": "إخفاء الرسائل"
+  },
+  "player.chat.showPlayer": {
+    "en": "Show messages",
+    "ar": "إظهار الرسائل"
+  },
+  "player.settings.title": {
+    "en": "Game settings",
+    "ar": "إعدادات اللعبة"
+  },
+  "player.settings.floatingChat": {
+    "en": "Floating chat",
+    "ar": "الرسائل العائمة"
+  },
+  "player.settings.sound": {
+    "en": "Game sound",
+    "ar": "صوت اللعبة"
+  },
+  "player.settings.soundOn": {
+    "en": "Sound on",
+    "ar": "صوت اللعبة مفعّل"
+  },
+  "player.settings.soundOff": {
+    "en": "Sound off",
+    "ar": "صوت اللعبة معطّل"
+  },
+  "player.settings.collapse": {
+    "en": "Minimize controls",
+    "ar": "تصغير الأدوات"
+  },
+  "player.settings.expand": {
+    "en": "Expand controls",
+    "ar": "إظهار الأدوات"
+  },
+  "player.settings.graphics": {
+    "en": "Graphics",
+    "ar": "الرسومات"
+  },
+  "player.settings.resolution": {
+    "en": "Resolution",
+    "ar": "الدقة"
+  },
+  "player.settings.reflections": {
+    "en": "Reflections",
+    "ar": "الانعكاسات"
+  },
+  "player.settings.rain": {
+    "en": "Rain",
+    "ar": "المطر"
+  },
+  "player.settings.fps": {
+    "en": "Show frame rate",
+    "ar": "إظهار معدل الإطارات"
+  },
+  "player.settings.auto": {
+    "en": "Auto",
+    "ar": "تلقائي"
+  },
+  "player.settings.low": {
+    "en": "Low",
+    "ar": "منخفضة"
+  },
+  "player.settings.balanced": {
+    "en": "Balanced",
+    "ar": "متوازنة"
+  },
+  "player.settings.high": {
+    "en": "High",
+    "ar": "عالية"
+  },
+  "player.settings.on": {
+    "en": "On",
+    "ar": "تشغيل"
+  },
+  "player.settings.off": {
+    "en": "Off",
+    "ar": "إيقاف"
+  },
+  "player.settings.camera": {
+    "en": "Camera",
+    "ar": "الكاميرا"
+  },
+  "player.settings.invertX": {
+    "en": "Invert horizontal",
+    "ar": "عكس الاتجاه الأفقي"
+  },
+  "player.settings.invertY": {
+    "en": "Invert vertical",
+    "ar": "عكس الاتجاه العمودي"
+  },
+  "player.settings.reset": {
+    "en": "Reset solo progress",
+    "ar": "مسح تقدّم اللعب الفردي"
+  },
+  "player.settings.gamePage": {
+    "en": "Game page",
+    "ar": "صفحة اللعبة"
+  },
+  "player.settings.reportGame": {
+    "en": "Report game",
+    "ar": "أبلغ عن اللعبة"
+  },
+  "player.settings.resetConfirm": {
+    "en": "Confirm reset",
+    "ar": "تأكيد إعادة الضبط"
+  },
+  "player.settings.resetAsk": {
+    "en": "Reset your solo progress in this game?",
+    "ar": "هل تريد مسح تقدّمك الفردي في هذه اللعبة؟"
+  },
+  "player.settings.resetBody": {
+    "en": "This erases the save on this device and restarts the game.",
+    "ar": "سيُمسح التقدّم المحفوظ على هذا الجهاز وتبدأ اللعبة من جديد."
+  },
+  "player.voice.title": {
+    "en": "Voice chat",
+    "ar": "المحادثة الصوتية"
+  },
+  "player.voice.off": {
+    "en": "Voice is off",
+    "ar": "الصوت معطّل"
+  },
+  "player.voice.reconnecting": {
+    "en": "Reconnecting…",
+    "ar": "جارٍ إعادة الاتصال…"
+  },
+  "player.voice.offline": {
+    "en": "Audio offline",
+    "ar": "الصوت غير متصل"
+  },
+  "player.voice.connecting": {
+    "en": "Connecting audio…",
+    "ar": "جارٍ توصيل الصوت…"
+  },
+  "player.voice.listenOnly": {
+    "en": "Listen only",
+    "ar": "استماع فقط"
+  },
+  "player.voice.micOn": {
+    "en": "Mic on",
+    "ar": "الميكروفون يعمل"
+  },
+  "player.voice.starting": {
+    "en": "Starting mic…",
+    "ar": "جارٍ تشغيل الميكروفون…"
+  },
+  "player.voice.allow": {
+    "en": "Allow microphone access",
+    "ar": "السماح باستخدام الميكروفون"
+  },
+  "player.voice.micOff": {
+    "en": "Mic off",
+    "ar": "الميكروفون مغلق"
+  },
+  "player.voice.turnOn": {
+    "en": "Turn on mic",
+    "ar": "تشغيل صوتي"
+  },
+  "player.voice.mute": {
+    "en": "Mute mic",
+    "ar": "كتم صوتي"
+  },
+  "player.voice.turnOnLabel": {
+    "en": "Turn on microphone",
+    "ar": "تشغيل الميكروفون"
+  },
+  "player.voice.muteLabel": {
+    "en": "Mute microphone",
+    "ar": "كتم الميكروفون"
+  },
+  "player.voice.cancelLabel": {
+    "en": "Cancel microphone",
+    "ar": "إلغاء تشغيل الميكروفون"
+  },
+  "player.voice.listen": {
+    "en": "Listen",
+    "ar": "استماع"
+  },
+  "player.voice.play": {
+    "en": "Play audio",
+    "ar": "تشغيل الصوت"
+  },
+  "player.voice.microphone": {
+    "en": "Microphone",
+    "ar": "الميكروفون"
+  },
+  "player.voice.systemDefault": {
+    "en": "System default",
+    "ar": "الجهاز الافتراضي"
+  },
+  "player.voice.savedMic": {
+    "en": "Saved microphone",
+    "ar": "الميكروفون المحفوظ"
+  },
+  "player.voice.output": {
+    "en": "Audio output",
+    "ar": "مخرج الصوت"
+  },
+  "player.voice.silenced": {
+    "en": "Silenced",
+    "ar": "مكتوم لديّ"
+  },
+  "player.voice.speaking": {
+    "en": "Speaking",
+    "ar": "يتحدث"
+  },
+  "player.voice.listening": {
+    "en": "Listening",
+    "ar": "تستمع الآن"
+  },
+  "player.voice.inBackground": {
+    "en": "Voice keeps running when you leave the app.",
+    "ar": "يستمر الصوت عند خروجك من التطبيق."
+  },
+  "player.voice.call": {
+    "en": "Paused during a call",
+    "ar": "متوقف مؤقتًا أثناء المكالمة"
+  },
+  "player.voice.blocked": {
+    "en": "Microphone access is off. Turn it on in Settings to talk.",
+    "ar": "الوصول إلى الميكروفون متوقف. فعّله من الإعدادات للتحدث."
+  },
+  "player.voice.openSettings": {
+    "en": "Open Settings",
+    "ar": "فتح الإعدادات"
+  },
+  "player.voice.noMic": {
+    "en": "No microphone detected. Connect one and try again.",
+    "ar": "لم يتم العثور على ميكروفون. وصّل ميكروفونًا وأعد المحاولة."
+  },
+  "player.voice.micBusy": {
+    "en": "Microphone unavailable. Close other apps using it and try again.",
+    "ar": "الميكروفون غير متاح. أغلق التطبيقات الأخرى التي تستخدمه وأعد المحاولة."
+  },
+  "player.voice.micInterrupted": {
+    "en": "Microphone access was interrupted. Tap the mic to retry.",
+    "ar": "انقطع الوصول إلى الميكروفون. اضغط عليه لإعادة المحاولة."
+  },
+  "player.voice.micLost": {
+    "en": "Microphone disconnected. Choose an input and tap the mic to try again.",
+    "ar": "انقطع اتصال الميكروفون. اختر جهازًا واضغط على الميكروفون لإعادة المحاولة."
+  },
+  "player.voice.micFailed": {
+    "en": "Could not open the microphone. Try again.",
+    "ar": "تعذّر تشغيل الميكروفون. أعد المحاولة."
+  },
+  "player.voice.inputFailed": {
+    "en": "Could not use that input. Your previous microphone is still selected.",
+    "ar": "تعذّر استخدام هذا الجهاز. ما زال الميكروفون السابق محددًا."
+  },
+  "player.voice.sendFailed": {
+    "en": "Could not send microphone audio. Tap the mic to retry.",
+    "ar": "تعذّر إرسال صوتك. اضغط على الميكروفون لإعادة المحاولة."
+  },
+  "player.voice.onlyListen": {
+    "en": "This room only allows you to listen.",
+    "ar": "يُسمح لك بالاستماع فقط في هذه الغرفة."
+  },
+  "player.voice.failedAccess": {
+    "en": "Could not get audio access for this room.",
+    "ar": "تعذّر الحصول على إذن الصوت لهذه الغرفة."
+  },
+  "player.voice.failedSignal": {
+    "en": "Could not reach the voice service.",
+    "ar": "تعذّر الاتصال بخدمة الصوت."
+  },
+  "player.voice.failedMedia": {
+    "en": "Connected to the room, but the audio network did not respond.",
+    "ar": "انضممت للغرفة لكن شبكة الصوت لم تستجب."
+  },
+  "player.voice.failedSession": {
+    "en": "The voice connection ended.",
+    "ar": "انتهى الاتصال الصوتي."
+  },
+  "player.voice.failedOffline": {
+    "en": "You’re offline. Voice will reconnect when you’re back online.",
+    "ar": "أنت غير متصل. سيعود الصوت عند عودة الاتصال بالإنترنت."
+  },
+  "player.voice.plusLabel": {
+    "en": "Voice with ONVO Plus",
+    "ar": "المحادثة الصوتية مع بلس"
+  },
+  "player.voice.explorePlus": {
+    "en": "Explore Plus",
+    "ar": "استكشف بلس"
+  },
+  "player.plus.title": {
+    "en": "Bring voice to your room",
+    "ar": "فعّل المحادثة الصوتية في غرفتك"
+  },
+  "player.plus.inRoom": {
+    "en": "This room started on Free. Host a new room with Plus to turn on voice for everyone.",
+    "ar": "بدأت هذه الغرفة بالباقة المجانية. استضف غرفة جديدة مع بلس لتفعيل الصوت للجميع."
+  },
+  "player.plus.solo": {
+    "en": "Only the host needs Plus. Join a voice room and talk on any plan.",
+    "ar": "يحتاج المضيف وحده إلى بلس. انضم إلى غرفة صوتية وتحدّث مهما كانت باقتك."
+  },
+  "player.plus.memberInRoom": {
+    "en": "You already have Plus. This room started on Free. Host a new room to use voice.",
+    "ar": "لديك بلس بالفعل. بدأت هذه الغرفة بالباقة المجانية. استضف غرفة جديدة لاستخدام الصوت."
+  },
+  "player.plus.memberSolo": {
+    "en": "Your Plus plan includes voice for everyone in rooms you host.",
+    "ar": "تتضمن باقتك بلس المحادثة الصوتية للجميع في الغرف التي تستضيفها."
+  },
+  "player.plus.voice": {
+    "en": "Voice chat for everyone, including guests",
+    "ar": "محادثة صوتية تشمل الضيوف"
+  },
+  "player.plus.time": {
+    "en": "No room time limit",
+    "ar": "غرف بدون حد زمني"
+  },
+  "player.plus.rooms": {
+    "en": "Host more rooms at once",
+    "ar": "استضف غرفًا أكثر في نفس الوقت"
+  },
+  "player.plus.explore": {
+    "en": "Explore Plus",
+    "ar": "استكشف بلس"
+  },
+  "player.plus.gotIt": {
+    "en": "Got it",
+    "ar": "حسنًا"
+  },
+  "player.profile.title": {
+    "en": "Player profile",
+    "ar": "حساب اللاعب"
+  },
+  "player.profile.back": {
+    "en": "Back to game",
+    "ar": "العودة إلى اللعبة"
+  },
+  "player.profile.retry": {
+    "en": "Try again",
+    "ar": "حاول مرة أخرى"
+  },
+  "player.profile.unavailable": {
+    "en": "This content is unavailable.",
+    "ar": "هذا المحتوى غير متاح."
+  },
+  "player.profile.failed": {
+    "en": "Could not open profile",
+    "ar": "تعذر فتح الحساب"
+  },
+  "player.profile.openFull": {
+    "en": "Open full profile",
+    "ar": "فتح الحساب كاملًا"
+  },
+  "player.profile.follow": {
+    "en": "Follow",
+    "ar": "متابعة"
+  },
+  "player.profile.following": {
+    "en": "Following",
+    "ar": "متابَع"
+  },
+  "player.profile.requested": {
+    "en": "Requested",
+    "ar": "تم الطلب"
+  },
+  "player.profile.message": {
+    "en": "Message",
+    "ar": "رسالة"
+  },
+  "player.profile.hiddenNote": {
+    "en": "Browsing without your account",
+    "ar": "تصفح بدون إظهار حسابك"
+  },
+  "player.profile.games": {
+    "en": "Games",
+    "ar": "الألعاب"
+  },
+  "player.profile.posts": {
+    "en": "Posts",
+    "ar": "المنشورات"
+  },
+  "player.profile.followers": {
+    "en": "Followers",
+    "ar": "المتابعون"
+  },
+  "player.profile.followingTab": {
+    "en": "Following",
+    "ar": "يتابع"
+  },
+  "player.profile.empty": {
+    "en": "Nothing here yet",
+    "ar": "لا يوجد شيء هنا بعد"
+  },
+  "player.profile.viewPost": {
+    "en": "View post",
+    "ar": "عرض المنشور"
+  },
+  "player.profile.report": {
+    "en": "Report player",
+    "ar": "إبلاغ عن اللاعب"
+  },
+  "player.profile.reportAsk": {
+    "en": "Report this account to ONVO for review?",
+    "ar": "إرسال بلاغ عن هذا الحساب؟"
+  },
+  "player.profile.reportSent": {
+    "en": "Report sent",
+    "ar": "تم إرسال البلاغ"
+  },
+  "player.profile.leaveGame": {
+    "en": "Your game keeps running. Tap the bar to come back.",
+    "ar": "تبقى لعبتك مفتوحة. اضغط على الشريط للعودة."
+  },
+  "player.badge.plus": {
+    "en": "Verified Plus",
+    "ar": "عضو بلس موثّق"
+  },
+  "player.badge.creator": {
+    "en": "Verified game creator",
+    "ar": "صانع ألعاب موثّق"
+  },
+  "player.badge.onvo": {
+    "en": "ONVO admin",
+    "ar": "مشرف ONVO"
+  },
+  "player.badge.arcade": {
+    "en": "Arcade",
+    "ar": "أركيد"
+  },
+  "player.badge.crown": {
+    "en": "Crown",
+    "ar": "تاج"
+  },
+  "player.badge.play": {
+    "en": "Play",
+    "ar": "تشغيل"
+  },
+  "player.badge.verified": {
+    "en": "Verified",
+    "ar": "موثّق"
+  },
+  "player.host.away": {
+    "en": "Host away · Room closes in",
+    "ar": "غاب المضيف · ستُغلق الغرفة خلال"
+  },
+  "player.host.yours": {
+    "en": "Your room closes in",
+    "ar": "ستُغلق غرفتك خلال"
+  },
+  "player.host.back": {
+    "en": "Host is back",
+    "ar": "عاد المضيف"
+  },
+  "player.release.available": {
+    "en": "New version available · v{version}",
+    "ar": "إصدار جديد متاح · v{version}"
+  },
+  "player.release.countdown": {
+    "en": "The game will restart in {seconds}s",
+    "ar": "سيُعاد تشغيل اللعبة خلال {seconds} ث"
+  },
+  "player.release.rejoin": {
+    "en": "Rejoin from the lobby.",
+    "ar": "انضم مجددًا من الردهة."
+  },
+  "player.release.later": {
+    "en": "Later",
+    "ar": "لاحقًا"
+  },
+  "player.toast.joined": {
+    "en": "Joined {room}",
+    "ar": "انضممت إلى {room}"
+  },
+  "player.toast.playerJoined": {
+    "en": "A player joined",
+    "ar": "انضم لاعب"
+  },
+  "player.toast.playerLeft": {
+    "en": "A player left",
+    "ar": "غادر لاعب"
+  },
+  "player.toast.endsSoon": {
+    "en": "Room ends soon · {time}",
+    "ar": "ستنتهي مدة الغرفة قريبًا · {time}"
+  },
+  "player.toast.portrait": {
+    "en": "Best played in portrait.",
+    "ar": "يُفضّل اللعب بالوضع العمودي."
+  },
+  "player.toast.landscape": {
+    "en": "Best played in landscape.",
+    "ar": "يُفضّل اللعب بالوضع الأفقي."
+  },
+  "player.closed.host_timeout": {
+    "en": "The host didn’t return. Room closed.",
+    "ar": "أُغلقت الغرفة لأن المضيف لم يعد."
+  },
+  "player.closed.room_expired": {
+    "en": "Room time limit reached",
+    "ar": "انتهت مدة الغرفة"
+  },
+  "player.closed.kicked": {
+    "en": "Removed from room · Try again in one minute",
+    "ar": "تم طردك من الغرفة · أعد المحاولة بعد دقيقة"
+  },
+  "player.closed.banned": {
+    "en": "You are banned from this room",
+    "ar": "أنت محظور من هذه الغرفة"
+  },
+  "player.closed.other": {
+    "en": "Room closed · Back in solo",
+    "ar": "أُغلقت الغرفة · عدت للعب الفردي"
+  },
+  "player.closed.replaced": {
+    "en": "You opened this room on another screen.",
+    "ar": "فتحت هذه الغرفة على شاشة أخرى."
+  },
+  "player.closed.reconnect_failed": {
+    "en": "We couldn’t reconnect you to the room.",
+    "ar": "تعذّرت إعادة اتصالك بالغرفة."
+  },
+  "player.closed.rejoin": {
+    "en": "Rejoin",
+    "ar": "انضم مجددًا"
+  },
+  "player.exit.title": {
+    "en": "Leave the game?",
+    "ar": "هل تريد الخروج من اللعبة؟"
+  },
+  "player.exit.stay": {
+    "en": "Stay in room",
+    "ar": "البقاء في الغرفة"
+  },
+  "player.exit.stayHint": {
+    "en": "The room and voice stay on. Tap the bar to come back.",
+    "ar": "تبقى الغرفة والصوت مفعّلين. اضغط على الشريط للعودة."
+  },
+  "player.exit.hostHint": {
+    "en": "If you leave, the room waits one minute for you. Make someone else host to keep it open.",
+    "ar": "إذا غادرت، تنتظرك الغرفة دقيقة واحدة. انقل الملكية إلى لاعب آخر لتبقى مفتوحة."
+  },
+  "player.exit.switch": {
+    "en": "You’re in {room}. Leave it to play {game}?",
+    "ar": "أنت في {room}. هل تغادرها لتلعب {game}؟"
+  },
+  "player.exit.switchAction": {
+    "en": "Leave and play",
+    "ar": "مغادرة واللعب"
+  },
+  "player.dock.open": {
+    "en": "Return to game",
+    "ar": "العودة إلى اللعبة"
+  },
+  "player.dock.paused": {
+    "en": "Paused",
+    "ar": "متوقفة مؤقتًا"
+  },
+  "player.dock.people": {
+    "en": "{count} in room",
+    "ar": "في الغرفة {count}"
+  },
+  "player.notify.hostTitle": {
+    "en": "Your room is about to close",
+    "ar": "غرفتك على وشك الإغلاق"
+  },
+  "player.notify.hostBody": {
+    "en": "Open ONVO within one minute to keep {room} open.",
+    "ar": "افتح ONVO خلال دقيقة لتبقى الغرفة {room} مفتوحة."
+  },
+  "player.notify.request": {
+    "en": "{name} asks to join {room}",
+    "ar": "يطلب {name} الانضمام إلى {room}"
+  },
+  "player.notify.admitted": {
+    "en": "You’re in {room}",
+    "ar": "أنت الآن في {room}"
+  },
+  "player.notify.ended": {
+    "en": "{room} has ended",
+    "ar": "انتهت الغرفة {room}"
+  },
+  "player.a11y.people": {
+    "en": "Players in the room: {count}",
+    "ar": "اللاعبون في الغرفة: {count}"
+  },
+  "player.a11y.requests": {
+    "en": "Join requests: {count}",
+    "ar": "طلبات الانضمام: {count}"
+  },
+  "player.a11y.unread": {
+    "en": "Unread messages",
+    "ar": "رسائل غير مقروءة"
+  },
+  "player.a11y.speaking": {
+    "en": "{name} is speaking",
+    "ar": "{name} يتحدث"
+  },
+  "player.a11y.message": {
+    "en": "{name} said: {text}, {time}",
+    "ar": "قال {name}: {text}، {time}"
+  },
+  "player.a11y.timeLeft": {
+    "en": "{time} left",
+    "ar": "المتبقي {time}"
+  },
+  "player.a11y.back": {
+    "en": "Back",
+    "ar": "رجوع"
+  },
+  "player.a11y.open": {
+    "en": "Expanded",
+    "ar": "موسّع"
+  },
+  "player.a11y.closed": {
+    "en": "Collapsed",
+    "ar": "مطوي"
+  },
+  "player.a11y.game": {
+    "en": "{game}, game screen",
+    "ar": "{game}، شاشة اللعبة"
+  },
+  "player.a11y.moveControls": {
+    "en": "Move controls to the other side",
+    "ar": "نقل الأدوات إلى الجهة الأخرى"
+  },
+  "player.permission.microphone": {
+    "en": "ONVO uses the microphone so you can talk with other players in a room.",
+    "ar": "يستخدم ONVO الميكروفون لتتمكن من التحدث مع اللاعبين في الغرفة."
+  },
+  "player.error.invalid_guest_name": {
+    "en": "Choose a name up to 24 characters without @ or control characters.",
+    "ar": "اختر اسمًا من 24 حرفًا كحد أقصى دون @ أو محارف تحكم."
+  },
+  "player.error.account_required": {
+    "en": "Sign in to enter this room.",
+    "ar": "سجّل الدخول للانضمام إلى هذه الغرفة."
+  },
+  "player.error.room_limit": {
+    "en": "Close a room you created before opening another.",
+    "ar": "أغلق غرفة أنشأتها قبل فتح غرفة أخرى."
+  },
+  "player.error.session_limit": {
+    "en": "Leave another game session first.",
+    "ar": "غادر جلسة لعب أخرى أولًا."
+  },
+  "player.error.queue_active": {
+    "en": "You are already waiting to create a room in another game.",
+    "ar": "أنت بانتظار إنشاء غرفة في لعبة أخرى."
+  },
+  "player.error.queue_full": {
+    "en": "The room queue is full. Try again shortly.",
+    "ar": "قائمة الانتظار ممتلئة. حاول بعد قليل."
+  },
+  "player.error.connection_capacity": {
+    "en": "Gameplay connections are full. Try again shortly.",
+    "ar": "اتصالات اللعب ممتلئة. حاول مرة أخرى بعد قليل."
+  },
+  "player.error.room_expired": {
+    "en": "Room time limit reached",
+    "ar": "انتهت مدة الغرفة"
+  },
+  "player.error.group_changed": {
+    "en": "Group membership changed.",
+    "ar": "تغيّرت عضوية المجموعة."
+  },
+  "player.error.game_managed": {
+    "en": "The game controls channels during this round.",
+    "ar": "تدير اللعبة القنوات أثناء هذه الجولة."
+  },
+  "player.error.invalid_channels": {
+    "en": "Check your group settings.",
+    "ar": "تحقق من إعدادات المجموعة."
+  },
+  "player.error.unknown_group": {
+    "en": "This group no longer exists.",
+    "ar": "لم تعد هذه المجموعة موجودة."
+  },
+  "player.error.declined": {
+    "en": "Your join request was declined.",
+    "ar": "رُفض طلب انضمامك."
+  },
+  "player.error.request_expired": {
+    "en": "This join request expired. Try again.",
+    "ar": "انتهت صلاحية طلب الانضمام. حاول مجددًا."
+  },
+  "player.error.access_changed": {
+    "en": "Room access changed. Try joining again.",
+    "ar": "تغيّرت إعدادات الدخول. حاول الانضمام مجددًا."
+  },
+  "player.error.ended": {
+    "en": "This room has ended.",
+    "ar": "انتهت هذه الغرفة."
+  },
+  "player.error.already_joined": {
+    "en": "You already have a seat in this room.",
+    "ar": "لديك مقعد في هذه الغرفة بالفعل."
+  },
+  "player.error.connection_lost": {
+    "en": "Connection lost. Try joining again.",
+    "ar": "انقطع الاتصال. حاول الانضمام مجددًا."
+  },
+  "player.error.unauthorized": {
+    "en": "Sign in again to play online.",
+    "ar": "سجّل دخولك مجددًا للعب عبر الإنترنت."
+  },
+  "player.error.conflict": {
+    "en": "A newer build is available. Reload the game to play online.",
+    "ar": "يتوفر إصدار أحدث. أعد تحميل اللعبة للعب عبر الإنترنت."
+  },
+  "player.error.bad_code": {
+    "en": "The code did not match. Try again.",
+    "ar": "الرمز غير صحيح. أعد المحاولة."
+  },
+  "player.error.full": {
+    "en": "This room is full.",
+    "ar": "الغرفة ممتلئة."
+  },
+  "player.error.country_restricted": {
+    "en": "This room is restricted to players from selected countries.",
+    "ar": "هذه الغرفة متاحة فقط للاعبين من دول محددة."
+  },
+  "player.error.invalid_countries": {
+    "en": "Check the list of allowed countries.",
+    "ar": "تحقق من قائمة الدول المسموح بها."
+  },
+  "player.error.host_away": {
+    "en": "The host is away. Try again when they return.",
+    "ar": "المضيف غير متصل. حاول مجددًا عند عودته."
+  },
+  "player.error.locked": {
+    "en": "This room is locked.",
+    "ar": "الغرفة مقفلة."
+  },
+  "player.error.unavailable": {
+    "en": "This room is unavailable. Check your invite or ask the owner.",
+    "ar": "الغرفة غير متاحة. تحقق من الدعوة أو اسأل المالك."
+  },
+  "player.error.invalid_room": {
+    "en": "This invite is invalid.",
+    "ar": "الدعوة غير صالحة."
+  },
+  "player.error.try_later": {
+    "en": "Please wait a moment and try again.",
+    "ar": "انتظر لحظة وأعد المحاولة."
+  },
+  "player.error.chat_disabled": {
+    "en": "Chat is unavailable.",
+    "ar": "المحادثة غير متاحة."
+  },
+  "player.error.offline": {
+    "en": "Reconnecting…",
+    "ar": "جارٍ إعادة الاتصال…"
+  },
+  "player.error.protected_member": {
+    "en": "This player shares a protected owner or moderator identity.",
+    "ar": "يشارك هذا اللاعب هوية محمية مع مالك أو مشرف."
+  },
+  "player.error.ban_limit": {
+    "en": "The room ban list is full. Unban a player first.",
+    "ar": "قائمة الحظر ممتلئة. ألغِ حظر لاعب أولًا."
+  },
+  "player.error.mute_limit": {
+    "en": "The room mute list is full.",
+    "ar": "قائمة الكتم ممتلئة."
+  },
+  "player.error.kick_limit": {
+    "en": "Too many removals. Wait a minute and try again.",
+    "ar": "عمليات الطرد كثيرة. انتظر دقيقة وأعد المحاولة."
+  },
+  "player.error.host_only": {
+    "en": "The room owner controls this setting.",
+    "ar": "يتحكم مالك الغرفة بهذا الإعداد."
+  },
+  "player.error.worker_unavailable": {
+    "en": "The room server is unavailable. Try again shortly.",
+    "ar": "خادم الغرفة غير متاح. أعد المحاولة بعد قليل."
+  },
+  "player.error.voice_disabled": {
+    "en": "Voice is off for this room.",
+    "ar": "الصوت معطّل في هذه الغرفة."
+  },
+  "player.error.voice_plus_required": {
+    "en": "Voice requires a Plus room",
+    "ar": "المحادثة الصوتية متاحة في غرف بلس فقط"
+  },
+  "player.error.rate_limited": {
+    "en": "Too many requests. Wait a moment and try again.",
+    "ar": "طلبات كثيرة. انتظر قليلًا وأعد المحاولة."
+  },
+  "player.error.invalid_grant": {
+    "en": "Your play session expired. Try again to reconnect.",
+    "ar": "انتهت جلسة اللعب. حاول مجددًا للاتصال."
+  },
+  "player.error.unknown": {
+    "en": "Unable to connect. Please try again.",
+    "ar": "تعذّر الاتصال. أعد المحاولة."
+  },
+  "player.error.offline_device": {
+    "en": "You’re offline. Check your connection and try again.",
+    "ar": "أنت غير متصل. تحقق من الاتصال وأعد المحاولة."
+  },
+  "player.error.ineligible": {
+    "en": "This player can’t take that role right now.",
+    "ar": "لا يمكن لهذا اللاعب تولي هذا الدور الآن."
+  },
+  "player.error.unknown_member": {
+    "en": "This player has left the room.",
+    "ar": "غادر هذا اللاعب الغرفة."
+  },
+  "player.error.spectator": {
+    "en": "Spectators can only watch.",
+    "ar": "يمكن للمشاهدين المشاهدة فقط."
+  },
+  "player.error.reservation_lost": {
+    "en": "Your seat was released. Join again.",
+    "ar": "لم يعد مقعدك محجوزًا. انضم مجددًا."
+  },
+  "player.error.timeout": {
+    "en": "The room didn’t respond. Try again.",
+    "ar": "لم تستجب الغرفة. حاول مجددًا."
+  },
+  "player.error.lab_full": {
+    "en": "This server is full. Try again shortly.",
+    "ar": "هذا الخادم ممتلئ. حاول بعد قليل."
+  },
+  "player.error.suspended": {
+    "en": "Your account can’t join online rooms.",
+    "ar": "لا يمكن لحسابك الانضمام إلى الغرف."
+  },
+  "player.error.voice_unavailable": {
+    "en": "Voice is unavailable right now. Try again shortly.",
+    "ar": "الصوت غير متاح الآن. حاول بعد قليل."
+  },
+  "player.error.validation_failed": {
+    "en": "Check the room name, seats and code.",
+    "ar": "تحقق من اسم الغرفة والمقاعد والرمز."
+  },
+  "player.error.service_unavailable": {
+    "en": "Online play is unavailable right now. Try again shortly.",
+    "ar": "اللعب عبر الإنترنت غير متاح الآن. حاول بعد قليل."
+  },
+  "player.error.solo_only": {
+    "en": "This game is for one player.",
+    "ar": "هذه اللعبة للاعب واحد."
+  }
+}

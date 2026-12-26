@@ -7,53 +7,6 @@ import me.onvo.domain.feature.profile.User
 import me.onvo.domain.feature.profile.UserCounts
 import me.onvo.domain.feature.profile.UserPermissions
 import me.onvo.domain.feature.profile.UserSettings
-import me.onvo.domain.repository.AppDialog
-import me.onvo.domain.repository.AppStatus
-import me.onvo.domain.repository.StatusCounts
-import me.onvo.domain.repository.StatusUser
-import me.onvo.domain.repository.WebModal
-
-internal fun StatusV3Dto.toAppStatus(): AppStatus = AppStatus(
-    user = StatusUser(
-        id = user.id,
-        username = user.username?.removePrefix("@"),
-        displayName = user.displayName,
-        avatarUrl = user.avatarUrl,
-        isVerified = user.isVerified,
-        emailVerified = user.emailVerified,
-        plusActive = user.plusActive,
-    ),
-    counts = StatusCounts(
-        unreadNotifications = counts.unreadNotifications,
-        pendingFollowRequests = counts.pendingFollowRequests,
-        unreadMessages = counts.unreadMessages,
-        pendingInbox = counts.pendingInbox,
-        archived = counts.archived,
-        sent = counts.sent,
-    ),
-    vuse = vuse,
-    guestAvatarUrl = guestAvatarUrl,
-    webModal = webModal?.takeIf { it.id.isNotBlank() && it.url.isNotBlank() }?.let { modal ->
-        WebModal(
-            id = modal.id,
-            url = modal.url,
-            title = modal.title,
-            showHeader = modal.showHeader,
-            manualClose = modal.manualClose,
-            showCloseAfter = modal.showCloseAfter,
-        )
-    },
-    dialog = dialog?.takeIf { it.id.isNotBlank() }?.let { dlg ->
-        AppDialog(
-            id = dlg.id,
-            title = dlg.title,
-            body = dlg.body,
-            buttonLabel = dlg.buttonLabel,
-            buttonUrl = dlg.buttonUrl,
-            dismissible = dlg.dismissible,
-        )
-    },
-)
 
 /**
  * Strip the leading `@` from a username if present. RN's `/v2/auth/check`
@@ -110,63 +63,6 @@ internal fun StatusV3Dto.toCurrentUser(): CurrentUser {
                 archives = 0,
                 sent = 0,
                 notifications = counts.unreadNotifications + counts.pendingFollowRequests,
-            ),
-        settings =
-            UserSettings(
-                onlyRegisteredCanMessage = false,
-                onlyVerifiedCanMessage = false,
-                filterProfanity = false,
-                countryFilter = null,
-                hideStoryViews = false,
-                notifyOnNewQuestion = true,
-                notifyOnFollower = true,
-                notifyOnReply = true,
-                notifyOnRecommendation = true,
-                notifyOnStoryLike = true,
-                notifyOnStoryView = true,
-            ),
-    )
-}
-
-internal fun AppStatus.toCurrentUser(): CurrentUser {
-    val statusUser = user
-    val domainUser =
-        User(
-            id = statusUser.id,
-            username = statusUser.username.stripAtPrefix(),
-            fullName = statusUser.displayName.orEmpty(),
-            firstName = "",
-            bio = "",
-            avatarUrl = statusUser.avatarUrl,
-            coverUrl = null,
-            isVerified = statusUser.isVerified,
-            hasPlus = statusUser.plusActive,
-            postsCount = 0,
-            followersCount = "0",
-            followingCount = "0",
-            socialLinks = persistentListOf(),
-            isBlocked = false,
-            isMuted = false,
-            isFollowing = false,
-            isFollowedBy = false,
-        )
-    return CurrentUser(
-        user = domainUser,
-        email = "",
-        phone = null,
-        permissions =
-            UserPermissions(
-                canPostStory = statusUser.plusActive,
-                canSendAnonymousReply = statusUser.plusActive,
-                canExtendMedia = statusUser.plusActive,
-                isPlusSubscriber = statusUser.plusActive,
-            ),
-        counts =
-            UserCounts(
-                messages = counts.inboxBadge,
-                archives = counts.archived ?: 0,
-                sent = counts.sent ?: 0,
-                notifications = counts.notificationBadge,
             ),
         settings =
             UserSettings(

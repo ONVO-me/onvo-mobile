@@ -1,110 +1,92 @@
 package me.onvo.platform.push
 
-import android.app.NotificationManager
+import android.content.Intent
+import android.os.BaseBundle
+import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
-import kotlinx.coroutines.channels.Channel
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.tasks.await
 import me.onvo.platform.AppContextHolder
 
-class AndroidPushTokenProvider : PushTokenProvider {
-    override suspend fun currentToken(): String? = try {
-        FirebaseMessaging.getInstance().token.await()
-    } catch (t: Throwable) {
-        // CrashReporter would log; this layer just returns null
-        null
-    }
+/** Tokens that Firebase replaced. The messaging service puts them in. */
+object PushTokenChanges {
+    // Replayed, because the service can run before anybody collects.
+    internal val flow = MutableSharedFlow<String>(replay = 1, extraBufferCapacity = 4)
 
-    // M43: emit the current token, then forward every FCM token rotation. A
-    // FirebaseMessagingService.onNewToken (the producer — see note on IncomingTokenChannel) pushes
-    // into IncomingTokenChannel, so DeviceTokenRepository re-registers the rotated token instead of
-    // the stream emitting once and going silent.
-    override fun tokenStream(): Flow<String?> = flow {
-        emit(currentToken())
-        emitAll(IncomingTokenChannel.flow)
-    }
-
-    override suspend fun deleteToken() {
-        runCatching { FirebaseMessaging.getInstance().deleteToken().await() }
+    fun changed(token: String) {
+        flow.tryEmit(token)
     }
 }
 
 /**
- * FCM token-rotation bus (M43). `replay = 1` so a rotation delivered before [tokenStream] is being
- * collected (e.g. during cold start) is still seen by the first collector.
- *
+ * Firebase starts by itself when the build has its keys, either from `google-services.json` or
+ * from the `onvo.firebase.*` Gradle properties. Without them there is no app object, and asking
+ * for the messaging service would throw.
  */
-internal object IncomingTokenChannel {
-    val flow = MutableSharedFlow<String>(replay = 1, extraBufferCapacity = 4)
-}
+private class FirebaseTokens : PushTokenProvider {
+    override val isConfigured: Boolean
+        get() = AppContextHolder.peek()?.let { FirebaseApp.getApps(it).isNotEmpty() } == true
 
-// Only explicit taps enter this queue. A launch can precede session restoration,
-// and a consumed tap must not replay on the next sign-in.
-private val taps = Channel<PushNotification>(Channel.CONFLATED)
-private val pendingTap = MutableStateFlow<PushNotification?>(null)
-
-fun handleNotificationTap(intent: android.content.Intent?) {
-    if (intent?.action != android.content.Intent.ACTION_MAIN) return
-    val keys =
-        listOf(
-            "type",
-            "kind",
-            "post_id",
-            "message_id",
-            "target_id",
-            "actor_id",
-            "actor_username",
-            "recipient_id",
-            "destination_type",
-            "notification_id",
-            "period_end",
-            "server_time",
-            "remaining_seconds",
-            "window",
-        )
-    val fields = keys.mapNotNull { key -> intent.getStringExtra(key)?.let { key to it } }.toMap()
-    val type = fields["type"] ?: return
-    val entityId = fields["post_id"] ?: fields["target_id"] ?: fields["message_id"]
-    val notification =
-        PushNotification(
-            title = null,
-            body = null,
-            type = type,
-            route = fields["destination_type"],
-            entityId = entityId,
-            raw = fields,
-        )
-    pendingTap.value = notification
-    taps.trySend(notification)
-}
-
-class AndroidPushHandler : PushHandler {
-    override fun incomingNotifications(): Flow<PushNotification> = taps.receiveAsFlow()
-
-    override fun consumePendingNotification(): PushNotification? {
-        val current = pendingTap.value ?: return null
-        pendingTap.value = null
-        return current
+    override suspend fun currentToken(): String? = asking {
+        // Off in the manifest, so that Google hears of this phone only once somebody signs in.
+        FirebaseMessaging
+            .getInstance()
+            .apply { isAutoInitEnabled = true }
+            .token
+            .await()
     }
 
-    override fun clearDeliveredNotifications() {
-        pendingTap.value = null
-        val ctx = AppContextHolder.applicationContext ?: return
-        runCatching {
-            ctx.getSystemService(NotificationManager::class.java)?.cancelAll()
+    override fun tokenStream(): Flow<String?> = flow {
+        emit(currentToken())
+        emitAll(PushTokenChanges.flow)
+    }
+
+    override suspend fun forget(): Boolean {
+        if (!isConfigured) return true
+        return asking {
+            FirebaseMessaging
+                .getInstance()
+                .apply { isAutoInitEnabled = false }
+                .deleteToken()
+                .await()
+            true
+        } ?: false
+    }
+
+    /** Null without keys, without Google Play services and without a network. */
+    private suspend fun <T> asking(call: suspend () -> T): T? {
+        if (!isConfigured) return null
+        return try {
+            call()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
         }
     }
 }
 
 actual class PushTokenProviderFactory {
-    actual fun create(): PushTokenProvider = AndroidPushTokenProvider()
+    actual fun create(): PushTokenProvider = FirebaseTokens()
 }
 
-actual class PushHandlerFactory {
-    actual fun create(): PushHandler = AndroidPushHandler()
+/** Marks the start of the app by a tapped notification, and holds the `data` of its push. */
+const val PUSH_TAP_ACTION = "me.onvo.action.PUSH_TAP"
+const val PUSH_TAP_EXTRA = "onvo.push"
+
+/** Returns true when [intent] is a tap. Call it from `onCreate` without a saved state and from `onNewIntent`. */
+fun handleNotificationTap(intent: Intent?): Boolean {
+    if (intent?.action != PUSH_TAP_ACTION) return false
+    // A shortcut comes back from the system with another kind of bundle than a notification.
+    @Suppress("DEPRECATION")
+    val fields = intent.extras?.get(PUSH_TAP_EXTRA) as? BaseBundle ?: return false
+    PushTaps.tapped(fields.keySet().mapNotNull { key -> fields.getString(key)?.let { key to it } }.toMap())
+    // The system keeps the intent of a task and would hand it out again.
+    intent.action = Intent.ACTION_MAIN
+    intent.removeExtra(PUSH_TAP_EXTRA)
+    return true
 }

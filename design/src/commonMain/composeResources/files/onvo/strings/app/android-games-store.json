@@ -1,0 +1,13 @@
+{
+  "games.search.open": { "en": "Search games", "ar": "ابحث عن لعبة" },
+  "games.search.creators": { "en": "Creators", "ar": "صنّاع الألعاب" },
+  "games.store.genres": { "en": "Find your kind of game", "ar": "اختر النوع الذي تحبه" },
+  "games.filters.group": { "en": "Group size", "ar": "عدد اللاعبين" },
+  "games.filters.group.any": { "en": "Any size", "ar": "أي عدد" },
+  "games.filters.group.from": { "en": "{count} or more", "ar": "{count} أو أكثر" },
+  "games.filters.group.summary": { "en": "{count}+ players", "ar": "{count} لاعبين أو أكثر" },
+  "games.filters.guests": { "en": "Guests can join", "ar": "متاحة للضيوف" },
+  "games.filters.guests.detail": { "en": "Friends without an account can play along.", "ar": "يستطيع أصدقاؤك اللعب معك بدون حساب." },
+  "games.filters.done": { "en": "Show games", "ar": "اعرض الألعاب" },
+  "games.filters.further": { "en": "Look further", "ar": "ابحث أكثر" }
+}

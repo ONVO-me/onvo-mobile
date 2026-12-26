@@ -48,7 +48,7 @@ class SignupContractIntegrationTest {
             AuthRepositoryImpl(
                 http = http,
                 secureStorage = storage,
-                passwordHasher = NoOpPasswordHasher(),
+                passwordHasher = Md5PasswordHasher(),
                 webOAuth = Web(),
                 appleSignIn = Apple(),
                 dispatchers = Disp(),

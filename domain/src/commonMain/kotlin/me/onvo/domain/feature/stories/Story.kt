@@ -45,7 +45,6 @@ data class StoryFeed(
      * horizontal strip + in-viewer load-more (offset pagination).
      */
     val hasMore: Boolean = false,
-    val nextCursor: PageCursor? = null,
 )
 
 /**
@@ -60,7 +59,6 @@ data class StoryViewer(
     val isLiked: Boolean,
     val isAnonymous: Boolean,
     val time: String?,
-    val username: String = "",
 )
 
 /**

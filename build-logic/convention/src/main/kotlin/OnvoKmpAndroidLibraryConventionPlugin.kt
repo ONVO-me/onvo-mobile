@@ -36,7 +36,7 @@ class OnvoKmpAndroidLibraryConventionPlugin : Plugin<Project> {
             }
 
             extensions.configure<LibraryExtension> {
-                namespace = "me.onvo.${project.name.replace("-", ".")}"
+                namespace = "me.onvo" + project.path.replace(":", ".").replace("-", ".")
                 compileSdk = libs.findVersion("android-compileSdk").get().requiredVersion.toInt()
                 defaultConfig {
                     minSdk = libs.findVersion("android-minSdk").get().requiredVersion.toInt()

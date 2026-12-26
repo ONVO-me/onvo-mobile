@@ -5,7 +5,7 @@ bundleID: "me.onvo.ONVO"
 host:
   moduleName: "iosApp"
   deploymentTarget: "17.0"
-  marketingVersion: "3.2.0"
+  marketingVersion: "4.0.0"
   buildVersion: "1"
   sources:
     - "iosApp/iosApp/AppDelegate.swift"

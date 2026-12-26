@@ -56,16 +56,6 @@ interface UserRepository {
         avatarUrl: String? = null,
     ): EmptyResult<AppError>
 
-    suspend fun updateProfile(
-        fullName: String?,
-        nickname: String?,
-        bio: String?,
-        socialLinks: List<SocialLinkInput>?,
-        avatarUrl: String? = null,
-        country: String? = null,
-        avatarUploadId: String?,
-    ): EmptyResult<AppError> = updateProfile(fullName, nickname, bio, socialLinks, avatarUrl)
-
     suspend fun checkUsernameAvailable(username: String): AppResult<Boolean, AppError>
 
     suspend fun updateUsername(username: String): EmptyResult<AppError>
@@ -102,5 +92,4 @@ interface UserRepository {
 data class SocialLinkInput(
     val type: String,
     val url: String,
-    val title: String? = null,
 )

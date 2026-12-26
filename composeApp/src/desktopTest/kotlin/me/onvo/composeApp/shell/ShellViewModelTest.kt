@@ -1,0 +1,143 @@
+package me.onvo.composeApp.shell
+
+import androidx.lifecycle.SavedStateHandle
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import me.onvo.domain.play.PlayStage
+import me.onvo.domain.session.SessionState
+import me.onvo.navigation.AppLink
+import me.onvo.navigation.AppTab
+import me.onvo.navigation.ComposeDraft
+import me.onvo.navigation.PushTarget
+import me.onvo.navigation.Route
+import me.onvo.navigation.Sheet
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ShellViewModelTest {
+    @BeforeTest
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun tearDown() = Dispatchers.resetMain()
+
+    private val live = FakeLive()
+    private val play = FakePlay()
+    private val network = FakeNetwork()
+
+    private fun starting(session: FakeSession) = ShellViewModel(SavedStateHandle(), session, live, play, network, links = { null })
+
+    private fun shell(session: FakeSession) = starting(session).apply { router.ready() }
+
+    private fun ShellViewModel.routes() = router.place.value.stack
+        .map { it.route }
+
+    private fun ShellViewModel.sheets() = router.place.value.sheets
+        .map { it.sheet }
+
+    @Test
+    fun theSessionDecidesWhatFillsTheWindow() {
+        val session = FakeSession(SessionState.Launching)
+        val shell = shell(session)
+        assertEquals(Stage.Launching, shell.stage.value)
+        session.state.value = SessionState.SignedOut
+        assertEquals(Stage.Welcome, shell.stage.value)
+        session.lookAround()
+        assertEquals(Stage.Open, shell.stage.value)
+        session.isRegionBlocked.value = true
+        assertEquals(Stage.RegionBlocked, shell.stage.value)
+        shell.cameToFront()
+        assertEquals(Stage.Open, shell.stage.value)
+    }
+
+    @Test
+    fun aLinkLeadsSomewhereWithoutAnAccount() {
+        val session = FakeSession(SessionState.Launching)
+        val shell = starting(session)
+        shell.receive(AppLink.Game("mosslight"))
+        session.state.value = SessionState.SignedOut
+        assertEquals(SessionState.Guest, session.state.value)
+        assertEquals(Stage.Open, shell.stage.value)
+        shell.router.ready()
+        assertEquals(listOf<Route>(Route.Game("mosslight")), shell.routes())
+    }
+
+    @Test
+    fun whatAGuestSharesWaitsForTheSignIn() {
+        val session = FakeSession(SessionState.SignedOut)
+        val shell = shell(session)
+        shell.receive(ComposeDraft(text = "Look"))
+        assertTrue(shell.sheets().single() is Sheet.SignIn)
+        session.state.value = mia
+        assertEquals("Look", (shell.sheets().single() as Sheet.Compose).draft.text)
+    }
+
+    @Test
+    fun aPushOnlyOpensForItsAccount() {
+        val session = FakeSession(SessionState.Launching)
+        val shell = shell(session)
+        shell.receive(PushTarget("2", AppLink.Thread("9")))
+        session.state.value = mia
+        assertEquals(emptyList(), shell.routes())
+        shell.receive(PushTarget("1", AppLink.Direct("sam"), PushTarget.Place.Direct("7", "33")))
+        assertEquals(
+            "33",
+            shell.router.pushedMessage
+                .take()
+                ?.message,
+        )
+        assertEquals(1, shell.routes().size)
+    }
+
+    @Test
+    fun aPushThatWaitedDoesNotReachALaterLogin() {
+        val session = FakeSession(SessionState.Launching)
+        val shell = shell(session)
+        shell.receive(PushTarget(null, AppLink.Thread("9")))
+        session.state.value = SessionState.SignedOut
+        session.state.value = mia
+        assertEquals(emptyList(), shell.routes())
+    }
+
+    @Test
+    fun aGameFileGoesToBuild() {
+        val shell = shell(FakeSession())
+        shell.receiveFile("content://files/1")
+        assertEquals(AppTab.Build, shell.router.tab.value)
+        assertEquals("content://files/1", shell.router.importFile.take())
+        assertNull(shell.router.importFile.take())
+    }
+
+    @Test
+    fun aLinkMakesRoomOnTopOfTheGame() {
+        val shell = shell(FakeSession())
+        play.expand()
+        shell.receive(AppLink.Notifications)
+        assertEquals(PlayStage.Minimized, play.stage.value)
+    }
+
+    @Test
+    fun theConnectionRunsWhileTheAppIsInFront() {
+        val session = FakeSession()
+        val shell = shell(session)
+        assertFalse(live.isConnected.value)
+        shell.cameToFront()
+        assertTrue(live.isConnected.value)
+        assertEquals(1, session.refreshes)
+        network.isOnline.value = false
+        network.isOnline.value = true
+        assertEquals(1, live.retries)
+        assertEquals(2, session.refreshes)
+        shell.left()
+        assertFalse(live.isConnected.value)
+    }
+}

@@ -1,0 +1,17 @@
+# Compiled when the app is installed, so that the first start and the first scroll do not wait for
+# the interpreter. Compose, Navigation and Coil bring profiles of their own.
+HSPLme/onvo/composeApp/**->**(**)**
+HSPLme/onvo/navigation/**->**(**)**
+HSPLme/onvo/core/**->**(**)**
+HSPLme/onvo/mvi/**->**(**)**
+HSPLme/onvo/design/**->**(**)**
+HSPLme/onvo/data/api/**->**(**)**
+HSPLme/onvo/data/http/**->**(**)**
+HSPLme/onvo/data/session/**->**(**)**
+HSPLme/onvo/shared/cards/**->**(**)**
+HSPLme/onvo/shared/people/**->**(**)**
+HSPLme/onvo/shared/posts/**->**(**)**
+HSPLme/onvo/feature/home/**->**(**)**
+HSPLme/onvo/feature/games/**->**(**)**
+Lme/onvo/composeApp/MainActivity;
+Lme/onvo/composeApp/OnvoApplication;

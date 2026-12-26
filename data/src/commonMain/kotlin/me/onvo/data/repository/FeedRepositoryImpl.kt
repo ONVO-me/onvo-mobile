@@ -32,7 +32,6 @@ import me.onvo.data.config.ApiV3
 import me.onvo.data.http.Envelope
 import me.onvo.data.http.toAppError
 import me.onvo.data.http.toAppErrorOrNull
-import me.onvo.domain.common.FeedSource
 import me.onvo.domain.common.PageCursor
 import me.onvo.domain.common.PagedResult
 import me.onvo.domain.feature.feed.MediaKind
@@ -42,21 +41,18 @@ import me.onvo.domain.feature.feed.PostCategory
 import me.onvo.domain.feature.feed.PostContent
 import me.onvo.domain.feature.feed.PostEngagement
 import me.onvo.domain.feature.feed.PostMedia
-import me.onvo.domain.feature.feed.PostPreview
 import me.onvo.domain.feature.feed.PostThread
-import me.onvo.domain.feature.feed.PostViewCount
-import me.onvo.domain.feature.feed.PostVisibility
-import me.onvo.domain.feature.feed.Reposter
 import me.onvo.domain.feature.feed.TrackPreview
 import me.onvo.domain.feature.feed.ViewerActions
-import me.onvo.domain.feature.media.UploadedMedia
-import me.onvo.domain.feature.messaging.InboxSenderHint
 import me.onvo.domain.feature.profile.SocialLink
 import me.onvo.domain.feature.profile.User
-import me.onvo.domain.repository.CatalogItem
-import me.onvo.domain.repository.CatalogKind
-import me.onvo.domain.repository.FeedEvent
 import me.onvo.domain.repository.FeedRepository
+import me.onvo.domain.common.FeedSource
+import me.onvo.domain.feature.feed.PostVisibility
+import me.onvo.domain.feature.feed.PostViewCount
+import me.onvo.domain.feature.feed.PostPreview
+import me.onvo.domain.feature.feed.Reposter
+import me.onvo.domain.feature.media.UploadedMedia
 
 /**
  * onvo-new-api (`/v3`) implementation of [FeedRepository].
@@ -92,67 +88,6 @@ class FeedRepositoryImpl(
 
     override suspend fun fetchTimeline(cursor: PageCursor): AppResult<PagedResult<Post>, AppError> = loadPage(ApiV3.FeedHome, cursor)
     override suspend fun fetchTimeline(cursor: PageCursor, refresh: Boolean): AppResult<PagedResult<Post>, AppError> = loadPage(ApiV3.FeedHome, cursor, refresh)
-    override suspend fun fetchExplore(cursor: PageCursor): AppResult<PagedResult<Post>, AppError> = loadPage(ApiV3.Posts, cursor)
-    override suspend fun markSeen(ids: List<String>): EmptyResult<AppError> = try {
-        val numericIds = ids.mapNotNull { it.trim().toLongOrNull()?.takeIf { id -> id > 0 } }.distinct().take(200)
-        if (numericIds.isEmpty()) return AppResult.success(Unit)
-        val res =
-            http.post {
-                url(ApiV3.FeedSeen)
-                setBody(buildJsonObject { put("ids", JsonArray(numericIds.map(::JsonPrimitive))) })
-            }
-        res.failureOrNull()?.let { return AppResult.failure(it) }
-        AppResult.success(Unit)
-    } catch (t: Throwable) {
-        AppResult.failure(t.toAppError())
-    }
-
-    override suspend fun recordFeedEvents(events: List<FeedEvent>): EmptyResult<AppError> = try {
-        val payloadEvents =
-            events.take(500).mapNotNull { event ->
-                val id = event.id.trim().toLongOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
-                val type = event.type.trim().takeIf { it.isNotEmpty() } ?: return@mapNotNull null
-                buildJsonObject {
-                    put("id", id)
-                    put("type", type)
-                    event.dwellMs?.let { put("dwell_ms", it) }
-                }
-            }
-        if (payloadEvents.isEmpty()) return AppResult.success(Unit)
-        when (
-            val result =
-                http.v3<EventReceipt>(
-                    ApiV3.FeedEvents,
-                    io.ktor.http.HttpMethod.Post,
-                    buildJsonObject { put("events", JsonArray(payloadEvents)) },
-                )
-        ) {
-            is AppResult.Failure -> result
-            is AppResult.Success -> AppResult.success(Unit)
-        }
-    } catch (t: Throwable) {
-        AppResult.failure(t.toAppError())
-    }
-
-    override suspend fun editMessage(messageId: String, body: String): AppResult<Post, AppError> = try {
-        if (messageId.trim().toLongOrNull()?.takeIf { it > 0 } == null) {
-            return AppResult.failure(AppError.Network.ClientError(422, "Invalid message ID"))
-        }
-        val res =
-            http.patch {
-                url(ApiV3.messageById(messageId))
-                setBody(buildJsonObject { put("body", body) })
-            }
-        val raw = res.bodyAsText()
-        res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
-        val edited =
-            json.decodeFromString<Envelope<EditMessageV3Dto>>(raw).data
-                ?: return AppResult.failure(AppError.Network.Serialization())
-        AppResult.success(PostContent.Text(body).toCreatedPost(id = edited.id.ifBlank { messageId }, threadId = ""))
-    } catch (t: Throwable) {
-        AppResult.failure(t.toAppError())
-    }
-
     override suspend fun fetchOwnComments(cursor: PageCursor): AppResult<PagedResult<Post>, AppError> = loadPage("posts/comments", cursor)
 
     override suspend fun fetchCategoryFeed(
@@ -213,63 +148,39 @@ class FeedRepositoryImpl(
         // container; the returned root remains canonical and each comment retains its own parent.
         // Without a known container, the legacy fallback treats [rootId] as the post id.
         val postIdForRoute = threadId?.takeIf { it.isNotBlank() } ?: rootId
-        val res = http.get { url(ApiV3.postById(postIdForRoute)) }
-        val raw = res.bodyAsText()
-        res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
-        // `GET /v3/posts/:id` returns `{ data: MessageDto[] }`: the inbound question (parent==null),
-        // the author's answer (the feed entry, parent==question), then replies (parent==answer).
-        val dtos = decodeMessageList(raw)
-        val posts = dtos.mapNotNull { it.toPost() }
+        val page = when (val first = readThreadPage(postIdForRoute)) {
+            is AppResult.Failure -> return AppResult.failure(first.error)
+            is AppResult.Success -> first.value
+        }
+        val posts = page.items.toMutableList()
+        // Opening a linked reply costs at most one extra branch, even in a
+        // very long discussion. Its result has no chronological cursor.
+        if (page.hasMore && !threadId.isNullOrBlank() && rootId.toLongOrNull() != null && posts.none { it.id == rootId }) {
+            when (val branch = readThreadPage(postIdForRoute, focus = rootId)) {
+                is AppResult.Success -> posts.addAll(branch.value.items)
+                is AppResult.Failure -> if ((branch.error as? AppError.Network.ClientError)?.statusCode != 404) {
+                    return AppResult.failure(branch.error)
+                }
+            }
+        }
         if (posts.isEmpty()) {
             return AppResult.failure(
                 AppError.Unknown(cause = RuntimeException("thread for $postIdForRoute returned no parseable posts")),
             )
         }
-        // Match Swift `ThreadAdapter.thread(from:)` resolution:
-        // 1) Explicit `is_root == true` always wins.
-        // 2) Legacy heuristic (`counts.views != null || question != null`).
-        // 3) When live prod omits `is_root` and `counts.views` on every row, resolve the canonical
-        //    answer (child of top-level anonymous ask, known answer id, or top-level authored post).
-        val explicitRoot =
-            dtos.firstOrNull { it.isRoot == true }?.id?.let { id -> posts.firstOrNull { it.id == id } }
-        val heuristicRoot = posts.firstOrNull { it.isRoot }
-        val allUnspecified = dtos.all { it.isRoot == null }
-        val fallbackRoot =
-            if (explicitRoot == null && heuristicRoot == null && allUnspecified) {
-                val anonAsk = posts.firstOrNull { it.isAnonymous && it.replyToId == null }
-                val publishedAnswer =
-                    anonAsk?.let { ask ->
-                        posts.firstOrNull { it.replyToId == ask.id && !it.isAnonymous }
-                    }
-                val topLevelAuthored = posts.firstOrNull { it.replyToId == null && !it.isAnonymous }
-                val known =
-                    rootId.takeIf { it.isNotBlank() && it != postIdForRoute }?.let { knownId ->
-                        posts.firstOrNull { it.id == knownId && !it.isAnonymous }
-                    }
-                publishedAnswer ?: topLevelAuthored ?: known ?: posts.firstOrNull()
-            } else {
-                null
-            }
-        val rawRoot = explicitRoot ?: heuristicRoot ?: fallbackRoot
+        // Only a server-marked canonical root can represent the thread. FK deletion may leave
+        // comments parentless, and a named inbox question must never be promoted to the root.
+        val root = posts.firstOrNull { it.isRoot }
             ?: return AppResult.failure(AppError.Network.ClientError(404, "Thread root unavailable"))
-        val root = rawRoot.copy(isRoot = true)
-        val question =
-            posts.firstOrNull {
-                it.id == root.replyToId && it.replyToId == null && it.id != root.id
-            }?.copy(isRoot = false)
-                ?: root.question?.let { q -> posts.firstOrNull { it.id == q.id }?.copy(isRoot = false) ?: q }
+        val question = root.question?.let { q -> posts.firstOrNull { it.id == q.id } ?: q }
         AppResult.success(
             PostThread(
                 root = root.copy(question = question),
                 // Keep all comment rows and their exact parent links. Presentation groups this flat
                 // collection; parentless surviving comments must not become canonical post roots.
-                replies =
-                    posts
-                        .filter { it.id != root.id && it.id != question?.id && it.id != explicitRoot?.id }
-                        .map { it.copy(isRoot = false) }
-                        .distinctBy { it.id }
-                        .toPersistentList(),
-                hasMoreReplies = false,
+                replies = posts.filter { it.id != root.id && it.id != question?.id && !it.isRoot }.distinctBy { it.id }.toPersistentList(),
+                hasMoreReplies = page.hasMore,
+                nextReplyCursor = page.nextCursor,
                 previous = persistentListOf(),
             ),
         )
@@ -281,24 +192,11 @@ class FeedRepositoryImpl(
         if (anonymous) AppResult.failure(AppError.Network.ClientError(422, "Originated posts require a named author"))
         else createPost(content, PostVisibility.Public, null)
 
-    override suspend fun createPost(
-        content: PostContent,
-        visibility: PostVisibility,
-        attachment: UploadedMedia?,
-        category: me.onvo.domain.feature.feed.PostCategory?,
-    ): AppResult<Post, AppError> = createPost(content, visibility, attachment, category, catalog = null)
-
-    override suspend fun createPost(
-        content: PostContent,
-        visibility: PostVisibility,
-        attachment: UploadedMedia?,
-        category: me.onvo.domain.feature.feed.PostCategory?,
-        catalog: CatalogItem?,
-    ): AppResult<Post, AppError> = try {
+    override suspend fun createPost(content: PostContent, visibility: PostVisibility, attachment: UploadedMedia?, category: me.onvo.domain.feature.feed.PostCategory?): AppResult<Post, AppError> = try {
         val res = http.post {
             url(ApiV3.Posts)
             setBody(buildJsonObject {
-                putContent(content, attachment, catalog = catalog)
+                putContent(content, attachment)
                 put("visibility", visibility.wireValue())
                 category?.let { put("category", it.slug) }
             })
@@ -454,11 +352,7 @@ class FeedRepositoryImpl(
         val page =
             json.decodeFromString<Envelope<MessagePageV3Dto>>(raw).data
                 ?: return AppResult.success(PagedResult.empty())
-        // Live v3 listings (`feed/home`, `posts`, `users/:id/posts`, `posts/category/:slug`,
-        // `posts/bookmarks`) omit `is_root` and `counts.views`; match Swift `ThreadAdapter.cards`
-        // (`row.isRoot != false`). Only `posts/comments` lists non-root comments by default.
-        val defaultIsRoot = path != "posts/comments"
-        val posts = page.items.mapNotNull { it.toPost(defaultIsRoot = defaultIsRoot) }
+        val posts = page.items.mapNotNull { it.toPost() }
         AppResult.success(
             PagedResult(
                 items = posts.toPersistentList(),
@@ -532,15 +426,32 @@ class FeedRepositoryImpl(
         }
     }
 
-    /** Decode `{ data: MessageDto[] }` (thread) tolerantly, skipping any individually undecodable row. */
-    private fun decodeMessageList(raw: String): List<MessageDtoV3> {
-        val data =
-            runCatching { json.decodeFromString<Envelope<List<JsonElement>>>(raw).data }.getOrNull().orEmpty()
-        return data.mapNotNull { el ->
-            (el as? JsonObject)?.let {
-                runCatching { json.decodeFromJsonElement(MessageDtoV3.serializer(), it) }.getOrNull()
-            }
+    override suspend fun fetchMoreReplies(threadId: String, cursor: PageCursor): AppResult<PagedResult<Post>, AppError> =
+        readThreadPage(threadId, cursor)
+
+    private suspend fun readThreadPage(
+        threadId: String,
+        cursor: PageCursor = PageCursor.FirstPage,
+        focus: String? = null,
+    ): AppResult<PagedResult<Post>, AppError> = try {
+        val res = http.get {
+            url(ApiV3.postById(threadId))
+            parameter("limit", if (focus == null) 30 else 16)
+            if (focus == null) applyCursor(cursor) else parameter("focus_id", focus)
         }
+        val raw = res.bodyAsText()
+        res.toAppErrorOrNull(raw)?.let { return AppResult.failure(it) }
+        val envelope = json.decodeFromString<Envelope<List<JsonElement>>>(raw)
+        // Keep valid siblings if one record from a legacy thread is malformed.
+        val entries = envelope.data.orEmpty().mapNotNull { element ->
+            val item = element as? JsonObject ?: return@mapNotNull null
+            runCatching { json.decodeFromJsonElement(MessageDtoV3.serializer(), item) }.getOrNull()?.toPost()
+        }.filter { it.threadId == threadId }
+        val next = envelope.meta?.cursor?.takeIf { it.isNotBlank() && focus == null && envelope.meta?.hasMore != false }
+            ?.let { PageCursor.IdRange(lastId = it) }?.takeUnless { it == cursor }
+        AppResult.success(PagedResult(items = entries.toPersistentList(), nextCursor = next, hasMore = next != null))
+    } catch (t: Throwable) {
+        AppResult.failure(t.toAppError())
     }
 }
 
@@ -579,7 +490,6 @@ internal data class MessageDtoV3(
     @SerialName("is_root") val isRoot: Boolean? = null,
     @SerialName("is_seen") val isSeen: Boolean = false,
     @SerialName("sender_vuse") val senderVuse: String? = null,
-    @SerialName("sender_hint") val senderHint: InboxSenderHintV3Dto? = null,
     val flagged: Boolean = false,
     @SerialName("flagged_reason") val flaggedReason: String? = null,
     val author: AuthorV3Dto? = null,
@@ -629,7 +539,7 @@ internal data class CreatePostV3Dto(
 // ─── v3 mappers ─────────────────────────────────────────────────────────────────────────────────
 
 @OptIn(kotlin.time.ExperimentalTime::class)
-internal fun MessageDtoV3.toPost(defaultIsRoot: Boolean = false): Post? {
+internal fun MessageDtoV3.toPost(): Post? {
     val a = author
     val ts =
         createdAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
@@ -672,21 +582,10 @@ internal fun MessageDtoV3.toPost(defaultIsRoot: Boolean = false): Post? {
         flagged = flagged,
         flaggedReason = flaggedReason,
         visibility = parseVisibility(visibility),
-        isRoot = postId != null && (isRoot ?: (defaultIsRoot || counts.views != null)),
+        isRoot = postId != null && (isRoot ?: (counts.views != null || question != null)),
         question = question?.toPost()?.copy(isRoot = false),
         repostedBy = repostedBy?.let { Reposter(it.id.orEmpty(), it.username.orEmpty(), it.avatarUrl, it.isVerified) },
         repostedAt = repostedAt?.let { runCatching { Instant.parse(it) }.getOrNull() },
-        senderHint = senderHint?.takeIf { isAnonymous }?.let { hint ->
-            when (hint.state) {
-                "locked" -> InboxSenderHint.Locked
-                "revealed" -> InboxSenderHint.Revealed(
-                    id = hint.id?.takeIf { it.isNotBlank() },
-                    country = hint.country?.takeIf { it.isNotBlank() },
-                    device = hint.device?.takeIf { it.isNotBlank() },
-                )
-                else -> null
-            }
-        },
     )
 }
 
@@ -970,7 +869,6 @@ private fun parsePostImage(
     return PostMedia(url = url, kind = kind, width = null, height = null)
 }
 
-@Serializable private data class EditMessageV3Dto(val id: String = "")
 @Serializable private data class QuoteCreatedV3Dto(val id: String, @SerialName("post_id") val postId: String)
 @Serializable private data class VisibilityV3Dto(val visibility: String)
 internal fun PostVisibility.wireValue(): String = name.lowercase()
@@ -979,34 +877,8 @@ internal fun parseVisibility(value: String): PostVisibility = when(value) {
     "followers" -> PostVisibility.Followers
     else -> PostVisibility.Private
 }
-internal fun kotlinx.serialization.json.JsonObjectBuilder.putContent(
-    content: PostContent,
-    attachment: UploadedMedia?,
-    catalog: CatalogItem? = null,
-    includeUploadId: Boolean = true,
-) {
+internal fun kotlinx.serialization.json.JsonObjectBuilder.putContent(content: PostContent, attachment: UploadedMedia?) {
     put("body", content.bodyText().orEmpty())
-    if (catalog != null) {
-        put("media", buildJsonObject {
-            when (catalog.kind) {
-                CatalogKind.Song -> {
-                    put("type", "song")
-                    put("id", catalog.id)
-                }
-                CatalogKind.Movie -> {
-                    put("type", "movie")
-                    put("id", catalog.id)
-                    put("kind", "movie")
-                }
-                CatalogKind.Television -> {
-                    put("type", "movie")
-                    put("id", catalog.id)
-                    put("kind", "tv")
-                }
-            }
-        })
-        return
-    }
     if (content is PostContent.Movie || content is PostContent.Music) {
         put("media", buildJsonObject {
             when (content) {
@@ -1032,9 +904,7 @@ internal fun kotlinx.serialization.json.JsonObjectBuilder.putContent(
     if (!url.isNullOrBlank()) {
         put("media_url", url)
         put("media_type", attachment?.mediaType ?: content.mediaTypeOrNull().orEmpty())
-        if (includeUploadId) {
-            attachment?.mediaUploadId?.let { put("media_upload_id", it) }
-        }
+        attachment?.mediaUploadId?.let { put("media_upload_id", it) }
     }
 }
 

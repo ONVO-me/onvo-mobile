@@ -1,0 +1,121 @@
+{
+  "data": {
+    "members": [
+      {
+        "id": "d3380d679e0e1e95afb0",
+        "country": "US",
+        "guest": false,
+        "ownerId": "ea56b354b9674a36fa3fe84ccc07924f",
+        "connected": true,
+        "spectator": false,
+        "role": null,
+        "ready": false,
+        "muted": false,
+        "textMuted": false,
+        "voiceMuted": false,
+        "permissions": [],
+        "group": null,
+        "moderator": false
+      },
+      {
+        "id": "ba1a2ba9cc950cf79203",
+        "country": "US",
+        "guest": false,
+        "ownerId": "d9f1755f048d42249849ecd44b4d6c2b",
+        "connected": true,
+        "spectator": false,
+        "role": null,
+        "ready": false,
+        "muted": false,
+        "textMuted": false,
+        "voiceMuted": false,
+        "permissions": [],
+        "group": null,
+        "moderator": false
+      },
+      {
+        "id": "5656928d9538c8333930",
+        "country": null,
+        "guest": true,
+        "ownerId": "49db663387fa5ed197deeff59735295d",
+        "connected": true,
+        "spectator": false,
+        "role": null,
+        "ready": false,
+        "muted": false,
+        "textMuted": false,
+        "voiceMuted": false,
+        "permissions": [],
+        "group": null,
+        "moderator": false
+      },
+      {
+        "id": "da4daf7c859f409131c2",
+        "country": null,
+        "guest": false,
+        "anonymous": true,
+        "ownerId": "8eed4244c68340ad250d139fc8a3b5a7",
+        "connected": true,
+        "spectator": false,
+        "role": null,
+        "ready": false,
+        "muted": false,
+        "textMuted": false,
+        "voiceMuted": false,
+        "permissions": [],
+        "group": null,
+        "moderator": false
+      }
+    ],
+    "creatorCountry": "US",
+    "allowedCountries": [],
+    "policy": {
+      "tier": "plus",
+      "voiceIncluded": true,
+      "audioBitrate": 64000,
+      "warningSeconds": 300,
+      "expiresAt": null
+    },
+    "rates": {
+      "playerHz": 30,
+      "roomHz": 240,
+      "playerEvents": 40,
+      "roomEvents": 320
+    },
+    "hostId": "d3380d679e0e1e95afb0",
+    "banned": [],
+    "channels": {
+      "groups": [],
+      "chat": "room",
+      "voice": "room",
+      "direct": false
+    },
+    "audience": {
+      "managed": false,
+      "group": null,
+      "scope": null,
+      "roomChat": true,
+      "groupChat": false,
+      "direct": false,
+      "canChat": true,
+      "voice": "room",
+      "canSpeak": true,
+      "permissions": [
+        "admit",
+        "lock",
+        "mute",
+        "kick",
+        "ban",
+        "assign"
+      ],
+      "rulesOnly": false
+    },
+    "chat": true,
+    "voiceAvailable": true,
+    "voice": true,
+    "locked": false,
+    "listed": false,
+    "requiresApproval": false,
+    "requests": []
+  }
+}

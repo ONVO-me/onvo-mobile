@@ -39,12 +39,14 @@ emu_log="${RUNNER_TEMP:-/tmp}/emulator-${port}.log"
 "$ANDROID_HOME/emulator/emulator" \
   -avd onvo-ci \
   -port "$port" \
+  -memory 4096 \
   -no-window \
   -no-audio \
   -no-snapshot \
   -no-boot-anim \
   -dns-server 8.8.8.8,1.1.1.1 \
-  -gpu swiftshader_indirect \
+  -gpu swangle_indirect \
+  -feature -Vulkan \
   </dev/null > "$emu_log" 2>&1 &
 emulator_pid=$!
 
@@ -71,5 +73,14 @@ adb -s "$device" shell svc wifi enable >/dev/null 2>&1 || true
 adb -s "$device" shell svc data enable >/dev/null 2>&1 || true
 adb -s "$device" shell pm disable-user --user 0 com.google.android.gms >/dev/null 2>&1 || true
 adb -s "$device" shell pm disable-user --user 0 com.google.android.apps.wellbeing >/dev/null 2>&1 || true
+
+# Wait briefly for Android ConnectivityManager to report a validated network so live E2E
+# does not hit "You're offline" on its first API call immediately after boot.
+for _ in $(seq 1 15); do
+  if adb -s "$device" shell dumpsys connectivity 2>/dev/null | grep -q "VALIDATED"; then
+    break
+  fi
+  sleep 2
+done
 
 echo "android_emulator_ready device=$device image=$image"

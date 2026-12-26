@@ -37,6 +37,34 @@ class CommunityContractTest {
     }
     private fun <T> AppResult<T, *>.value() = (this as AppResult.Success).value
 
+    @Test fun countryChangesAndMessageRulesUseIndependentPatches() = runTest {
+        val http = client { route, body ->
+            when (route) {
+                "GET /v3/settings" ->
+                    """{"user":{"country":"DE"},"preferences":{"inbox":{"allow_only_from_country":true,"dm_countries":{"mode":"none","countries":[]}}}}"""
+                "POST /v3/settings/profile" -> {
+                    assertEquals<JsonElement?>(Json.parseToJsonElement("""{"country":"FI"}"""), body)
+                    """{"ok":true}"""
+                }
+                "POST /v3/settings/preferences" -> {
+                    assertEquals<JsonElement?>(Json.parseToJsonElement(
+                        """{"section":"inbox","value":{"question_countries":{"mode":"allow","countries":["FI"]}}}"""
+                    ), body)
+                    """{"ok":true}"""
+                }
+                else -> error(route)
+            }
+        }
+        val repo = SettingsRepositoryImpl(http, me.onvo.data.auth.Md5PasswordHasher())
+        val prefs = repo.fetchSafety().value()
+        assertEquals("DE", prefs.country)
+        assertEquals(CountryRule("none"), prefs.dmCountries)
+        assertEquals(CountryRule("same"), prefs.questionCountries)
+        repo.setCountry("FI").value()
+        repo.setCountryRule(CountryChannel.Questions, CountryRule("allow", listOf("FI"))).value()
+        http.close()
+    }
+
     @Test fun accountPrivacySendsAScalarAndFollowWaitsForApproval() = runTest {
         val http = client { route, body ->
             when (route) {
@@ -56,7 +84,7 @@ class CommunityContractTest {
                 else -> error(route)
             }
         }
-        SettingsRepositoryImpl(http, me.onvo.data.auth.NoOpPasswordHasher()).update("safety", "privacy_status", true).value()
+        SettingsRepositoryImpl(http, me.onvo.data.auth.Md5PasswordHasher()).update("safety", "privacy_status", true).value()
         val users = UserRepositoryImpl(http, me.onvo.data.config.StaticBaseUrlProvider(me.onvo.data.config.BackendConfig("", "", "")),
             me.onvo.platform.storage.LocalFileReader())
         assertEquals(FollowState(false, true), users.follow("7").value())
@@ -73,7 +101,7 @@ class CommunityContractTest {
             assertEquals("GET /v3/settings", route)
             """{"preferences":{"privacy_status":"private","safety":{"hide_likes":true},"inbox":{"allow_only_registered":true}}}"""
         }
-        val safety = SettingsRepositoryImpl(http, me.onvo.data.auth.NoOpPasswordHasher()).fetchSafety().value()
+        val safety = SettingsRepositoryImpl(http, me.onvo.data.auth.Md5PasswordHasher()).fetchSafety().value()
         assertTrue(safety.privateAccount)
         assertTrue(safety.allowOnlyRegistered)
         assertTrue(safety.hideLikes)

@@ -1,0 +1,14 @@
+{
+  "stories.react": { "en": "React with {sign}", "ar": "تفاعل بـ {sign}" },
+  "stories.react.title": { "en": "Quick reactions", "ar": "تفاعلات سريعة" },
+  "stories.save": { "en": "Save photo", "ar": "حفظ الصورة" },
+  "stories.save.done": { "en": "Saved to your photos", "ar": "حُفظت في صورك" },
+  "stories.save.failed": { "en": "Couldn’t save this photo.", "ar": "تعذّر حفظ هذه الصورة." },
+  "stories.save.denied": { "en": "Allow access to your photos to save this one.", "ar": "اسمح بالوصول إلى صورك لحفظ هذه الصورة." },
+  "stories.mute": { "en": "Mute stories", "ar": "كتم القصص" },
+  "stories.mute.detail": { "en": "They move to the end of your row on this device.", "ar": "تنتقل إلى نهاية الشريط على هذا الجهاز." },
+  "stories.mute.undo": { "en": "Unmute stories", "ar": "إلغاء كتم القصص" },
+  "stories.mute.done": { "en": "Stories from @{username} are muted", "ar": "كُتمت قصص ‎@{username}‎" },
+  "stories.mute.state": { "en": "Muted", "ar": "مكتومة" },
+  "stories.mute.back": { "en": "Undo", "ar": "تراجع" }
+}

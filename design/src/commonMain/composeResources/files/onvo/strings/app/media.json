@@ -1,0 +1,78 @@
+{
+  "media.minutes": {
+    "en": "{n} min",
+    "ar": "{n} د"
+  },
+  "media.openHint": {
+    "en": "Opens it full screen",
+    "ar": "تُفتح بملء الشاشة"
+  },
+  "media.openLink": {
+    "en": "Open link to {site}",
+    "ar": "فتح رابط {site}"
+  },
+  "media.openSettings": {
+    "en": "Open Settings",
+    "ar": "فتح الإعدادات"
+  },
+  "media.photo": {
+    "en": "Photo",
+    "ar": "صورة"
+  },
+  "media.photos.few": {
+    "en": "{count} photos",
+    "ar": "{count} صور"
+  },
+  "media.photos.one": {
+    "en": "{count} photo",
+    "ar": "صورة واحدة"
+  },
+  "media.photos.other": {
+    "en": "{count} photos",
+    "ar": "{count} صورة"
+  },
+  "media.photos.two": {
+    "en": "{count} photos",
+    "ar": "صورتان"
+  },
+  "media.photosDenied": {
+    "en": "ONVO can’t add to your Photos",
+    "ar": "لا يمكن لـ ONVO الإضافة إلى صورك"
+  },
+  "media.photosDeniedHint": {
+    "en": "Allow it in Settings to save photos to your library.",
+    "ar": "اسمح بذلك من الإعدادات لحفظ الصور في مكتبتك."
+  },
+  "media.pickFailed": {
+    "en": "This photo couldn’t be opened. Choose another one.",
+    "ar": "تعذّر فتح هذه الصورة. اختر صورة أخرى."
+  },
+  "media.position": {
+    "en": "{n} of {total}",
+    "ar": "{n} من {total}"
+  },
+  "media.rotate": {
+    "en": "Rotate",
+    "ar": "تدوير"
+  },
+  "media.save": {
+    "en": "Save to Photos",
+    "ar": "حفظ في الصور"
+  },
+  "media.saveFailed": {
+    "en": "Couldn’t save this photo. Try again.",
+    "ar": "تعذّر حفظ الصورة. حاول مرة أخرى."
+  },
+  "media.saved": {
+    "en": "Saved to Photos",
+    "ar": "تم الحفظ في الصور"
+  },
+  "media.share": {
+    "en": "Share photo",
+    "ar": "مشاركة الصورة"
+  },
+  "media.unavailable": {
+    "en": "This photo could not be loaded.",
+    "ar": "تعذّر تحميل هذه الصورة."
+  }
+}

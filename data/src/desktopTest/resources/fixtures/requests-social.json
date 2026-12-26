@@ -1,0 +1,986 @@
+{
+ "auth/error-apple": {
+  "method": "POST",
+  "path": "/auth/apple",
+  "body": {
+   "identity_token": "not-a-token"
+  }
+ },
+ "auth/error-login": {
+  "method": "POST",
+  "path": "/auth/login",
+  "body": {
+   "identifier": "nobody_here_at_all",
+   "password": "wrong-password"
+  }
+ },
+ "auth/error-refresh": {
+  "method": "POST",
+  "path": "/auth/refresh",
+  "body": {
+   "refresh_token": "<redacted>"
+  }
+ },
+ "auth/error-register-code": {
+  "method": "POST",
+  "path": "/auth/register/verify",
+  "body": {
+   "reg_token": "<redacted>",
+   "code": "000000"
+  }
+ },
+ "auth/error-register-taken": {
+  "method": "POST",
+  "path": "/auth/register/start",
+  "body": {
+   "username": "maya",
+   "email": "fixture_3n726@onvo.test",
+   "password": "fixture-password-1",
+   "display_name": "Fixture Person"
+  }
+ },
+ "auth/error-register-validation": {
+  "method": "POST",
+  "path": "/auth/register/start",
+  "body": {
+   "username": "a",
+   "email": "nope",
+   "password": "1"
+  }
+ },
+ "auth/error-reset-code": {
+  "method": "POST",
+  "path": "/auth/reset/submit",
+  "body": {
+   "identifier": "fixture_3n726",
+   "code": "000000",
+   "new_password": "fixture-password-2"
+  }
+ },
+ "auth/write-anonymous-token": {
+  "method": "POST",
+  "path": "/auth/token"
+ },
+ "auth/write-exists-not": {
+  "method": "POST",
+  "path": "/auth/exists",
+  "body": {
+   "identifier": "nobody_here_at_all"
+  }
+ },
+ "auth/write-exists": {
+  "method": "POST",
+  "path": "/auth/exists",
+  "body": {
+   "identifier": "maya"
+  }
+ },
+ "auth/write-login": {
+  "method": "POST",
+  "path": "/auth/login",
+  "body": {
+   "identifier": "member9",
+   "password": "password123"
+  }
+ },
+ "auth/write-refresh": {
+  "method": "POST",
+  "path": "/auth/refresh",
+  "body": {
+   "refresh_token": "<redacted>"
+  }
+ },
+ "auth/write-register-resend": {
+  "method": "POST",
+  "path": "/auth/register/resend",
+  "body": {
+   "reg_token": "<redacted>"
+  }
+ },
+ "auth/write-register-start": {
+  "method": "POST",
+  "path": "/auth/register/start",
+  "body": {
+   "username": "fixture_3n726",
+   "email": "fixture_3n726@onvo.test",
+   "password": "fixture-password-1",
+   "display_name": "Fixture Person"
+  }
+ },
+ "auth/write-register-verify": {
+  "method": "POST",
+  "path": "/auth/register/verify",
+  "body": {
+   "reg_token": "<redacted>",
+   "code": "150511"
+  }
+ },
+ "auth/write-reset-request": {
+  "method": "POST",
+  "path": "/auth/reset/request",
+  "body": {
+   "identifier": "fixture_3n726"
+  }
+ },
+ "chats/write-direct-delete": {
+  "method": "DELETE",
+  "path": "/dms/3/messages/384"
+ },
+ "chats/write-direct-edit": {
+  "method": "PATCH",
+  "path": "/dms/3/messages/379",
+  "body": {
+   "body": "Are you around tonight, around nine?"
+  }
+ },
+ "chats/write-direct-game": {
+  "method": "POST",
+  "path": "/dms",
+  "body": {
+   "client_id": "e3e7e29f-e48a-4bb3-be4b-6d9dfa79e221",
+   "recipient_id": 10,
+   "media": {
+    "type": "game",
+    "id": "slipstream",
+    "kind": "game"
+   }
+  }
+ },
+ "chats/write-direct-invite": {
+  "method": "POST",
+  "path": "/dms",
+  "body": {
+   "client_id": "2ed2a3b3-09ac-4262-9d7f-4af8e8d09cbc",
+   "recipient_id": 3,
+   "body": "Laps?",
+   "media": {
+    "type": "game",
+    "id": "slipstream",
+    "kind": "invite"
+   }
+  }
+ },
+ "chats/write-direct-mute": {
+  "method": "PUT",
+  "path": "/dms/3/mute",
+  "body": {
+   "muted": true
+  }
+ },
+ "chats/write-direct-react": {
+  "method": "PUT",
+  "path": "/dms/3/messages/380/reaction",
+  "body": {
+   "emoji": "❤️"
+  }
+ },
+ "chats/write-direct-read": {
+  "method": "POST",
+  "path": "/dms/10/read"
+ },
+ "chats/write-direct-reply": {
+  "method": "POST",
+  "path": "/dms",
+  "body": {
+   "client_id": "7bb406fc-89f4-4dc4-b8ee-09b3ff58a064",
+   "recipient_id": 10,
+   "body": "After eight, yes.",
+   "reply_to": 379
+  }
+ },
+ "chats/write-direct-room": {
+  "method": "POST",
+  "path": "/dms",
+  "body": {
+   "client_id": "ad7d0112-f261-4217-be21-7a0132a2b87d",
+   "recipient_id": 10,
+   "body": "Your seat is ready",
+   "media": {
+    "type": "game",
+    "id": "slipstream",
+    "kind": "room",
+    "room_id": "000045a4212cf8547bce"
+   }
+  }
+ },
+ "chats/write-direct-send": {
+  "method": "POST",
+  "path": "/dms",
+  "body": {
+   "client_id": "a8c1ec8b-6b1d-4d01-91e8-4a7c6351220e",
+   "recipient_id": 3,
+   "body": "Are you around tonight?"
+  }
+ },
+ "chats/write-group-create": {
+  "method": "POST",
+  "path": "/groups",
+  "body": {
+   "name": "Late trams",
+   "members": [
+    3,
+    6
+   ]
+  }
+ },
+ "chats/write-group-edit": {
+  "method": "PATCH",
+  "path": "/groups/4/messages/5",
+  "body": {
+   "body": "The new level is up. @leo first run?"
+  }
+ },
+ "chats/write-group-member-remove": {
+  "method": "DELETE",
+  "path": "/groups/4/members/8"
+ },
+ "chats/write-group-members-add": {
+  "method": "POST",
+  "path": "/groups/4/members",
+  "body": {
+   "members": [
+    8
+   ]
+  }
+ },
+ "chats/write-group-mute": {
+  "method": "PUT",
+  "path": "/groups/4/mute",
+  "body": {
+   "muted": true
+  }
+ },
+ "chats/write-group-react": {
+  "method": "PUT",
+  "path": "/groups/4/messages/5/reaction",
+  "body": {
+   "emoji": "🔥"
+  }
+ },
+ "chats/write-group-read": {
+  "method": "POST",
+  "path": "/groups/4/read",
+  "body": {
+   "through": 7
+  }
+ },
+ "chats/write-group-reply": {
+  "method": "POST",
+  "path": "/groups/4/messages",
+  "body": {
+   "client_id": "7a16a7e9-540c-4e54-809e-cef4367c4acf",
+   "body": "On it.",
+   "reply_to": 5
+  }
+ },
+ "chats/write-group-room": {
+  "method": "POST",
+  "path": "/groups/4/messages",
+  "body": {
+   "client_id": "4a95018f-c032-44e7-b9ce-1a3ac5562c77",
+   "body": "Meet me here after",
+   "media": {
+    "type": "game",
+    "id": "slipstream",
+    "kind": "room",
+    "room_id": "000045a4212cf8547bce"
+   }
+  }
+ },
+ "chats/write-group-send": {
+  "method": "POST",
+  "path": "/groups/4/messages",
+  "body": {
+   "client_id": "971739a7-2931-4192-b796-080d0d66eb54",
+   "body": "New level is up. @leo first run?"
+  }
+ },
+ "devices/write-register": {
+  "method": "POST",
+  "path": "/devices",
+  "body": {
+   "platform": "ios",
+   "device_model": "iPhone 17 Pro",
+   "device_manufacturer": "Apple",
+   "os_version": "26.2",
+   "app_version": "2.0.0",
+   "device_id": "demo-iphone"
+  }
+ },
+ "feed/write-events": {
+  "method": "POST",
+  "path": "/feed/events",
+  "body": {
+   "events": [
+    {
+     "id": 363,
+     "type": "dwell",
+     "dwell_ms": 2400
+    }
+   ]
+  }
+ },
+ "feed/write-seen": {
+  "method": "POST",
+  "path": "/feed/seen",
+  "body": {
+   "ids": [
+    363
+   ]
+  }
+ },
+ "follows/error-approve-username": {
+  "method": "POST",
+  "path": "/follow-requests/approve",
+  "body": {
+   "target": "diego"
+  }
+ },
+ "follows/write-approve": {
+  "method": "POST",
+  "path": "/follow-requests/approve",
+  "body": {
+   "target": 5
+  }
+ },
+ "follows/write-cancel-request": {
+  "method": "DELETE",
+  "path": "/follows",
+  "body": {
+   "target": "menna"
+  }
+ },
+ "follows/write-decline": {
+  "method": "POST",
+  "path": "/follow-requests/decline",
+  "body": {
+   "target": 5
+  }
+ },
+ "follows/write-follow-private": {
+  "method": "POST",
+  "path": "/follows",
+  "body": {
+   "target": "theo"
+  }
+ },
+ "follows/write-follow": {
+  "method": "POST",
+  "path": "/follows",
+  "body": {
+   "target": "sana"
+  }
+ },
+ "follows/write-remove-follower": {
+  "method": "POST",
+  "path": "/followers/remove",
+  "body": {
+   "target": 5
+  }
+ },
+ "follows/write-unfollow": {
+  "method": "DELETE",
+  "path": "/follows",
+  "body": {
+   "target": "sana"
+  }
+ },
+ "notifications/write-delete": {
+  "method": "DELETE",
+  "path": "/notifications/32"
+ },
+ "notifications/write-mute": {
+  "method": "POST",
+  "path": "/notifications/mute",
+  "body": {
+   "target_id": 275,
+   "action": "mute"
+  }
+ },
+ "notifications/write-read-all": {
+  "method": "POST",
+  "path": "/notifications/read-all"
+ },
+ "notifications/write-read": {
+  "method": "POST",
+  "path": "/notifications/43/read"
+ },
+ "posts/write-bookmark": {
+  "method": "POST",
+  "path": "/bookmarks",
+  "body": {
+   "message_id": 363
+  }
+ },
+ "posts/write-create-game-invite": {
+  "method": "POST",
+  "path": "/posts",
+  "body": {
+   "body": "Two seats free for laps tonight.",
+   "media": {
+    "type": "game",
+    "id": "slipstream",
+    "kind": "invite"
+   }
+  }
+ },
+ "posts/write-create-game-room": {
+  "method": "POST",
+  "path": "/posts",
+  "body": {
+   "body": "We are on the track now.",
+   "media": {
+    "type": "game",
+    "id": "slipstream",
+    "kind": "room",
+    "room_id": "000045a4212cf8547bce"
+   }
+  }
+ },
+ "posts/write-create-game": {
+  "method": "POST",
+  "path": "/posts",
+  "body": {
+   "body": "Took me three evenings to get the last tram home.",
+   "media": {
+    "type": "game",
+    "id": "night-line",
+    "kind": "game"
+   }
+  }
+ },
+ "posts/write-create-photo": {
+  "method": "POST",
+  "path": "/posts",
+  "body": {
+   "body": "From the top of the hill",
+   "media_type": "image/webp",
+   "media_url": "http://127.0.0.1:41806/cdn/static/bc/22/medium/ridge-bc22eb33.webp",
+   "media_upload_id": "bc22eb33-e74e-49e1-a33a-13ec1c9b15d3"
+  }
+ },
+ "posts/write-create": {
+  "method": "POST",
+  "path": "/posts",
+  "body": {
+   "body": "First light on the ferry. Nobody talks, everybody smiles."
+  }
+ },
+ "posts/write-delete": {
+  "method": "DELETE",
+  "path": "/messages",
+  "body": {
+   "ids": [
+    372
+   ]
+  }
+ },
+ "posts/write-edit": {
+  "method": "PATCH",
+  "path": "/messages/363",
+  "body": {
+   "body": "First light on the ferry. Nobody talks, everybody smiles. (Bring a scarf.)"
+  }
+ },
+ "posts/write-hide": {
+  "method": "PUT",
+  "path": "/feed/hidden/272",
+  "body": {
+   "hidden": true
+  }
+ },
+ "posts/write-like": {
+  "method": "POST",
+  "path": "/likes",
+  "body": {
+   "message_id": 363
+  }
+ },
+ "posts/write-quote": {
+  "method": "POST",
+  "path": "/messages/repost",
+  "body": {
+   "message_id": 363,
+   "body": "This is why I moved here."
+  }
+ },
+ "posts/write-reply-anonymous": {
+  "method": "POST",
+  "path": "/posts/272/replies",
+  "body": {
+   "body": "I was on that boat.",
+   "is_anonymous": true
+  }
+ },
+ "posts/write-reply-nested": {
+  "method": "POST",
+  "path": "/posts/272/replies",
+  "body": {
+   "body": "Agreed, the coffee is still hot.",
+   "parent_message_id": 368
+  }
+ },
+ "posts/write-reply": {
+  "method": "POST",
+  "path": "/posts/272/replies",
+  "body": {
+   "body": "The 6:10 one is the best."
+  }
+ },
+ "posts/write-repost": {
+  "method": "POST",
+  "path": "/messages/repost",
+  "body": {
+   "message_id": 363
+  }
+ },
+ "posts/write-share": {
+  "method": "POST",
+  "path": "/shares",
+  "body": {
+   "message_id": 363
+  }
+ },
+ "posts/write-unbookmark": {
+  "method": "DELETE",
+  "path": "/bookmarks",
+  "body": {
+   "message_id": 363
+  }
+ },
+ "posts/write-unhide": {
+  "method": "PUT",
+  "path": "/feed/hidden/272",
+  "body": {
+   "hidden": false
+  }
+ },
+ "posts/write-unlike": {
+  "method": "DELETE",
+  "path": "/likes",
+  "body": {
+   "message_id": 363
+  }
+ },
+ "posts/write-unrepost": {
+  "method": "DELETE",
+  "path": "/messages/363/reposts"
+ },
+ "posts/write-view": {
+  "method": "POST",
+  "path": "/posts/272/view"
+ },
+ "questions/write-answer": {
+  "method": "POST",
+  "path": "/messages/reply",
+  "body": {
+   "message_id": 375,
+   "body": "Soon! I will send you a link this week."
+  }
+ },
+ "questions/write-archive": {
+  "method": "POST",
+  "path": "/messages/archive",
+  "body": {
+   "ids": [
+    374
+   ]
+  }
+ },
+ "questions/write-ask-anonymous": {
+  "method": "POST",
+  "path": "/messages",
+  "body": {
+   "recipient": "isla",
+   "body": "What did you listen to while making Night Line?"
+  }
+ },
+ "questions/write-ask-named": {
+  "method": "POST",
+  "path": "/messages",
+  "body": {
+   "recipient": "isla",
+   "body": "Can I test the next build?",
+   "is_anonymous": false
+  }
+ },
+ "questions/write-ask-plus": {
+  "method": "POST",
+  "path": "/messages",
+  "body": {
+   "recipient": "maya",
+   "body": "How long did the lighthouse level take?",
+   "is_anonymous": true
+  }
+ },
+ "questions/write-ask-signed-in": {
+  "method": "POST",
+  "path": "/messages",
+  "body": {
+   "recipient": "isla",
+   "body": "Which stop is your favourite?",
+   "is_anonymous": true
+  }
+ },
+ "questions/write-delete": {
+  "method": "DELETE",
+  "path": "/messages",
+  "body": {
+   "ids": [
+    373
+   ]
+  }
+ },
+ "questions/write-seen": {
+  "method": "POST",
+  "path": "/messages/seen",
+  "body": {
+   "ids": [
+    374
+   ]
+  }
+ },
+ "questions/write-unarchive": {
+  "method": "POST",
+  "path": "/messages/unarchive",
+  "body": {
+   "ids": [
+    374
+   ]
+  }
+ },
+ "questions/write-unsend-free": {
+  "method": "POST",
+  "path": "/messages/378/unsend"
+ },
+ "questions/write-unsend-plus": {
+  "method": "POST",
+  "path": "/messages/377/unsend"
+ },
+ "reports/write-message-again": {
+  "method": "POST",
+  "path": "/reports",
+  "body": {
+   "target_type": "message",
+   "target_id": 26,
+   "reason": "spam"
+  }
+ },
+ "reports/write-message": {
+  "method": "POST",
+  "path": "/reports",
+  "body": {
+   "target_type": "message",
+   "target_id": 26,
+   "reason": "spam",
+   "note": "Fixture"
+  }
+ },
+ "settings/write-block-anonymous": {
+  "method": "POST",
+  "path": "/mutes",
+  "body": {
+   "target_vuse": "g_flag_you",
+   "action": "mute"
+  }
+ },
+ "settings/write-block-user": {
+  "method": "POST",
+  "path": "/mutes",
+  "body": {
+   "target_user_id": 15,
+   "action": "mute"
+  }
+ },
+ "settings/write-blocked-words": {
+  "method": "POST",
+  "path": "/settings/safety/blocked-words",
+  "body": {
+   "words": [
+    "giveaway",
+    "crypto"
+   ]
+  }
+ },
+ "settings/write-creator-badge-plus": {
+  "method": "PUT",
+  "path": "/settings/creator-badge",
+  "body": {
+   "badge": "arcade"
+  }
+ },
+ "settings/write-creator-badge": {
+  "method": "PUT",
+  "path": "/settings/creator-badge",
+  "body": {
+   "badge": "arcade"
+  }
+ },
+ "settings/write-gender": {
+  "method": "POST",
+  "path": "/settings/gender",
+  "body": {
+   "gender": "female"
+  }
+ },
+ "settings/write-links-invalid": {
+  "method": "POST",
+  "path": "/settings/links",
+  "body": {
+   "links": [
+    {
+     "type": "web",
+     "url": "javascript:alert(1)"
+    }
+   ]
+  }
+ },
+ "settings/write-links": {
+  "method": "POST",
+  "path": "/settings/links",
+  "body": {
+   "links": [
+    {
+     "type": "gh",
+     "url": "https://github.com/isla"
+    }
+   ]
+  }
+ },
+ "settings/write-og-free": {
+  "method": "PUT",
+  "path": "/settings/og",
+  "body": {
+   "accent": "#ff0000"
+  }
+ },
+ "settings/write-og": {
+  "method": "PUT",
+  "path": "/settings/og",
+  "body": {
+   "accent": "#8b5cf6",
+   "tagline": "Ask me about starting"
+  }
+ },
+ "settings/write-password-wrong": {
+  "method": "POST",
+  "path": "/settings/password",
+  "body": {
+   "current_password": "not-the-password",
+   "new_password": "another-password-1"
+  }
+ },
+ "settings/write-preferences-inbox": {
+  "method": "POST",
+  "path": "/settings/preferences",
+  "body": {
+   "section": "inbox",
+   "value": {
+    "dm_countries": {
+     "mode": "block",
+     "countries": [
+      "IN"
+     ]
+    }
+   }
+  }
+ },
+ "settings/write-preferences-notifications": {
+  "method": "POST",
+  "path": "/settings/preferences",
+  "body": {
+   "section": "notifications",
+   "value": {
+    "notify_new_like": false
+   }
+  }
+ },
+ "settings/write-preferences-private": {
+  "method": "POST",
+  "path": "/settings/preferences",
+  "body": {
+   "section": "privacy_status",
+   "value": "private"
+  }
+ },
+ "settings/write-profile-avatar": {
+  "method": "POST",
+  "path": "/settings/profile",
+  "body": {
+   "avatar_upload_id": "5156adb8-9a03-4ef8-adfb-e41c426b6793"
+  }
+ },
+ "settings/write-profile-header": {
+  "method": "POST",
+  "path": "/settings/profile",
+  "body": {
+   "profile_header": "image",
+   "header_upload_id": "f6941f14-458d-4ea9-b8ae-18cf43652461"
+  }
+ },
+ "settings/write-profile-text": {
+  "method": "POST",
+  "path": "/settings/profile",
+  "body": {
+   "display_name": "Isla Murphy",
+   "bio": "Making quiet games about loud cities."
+  }
+ },
+ "settings/write-profile": {
+  "method": "POST",
+  "path": "/settings/profile",
+  "body": {
+   "profile_skin": "gamer",
+   "show_country": true
+  }
+ },
+ "settings/write-schedule-delete": {
+  "method": "DELETE",
+  "path": "/settings/schedules/2"
+ },
+ "settings/write-schedule": {
+  "method": "POST",
+  "path": "/settings/schedules",
+  "body": {
+   "type": "quiet_hours",
+   "starts_at": "23:00",
+   "ends_at": "07:00"
+  }
+ },
+ "settings/write-unblock": {
+  "method": "DELETE",
+  "path": "/settings/blocked/5"
+ },
+ "settings/write-username-taken": {
+  "method": "POST",
+  "path": "/settings/username",
+  "body": {
+   "username": "maya"
+  }
+ },
+ "stories/write-caption": {
+  "method": "PATCH",
+  "path": "/stories/15",
+  "body": {
+   "caption": "Above the clouds, below the noise"
+  }
+ },
+ "stories/write-comment-anonymous": {
+  "method": "POST",
+  "path": "/stories/15/comments",
+  "body": {
+   "body": "Where is this?",
+   "is_anonymous": true
+  }
+ },
+ "stories/write-comment-like": {
+  "method": "POST",
+  "path": "/stories/comments/11/likes"
+ },
+ "stories/write-comment-reply": {
+  "method": "POST",
+  "path": "/stories/15/comments",
+  "body": {
+   "body": "Saturday!",
+   "parent_comment_id": 11
+  }
+ },
+ "stories/write-comment-unlike": {
+  "method": "DELETE",
+  "path": "/stories/comments/11/likes"
+ },
+ "stories/write-comment": {
+  "method": "POST",
+  "path": "/stories/15/comments",
+  "body": {
+   "body": "Take me with you next time"
+  }
+ },
+ "stories/write-create-game": {
+  "method": "POST",
+  "path": "/stories",
+  "body": {
+   "media": {
+    "type": "game",
+    "id": "high-wire",
+    "kind": "invite"
+   },
+   "caption": "Who can cross without falling?"
+  }
+ },
+ "stories/write-create-photo": {
+  "method": "POST",
+  "path": "/stories",
+  "body": {
+   "upload_id": "7370558f-a45a-4bf0-b5ed-b45464683b49",
+   "caption": "Above the clouds"
+  }
+ },
+ "stories/write-create-second": {
+  "method": "POST",
+  "path": "/stories",
+  "body": {
+   "media": {
+    "type": "game",
+    "id": "high-wire",
+    "kind": "game"
+   }
+  }
+ },
+ "stories/write-delete": {
+  "method": "DELETE",
+  "path": "/stories",
+  "body": {
+   "id": 15
+  }
+ },
+ "stories/write-like": {
+  "method": "POST",
+  "path": "/stories/15/likes"
+ },
+ "stories/write-unlike": {
+  "method": "DELETE",
+  "path": "/stories/15/likes"
+ },
+ "stories/write-view": {
+  "method": "POST",
+  "path": "/stories/views",
+  "body": {
+   "id": 15
+  }
+ },
+ "subscriptions/error-apple-unavailable": {
+  "method": "POST",
+  "path": "/subscriptions/apple",
+  "body": {
+   "signed_transaction": "not-a-transaction"
+  }
+ },
+ "subscriptions/error-checkout-unavailable": {
+  "method": "POST",
+  "path": "/subscriptions/checkout",
+  "body": {
+   "plan": "plus_annual"
+  }
+ },
+ "subscriptions/error-portal-none": {
+  "method": "POST",
+  "path": "/subscriptions/portal"
+ },
+ "subscriptions/write-sync": {
+  "method": "POST",
+  "path": "/subscriptions/sync"
+ },
+ "uploads/permit": {
+  "method": "POST",
+  "path": "/uploads/permit",
+  "body": {
+   "kind": "game_image",
+   "file": {
+    "name": "ridge.jpg",
+    "size": 1,
+    "mime": "image/jpeg"
+   }
+  }
+ }
+}

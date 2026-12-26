@@ -59,12 +59,12 @@
 	<string>Take a photo to share in your profile, posts, or stories.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Authenticate with Face ID to protect your onvo account.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Use the microphone for voice notes and multiplayer room voice chat.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save a shareable card of this post or profile to your Photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Select photos for your profile avatar, posts, and stories.</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>onvo uses your device identifier to measure ad performance and personalize the content and promotions you see.</string>
 	<key>ONVO_API_BASE_URL</key>
 	<string>$(ONVO_API_BASE_URL)</string>
 	<key>ONVO_FB_APP_ID</key>

@@ -20,8 +20,8 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.client.logging)
             implementation(libs.ktor.client.auth)
-            implementation(libs.ktor.client.mock)
             implementation(libs.ktor.serialization.json)
+            implementation(libs.ktor.client.mock)
 
             // Settings
             implementation(libs.multiplatform.settings)
@@ -59,7 +59,10 @@ android {
         fun prop(name: String): String = (project.findProperty(name) as String?)?.trim().orEmpty()
         buildConfigField("String", "ONVO_API_BASE_URL", "\"${prop("onvo.apiBaseUrl")}\"")
         buildConfigField("String", "ONVO_UPLOAD_BASE_URL", "\"${prop("onvo.uploadBaseUrl")}\"")
+        // Without a key the app has no GIFs. Nothing else depends on it.
+        buildConfigField("String", "ONVO_GIPHY_KEY", "\"${prop("onvo.giphyKey")}\"")
         buildConfigField("String", "ONVO_CDN_BASE_URL", "\"${prop("onvo.cdnBaseUrl")}\"")
+        buildConfigField("String", "ONVO_WEB_BASE_URL", "\"${prop("onvo.webBaseUrl")}\"")
     }
 }
 
@@ -76,6 +79,7 @@ tasks.withType<Test>().configureEach {
     forward("onvo.apiBaseUrl")
     forward("onvo.uploadBaseUrl")
     forward("onvo.cdnBaseUrl")
+    forward("onvo.webBaseUrl")
 }
 
 // NOTE: Room was wired (plugin + KSP + runtime) but had ZERO @Entity/@Dao/@Database and no

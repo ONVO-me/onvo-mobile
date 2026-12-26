@@ -26,6 +26,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import me.onvo.core.result.AppResult
+import me.onvo.domain.common.PageCursor
+import me.onvo.domain.common.PagedResult
 import me.onvo.domain.feature.feed.Post
 import me.onvo.domain.feature.feed.PostContent
 import me.onvo.domain.feature.feed.PostThread
@@ -46,6 +48,45 @@ class NestedReplyContractTest {
     private val orphan = """{"id":"1600","post_id":"800","parent_message_id":null,"body":"Surviving orphan"}"""
     // Deliberately unordered: linkage comes from parent IDs, never from array position.
     private val thread = """{"data":[$deeper,$question,$nested,$root,$orphan,$comment]}"""
+
+    @Test
+    fun focused_reply_does_not_consume_the_page_cursor_or_promote_a_sibling() = runTest {
+        val requests = mutableListOf<String>()
+        val http = client { request ->
+            assertEquals("/v3/posts/800", request.url.encodedPath)
+            val query = request.url.parameters
+            val payload = when {
+                query["focus_id"] != null -> {
+                    assertEquals("16", query["limit"])
+                    assertEquals("1500", query["focus_id"])
+                    assertNull(query["cursor"])
+                    requests += "focus"
+                    """{"data":[$root,$comment,$nested,$deeper],"meta":{"has_more":false}}"""
+                }
+                query["cursor"] != null -> {
+                    assertEquals("30", query["limit"])
+                    assertEquals("page-two", query["cursor"])
+                    requests += "more"
+                    """{"data":[$nested,$deeper,$orphan],"meta":{"has_more":false}}"""
+                }
+                else -> {
+                    assertEquals("30", query["limit"])
+                    requests += "first"
+                    """{"data":[$question,$root,$comment],"meta":{"cursor":"page-two","has_more":true}}"""
+                }
+            }
+            respond(payload, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        val repository = FeedRepositoryImpl(http)
+        val first = assertIs<AppResult.Success<PostThread>>(repository.fetchThread("1500", "800")).value
+        assertEquals("1200", first.root.id)
+        assertEquals(listOf("1300","1400","1500"), first.replies.map { it.id })
+        val cursor = assertIs<PageCursor.IdRange>(first.nextReplyCursor)
+        val next = assertIs<AppResult.Success<PagedResult<Post>>>(repository.fetchMoreReplies("800", cursor)).value
+        assertEquals(listOf("1400","1500","1600"), next.items.map { it.id })
+        assertNull(next.nextCursor)
+        assertEquals(listOf("first","focus","more"), requests)
+    }
 
     @Test
     fun thread_keeps_canonical_root_and_every_exact_parent_including_anonymous_and_orphan_nodes() = runTest {

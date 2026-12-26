@@ -1,0 +1,46 @@
+{
+  "you.menu": {
+    "en": "Menu",
+    "ar": "القائمة"
+  },
+  "you.comments": {
+    "en": "My comments",
+    "ar": "تعليقاتي"
+  },
+  "you.projects": {
+    "en": "My projects",
+    "ar": "مشاريعي"
+  },
+  "you.library": {
+    "en": "Library",
+    "ar": "المكتبة"
+  },
+  "you.music": {
+    "en": "Music",
+    "ar": "الموسيقى"
+  },
+  "you.more": {
+    "en": "More",
+    "ar": "المزيد"
+  },
+  "editProfile.links.up": {
+    "en": "Move up",
+    "ar": "نقل لأعلى"
+  },
+  "editProfile.links.down": {
+    "en": "Move down",
+    "ar": "نقل لأسفل"
+  },
+  "editProfile.links.empty": {
+    "en": "Show people where else to find you.",
+    "ar": "أخبر الناس أين يجدونك أيضًا."
+  },
+  "editProfile.links.full": {
+    "en": "That’s the most links a profile can have.",
+    "ar": "هذا هو الحد الأقصى للروابط في الملف الشخصي."
+  },
+  "editProfile.country.none": {
+    "en": "Not set",
+    "ar": "غير محدد"
+  }
+}

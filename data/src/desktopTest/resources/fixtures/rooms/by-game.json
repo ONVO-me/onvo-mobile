@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id": "0000efd71ce1bffd3003",
+      "allowGuests": true,
+      "name": "Building a treehouse",
+      "capacity": 8,
+      "creatorCountry": null,
+      "allowedCountries": [],
+      "occupied": 5,
+      "playing": 5,
+      "listed": true,
+      "requiresApproval": false,
+      "requiresCode": false,
+      "locked": false
+    },
+    {
+      "id": "00008850b98b3f98505e",
+      "allowGuests": true,
+      "name": "Quiet builders",
+      "capacity": 8,
+      "creatorCountry": "US",
+      "allowedCountries": [],
+      "occupied": 2,
+      "playing": 2,
+      "listed": true,
+      "requiresApproval": true,
+      "requiresCode": false,
+      "locked": false
+    }
+  ]
+}

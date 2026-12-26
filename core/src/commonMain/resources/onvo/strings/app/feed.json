@@ -1,0 +1,498 @@
+{
+  "feed.home.toTop": {
+    "en": "Back to top",
+    "ar": "العودة إلى الأعلى"
+  },
+  "feed.home.switch": {
+    "en": "Posts",
+    "ar": "منشورات"
+  },
+  "feed.home.forYou": {
+    "en": "For you",
+    "ar": "لك"
+  },
+  "feed.home.following": {
+    "en": "Following",
+    "ar": "أتابعهم"
+  },
+  "feed.home.newPosts": {
+    "en": "New posts",
+    "ar": "منشورات جديدة"
+  },
+  "feed.home.newPostsHint": {
+    "en": "Shows the newest posts at the top.",
+    "ar": "يعرض أحدث المنشورات في الأعلى."
+  },
+  "feed.home.offline": {
+    "en": "You’re offline. Showing saved posts.",
+    "ar": "أنت غير متصل. نعرض المنشورات المحفوظة على جهازك."
+  },
+  "feed.home.offlineEmpty.title": {
+    "en": "You’re offline",
+    "ar": "أنت غير متصل"
+  },
+  "feed.home.offlineEmpty.text": {
+    "en": "Connect to the internet to see posts.",
+    "ar": "اتصل بالإنترنت لعرض المنشورات."
+  },
+  "feed.home.refresh": {
+    "en": "Refresh",
+    "ar": "تحديث"
+  },
+  "feed.prompt.text": {
+    "en": "What’s on your mind?",
+    "ar": "بماذا تفكر؟"
+  },
+  "feed.prompt.game": {
+    "en": "Share game",
+    "ar": "مشاركة لعبة"
+  },
+  "feed.prompt.room": {
+    "en": "Invite to room",
+    "ar": "دعوة إلى غرفة"
+  },
+  "feed.empty.first.title": {
+    "en": "Share your first post",
+    "ar": "شارك أول منشور لك"
+  },
+  "feed.empty.first.text": {
+    "en": "Tell people what you’re playing or invite them to join you.",
+    "ar": "أخبر الآخرين بما تلعبه أو ادعُهم للانضمام."
+  },
+  "feed.empty.first.write": {
+    "en": "Write a post",
+    "ar": "اكتب منشورًا"
+  },
+  "feed.empty.first.game": {
+    "en": "Share a game",
+    "ar": "شارك لعبة"
+  },
+  "feed.empty.following.title": {
+    "en": "Follow people to see their posts",
+    "ar": "تابع أشخاصًا لرؤية منشوراتهم"
+  },
+  "feed.empty.following.text": {
+    "en": "Find a creator or a friend by name or username.",
+    "ar": "ابحث عن صانع ألعاب أو صديق بالاسم أو اسم المستخدم."
+  },
+  "feed.empty.saved.title": {
+    "en": "Save posts for later",
+    "ar": "احفظ المنشورات لوقت لاحق"
+  },
+  "feed.empty.saved.text": {
+    "en": "Tap the bookmark on a post to keep it here.",
+    "ar": "اضغط علامة الحفظ أسفل المنشور لتجده هنا."
+  },
+  "feed.empty.saved.action": {
+    "en": "Go to Home",
+    "ar": "اذهب إلى الرئيسية"
+  },
+  "feed.guide.title": {
+    "en": "What can I share?",
+    "ar": "ماذا يمكنني أن أشارك؟"
+  },
+  "feed.guide.photo": {
+    "en": "Write a post or add a photo. Choose who can see it before posting.",
+    "ar": "اكتب منشورًا أو أضف صورة، ثم اختر الجمهور قبل النشر."
+  },
+  "feed.guide.game": {
+    "en": "Use the gamepad to share a game or ask who wants to play.",
+    "ar": "اضغط على أيقونة اللعبة لمشاركتها أو دعوة الآخرين للعب."
+  },
+  "feed.guide.room": {
+    "en": "Choose Invite to room to bring friends into a game.",
+    "ar": "اختر «دعوة إلى غرفة» للعب مع أصدقائك."
+  },
+  "feed.card.replyingTo": {
+    "en": "Replying to {name}",
+    "ar": "ردًا على {name}"
+  },
+  "feed.card.viewPost": {
+    "en": "View post",
+    "ar": "عرض المنشور"
+  },
+  "feed.card.unavailable": {
+    "en": "This post is unavailable.",
+    "ar": "المنشور غير متاح"
+  },
+  "feed.card.showMore": {
+    "en": "Show more",
+    "ar": "عرض المزيد"
+  },
+  "feed.card.senderId": {
+    "en": "Sender {id}",
+    "ar": "المرسِل {id}"
+  },
+  "feed.card.openSong": {
+    "en": "Open {title} in Spotify",
+    "ar": "فتح {title} في Spotify"
+  },
+  "feed.menu.reportReply": {
+    "en": "Report reply",
+    "ar": "الإبلاغ عن الرد"
+  },
+  "feed.menu.undo": {
+    "en": "Undo",
+    "ar": "تراجع"
+  },
+  "feed.menu.copyText": {
+    "en": "Copy text",
+    "ar": "نسخ النص"
+  },
+  "feed.menu.textCopied": {
+    "en": "Text copied.",
+    "ar": "تم نسخ النص."
+  },
+  "feed.menu.editReply": {
+    "en": "Edit reply",
+    "ar": "تعديل الرد"
+  },
+  "feed.menu.deleteReply": {
+    "en": "Delete reply",
+    "ar": "حذف الرد"
+  },
+  "feed.delete.post.text": {
+    "en": "It will be permanently removed. This can’t be undone.",
+    "ar": "سيُحذف نهائيًا. لا يمكن التراجع عن هذا."
+  },
+  "feed.delete.reply.title": {
+    "en": "Delete this reply?",
+    "ar": "حذف هذا الرد؟"
+  },
+  "feed.delete.reply.text": {
+    "en": "It will be removed from the thread. This can’t be undone.",
+    "ar": "سيُزال من المحادثة. لا يمكن التراجع عن هذا."
+  },
+  "feed.delete.reply.done": {
+    "en": "Reply deleted.",
+    "ar": "تم حذف الرد."
+  },
+  "feed.delete.failed": {
+    "en": "Couldn’t delete this. Refresh and try again.",
+    "ar": "تعذّر الحذف. حدّث الصفحة وحاول مجددًا."
+  },
+  "feed.thread.replies.one": {
+    "en": "{count} reply",
+    "ar": "رد واحد"
+  },
+  "feed.thread.replies.two": {
+    "en": "{count} replies",
+    "ar": "ردان"
+  },
+  "feed.thread.replies.few": {
+    "en": "{count} replies",
+    "ar": "{count} ردود"
+  },
+  "feed.thread.replies.many": {
+    "en": "{count} replies",
+    "ar": "{count} ردًا"
+  },
+  "feed.thread.replies.other": {
+    "en": "{count} replies",
+    "ar": "{count} رد"
+  },
+  "feed.thread.showMore": {
+    "en": "Show more replies ({count})",
+    "ar": "عرض ردود أخرى ({count})"
+  },
+  "feed.thread.replyAs": {
+    "en": "Reply as",
+    "ar": "الرد باسم"
+  },
+  "feed.thread.anonymousNote": {
+    "en": "Your name stays hidden.",
+    "ar": "لن يظهر اسمك."
+  },
+  "feed.thread.sending": {
+    "en": "Sending…",
+    "ar": "جارٍ الإرسال…"
+  },
+  "feed.thread.failed": {
+    "en": "Couldn’t send",
+    "ar": "تعذّر الإرسال"
+  },
+  "feed.thread.offline": {
+    "en": "You’re offline. Replies may be out of date.",
+    "ar": "أنت غير متصل. قد لا تكون الردود محدّثة."
+  },
+  "feed.thread.guest.title": {
+    "en": "Join the conversation",
+    "ar": "شارك في المحادثة"
+  },
+  "feed.thread.guest.text": {
+    "en": "Sign in to reply, like and save posts.",
+    "ar": "سجّل الدخول للرد والإعجاب وحفظ المنشورات."
+  },
+  "feed.composer.placeholder": {
+    "en": "Share a thought or a game…",
+    "ar": "شارك فكرة أو لعبة…"
+  },
+  "feed.composer.shareGame": {
+    "en": "Share a game",
+    "ar": "مشاركة لعبة"
+  },
+  "feed.composer.inviteToPlay": {
+    "en": "Invite to play",
+    "ar": "دعوة للعب"
+  },
+  "feed.composer.takePhoto": {
+    "en": "Take photo",
+    "ar": "التقاط صورة"
+  },
+  "feed.composer.library": {
+    "en": "Choose from library",
+    "ar": "اختيار من الصور"
+  },
+  "feed.composer.left.one": {
+    "en": "{count} character left",
+    "ar": "بقي حرف واحد"
+  },
+  "feed.composer.left.two": {
+    "en": "{count} characters left",
+    "ar": "بقي حرفان"
+  },
+  "feed.composer.left.few": {
+    "en": "{count} characters left",
+    "ar": "بقيت {count} أحرف"
+  },
+  "feed.composer.left.many": {
+    "en": "{count} characters left",
+    "ar": "بقي {count} حرفًا"
+  },
+  "feed.composer.left.other": {
+    "en": "{count} characters left",
+    "ar": "بقي {count} حرف"
+  },
+  "feed.composer.over.one": {
+    "en": "{count} character over the limit",
+    "ar": "تجاوزت الحد بحرف واحد"
+  },
+  "feed.composer.over.two": {
+    "en": "{count} characters over the limit",
+    "ar": "تجاوزت الحد بحرفين"
+  },
+  "feed.composer.over.few": {
+    "en": "{count} characters over the limit",
+    "ar": "تجاوزت الحد بمقدار {count} أحرف"
+  },
+  "feed.composer.over.many": {
+    "en": "{count} characters over the limit",
+    "ar": "تجاوزت الحد بمقدار {count} حرفًا"
+  },
+  "feed.composer.over.other": {
+    "en": "{count} characters over the limit",
+    "ar": "تجاوزت الحد بمقدار {count} حرف"
+  },
+  "feed.composer.uploading": {
+    "en": "Uploading photo…",
+    "ar": "جارٍ رفع الصورة…"
+  },
+  "feed.composer.uploadFailed": {
+    "en": "Couldn’t upload the photo. Try again.",
+    "ar": "تعذّر رفع الصورة. حاول مجددًا."
+  },
+  "feed.composer.uploadQuota": {
+    "en": "You’ve reached your photo storage limit.",
+    "ar": "وصلت إلى حد تخزين الصور."
+  },
+  "feed.composer.failed": {
+    "en": "Couldn’t post. Your text is still here, so try again.",
+    "ar": "تعذّر النشر. نصك محفوظ هنا، حاول مجددًا."
+  },
+  "feed.composer.unconfirmed": {
+    "en": "We couldn’t confirm your post. Check your posts before you try again.",
+    "ar": "لم نتمكن من تأكيد النشر. تحقّق من منشوراتك قبل المحاولة مجددًا."
+  },
+  "feed.composer.view": {
+    "en": "View",
+    "ar": "عرض"
+  },
+  "feed.composer.draft.title": {
+    "en": "Save this draft?",
+    "ar": "هل تريد حفظ المسودة؟"
+  },
+  "feed.composer.draft.text": {
+    "en": "It stays on this device until you post it.",
+    "ar": "تبقى على هذا الجهاز حتى تنشرها."
+  },
+  "feed.composer.draft.save": {
+    "en": "Save draft",
+    "ar": "حفظ المسودة"
+  },
+  "feed.composer.draft.discard": {
+    "en": "Discard",
+    "ar": "تجاهل"
+  },
+  "feed.composer.draft.keep": {
+    "en": "Keep editing",
+    "ar": "متابعة الكتابة"
+  },
+  "feed.composer.draft.restored": {
+    "en": "Draft restored",
+    "ar": "تمت استعادة المسودة"
+  },
+  "feed.search.label": {
+    "en": "Search people and topics",
+    "ar": "ابحث عن أشخاص ومواضيع"
+  },
+  "feed.a11y.likes.one": {
+    "en": "{count} like",
+    "ar": "إعجاب واحد"
+  },
+  "feed.a11y.likes.two": {
+    "en": "{count} likes",
+    "ar": "إعجابان"
+  },
+  "feed.a11y.likes.few": {
+    "en": "{count} likes",
+    "ar": "{count} إعجابات"
+  },
+  "feed.a11y.likes.many": {
+    "en": "{count} likes",
+    "ar": "{count} إعجابًا"
+  },
+  "feed.a11y.likes.other": {
+    "en": "{count} likes",
+    "ar": "{count} إعجاب"
+  },
+  "feed.a11y.reposts.one": {
+    "en": "{count} repost",
+    "ar": "إعادة نشر واحدة"
+  },
+  "feed.a11y.reposts.two": {
+    "en": "{count} reposts",
+    "ar": "إعادتا نشر"
+  },
+  "feed.a11y.reposts.few": {
+    "en": "{count} reposts",
+    "ar": "{count} إعادات نشر"
+  },
+  "feed.a11y.reposts.many": {
+    "en": "{count} reposts",
+    "ar": "{count} إعادة نشر"
+  },
+  "feed.a11y.reposts.other": {
+    "en": "{count} reposts",
+    "ar": "{count} إعادة نشر"
+  },
+  "feed.a11y.removeLike": {
+    "en": "Remove like",
+    "ar": "إزالة الإعجاب"
+  },
+  "feed.a11y.undoRepost": {
+    "en": "Undo repost",
+    "ar": "إلغاء إعادة النشر"
+  },
+  "feed.a11y.unsave": {
+    "en": "Remove from bookmarks",
+    "ar": "إزالة من المحفوظات"
+  },
+  "feed.a11y.profile": {
+    "en": "{name}’s profile",
+    "ar": "الملف الشخصي: {name}"
+  },
+  "feed.a11y.question": {
+    "en": "Question from {name}",
+    "ar": "سؤال من {name}"
+  },
+  "feed.a11y.quote": {
+    "en": "Quoted post by {name}",
+    "ar": "منشور مقتبس من {name}"
+  },
+  "feed.a11y.photo": {
+    "en": "Photo by {name}",
+    "ar": "صورة نشرها {name}"
+  },
+  "feed.a11y.replyTo": {
+    "en": "Reply to {name}",
+    "ar": "رد على {name}"
+  },
+  "feed.a11y.game": {
+    "en": "Game: {title}",
+    "ar": "لعبة: {title}"
+  },
+  "feed.a11y.movie": {
+    "en": "Movie: {title}",
+    "ar": "فيلم: {title}"
+  },
+  "feed.a11y.show": {
+    "en": "TV show: {title}",
+    "ar": "مسلسل: {title}"
+  },
+  "feed.a11y.song": {
+    "en": "Song: {title}",
+    "ar": "أغنية: {title}"
+  },
+  "feed.composer.audience.public": {
+    "en": "Anyone can see, share and repost it.",
+    "ar": "يمكن لأي شخص رؤيته ومشاركته وإعادة نشره."
+  },
+  "feed.composer.audience.followers": {
+    "en": "Only your followers can see it. It can’t be shared or reposted.",
+    "ar": "يراه متابعوك فقط، ولا يمكن مشاركته أو إعادة نشره."
+  },
+  "feed.composer.audience.private": {
+    "en": "Only you can see it.",
+    "ar": "تراه أنت فقط."
+  },
+  "feed.composer.audience.privateAccount": {
+    "en": "Your account is private, so only your followers will see this post.",
+    "ar": "حسابك خاص، لذلك لن يرى هذا المنشور إلا متابعوك."
+  },
+  "feed.composer.attachments": {
+    "en": "Add to your post",
+    "ar": "أضف إلى منشورك"
+  },
+  "feed.thread.newReplies": {
+    "en": "New replies",
+    "ar": "ردود جديدة"
+  },
+  "feed.a11y.openThread": {
+    "en": "Opens the thread",
+    "ar": "يفتح المحادثة"
+  },
+  "feed.a11y.audience": {
+    "en": "Audience: {name}",
+    "ar": "الجمهور: {name}"
+  },
+  "feed.composer.changeGame": {
+    "en": "Choose another game",
+    "ar": "اختر لعبة أخرى"
+  },
+  "feed.composer.cameraOff": {
+    "en": "Allow camera access in Settings to take a photo for your post.",
+    "ar": "اسمح بالوصول إلى الكاميرا من الإعدادات لالتقاط صورة لمنشورك."
+  },
+  "feed.catalog.start": {
+    "en": "Find something you watch or listen to",
+    "ar": "ابحث عمّا تشاهده أو تستمع إليه"
+  },
+  "feed.catalog.none": {
+    "en": "No matches found",
+    "ar": "لا توجد نتائج مطابقة"
+  },
+  "feed.catalog.noneHint": {
+    "en": "Check the spelling, or try the original title.",
+    "ar": "تحقّق من الكتابة أو جرّب العنوان الأصلي."
+  },
+  "report.gone": {
+    "en": "This isn’t here anymore, so there’s nothing left to report.",
+    "ar": "لم يعد هذا موجودًا، فلا حاجة إلى الإبلاغ عنه."
+  },
+  "report.guest.text": {
+    "en": "Reports need an account. You can also write to us at support@onvo.me and tell us what happened.",
+    "ar": "يحتاج الإبلاغ إلى حساب. يمكنك أيضًا مراسلتنا على support@onvo.me وإخبارنا بما حدث."
+  },
+  "report.person.title": {
+    "en": "Report this person?",
+    "ar": "هل تريد الإبلاغ عن هذا الشخص؟"
+  },
+  "report.person.text": {
+    "en": "Our moderators will review this and can limit the account. Send it only if this really happened.",
+    "ar": "سيراجع مشرفونا البلاغ وقد يقيّدون الحساب. أرسله فقط إذا حدث ذلك فعلًا."
+  },
+  "report.reason.label": {
+    "en": "What’s wrong?",
+    "ar": "ما المشكلة؟"
+  }
+}

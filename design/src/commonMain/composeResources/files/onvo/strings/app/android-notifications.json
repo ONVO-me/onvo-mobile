@@ -1,0 +1,206 @@
+{
+  "push.channel.messages": {
+    "en": "Messages",
+    "ar": "الرسائل"
+  },
+  "push.channel.messages.text": {
+    "en": "New messages in your chats and groups",
+    "ar": "رسائل جديدة في محادثاتك ومجموعاتك"
+  },
+  "push.channel.questions": {
+    "en": "Questions",
+    "ar": "الأسئلة"
+  },
+  "push.channel.questions.text": {
+    "en": "Questions people send to your link",
+    "ar": "الأسئلة التي تصلك عبر رابطك"
+  },
+  "push.channel.replies": {
+    "en": "Replies",
+    "ar": "الردود"
+  },
+  "push.channel.replies.text": {
+    "en": "Replies and answers to you, and replies about your games",
+    "ar": "الردود عليك وعلى ألعابك"
+  },
+  "push.channel.rooms": {
+    "en": "Game rooms",
+    "ar": "غرف اللعب"
+  },
+  "push.channel.rooms.text": {
+    "en": "When a room you wait for opens",
+    "ar": "عندما تُفتح غرفة تنتظرها"
+  },
+  "push.channel.people": {
+    "en": "New followers",
+    "ar": "المتابِعون الجدد"
+  },
+  "push.channel.people.text": {
+    "en": "When somebody starts following you",
+    "ar": "عندما يبدأ أحد بمتابعتك"
+  },
+  "push.channel.likes": {
+    "en": "Likes and shares",
+    "ar": "الإعجابات والمشاركات"
+  },
+  "push.channel.likes.text": {
+    "en": "Likes and shares of what you post, without a sound",
+    "ar": "الإعجابات بمنشوراتك ومشاركاتها، دون صوت"
+  },
+  "push.channel.stories": {
+    "en": "Stories",
+    "ar": "القصص"
+  },
+  "push.channel.stories.text": {
+    "en": "Views, likes and comments on your stories",
+    "ar": "مشاهدات قصصك والإعجابات والتعليقات عليها"
+  },
+  "push.channel.other": {
+    "en": "News from ONVO",
+    "ar": "أخبار ONVO"
+  },
+  "push.channel.other.text": {
+    "en": "Everything else about your account",
+    "ar": "كل ما يخص حسابك غير ذلك"
+  },
+  "push.chat.new": {
+    "en": "New message",
+    "ar": "رسالة جديدة"
+  },
+  "push.chat.game": {
+    "en": "Shared {game}",
+    "ar": "لعبة: {game}"
+  },
+  "push.chat.invite": {
+    "en": "Wants to play {game} with you",
+    "ar": "دعوة للعب {game}"
+  },
+  "push.chat.room": {
+    "en": "A seat is free in {game}",
+    "ar": "مقعد شاغر في {game}"
+  },
+  "push.chat.aGame": {
+    "en": "a game",
+    "ar": "لعبة"
+  },
+  "push.chat.attachment": {
+    "en": "Sent an attachment",
+    "ar": "أرسل مرفقًا"
+  },
+  "push.chat.reply": {
+    "en": "Reply",
+    "ar": "ردّ"
+  },
+  "push.chat.replyHint": {
+    "en": "Message",
+    "ar": "رسالة"
+  },
+  "push.chat.notSent": {
+    "en": "Not sent. Open the chat to try again.",
+    "ar": "لم تُرسل. افتح المحادثة للمحاولة مجددًا."
+  },
+  "push.chat.you": {
+    "en": "You",
+    "ar": "أنت"
+  },
+  "push.question.new": {
+    "en": "Somebody asked you a question",
+    "ar": "وصلك سؤال جديد"
+  },
+  "push.question.hidden": {
+    "en": "Open ONVO to read it",
+    "ar": "افتح ONVO لقراءته"
+  },
+  "push.question.answer": {
+    "en": "Answer",
+    "ar": "أجب"
+  },
+  "push.room.open": {
+    "en": "The room is open",
+    "ar": "الغرفة مفتوحة الآن"
+  },
+  "push.room.title": {
+    "en": "Your game room",
+    "ar": "غرفة اللعب"
+  },
+  "push.private": {
+    "en": "New from ONVO",
+    "ar": "جديد من ONVO"
+  },
+  "push.summary.chats.one": {
+    "en": "{count} new message",
+    "ar": "رسالة جديدة"
+  },
+  "push.summary.chats.two": {
+    "en": "{count} new messages",
+    "ar": "رسالتان جديدتان"
+  },
+  "push.summary.chats.few": {
+    "en": "{count} new messages",
+    "ar": "{count} رسائل جديدة"
+  },
+  "push.summary.chats.many": {
+    "en": "{count} new messages",
+    "ar": "{count} رسالة جديدة"
+  },
+  "push.summary.chats.other": {
+    "en": "{count} new messages",
+    "ar": "{count} رسالة جديدة"
+  },
+  "push.summary.activity.one": {
+    "en": "{count} notification",
+    "ar": "إشعار واحد"
+  },
+  "push.summary.activity.two": {
+    "en": "{count} notifications",
+    "ar": "إشعاران"
+  },
+  "push.summary.activity.few": {
+    "en": "{count} notifications",
+    "ar": "{count} إشعارات"
+  },
+  "push.summary.activity.many": {
+    "en": "{count} notifications",
+    "ar": "{count} إشعارًا"
+  },
+  "push.summary.activity.other": {
+    "en": "{count} notifications",
+    "ar": "{count} إشعار"
+  },
+  "alerts.yesterday": {
+    "en": "Yesterday",
+    "ar": "أمس"
+  },
+  "alerts.week": {
+    "en": "This week",
+    "ar": "هذا الأسبوع"
+  },
+  "alerts.followBack": {
+    "en": "Follow back",
+    "ar": "متابعة"
+  },
+  "alerts.requests.approved": {
+    "en": "{name} follows you now",
+    "ar": "{name} يتابعك الآن"
+  },
+  "alerts.requests.declined": {
+    "en": "Request declined",
+    "ar": "رُفض الطلب"
+  },
+  "alerts.guest.text": {
+    "en": "Sign in to see replies, likes and new followers.",
+    "ar": "سجّل الدخول لرؤية الردود والإعجابات والمتابعين الجدد."
+  },
+  "alerts.requests.empty.text": {
+    "en": "When somebody asks to follow you, you decide here.",
+    "ar": "عندما يطلب أحد متابعتك، ستقرر من هنا."
+  },
+  "alerts.undo": {
+    "en": "Undo",
+    "ar": "تراجع"
+  },
+  "alerts.undo.late": {
+    "en": "This can’t be undone any more.",
+    "ar": "لم يعد التراجع ممكنًا."
+  }
+}

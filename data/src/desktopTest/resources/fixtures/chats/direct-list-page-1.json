@@ -1,0 +1,74 @@
+{
+  "data": {
+    "items": [
+      {
+        "unread": 0,
+        "muted": false,
+        "peer": {
+          "id": "2",
+          "username": "maya",
+          "display_name": "Maya Lin",
+          "avatar_url": "http://127.0.0.1:41806/cdn/static/c0/5e/profile/avatar-5-c05eb84b.webp",
+          "avatar_url_large": "http://127.0.0.1:41806/cdn/static/c0/5e/profile_large/avatar-5-c05eb84b.webp",
+          "is_verified": true,
+          "membership_badge": "plus"
+        },
+        "last_message": {
+          "id": "330",
+          "removed": false,
+          "sender_id": "2",
+          "recipient_id": "1",
+          "body": "I saved you a spot!",
+          "media_type": "game",
+          "media": {
+            "type": "game",
+            "id": "mosslight",
+            "title": "Mosslight",
+            "image": "http://127.0.0.1:41806/cdn/static/80/bd/game_full/flyfire-80bd7380.webp",
+            "backdrop": null,
+            "subtitle": "onvo_games",
+            "meta": {
+              "kind": "room",
+              "shot": 1,
+              "version": 1,
+              "room_id": "0000efd71ce1bffd3003"
+            }
+          },
+          "media_url": null,
+          "is_seen": true,
+          "read_at": "2026-12-24T21:39:30.740Z",
+          "created_at": "2026-12-24T21:39:30.740Z"
+        }
+      },
+      {
+        "unread": 1,
+        "muted": false,
+        "peer": {
+          "id": "60",
+          "username": "yuna",
+          "display_name": "Yuna",
+          "avatar_url": "http://127.0.0.1:41806/cdn/static/6e/e7/profile/avatar-3-6ee7a07a.webp",
+          "avatar_url_large": "http://127.0.0.1:41806/cdn/static/6e/e7/profile_large/avatar-3-6ee7a07a.webp",
+          "is_verified": true,
+          "membership_badge": "creator",
+          "creator_badge": "creator"
+        },
+        "last_message": {
+          "id": "323",
+          "removed": false,
+          "sender_id": "60",
+          "recipient_id": "1",
+          "body": "Just shipped the night track. Want to try it?",
+          "media_type": null,
+          "media": null,
+          "media_url": null,
+          "is_seen": false,
+          "read_at": null,
+          "created_at": "2026-12-24T21:27:30.732Z"
+        }
+      }
+    ],
+    "next_cursor": "eyJpZCI6MzIzfQ",
+    "has_more": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "data": {
+    "count": 1,
+    "interested": false,
+    "owner": true,
+    "available": true,
+    "room_id": null
+  }
+}

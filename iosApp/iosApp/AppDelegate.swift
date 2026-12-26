@@ -1,4 +1,3 @@
-import AppTrackingTransparency
 import ComposeApp
 import UIKit
 import UserNotifications
@@ -9,11 +8,13 @@ import FirebaseCore
 import FirebaseMessaging
 #endif
 
-/// Wires iOS push notifications (APNs -> FCM -> Kotlin `IosPushBridge`), cold-start-safe
-/// notification tap routing, and App Tracking Transparency chained 500 ms after the push prompt.
+/// Wires iOS push notifications (APNs -> FCM -> Kotlin `IosPushBridge`) and cold-start-safe
+/// notification tap routing.
 ///
-/// Firebase imports are guarded by `#if canImport(...)` AND a runtime `GoogleService-Info.plist`
-/// bundle check so builds without the CI-injected secret launch cleanly instead of crashing.
+/// - Firebase imports are guarded by `#if canImport(...)` AND a runtime `GoogleService-Info.plist`
+///   bundle check so CI builds without Firebase secrets launch cleanly.
+/// - App Tracking Transparency prompt was intentionally removed per ONVO 4.0 `REMAINING.md` (the
+///   app never reads IDFA and declares no tracking in its privacy manifest).
 final class AppDelegate: NSObject, UIApplicationDelegate, IosPushHost {
     func application(
         _ application: UIApplication,
@@ -33,17 +34,17 @@ final class AppDelegate: NSObject, UIApplicationDelegate, IosPushHost {
         Messaging.messaging().delegate = self
         #endif
 
-        requestPushAuthorization()
+        requestPushAuthorizationIfConfigured()
         return true
     }
 
-    /// Requests notification permission, registers for APNs on grant, and chains the App Tracking
-    /// Transparency prompt 500 ms after dismissal regardless of whether notifications were granted
-    /// so the two system alerts never collide.
-    private func requestPushAuthorization() {
+    private func requestPushAuthorizationIfConfigured() {
         let isDemo = ProcessInfo.processInfo.arguments.contains("--demo") ||
             ProcessInfo.processInfo.environment["ONVO_DEMO"] == "1"
         if isDemo {
+            return
+        }
+        guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else {
             return
         }
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
@@ -52,16 +53,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, IosPushHost {
                     UIApplication.shared.registerForRemoteNotifications()
                 }
             }
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(500))
-                Self.requestTrackingAuthorization()
-            }
         }
-    }
-
-    @MainActor
-    private static func requestTrackingAuthorization() {
-        ATTrackingManager.requestTrackingAuthorization { _ in }
     }
 
     func application(

@@ -1,0 +1,133 @@
+package me.onvo.feature.projects.list
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import me.onvo.design.components.EmptyArt
+import me.onvo.design.components.EmptyState
+import me.onvo.design.components.cardSurface
+import me.onvo.design.controls.ButtonKind
+import me.onvo.design.controls.OnvoButton
+import me.onvo.design.controls.pressable
+import me.onvo.design.icons.Icon
+import me.onvo.design.icons.OnvoIcon
+import me.onvo.design.media.CoverImage
+import me.onvo.design.text.tr
+import me.onvo.design.theme.OnvoRadius
+import me.onvo.design.theme.OnvoShape
+import me.onvo.design.theme.OnvoSize
+import me.onvo.design.theme.OnvoSpacing
+import me.onvo.design.theme.OnvoTheme
+import me.onvo.domain.build.Project
+import me.onvo.feature.projects.StudioText
+import me.onvo.navigation.AppLink.ProjectFilter
+import me.onvo.navigation.AppLink.ProjectSection
+
+/** For somebody who is not signed in. */
+@Composable
+internal fun ProjectsSignedOut(
+    onSignIn: () -> Unit,
+    modifier: Modifier = Modifier,
+) = EmptyState(tr("studio.list.signedOut.title"), modifier, EmptyArt.Games, message = tr("studio.list.signedOut.body")) {
+    OnvoButton(tr("studio.list.signedOut.action"), onSignIn)
+}
+
+/** What a filter without games says, with games that could be next there. */
+@Composable
+internal fun ProjectsEmpty(
+    state: ProjectsState,
+    onIntent: (ProjectsIntent) -> Unit,
+) {
+    val create = @Composable { OnvoButton(tr("studio.list.new"), { onIntent(ProjectsIntent.NewGame) }, icon = OnvoIcon.Plus) }
+    when {
+        state.board.projects.isEmpty() ->
+            EmptyState(tr("studio.empty.all.title"), art = EmptyArt.Games, message = tr("studio.empty.all.body"), action = create)
+        state.filter == ProjectFilter.Drafts || state.filter == ProjectFilter.All ->
+            EmptyState(tr("studio.empty.drafts.title"), icon = OnvoIcon.Pencil, message = tr("studio.empty.all.body"), action = create)
+        else -> Suggestions(state, onIntent)
+    }
+}
+
+@Composable
+private fun Suggestions(
+    state: ProjectsState,
+    onIntent: (ProjectsIntent) -> Unit,
+) {
+    val isLink = state.filter == ProjectFilter.Live
+    val suggested = state.suggested
+    val message =
+        when {
+            !isLink -> "studio.empty.store.body"
+            suggested.any { it.latest > 0 } -> "studio.empty.link.body"
+            else -> "studio.empty.link.bodyNoBuild"
+        }
+    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(OnvoSpacing.md), Alignment.CenterHorizontally) {
+        EmptyState(
+            tr(if (isLink) "studio.empty.link.title" else "studio.empty.store.title"),
+            icon = if (isLink) OnvoIcon.Link else OnvoIcon.Store,
+            message = tr(message),
+        )
+        for (project in suggested) {
+            val section =
+                if (project.latest == 0) {
+                    null
+                } else if (isLink) {
+                    ProjectSection.Link
+                } else {
+                    ProjectSection.Review
+                }
+            Suggestion(project, isLink) { onIntent(ProjectsIntent.Open(project, section)) }
+        }
+        OnvoButton(tr("studio.empty.action.all"), { onIntent(ProjectsIntent.Show(ProjectFilter.All)) }, kind = ButtonKind.Plain)
+    }
+}
+
+@Composable
+private fun Suggestion(
+    project: Project,
+    isLink: Boolean,
+    onOpen: () -> Unit,
+) {
+    val colors = OnvoTheme.colors
+    val title = StudioText.title(project)
+    val action =
+        if (project.latest ==
+            0
+        ) {
+            "studio.empty.action.draft"
+        } else if (isLink) {
+            "studio.empty.action.link"
+        } else {
+            "studio.empty.action.store"
+        }
+    Row(
+        Modifier
+            .widthIn(max = OnvoSize.readable)
+            .fillMaxWidth()
+            .pressable(onOpen, shape = OnvoShape.xxl, scale = 0.98f)
+            .semantics(mergeDescendants = true) {}
+            .cardSurface(OnvoShape.xxl)
+            .padding(OnvoSpacing.md),
+        Arrangement.spacedBy(OnvoSpacing.md),
+        Alignment.CenterVertically,
+    ) {
+        CoverImage(project.listing.cover, title, Modifier.width(92.dp).clearAndSetSemantics {}, radius = OnvoRadius.md)
+        Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+            Text(title, style = OnvoTheme.type.label, color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(tr(action), style = OnvoTheme.type.meta, color = colors.accent)
+        }
+        Icon(OnvoIcon.ChevronRight, null, size = 18.dp, tint = colors.textTertiary)
+    }
+}

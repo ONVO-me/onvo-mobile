@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The window around Compose. Colors, bars and fonts come from OnvoTheme in :design. -->
+  <style name="Theme.Onvo" parent="Theme.Onvo.Base">
+    <item name="android:windowBackground">@color/splash_background</item>
+  </style>
+
+  <!-- For the first activity. It becomes Theme.Onvo in MainActivity.onCreate. -->
+  <style name="Theme.Onvo.Splash" parent="Theme.Onvo.Base">
+    <item name="android:windowBackground">@drawable/splash</item>
+  </style>
+
+  <style name="Theme.Onvo.Base" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:colorAccent">@color/notification_accent</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="android:windowLightStatusBar">true</item>
+  </style>
+</resources>

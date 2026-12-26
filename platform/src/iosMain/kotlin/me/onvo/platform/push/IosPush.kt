@@ -1,37 +1,42 @@
 package me.onvo.platform.push
 
-import kotlinx.coroutines.channels.Channel
+import kotlin.coroutines.resume
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import platform.Foundation.NSBundle
+import platform.Foundation.NSURL
+import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationOpenSettingsURLString
+import platform.UIKit.registerForRemoteNotifications
+import platform.UserNotifications.UNAuthorizationOptionAlert
+import platform.UserNotifications.UNAuthorizationOptionBadge
+import platform.UserNotifications.UNAuthorizationOptionSound
+import platform.UserNotifications.UNAuthorizationStatusAuthorized
+import platform.UserNotifications.UNAuthorizationStatusDenied
+import platform.UserNotifications.UNAuthorizationStatusEphemeral
+import platform.UserNotifications.UNAuthorizationStatusNotDetermined
+import platform.UserNotifications.UNAuthorizationStatusProvisional
 import platform.UserNotifications.UNUserNotificationCenter
 
-/**
- * Implemented by Swift `AppDelegate` so Kotlin can request FCM token deletion on logout.
- */
+/** Implemented by Swift `AppDelegate` so Kotlin can delete FCM tokens on sign-out. */
 interface IosPushHost {
     fun deleteToken()
 }
 
 /**
- * Cold-start-safe Kotlin <-> Swift push bridge.
- * - `AppDelegate.swift` forwards FCM tokens via [onTokenReceived] and notification taps via
- *   [onNotificationTapped].
- * - Tapped payloads are buffered both in a conflated [Channel] (for Flow collectors) and in
- *   [consumePendingNotification] so a tap during cold start is never lost before `AppShell` mounts.
+ * Cold-start-safe Kotlin <-> Swift push bridge forwarding FCM tokens and notification taps
+ * directly into ONVO 4.0's [PushTokenProvider] and [PushTaps].
  */
 object IosPushBridge {
     private val currentTokenState = MutableStateFlow<String?>(null)
-    private val pendingNotification = MutableStateFlow<PushNotification?>(null)
-    private val taps = Channel<PushNotification>(Channel.CONFLATED)
 
     internal var host: IosPushHost? = null
         private set
-
-    /** Backwards-compatible alias kept for any existing callers. */
-    val flow = MutableSharedFlow<PushNotification>(extraBufferCapacity = 16)
 
     fun registerHost(host: IosPushHost) {
         this.host = host
@@ -48,75 +53,104 @@ object IosPushBridge {
         body: String?,
         data: Map<String, String>,
     ) {
-        val type = data["type"]?.takeIf(String::isNotBlank)
-        val entityId =
-            data["post_id"]?.takeIf(String::isNotBlank)
-                ?: data["target_id"]?.takeIf(String::isNotBlank)
-                ?: data["message_id"]?.takeIf(String::isNotBlank)
-        val route = data["destination_type"]?.takeIf(String::isNotBlank)
-        val notification =
-            PushNotification(
-                title = title,
-                body = body,
-                type = type,
-                route = route,
-                entityId = entityId,
-                raw = data,
-            )
-        pendingNotification.value = notification
-        taps.trySend(notification)
-        flow.tryEmit(notification)
+        val payload = buildMap {
+            putAll(data)
+            if (!title.isNullOrBlank() && !containsKey("title")) put("title", title)
+            if (!body.isNullOrBlank() && !containsKey("body")) put("body", body)
+        }
+        PushTaps.tapped(payload)
     }
 
     internal fun currentToken(): String? = currentTokenState.value
 
     internal fun tokenFlow(): Flow<String?> = currentTokenState.asStateFlow()
 
-    internal fun tapFlow(): Flow<PushNotification> = taps.receiveAsFlow()
-
-    internal fun consumePending(): PushNotification? {
-        val current = pendingNotification.value ?: return null
-        pendingNotification.value = null
-        return current
-    }
-
     internal fun clearToken() {
         currentTokenState.value = null
         host?.deleteToken()
+        UNUserNotificationCenter.currentNotificationCenter().removeAllDeliveredNotifications()
     }
 }
 
-/** Backwards-compatible object name retained from baseline. */
-object IosIncomingPushChannel {
-    val flow: MutableSharedFlow<PushNotification>
-        get() = IosPushBridge.flow
-}
-
 class IosPushTokenProvider : PushTokenProvider {
+    override val isConfigured: Boolean
+        get() = NSBundle.mainBundle.pathForResource("GoogleService-Info", ofType = "plist") != null
+
     override suspend fun currentToken(): String? = IosPushBridge.currentToken()
 
     override fun tokenStream(): Flow<String?> = IosPushBridge.tokenFlow()
 
-    override suspend fun deleteToken() {
+    override suspend fun forget(): Boolean {
         IosPushBridge.clearToken()
+        return true
     }
 }
 
-class IosPushHandler : PushHandler {
-    override fun incomingNotifications(): Flow<PushNotification> = IosPushBridge.tapFlow()
+class IosPushPermission(
+    private val tokens: PushTokenProvider,
+) : PushPermission {
+    private val _access = MutableStateFlow(if (tokens.isConfigured) PushAccess.Unknown else PushAccess.Unavailable)
+    override val access: StateFlow<PushAccess> = _access.asStateFlow()
 
-    override fun consumePendingNotification(): PushNotification? = IosPushBridge.consumePending()
-
-    override fun clearDeliveredNotifications() {
-        IosPushBridge.consumePending()
-        UNUserNotificationCenter.currentNotificationCenter().removeAllDeliveredNotifications()
+    override fun refresh() {
+        if (!tokens.isConfigured) {
+            _access.value = PushAccess.Unavailable
+            return
+        }
+        UNUserNotificationCenter.currentNotificationCenter().getNotificationSettingsWithCompletionHandler { settings ->
+            _access.value =
+                when (settings?.authorizationStatus) {
+                    UNAuthorizationStatusAuthorized,
+                    UNAuthorizationStatusProvisional,
+                    UNAuthorizationStatusEphemeral,
+                    -> PushAccess.Granted
+                    UNAuthorizationStatusDenied -> PushAccess.Denied
+                    UNAuthorizationStatusNotDetermined -> PushAccess.Askable
+                    else -> PushAccess.Unknown
+                }
+        }
     }
+
+    override suspend fun request(): PushAccess {
+        if (!tokens.isConfigured) {
+            _access.value = PushAccess.Unavailable
+            return PushAccess.Unavailable
+        }
+        val granted =
+            suspendCancellableCoroutine { cont ->
+                val options = UNAuthorizationOptionAlert or UNAuthorizationOptionSound or UNAuthorizationOptionBadge
+                UNUserNotificationCenter.currentNotificationCenter().requestAuthorizationWithOptions(options) { ok, _ ->
+                    if (cont.isActive) cont.resume(ok)
+                }
+            }
+        if (granted) {
+            withContext(Dispatchers.Main) {
+                UIApplication.sharedApplication.registerForRemoteNotifications()
+            }
+        }
+        val result = if (granted) PushAccess.Granted else PushAccess.Denied
+        _access.value = result
+        return result
+    }
+
+    override fun openSettings() {
+        val url = NSURL.URLWithString(UIApplicationOpenSettingsURLString) ?: return
+        UIApplication.sharedApplication.openURL(url, options = emptyMap<Any?, Any>(), completionHandler = null)
+    }
+}
+
+private object IosNotificationChannels : NotificationChannels {
+    override fun all(): List<NotificationChannels.Channel> = emptyList()
+
+    override fun open(id: String): Boolean = false
 }
 
 actual class PushTokenProviderFactory {
     actual fun create(): PushTokenProvider = IosPushTokenProvider()
 }
 
-actual class PushHandlerFactory {
-    actual fun create(): PushHandler = IosPushHandler()
+actual class PushPermissionFactory {
+    actual fun create(tokens: PushTokenProvider): PushPermission = IosPushPermission(tokens)
 }
+
+actual fun createNotificationChannels(): NotificationChannels = IosNotificationChannels

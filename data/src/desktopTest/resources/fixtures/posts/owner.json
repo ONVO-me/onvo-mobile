@@ -1,0 +1,11 @@
+{
+  "data": {
+    "id": "5",
+    "username": "diego",
+    "display_name": "Diego Alvarez",
+    "avatar_url": "http://127.0.0.1:41806/cdn/static/db/9f/profile/avatar-5-db9f0af2.webp",
+    "avatar_url_large": "http://127.0.0.1:41806/cdn/static/db/9f/profile_large/avatar-5-db9f0af2.webp",
+    "is_verified": false,
+    "country": null
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "data": {
+    "revision": "2",
+    "group": {
+      "id": "4",
+      "owner_id": "10",
+      "name": "Late trams",
+      "muted": false,
+      "members": [
+        {
+          "id": "3",
+          "username": "leo",
+          "display_name": "Leo Park",
+          "avatar_url": "http://127.0.0.1:41806/cdn/static/8f/85/profile/avatar-3-8f85ded8.webp",
+          "avatar_url_large": "http://127.0.0.1:41806/cdn/static/8f/85/profile_large/avatar-3-8f85ded8.webp",
+          "is_verified": false
+        },
+        {
+          "id": "6",
+          "username": "nour",
+          "display_name": "Nour Haddad",
+          "avatar_url": "http://127.0.0.1:41806/cdn/static/3b/11/profile/avatar-6-3b118589.webp",
+          "avatar_url_large": "http://127.0.0.1:41806/cdn/static/3b/11/profile_large/avatar-6-3b118589.webp",
+          "is_verified": false
+        },
+        {
+          "id": "10",
+          "username": "isla",
+          "display_name": "Isla Murphy",
+          "avatar_url": "http://127.0.0.1:41806/cdn/static/63/42/profile/avatar-2-63423e9c.webp",
+          "avatar_url_large": "http://127.0.0.1:41806/cdn/static/63/42/profile_large/avatar-2-63423e9c.webp",
+          "is_verified": false
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": "7",
+        "sender_id": "3",
+        "body": "Meet me here after",
+        "media": {
+          "type": "game",
+          "id": "slipstream",
+          "title": "Slipstream",
+          "image": "http://127.0.0.1:41806/cdn/static/39/fa/game_full/bend-39faaf42.webp",
+          "backdrop": null,
+          "subtitle": "leo",
+          "meta": {
+            "kind": "room",
+            "shot": 0,
+            "version": 1,
+            "room_id": "000045a4212cf8547bce"
+          }
+        },
+        "created_at": "2026-12-24T21:53:58.513Z",
+        "reply": null,
+        "mentions": [],
+        "reactions": [],
+        "edited_at": null,
+        "removed": false,
+        "is_seen": false,
+        "author": {
+          "id": "3",
+          "username": "leo",
+          "display_name": "Leo Park",
+          "avatar_url": "http://127.0.0.1:41806/cdn/static/8f/85/profile/avatar-3-8f85ded8.webp",
+          "avatar_url_large": "http://127.0.0.1:41806/cdn/static/8f/85/profile_large/avatar-3-8f85ded8.webp",
+          "is_verified": false
+        }
+      },
+      {
+        "id": "6",
+        "sender_id": "3",
+        "body": "On it.",
+        "media": null,
+        "created_at": "2026-12-24T21:53:58.496Z",
+        "reply": {
+          "id": "5",
+          "sender_id": "10",
+          "author": "Isla Murphy",
+          "body": "The new level is up. @leo first run?",
+          "title": null
+        },
+        "mentions": [],
+        "reactions": [],
+        "edited_at": null,
+        "removed": false,
+        "is_seen": false,
+        "author": {
+          "id": "3",
+          "username": "leo",
+          "display_name": "Leo Park",
+          "avatar_url": "http://127.0.0.1:41806/cdn/static/8f/85/profile/avatar-3-8f85ded8.webp",
+          "avatar_url_large": "http://127.0.0.1:41806/cdn/static/8f/85/profile_large/avatar-3-8f85ded8.webp",
+          "is_verified": false
+        }
+      },
+      {
+        "id": "5",
+        "sender_id": "10",
+        "body": "The new level is up. @leo first run?",
+        "media": null,
+        "created_at": "2026-12-24T21:53:58.481Z",
+        "reply": null,
+        "mentions": [
+          {
+            "id": "3",
+            "username": "leo"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "🔥",
+            "count": 1,
+            "mine": false
+          }
+        ],
+        "edited_at": "2026-12-24T21:53:58.534Z",
+        "removed": false,
+        "is_seen": true,
+        "author": {
+          "id": "10",
+          "username": "isla",
+          "display_name": "Isla Murphy",
+          "avatar_url": "http://127.0.0.1:41806/cdn/static/63/42/profile/avatar-2-63423e9c.webp",
+          "avatar_url_large": "http://127.0.0.1:41806/cdn/static/63/42/profile_large/avatar-2-63423e9c.webp",
+          "is_verified": false
+        }
+      }
+    ],
+    "next_cursor": null,
+    "has_more": false
+  }
+}

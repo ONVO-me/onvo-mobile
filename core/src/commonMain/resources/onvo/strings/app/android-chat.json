@@ -1,0 +1,58 @@
+{
+  "chat.unread": {
+    "en": "New messages",
+    "ar": "رسائل جديدة"
+  },
+  "chat.idea.hello": {
+    "en": "Hi! How are you?",
+    "ar": "أهلًا! كيف حالك؟"
+  },
+  "chat.idea.play": {
+    "en": "Want to play something?",
+    "ar": "نلعب شيئًا؟"
+  },
+  "chat.idea.playing": {
+    "en": "What are you playing lately?",
+    "ar": "ماذا تلعب هذه الأيام؟"
+  },
+  "chat.idea.hello.group": {
+    "en": "Hi everyone!",
+    "ar": "أهلًا بالجميع!"
+  },
+  "chat.idea.tonight": {
+    "en": "Who’s up for a game tonight?",
+    "ar": "من يلعب الليلة؟"
+  },
+  "chat.idea.favorite": {
+    "en": "What’s your favorite game here?",
+    "ar": "ما لعبتكم المفضّلة هنا؟"
+  },
+  "chat.idea.game": {
+    "en": "Share a game",
+    "ar": "شارك لعبة"
+  },
+  "chat.play": {
+    "en": "Play together",
+    "ar": "العبوا معًا"
+  },
+  "chat.play.room": {
+    "en": "Open a room and invite",
+    "ar": "افتح غرفة وأرسل الدعوة"
+  },
+  "chat.play.current": {
+    "en": "Invite to {name}",
+    "ar": "ادعُ إلى {name}"
+  },
+  "chat.play.choose": {
+    "en": "Invite to a game",
+    "ar": "ادعُ إلى لعبة"
+  },
+  "chat.share": {
+    "en": "Share",
+    "ar": "مشاركة"
+  },
+  "chat.newer": {
+    "en": "{count} new messages",
+    "ar": "الرسائل الجديدة: {count}"
+  }
+}

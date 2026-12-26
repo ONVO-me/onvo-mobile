@@ -1,0 +1,21 @@
+{
+  "shell.tab.home": { "en": "Home", "ar": "الرئيسية" },
+  "shell.tab.games": { "en": "Games", "ar": "الألعاب" },
+  "shell.tab.build": { "en": "Build", "ar": "ابنِ" },
+  "shell.tab.inbox": { "en": "Inbox", "ar": "الرسائل" },
+  "shell.tab.you": { "en": "You", "ar": "أنت" },
+
+  "shell.split.build": { "en": "Select a game", "ar": "اختر لعبة" },
+
+  "shell.switchGame.title": { "en": "Leave your room to play {game}?", "ar": "هل تغادر غرفتك لتلعب {game}؟" },
+  "shell.switchGame.message": { "en": "You can only be in one game at a time.", "ar": "يمكنك أن تكون في لعبة واحدة فقط في كل مرة." },
+  "shell.switchGame.confirm": { "en": "Leave and play", "ar": "غادر والعب" },
+
+  "shell.region.still": { "en": "Still not available here.", "ar": "ما زال غير متاح هنا." },
+
+  "shell.guest.signIn": { "en": "Sign in or create an account", "ar": "سجّل الدخول أو أنشئ حسابًا" },
+  "shell.guest.messages.title": { "en": "Your chats live here", "ar": "محادثاتك هنا" },
+  "shell.guest.messages.message": { "en": "Message friends, start groups and send game invites with a free account.", "ar": "راسل أصدقاءك وأنشئ مجموعات وأرسل دعوات اللعب بحساب مجاني." },
+  "shell.guest.profile.title": { "en": "Make it yours", "ar": "اجعله ملكك" },
+  "shell.guest.profile.message": { "en": "A free account keeps your saves, ratings and friends together.", "ar": "الحساب المجاني يجمع تقدّمك وتقييماتك وأصدقاءك في مكان واحد." }
+}

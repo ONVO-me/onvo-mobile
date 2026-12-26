@@ -1,0 +1,41 @@
+{
+  "data": [
+    {
+      "id": "61",
+      "username": "theo",
+      "display_name": "Theo Martin",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/4c/99/profile/avatar-6-4c996531.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/4c/99/profile_large/avatar-6-4c996531.webp",
+      "bio": "Time trials, late nights and one more lap.",
+      "is_verified": false,
+      "is_following": false,
+      "is_private": true,
+      "follow_requested": true
+    },
+    {
+      "id": "9",
+      "username": "tariq",
+      "display_name": "Tariq Mansour",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/6e/08/profile/avatar-1-6e08ae67.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/6e/08/profile_large/avatar-1-6e08ae67.webp",
+      "bio": null,
+      "is_verified": false,
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "2",
+      "username": "maya",
+      "display_name": "Maya Lin",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/c0/5e/profile/avatar-5-c05eb84b.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/c0/5e/profile_large/avatar-5-c05eb84b.webp",
+      "bio": "Building a village by the sea in Mosslight. Come help!",
+      "is_verified": true,
+      "membership_badge": "plus",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    }
+  ]
+}

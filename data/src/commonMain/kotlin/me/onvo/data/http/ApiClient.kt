@@ -21,24 +21,31 @@ import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.utils.unwrapCancellationException
 import io.ktor.http.ContentType
-import io.ktor.http.DEFAULT_PORT
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 import io.ktor.http.contentType
 import io.ktor.http.encodedPath
+import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.util.AttributeKey
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import me.onvo.core.error.AppError
 import me.onvo.core.log.AppLogger
-import me.onvo.data.config.ApiV3
+import me.onvo.data.api.Auth
 import me.onvo.data.config.BaseUrlProvider
+import me.onvo.data.session.AccessToken
+import me.onvo.data.session.SessionSignals
+import me.onvo.domain.session.LoginEnding
 import me.onvo.domain.session.SessionGeneration
 import me.onvo.platform.fingerprint.DeviceFingerprintGenerator
 import me.onvo.platform.storage.SecureStorage
@@ -47,8 +54,8 @@ import me.onvo.platform.storage.SecureStorage
 object StorageKeys {
     /**
      * onvo-new-api short-lived JWT access token (`TokenPair.access_token`). Sent as
-     * `Authorization: Bearer <it>` on every authenticated request. Refreshed proactively from
-     * [ACCESS_EXPIRY] or transparently on a `401 token_expired` (or `401 unauthorized` with
+     * `Authorization: Bearer <it>` on every authenticated request. Refreshed transparently by the
+     * [ApiClientFactory] HttpSend interceptor on a `401 token_expired` (or `401 unauthorized` with
      * `details.refresh`).
      */
     const val ACCESS_TOKEN = "accessToken"
@@ -56,26 +63,21 @@ object StorageKeys {
     /**
      * onvo-new-api refresh token (`TokenPair.refresh_token`). Single-use: each successful
      * `POST /v3/auth/refresh` returns a NEW pair and invalidates this one. Cleared (alongside
-     * [ACCESS_TOKEN] and [ACCESS_EXPIRY]) only when refresh is definitively rejected, never for an
-     * offline/5xx error.
+     * [ACCESS_TOKEN]) only when refresh is definitively rejected, never for an offline/5xx error.
      */
     const val REFRESH_TOKEN = "refreshToken"
 
     /** onvo-new-api `vuse` claim/value returned in every [TokenPair] and `/v3/auth/status`. */
     const val VUSE = "vuse"
 
-    /** Access-token expiry timestamp as epoch SECONDS string (matches iOS Keychain migration §5.2). */
-    const val ACCESS_EXPIRY = "accessExpiry"
-
-    /** Anonymous "ONVO Guest" bearer JWT minted via `POST /v3/auth/token`. */
-    const val ANON_TOKEN = "anonToken"
-
-    /** Anonymous guest `vuse` returned alongside [ANON_TOKEN]. */
-    const val ANON_VUSE = "anonVuse"
+    /** The token of a guest. Signing in or out leaves it: whoever comes back as a guest is the same guest. */
+    const val GUEST_TOKEN = "guestToken"
+    const val GUEST_VUSE = "guestVuse"
 
     /**
      * LEGACY (v2) — kept so not-yet-migrated code still compiles. No longer written or read by the
-     * `/v3` auth path.
+     * `/v3` auth path. [AuthRepositoryImpl]'s old "isLoged" gate used this; the new contract gates
+     * on [ACCESS_TOKEN] + [REFRESH_TOKEN] presence instead.
      */
     const val USER_TOKEN = "userToken"
 
@@ -86,10 +88,10 @@ object StorageKeys {
     const val DEVICE_FINGERPRINT = "deviceFingerprint"
 }
 
-/** Optional per-request override indicating whether anonymous guest auth is permitted. */
-val AnonAuthAllowedKey = AttributeKey<Boolean>("OnvoAnonAuthAllowed")
-
 internal expect fun currentEpochMillis(): Long
+
+/** Whose token a request carries. Requests without it belong to the member. */
+internal val AuthMode = AttributeKey<Auth>("OnvoAuthMode")
 
 /** Body of `POST /v3/auth/refresh`. */
 @Serializable
@@ -112,118 +114,40 @@ private data class RefreshEnvelope(
     val data: RefreshTokenPair? = null,
 )
 
+/** Answer of `POST /v3/auth/token`. */
 @Serializable
-private data class AnonTokenResponseDto(
+private data class GuestEnvelope(
+    val data: GuestTokenDto? = null,
+)
+
+@Serializable
+private data class GuestTokenDto(
     val token: String? = null,
     val vuse: String? = null,
 )
 
-@Serializable
-private data class AnonTokenEnvelope(
-    val data: AnonTokenResponseDto? = null,
-)
+/** True for our own API. Upload permits go to other hosts, which must never see an account token. */
+private fun Url.covers(url: URLBuilder): Boolean = url.host == host &&
+    url.protocol == protocol &&
+    url.port == port &&
+    url.encodedPath.startsWith(encodedPath.trimEnd('/') + "/v3/")
 
-/**
- * Determines whether a `/v3/` endpoint accepts anonymous guest tokens (`auth: .anonOrUser` in iOS).
- */
-internal fun isAnonAllowedRoute(
-    method: HttpMethod,
-    encodedPath: String,
-): Boolean {
-    val idx = encodedPath.indexOf("/v3/")
-    if (idx < 0) return false
-    val rel = encodedPath.substring(idx + 4).trimEnd('/')
-    return when (method) {
-        HttpMethod.Get -> {
-            when {
-                rel == "auth/google/url" || rel == "auth/twitter/url" -> true
-                rel == "posts" -> true
-                rel.startsWith("posts/category/") -> true
-                rel.startsWith("posts/") -> {
-                    val tail = rel.removePrefix("posts/")
-                    // Single post/thread GET posts/{id} only; exclude inbox, sent, bookmarks, comments, likers, reposters.
-                    !tail.contains('/') &&
-                        tail != "inbox" &&
-                        tail != "sent" &&
-                        tail != "bookmarks" &&
-                        tail != "comments"
-                }
-                rel.startsWith("users/") && rel.endsWith("/posts") && rel.count { it == '/' } == 2 -> true
-                rel == "users/search" -> true
-                rel.startsWith("users/") -> {
-                    val tail = rel.removePrefix("users/")
-                    !tail.contains('/') && tail != "suggested"
-                }
-                rel == "stories" -> true
-                rel.startsWith("stories/") -> {
-                    val tail = rel.removePrefix("stories/")
-                    !tail.contains('/') && tail != "viewers" && tail != "views"
-                }
-                else -> false
-            }
-        }
-        HttpMethod.Post -> rel == "messages" || rel == "stories/views"
-        else -> false
-    }
-}
-
-private fun isUnauthenticatedAuthRoute(encodedPath: String): Boolean {
-    val idx = encodedPath.indexOf("/v3/")
-    if (idx < 0) return false
-    val rel = encodedPath.substring(idx + 4).trimEnd('/')
-    return rel == "auth/login" ||
-        rel == "auth/register" ||
-        rel == "auth/register/start" ||
-        rel == "auth/register/verify" ||
-        rel == "auth/register/resend" ||
-        rel == "auth/refresh" ||
-        rel == "auth/logout" ||
-        rel == "auth/token" ||
-        rel == "auth/apple" ||
-        rel == "auth/ott/exchange" ||
-        rel == "auth/exists" ||
-        rel == "auth/reset/request" ||
-        rel == "auth/reset/submit"
-}
-
-private fun HttpRequestBuilder.isSameApiOrigin(base: Url): Boolean {
-    val effectivePort = if (url.port == DEFAULT_PORT) url.protocol.defaultPort else url.port
-    return url.host == base.host &&
-        url.protocol == base.protocol &&
-        effectivePort == base.port &&
-        url.encodedPath.startsWith(base.encodedPath.trimEnd('/') + "/v3/")
-}
-
-/**
- * Adds `Authorization: Bearer <access_token>` (or `<anon_token>` for anon-allowed routes when
- * logged out) to every outgoing `/v3/` request. Never attaches credentials to third-party hosts
- * (e.g. Oblien CDN upload permits).
- */
+/** Signs requests to the API with the token of the member, or of the guest where that is wanted. */
 private fun authPlugin(
     secureStorage: SecureStorage,
     apiRoot: String,
 ) = createClientPlugin("OnvoAuthPlugin") {
     val base = Url(apiRoot)
     onRequest { req, _ ->
-        if (req.isSameApiOrigin(base)) {
-            if (req.headers[HttpHeaders.Authorization] == null) {
-                val userToken = secureStorage.getString(StorageKeys.ACCESS_TOKEN)?.takeIf { it.isNotEmpty() }
-                if (userToken != null) {
-                    req.header(HttpHeaders.Authorization, "Bearer $userToken")
-                } else {
-                    val allowAnon =
-                        req.attributes.getOrNull(AnonAuthAllowedKey)
-                            ?: isAnonAllowedRoute(req.method, req.url.encodedPath)
-                    if (allowAnon) {
-                        secureStorage.getString(StorageKeys.ANON_TOKEN)?.takeIf { it.isNotEmpty() }?.let { anon ->
-                            req.header(HttpHeaders.Authorization, "Bearer $anon")
-                        }
-                    }
-                }
+        if (!base.covers(req.url)) return@onRequest
+        val mode = req.attributes.getOrNull(AuthMode) ?: Auth.User
+        if (mode != Auth.None && req.headers[HttpHeaders.Authorization] == null) {
+            secureStorage.getString(StorageKeys.ACCESS_TOKEN)?.takeIf { it.isNotEmpty() }?.let {
+                req.header(HttpHeaders.Authorization, "Bearer $it")
             }
-            req.header(HttpHeaders.CacheControl, "no-store")
-            req.header(HttpHeaders.Pragma, "no-cache")
         }
+        req.header(HttpHeaders.CacheControl, "no-store")
+        req.header(HttpHeaders.Pragma, "no-cache")
     }
 }
 
@@ -237,7 +161,7 @@ class ApiClientFactory(
     private val logger: AppLogger,
     /**
      * Header-only diagnostics in debug; bodies contain credentials and private messages and
-     * are never logged. Release logging is restricted to method/status metadata.
+     * are never logged. A release logs nothing: addresses name people and what they search for.
      */
     private val isDebug: Boolean = true,
     private val json: Json =
@@ -250,28 +174,32 @@ class ApiClientFactory(
             // coerce those nulls to the default instead of throwing.
             coerceInputValues = true
         },
-    private val nowMillis: () -> Long = { currentEpochMillis() },
+    private val signals: SessionSignals = SessionSignals(),
+    /** Says which app and device this is. */
+    private val identity: ClientIdentity = ClientIdentity(),
 ) {
-    /** Single-flight guard so concurrent 401s / proactive refreshes trigger at most one refresh round-trip. */
+    /** Single-flight guard so concurrent 401s trigger at most one refresh round-trip. */
     private val refreshMutex = Mutex()
-
-    /** Single-flight guard so concurrent unauthenticated requests mint at most one anon token. */
-    private val anonMutex = Mutex()
+    private val guestMutex = Mutex()
+    private var guestAskedAt = 0L
 
     fun create(): HttpClient {
         val apiRoot = baseUrlProvider.get().apiBaseUrl
 
-        // Plugin-free client used ONLY for `POST /v3/auth/refresh` and `POST /v3/auth/token` so
-        // token maintenance calls never recurse through authPlugin / the HttpSend interceptor.
+        // Plugin-free client used ONLY for `POST /v3/auth/refresh` so the refresh call never
+        // recurses through authPlugin / the HttpSend refresh interceptor below.
         val refreshClient =
             HttpClient(engineFactory) {
                 expectSuccess = false
+                // The API never redirects. A network that does would get the tokens.
+                followRedirects = false
                 install(HttpTimeout) {
                     requestTimeoutMillis = 30_000
                     connectTimeoutMillis = 10_000
                     socketTimeoutMillis = 30_000
                 }
                 install(ContentNegotiation) { json(this@ApiClientFactory.json) }
+                install(identityPlugin(identity, apiRoot))
                 install(Logging) {
                     this.logger =
                         object : Logger {
@@ -280,8 +208,8 @@ class ApiClientFactory(
                             }
                         }
                     // The refresh request/response carry tokens — never log bodies, redact bearer.
-                    level = if (isDebug) LogLevel.HEADERS else LogLevel.INFO
-                    sanitizeHeader { name -> name == HttpHeaders.Authorization }
+                    level = if (isDebug) LogLevel.HEADERS else LogLevel.NONE
+                    sanitizeHeader { name -> name in secretHeaders }
                 }
             }
 
@@ -293,8 +221,7 @@ class ApiClientFactory(
             // retryable (Ktor plugin install order = pipeline order; retry must wrap timeout).
             install(HttpRequestRetry) {
                 retryOnExceptionIf(maxRetries = 2) { request, cause ->
-                    request.method == HttpMethod.Get &&
-                        cause.unwrapCancellationException() is io.ktor.utils.io.errors.IOException
+                    request.method == HttpMethod.Get && cause.unwrapCancellationException() is kotlinx.io.IOException
                 }
                 exponentialDelay()
             }
@@ -316,12 +243,13 @@ class ApiClientFactory(
                             this@ApiClientFactory.logger.debug(message, tag = "Ktor")
                         }
                     }
-                level = if (isDebug) LogLevel.HEADERS else LogLevel.INFO
+                level = if (isDebug) LogLevel.HEADERS else LogLevel.NONE
                 // Redact the bearer token so the access JWT never lands in logs.
-                sanitizeHeader { name -> name == HttpHeaders.Authorization }
+                sanitizeHeader { name -> name in secretHeaders }
             }
 
             install(authPlugin(secureStorage, apiRoot))
+            install(identityPlugin(identity, apiRoot))
 
             defaultRequest {
                 contentType(ContentType.Application.Json)
@@ -330,92 +258,23 @@ class ApiClientFactory(
                 url(apiRoot + "v3/")
             }
         }.also { client ->
-            val base = Url(apiRoot)
+            // onvo-new-api refresh flow: on `401 token_expired` (or `401 unauthorized` with
+            // details.refresh), single-flight `POST /v3/auth/refresh`, store the new pair, swap the
+            // Authorization header, and re-execute the original request ONCE. On refresh failure,
+            // clear tokens (logout). The refresh POST itself uses [refreshClient] so it never
+            // recurses through this interceptor.
             client.plugin(HttpSend).intercept { request ->
+                val base = Url(apiRoot)
+                val isSigned = base.covers(request.url) && !request.url.encodedPath.endsWith("/auth/logout")
+                if (isSigned) sign(request, refreshClient, apiRoot)
                 val generation = SessionGeneration.current
-                val isApiRequest = request.isSameApiOrigin(base)
-                val isUnauthRoute = isApiRequest && isUnauthenticatedAuthRoute(request.url.encodedPath)
-                val allowAnon =
-                    isApiRequest &&
-                        (
-                            request.attributes.getOrNull(AnonAuthAllowedKey)
-                                ?: isAnonAllowedRoute(request.method, request.url.encodedPath)
-                        )
-                val hasUserSession =
-                    !secureStorage.getString(StorageKeys.ACCESS_TOKEN).isNullOrEmpty() ||
-                        !secureStorage.getString(StorageKeys.REFRESH_TOKEN).isNullOrEmpty()
-
-                // 1. Proactive refresh when accessExpiry is within PROACTIVE_REFRESH_MARGIN_SECONDS.
-                if (isApiRequest && !isUnauthRoute && hasUserSession && isAccessExpiringSoon()) {
-                    val staleAccess = secureStorage.getString(StorageKeys.ACCESS_TOKEN)?.takeIf { it.isNotEmpty() }
-                    val refreshed =
-                        try {
-                            refreshTokens(refreshClient, apiRoot, staleAccess)
-                        } catch (t: Throwable) {
-                            if (t is CancellationException) throw t
-                            // Transient offline/5xx error during proactive refresh: let the request
-                            // proceed so offline cache fallbacks can still serve cached data.
-                            null
-                        }
-                    if (!refreshed.isNullOrEmpty()) {
-                        request.headers.remove(HttpHeaders.Authorization)
-                        request.headers.append(HttpHeaders.Authorization, "Bearer $refreshed")
-                    }
-                }
-
-                // 2. Guest/anon token mint on demand for anon-allowed routes when signed out.
-                var usedAnonToken: String? = null
-                if (isApiRequest && allowAnon && !hasUserSession) {
-                    val existingAnon =
-                        request.headers[HttpHeaders.Authorization]?.removePrefix("Bearer ")?.trim()
-                            ?: secureStorage.getString(StorageKeys.ANON_TOKEN)?.takeIf { it.isNotEmpty() }
-                    if (existingAnon != null) {
-                        usedAnonToken = existingAnon
-                        if (request.headers[HttpHeaders.Authorization] == null) {
-                            request.headers.append(HttpHeaders.Authorization, "Bearer $existingAnon")
-                        }
-                    } else {
-                        val minted =
-                            try {
-                                ensureAnonToken(refreshClient, apiRoot)
-                            } catch (t: Throwable) {
-                                if (t is CancellationException) throw t
-                                null
-                            }
-                        if (!minted.isNullOrEmpty()) {
-                            usedAnonToken = minted
-                            request.headers.remove(HttpHeaders.Authorization)
-                            request.headers.append(HttpHeaders.Authorization, "Bearer $minted")
-                        }
-                    }
-                }
-
                 val call = execute(request)
                 if (generation != SessionGeneration.current) throw CancellationException("Account changed")
-                if (!isApiRequest || isUnauthRoute) return@intercept call
-                if (call.response.status != HttpStatusCode.Unauthorized) {
+                if (base.covers(request.url) && call.response.status.value == REGION_BLOCKED) signals.regionBlocked(true)
+                val mode = request.attributes.getOrNull(AuthMode) ?: Auth.User
+                if (!isSigned || mode == Auth.None || call.response.status != HttpStatusCode.Unauthorized) {
                     return@intercept call
                 }
-
-                // 3. Anon token 401 -> single-flight re-mint via POST /v3/auth/token and retry ONCE.
-                if (allowAnon && !hasUserSession && usedAnonToken != null) {
-                    val freshAnon =
-                        try {
-                            refreshAnonToken(refreshClient, apiRoot, staleAnon = usedAnonToken)
-                        } catch (t: Throwable) {
-                            if (t is CancellationException) throw t
-                            null
-                        }
-                    return@intercept if (freshAnon.isNullOrEmpty()) {
-                        call
-                    } else {
-                        request.headers.remove(HttpHeaders.Authorization)
-                        request.headers.append(HttpHeaders.Authorization, "Bearer $freshAnon")
-                        execute(request)
-                    }
-                }
-
-                // 4. User token 401 -> single-flight POST /v3/auth/refresh and retry ONCE.
                 val rawBody =
                     try {
                         call.response.bodyAsText()
@@ -428,6 +287,7 @@ class ApiClientFactory(
                 }
                 val staleAccess =
                     request.headers[HttpHeaders.Authorization]?.removePrefix("Bearer ")?.trim()
+                if (staleAccess == null) return@intercept call
                 val newAccess = refreshTokens(refreshClient, apiRoot, staleAccess)
                 if (newAccess.isNullOrEmpty()) {
                     call
@@ -442,13 +302,67 @@ class ApiClientFactory(
         }
     }
 
-    private fun isAccessExpiringSoon(): Boolean {
-        val refreshToken = secureStorage.getString(StorageKeys.REFRESH_TOKEN)?.takeIf { it.isNotEmpty() }
-            ?: return false
-        if (refreshToken.isEmpty()) return false
-        val expirySeconds = secureStorage.getString(StorageKeys.ACCESS_EXPIRY)?.toLongOrNull() ?: return false
-        val nowSeconds = nowMillis() / 1000L
-        return nowSeconds >= expirySeconds - PROACTIVE_REFRESH_MARGIN_SECONDS
+    /**
+     * Puts the right token on a request that is about to leave.
+     *
+     * Pages that guests can read too answer an expired token as if nobody were signed in, without a
+     * 401, so the token has to be renewed before. When that is not possible right now the old one
+     * goes out: the server decides.
+     */
+    private suspend fun sign(
+        request: HttpRequestBuilder,
+        refreshClient: HttpClient,
+        apiRoot: String,
+    ) {
+        val mode = request.attributes.getOrNull(AuthMode) ?: Auth.User
+        if (mode == Auth.None) return
+        val access = secureStorage.getString(StorageKeys.ACCESS_TOKEN)?.takeIf { it.isNotEmpty() }
+        if (access != null) {
+            if (AccessToken.read(access)?.isAboutToExpire(currentEpochMillis()) != true) return
+            val renewed =
+                try {
+                    refreshTokens(refreshClient, apiRoot, access)
+                } catch (_: RefreshUnavailable) {
+                    access
+                }
+            request.headers.remove(HttpHeaders.Authorization)
+            if (renewed != null) request.header(HttpHeaders.Authorization, "Bearer $renewed")
+        } else if (mode == Auth.AnonOrUser && request.headers[HttpHeaders.Authorization] == null) {
+            guestToken(refreshClient, apiRoot)?.let { request.header(HttpHeaders.Authorization, "Bearer $it") }
+        }
+    }
+
+    /**
+     * The token of a guest can not be refreshed, only replaced. All requests of a moment wait for one
+     * new token, and a server that gives none is not asked again for a minute.
+     */
+    private suspend fun guestToken(
+        client: HttpClient,
+        apiRoot: String,
+    ): String? = guestMutex.withLock {
+        val known = secureStorage.getString(StorageKeys.GUEST_TOKEN)?.takeIf { it.isNotEmpty() }
+        val now = currentEpochMillis()
+        if (known != null && AccessToken.read(known)?.isAboutToExpire(now) != true) return@withLock known
+        if (now - guestAskedAt < GUEST_PAUSE_MS) return@withLock null
+        guestAskedAt = now
+        try {
+            val response =
+                client.post {
+                    url(apiRoot + "v3/auth/token")
+                    contentType(ContentType.Application.Json)
+                }
+            val guest = if (response.status.isSuccess()) response.body<GuestEnvelope>().data else null
+            val token = guest?.token?.takeIf { it.isNotEmpty() } ?: return@withLock null
+            secureStorage.putString(StorageKeys.GUEST_TOKEN, token)
+            guest.vuse?.let { secureStorage.putString(StorageKeys.GUEST_VUSE, it) }
+            guestAskedAt = 0
+            token
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (problem: Exception) {
+            logger.debug("No guest token: ${problem::class.simpleName}", tag = "Ktor")
+            null
+        }
     }
 
     /**
@@ -473,26 +387,36 @@ class ApiClientFactory(
     }
 
     /**
-     * Single-flight user token refresh. If another caller already swapped in a fresh access token
-     * while we waited on the mutex (`current != staleAccess`), reuse it instead of spending the
-     * single-use refresh token again.
+     * Single-flight refresh. If another caller already swapped in a fresh access token while we
+     * waited on the mutex (i.e. the stored token != the stale one this request carried), reuse it
+     * instead of spending the (single-use) refresh token again.
      */
     private suspend fun refreshTokens(
         refreshClient: HttpClient,
         apiRoot: String,
         staleAccess: String?,
     ): String? = refreshMutex.withLock {
+        // The refresh token works once. A screen that closes while it is on its way must not lose the
+        // answer, or the login would be over.
+        withContext(NonCancellable) { refreshOnce(refreshClient, apiRoot, staleAccess) }
+    }
+
+    private suspend fun refreshOnce(
+        refreshClient: HttpClient,
+        apiRoot: String,
+        staleAccess: String?,
+    ): String? {
         val current = secureStorage.getString(StorageKeys.ACCESS_TOKEN)?.takeIf { it.isNotEmpty() }
-        if (current != null && current != staleAccess) return@withLock current
+        if (current != null && current != staleAccess) return current
 
         val refreshToken =
             secureStorage.getString(StorageKeys.REFRESH_TOKEN)?.takeIf { it.isNotEmpty() }
-                ?: return@withLock null
+                ?: return null
         val generation = SessionGeneration.current
-        try {
+        return try {
             val response =
                 refreshClient.post {
-                    url(apiRoot + "v3/" + ApiV3.AuthRefresh)
+                    url(apiRoot + "v3/" + me.onvo.data.config.ApiV3.AuthRefresh)
                     contentType(ContentType.Application.Json)
                     setBody(RefreshRequest(refreshToken))
                 }
@@ -500,89 +424,36 @@ class ApiClientFactory(
                 throw CancellationException("Account changed during refresh")
             }
             if (response.status == HttpStatusCode.Unauthorized || response.status == HttpStatusCode.Forbidden) {
+                val isBlocked = appError(response.status.value, response.bodyAsText()) is AppError.Auth.AccountLocked
+                signals.loginEnded(if (isBlocked) LoginEnding.Blocked else LoginEnding.Expired)
                 secureStorage.remove(StorageKeys.ACCESS_TOKEN)
                 secureStorage.remove(StorageKeys.REFRESH_TOKEN)
                 secureStorage.remove(StorageKeys.VUSE)
-                secureStorage.remove(StorageKeys.ACCESS_EXPIRY)
                 SessionGeneration.advance()
-                return@withLock null
+                return null
             }
-            if (response.status != HttpStatusCode.OK) {
-                throw io.ktor.utils.io.errors.IOException("Session refresh temporarily unavailable")
-            }
-            val pair =
-                response.body<RefreshEnvelope>().data
-                    ?: throw io.ktor.utils.io.errors.IOException("Invalid refresh response")
-            val newAccess =
-                pair.accessToken?.takeIf { it.isNotEmpty() }
-                    ?: throw io.ktor.utils.io.errors.IOException("Invalid refresh response")
-            val newRefresh =
-                pair.refreshToken?.takeIf { it.isNotEmpty() }
-                    ?: throw io.ktor.utils.io.errors.IOException("Invalid refresh response")
+            if (response.status != HttpStatusCode.OK) throw RefreshUnavailable(response.status.value)
+            val pair = response.body<RefreshEnvelope>().data ?: throw RefreshUnavailable(502)
+            val newAccess = pair.accessToken?.takeIf { it.isNotEmpty() } ?: throw RefreshUnavailable(502)
+            val newRefresh = pair.refreshToken?.takeIf { it.isNotEmpty() } ?: throw RefreshUnavailable(502)
             secureStorage.putString(StorageKeys.ACCESS_TOKEN, newAccess)
             secureStorage.putString(StorageKeys.REFRESH_TOKEN, newRefresh)
             pair.vuse?.takeIf { it.isNotEmpty() }?.let {
                 secureStorage.putString(StorageKeys.VUSE, it)
             }
-            val expiresIn = pair.expiresIn ?: 0
-            if (expiresIn > 0) {
-                val expirySeconds = (nowMillis() / 1000L) + expiresIn.toLong()
-                secureStorage.putString(StorageKeys.ACCESS_EXPIRY, expirySeconds.toString())
-            } else {
-                secureStorage.remove(StorageKeys.ACCESS_EXPIRY)
-            }
             newAccess
         } catch (t: Throwable) {
-            if (t is CancellationException) throw t
-            throw io.ktor.utils.io.errors.IOException("Session refresh temporarily unavailable", t)
+            if (t is CancellationException || t is RefreshUnavailable) throw t
+            throw RefreshUnavailable(0, t)
         }
     }
 
-    /** Single-flight anonymous guest token mint (`POST /v3/auth/token`). */
-    private suspend fun ensureAnonToken(
-        refreshClient: HttpClient,
-        apiRoot: String,
-    ): String? = anonMutex.withLock {
-        val current = secureStorage.getString(StorageKeys.ANON_TOKEN)?.takeIf { it.isNotEmpty() }
-        if (current != null) return@withLock current
-        mintAnonTokenLocked(refreshClient, apiRoot)
-    }
+    private companion object {
+        const val REGION_BLOCKED = 451
+        const val GUEST_PAUSE_MS = 60_000L
+        val secretHeaders = setOf(HttpHeaders.Authorization, HttpHeaders.Cookie, HttpHeaders.SetCookie)
 
-    /** Single-flight anonymous token re-mint after a 401 on an anon-allowed route. */
-    private suspend fun refreshAnonToken(
-        refreshClient: HttpClient,
-        apiRoot: String,
-        staleAnon: String,
-    ): String? = anonMutex.withLock {
-        val current = secureStorage.getString(StorageKeys.ANON_TOKEN)?.takeIf { it.isNotEmpty() }
-        if (current != null && current != staleAnon) return@withLock current
-        secureStorage.remove(StorageKeys.ANON_TOKEN)
-        mintAnonTokenLocked(refreshClient, apiRoot)
-    }
-
-    private suspend fun mintAnonTokenLocked(
-        refreshClient: HttpClient,
-        apiRoot: String,
-    ): String? {
-        val response =
-            refreshClient.post {
-                url(apiRoot + "v3/" + ApiV3.AuthToken)
-                contentType(ContentType.Application.Json)
-            }
-        if (response.status != HttpStatusCode.OK) return null
-        val payload = response.body<AnonTokenEnvelope>().data ?: return null
-        val token = payload.token?.takeIf { it.isNotEmpty() } ?: return null
-        secureStorage.putString(StorageKeys.ANON_TOKEN, token)
-        payload.vuse?.takeIf { it.isNotEmpty() }?.let {
-            secureStorage.putString(StorageKeys.ANON_VUSE, it)
-        }
-        return token
-    }
-
-    companion object {
-        const val PROACTIVE_REFRESH_MARGIN_SECONDS: Long = 60L
-
-        private val ProbeJson =
+        val ProbeJson =
             Json {
                 ignoreUnknownKeys = true
                 isLenient = true

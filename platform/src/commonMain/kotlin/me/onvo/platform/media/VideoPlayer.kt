@@ -1,24 +1,48 @@
 package me.onvo.platform.media
 
+import kotlinx.coroutines.flow.StateFlow
+
+/** @property hasFrame a picture of the video is on the surface, so the poster may go. */
+data class VideoState(
+    val isPlaying: Boolean = false,
+    val isLoading: Boolean = false,
+    val hasFrame: Boolean = false,
+    val hasEnded: Boolean = false,
+    val hasFailed: Boolean = false,
+    val durationMs: Long = 0,
+    /** Width divided by height. Null until the video tells. */
+    val aspect: Float? = null,
+)
+
 /**
- * Video playback abstraction (control + opaque platform player handle for `:ui` surface binding).
- * - Android: Media3 ExoPlayer
- * - iOS: AVPlayer (with lifecycle auto-pause on app resign-active)
- * - Desktop: no-op
+ * One video. A device decodes only a few at a time, so give it back with [release] as soon as the
+ * video leaves the screen. Call it on the main thread.
  */
 interface VideoPlayer {
-    suspend fun load(sourceUrl: String)
+    val state: StateFlow<VideoState>
+
+    /** Milliseconds into the video, while it plays. */
+    val position: StateFlow<Long>
+
+    /** @param url an https address, or a `file:` or `content:` address of a picked video. */
+    fun load(
+        url: String,
+        loops: Boolean = false,
+    )
 
     fun play()
 
     fun pause()
 
+    fun seekTo(positionMs: Long)
+
+    /** Other apps keep playing while a video is muted. With sound, they pause. */
+    fun setMuted(isMuted: Boolean)
+
+    /** Where the video is drawn: a `TextureView` on Android. Null takes it away. */
+    fun attach(surface: Any?)
+
     fun release()
-
-    fun setMuted(muted: Boolean) = Unit
-
-    /** Opaque underlying native player (`AVPlayer` on iOS, `ExoPlayer` on Android) for surface binding. */
-    fun platformHandle(): Any? = null
 }
 
 expect class VideoPlayerFactory() {

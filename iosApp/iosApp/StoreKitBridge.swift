@@ -174,7 +174,8 @@ final class StoreKitBridge: NSObject, IosBillingHost {
                     displayName: product.displayName,
                     productDescription: product.description,
                     displayPrice: product.displayPrice,
-                    period: product.id == Self.annualID ? BillingPeriod.annual : BillingPeriod.monthly
+                    period: product.id == Self.annualID ? BillingPeriod.annual : BillingPeriod.monthly,
+                    offerToken: nil
                 )
             }
             await MainActor.run {

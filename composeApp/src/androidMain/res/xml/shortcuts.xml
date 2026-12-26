@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="games"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_games"
+        android:shortcutShortLabel="@string/shortcut_games">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="onvo://games"
+            android:targetClass="me.onvo.composeApp.MainActivity"
+            android:targetPackage="@string/application_id" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="post"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_post"
+        android:shortcutShortLabel="@string/shortcut_post">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="onvo://new/post"
+            android:targetClass="me.onvo.composeApp.MainActivity"
+            android:targetPackage="@string/application_id" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="inbox"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_inbox"
+        android:shortcutShortLabel="@string/shortcut_inbox">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="onvo://inbox"
+            android:targetClass="me.onvo.composeApp.MainActivity"
+            android:targetPackage="@string/application_id" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="room"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_room"
+        android:shortcutShortLabel="@string/shortcut_room">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="onvo://new/room"
+            android:targetClass="me.onvo.composeApp.MainActivity"
+            android:targetPackage="@string/application_id" />
+    </shortcut>
+</shortcuts>

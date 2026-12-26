@@ -15,7 +15,7 @@ class AccountControlsImpl(private val client: HttpClient) : AccountControls {
     override suspend fun resendVerification() = client.ack("auth/verify/request", HttpMethod.Post)
 
     override suspend fun devices() = client.v3<List<Device>>("devices").map { rows ->
-        rows.map { DeviceSession(it.id, it.model.orEmpty(), it.platform, it.lastSeen, it.current, it.ipAddress) }
+        rows.map { DeviceSession(it.id, it.model.orEmpty(), it.platform, it.lastSeen, it.current) }
     }
     override suspend fun revoke(id: String) = client.ack("devices/$id", HttpMethod.Delete)
 
@@ -50,12 +50,10 @@ class AccountControlsImpl(private val client: HttpClient) : AccountControls {
     override suspend fun removeHours(id: String) = client.ack("settings/schedules/$id", HttpMethod.Delete)
 
     @Serializable private data class Device(
-        val id: String,
-        val platform: String,
+        val id: String, val platform: String,
         @SerialName("device_model") val model: String? = null,
         @SerialName("last_seen_at") val lastSeen: String,
         @SerialName("is_current") val current: Boolean = false,
-        @SerialName("ip_address") val ipAddress: String? = null,
     )
     @Serializable private data class Words(@SerialName("blocked_words") val words: List<String>)
     @Serializable private data class Details(val user: Account, val preferences: Preferences? = null)

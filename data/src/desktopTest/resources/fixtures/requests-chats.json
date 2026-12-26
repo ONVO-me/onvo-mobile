@@ -1,0 +1,262 @@
+{
+ "chats/write-direct-delete": {
+  "method": "DELETE",
+  "path": "/dms/3/messages/384"
+ },
+ "chats/write-direct-edit": {
+  "method": "PATCH",
+  "path": "/dms/3/messages/379",
+  "body": {
+   "body": "Are you around tonight, around nine?"
+  }
+ },
+ "chats/write-direct-game": {
+  "method": "POST",
+  "path": "/dms",
+  "body": {
+   "client_id": "e3e7e29f-e48a-4bb3-be4b-6d9dfa79e221",
+   "recipient_id": 10,
+   "media": {
+    "type": "game",
+    "id": "slipstream",
+    "kind": "game"
+   }
+  }
+ },
+ "chats/write-direct-invite": {
+  "method": "POST",
+  "path": "/dms",
+  "body": {
+   "client_id": "2ed2a3b3-09ac-4262-9d7f-4af8e8d09cbc",
+   "recipient_id": 3,
+   "body": "Laps?",
+   "media": {
+    "type": "game",
+    "id": "slipstream",
+    "kind": "invite"
+   }
+  }
+ },
+ "chats/write-direct-mute": {
+  "method": "PUT",
+  "path": "/dms/3/mute",
+  "body": {
+   "muted": true
+  }
+ },
+ "chats/write-direct-react": {
+  "method": "PUT",
+  "path": "/dms/3/messages/380/reaction",
+  "body": {
+   "emoji": "❤️"
+  }
+ },
+ "chats/write-direct-read": {
+  "method": "POST",
+  "path": "/dms/10/read"
+ },
+ "chats/write-direct-reply": {
+  "method": "POST",
+  "path": "/dms",
+  "body": {
+   "client_id": "7bb406fc-89f4-4dc4-b8ee-09b3ff58a064",
+   "recipient_id": 10,
+   "body": "After eight, yes.",
+   "reply_to": 379
+  }
+ },
+ "chats/write-direct-room": {
+  "method": "POST",
+  "path": "/dms",
+  "body": {
+   "client_id": "ad7d0112-f261-4217-be21-7a0132a2b87d",
+   "recipient_id": 10,
+   "body": "Your seat is ready",
+   "media": {
+    "type": "game",
+    "id": "slipstream",
+    "kind": "room",
+    "room_id": "000045a4212cf8547bce"
+   }
+  }
+ },
+ "chats/write-direct-send": {
+  "method": "POST",
+  "path": "/dms",
+  "body": {
+   "client_id": "a8c1ec8b-6b1d-4d01-91e8-4a7c6351220e",
+   "recipient_id": 3,
+   "body": "Are you around tonight?"
+  }
+ },
+ "chats/write-group-create": {
+  "method": "POST",
+  "path": "/groups",
+  "body": {
+   "name": "Late trams",
+   "members": [
+    3,
+    6
+   ]
+  }
+ },
+ "chats/write-group-edit": {
+  "method": "PATCH",
+  "path": "/groups/4/messages/5",
+  "body": {
+   "body": "The new level is up. @leo first run?"
+  }
+ },
+ "chats/write-group-member-remove": {
+  "method": "DELETE",
+  "path": "/groups/4/members/8"
+ },
+ "chats/write-group-members-add": {
+  "method": "POST",
+  "path": "/groups/4/members",
+  "body": {
+   "members": [
+    8
+   ]
+  }
+ },
+ "chats/write-group-mute": {
+  "method": "PUT",
+  "path": "/groups/4/mute",
+  "body": {
+   "muted": true
+  }
+ },
+ "chats/write-group-react": {
+  "method": "PUT",
+  "path": "/groups/4/messages/5/reaction",
+  "body": {
+   "emoji": "🔥"
+  }
+ },
+ "chats/write-group-read": {
+  "method": "POST",
+  "path": "/groups/4/read",
+  "body": {
+   "through": 7
+  }
+ },
+ "chats/write-group-reply": {
+  "method": "POST",
+  "path": "/groups/4/messages",
+  "body": {
+   "client_id": "7a16a7e9-540c-4e54-809e-cef4367c4acf",
+   "body": "On it.",
+   "reply_to": 5
+  }
+ },
+ "chats/write-group-room": {
+  "method": "POST",
+  "path": "/groups/4/messages",
+  "body": {
+   "client_id": "4a95018f-c032-44e7-b9ce-1a3ac5562c77",
+   "body": "Meet me here after",
+   "media": {
+    "type": "game",
+    "id": "slipstream",
+    "kind": "room",
+    "room_id": "000045a4212cf8547bce"
+   }
+  }
+ },
+ "chats/write-group-send": {
+  "method": "POST",
+  "path": "/groups/4/messages",
+  "body": {
+   "client_id": "971739a7-2931-4192-b796-080d0d66eb54",
+   "body": "New level is up. @leo first run?"
+  }
+ },
+ "questions/write-answer": {
+  "method": "POST",
+  "path": "/messages/reply",
+  "body": {
+   "message_id": 375,
+   "body": "Soon! I will send you a link this week."
+  }
+ },
+ "questions/write-archive": {
+  "method": "POST",
+  "path": "/messages/archive",
+  "body": {
+   "ids": [
+    374
+   ]
+  }
+ },
+ "questions/write-ask-anonymous": {
+  "method": "POST",
+  "path": "/messages",
+  "body": {
+   "recipient": "isla",
+   "body": "What did you listen to while making Night Line?"
+  }
+ },
+ "questions/write-ask-named": {
+  "method": "POST",
+  "path": "/messages",
+  "body": {
+   "recipient": "isla",
+   "body": "Can I test the next build?",
+   "is_anonymous": false
+  }
+ },
+ "questions/write-ask-plus": {
+  "method": "POST",
+  "path": "/messages",
+  "body": {
+   "recipient": "maya",
+   "body": "How long did the lighthouse level take?",
+   "is_anonymous": true
+  }
+ },
+ "questions/write-ask-signed-in": {
+  "method": "POST",
+  "path": "/messages",
+  "body": {
+   "recipient": "isla",
+   "body": "Which stop is your favourite?",
+   "is_anonymous": true
+  }
+ },
+ "questions/write-delete": {
+  "method": "DELETE",
+  "path": "/messages",
+  "body": {
+   "ids": [
+    373
+   ]
+  }
+ },
+ "questions/write-seen": {
+  "method": "POST",
+  "path": "/messages/seen",
+  "body": {
+   "ids": [
+    374
+   ]
+  }
+ },
+ "questions/write-unarchive": {
+  "method": "POST",
+  "path": "/messages/unarchive",
+  "body": {
+   "ids": [
+    374
+   ]
+  }
+ },
+ "questions/write-unsend-free": {
+  "method": "POST",
+  "path": "/messages/378/unsend"
+ },
+ "questions/write-unsend-plus": {
+  "method": "POST",
+  "path": "/messages/377/unsend"
+ }
+}

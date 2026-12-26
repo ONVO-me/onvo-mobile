@@ -1,0 +1,7 @@
+{
+  "games.page.plays": { "en": "Plays", "ar": "مرات اللعب" },
+  "games.page.playing": { "en": "Playing now", "ar": "يلعبون الآن" },
+  "games.page.original": { "en": "Show original", "ar": "عرض النص الأصلي" },
+  "games.page.translation": { "en": "Show translation", "ar": "عرض الترجمة" },
+  "games.page.browse": { "en": "Browse games", "ar": "تصفّح الألعاب" }
+}

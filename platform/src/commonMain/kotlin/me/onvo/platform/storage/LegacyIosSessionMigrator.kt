@@ -1,8 +1,6 @@
 package me.onvo.platform.storage
 
-/**
- * Result of a one-time legacy iOS session + preference migration.
- */
+/** Result of a one-time legacy iOS session + preference migration. */
 data class LegacyMigrationResult(
     val migratedKeychainKeys: Int = 0,
     val migratedTheme: String? = null,
@@ -11,15 +9,9 @@ data class LegacyMigrationResult(
 )
 
 /**
- * One-time migration for live iOS users upgrading from SwiftUI `apps/ios` (v3.1.1) to KMP (v3.2.0):
- * - Reads Keychain items from legacy service `"me.onvo.app.tokens"` (`onvo.access_token`,
- *   `onvo.refresh_token`, `onvo.vuse`, `onvo.anon_token`, `onvo.anon_vuse`, `onvo.access_expiry`)
- *   and copies them into `"me.onvo.secure"` (`accessToken`, `refreshToken`, `vuse`, `anonToken`,
- *   `anonVuse`, `accessExpiry`) with `AfterFirstUnlockThisDeviceOnly` accessibility.
- * - Leaves the legacy Keychain items intact for one release so rollback to v3.1.1 works.
- * - Migrates `NSUserDefaults` keys `onvo_theme` -> `theme` and `onvo_lang` -> `lang`.
- *
- * No-op on Android and Desktop.
+ * One-time migration for live iOS users upgrading from SwiftUI `apps/ios` to KMP:
+ * copies legacy Keychain tokens (`me.onvo.app.tokens`) into `me.onvo.secure` with
+ * `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` and migrates `onvo_theme`/`onvo_lang`.
  */
 expect class LegacyIosSessionMigrator() {
     fun migrateIfNeeded(): LegacyMigrationResult

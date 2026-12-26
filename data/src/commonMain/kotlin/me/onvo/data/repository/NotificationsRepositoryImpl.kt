@@ -9,16 +9,17 @@ import io.ktor.client.request.url
 import io.ktor.client.statement.bodyAsText
 import kotlin.time.Instant
 import kotlinx.collections.immutable.toPersistentList
-import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.coroutines.CancellationException
+import me.onvo.domain.feature.notifications.NotificationDestination
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
@@ -30,8 +31,6 @@ import me.onvo.data.http.toAppErrorOrNull
 import me.onvo.domain.common.PageCursor
 import me.onvo.domain.common.PagedResult
 import me.onvo.domain.feature.notifications.AppNotification
-import me.onvo.domain.feature.notifications.NotificationActor
-import me.onvo.domain.feature.notifications.NotificationDestination
 import me.onvo.domain.feature.notifications.NotificationKind
 import me.onvo.domain.repository.DeviceTokenRepository
 import me.onvo.domain.repository.NotificationFilter
@@ -102,33 +101,11 @@ class NotificationsRepositoryImpl(
     override suspend fun remove(id: String): EmptyResult<AppError> =
         action(ApiV3.notificationById(id), io.ktor.http.HttpMethod.Delete, "removed")
 
-    override suspend fun muteSource(postId: String): EmptyResult<AppError> = muteSource(postId, unmute = false)
-
-    override suspend fun muteSource(postId: String, unmute: Boolean): EmptyResult<AppError> {
+    override suspend fun muteSource(postId: String): EmptyResult<AppError> {
         val target = postId.toLongOrNull()?.takeIf { it > 0 }
             ?: return AppResult.failure(AppError.Network.ClientError(422, "Invalid post"))
-        val actionName = if (unmute) "unmute" else "mute"
-        return when (
-            val result =
-                http.v3<JsonObject>(
-                    ApiV3.NotificationsMute,
-                    io.ktor.http.HttpMethod.Post,
-                    buildJsonObject {
-                        put("target_id", target)
-                        put("action", actionName)
-                    },
-                )
-        ) {
-            is AppResult.Failure -> result
-            is AppResult.Success -> {
-                val expected = !unmute
-                if (result.value["muted"] == JsonPrimitive(expected)) {
-                    AppResult.success(Unit)
-                } else {
-                    AppResult.failure(AppError.Network.Serialization())
-                }
-            }
-        }
+        return action("notifications/mute", io.ktor.http.HttpMethod.Post, "muted",
+            buildJsonObject { put("target_id", target); put("action", "mute") })
     }
 
     private suspend fun action(path: String, method: io.ktor.http.HttpMethod, field: String, body: JsonObject? = null): EmptyResult<AppError> =
@@ -165,29 +142,16 @@ class DeviceTokenRepositoryImpl(
     override suspend fun registerPushToken(
         token: String?,
         platform: String,
-    ): EmptyResult<AppError> = registerDevice(token = token, platform = platform)
-
-    override suspend fun registerDevice(
-        token: String?,
-        platform: String,
-        osVersion: String?,
-        deviceModel: String?,
-        deviceManufacturer: String?,
-        deviceId: String?,
-        appVersion: String?,
     ): EmptyResult<AppError> = try {
         val res =
             http.post {
                 url(ApiV3.Devices)
                 setBody(
                     buildJsonObject {
+                        // Omit a null/blank push_token (Desktop has none) — the server defaults it to null
+                        // and still upserts the session row (bumping last_seen_at).
                         token?.takeIf { it.isNotBlank() }?.let { put("push_token", it) }
                         put("platform", normalizePlatform(platform))
-                        osVersion?.takeIf { it.isNotBlank() }?.let { put("os_version", it) }
-                        deviceModel?.takeIf { it.isNotBlank() }?.let { put("device_model", it) }
-                        deviceManufacturer?.takeIf { it.isNotBlank() }?.let { put("device_manufacturer", it) }
-                        deviceId?.takeIf { it.isNotBlank() }?.let { put("device_id", it) }
-                        appVersion?.takeIf { it.isNotBlank() }?.let { put("app_version", it) }
                     },
                 )
             }
@@ -251,91 +215,42 @@ private data class NotificationReadV3Dto(val read: Boolean = false)
 
 internal fun NotificationV3Dto.toDomain(destinationPresent: Boolean = false): AppNotification {
     val kind = parseV3Kind(type)
-    val mappedActors =
-        actors.take(3).mapNotNull { actor ->
-            val aid = actor.id.clean() ?: return@mapNotNull null
-            val uname = actor.username.clean().orEmpty()
-            val display = actor.name.clean() ?: uname
-            NotificationActor(
-                id = aid,
-                name = display,
-                username = uname,
-                avatarUrl = actor.avatarUrl.clean(),
-            )
-        }
     val firstActor = actors.firstOrNull()
     val actorIdResolved = firstActor?.id.clean() ?: actorId.clean()
     val actualUsername = firstActor?.username.clean()
-    val isGuest = mappedActors.isEmpty() && actorIdResolved == null
-    val route = if (destinationPresent) {
-        parseDestination(destination)
-    } else {
-        when (kind) {
-            NotificationKind.NewFollower -> when {
-                actualUsername != null -> NotificationDestination.Profile(username = actualUsername)
-                actorIdResolved != null -> NotificationDestination.Profile(userId = actorIdResolved)
-                else -> null
-            }
-            NotificationKind.StoryLike,
-            NotificationKind.StoryView,
-            NotificationKind.StoryReply,
-            -> targetId.clean()?.let(NotificationDestination::Story)
-            NotificationKind.PostLike,
-            NotificationKind.PostReply,
-            NotificationKind.Repost,
-            NotificationKind.Bookmark,
-            -> targetId.clean()?.let { NotificationDestination.Post(it) }
-            NotificationKind.MessageReceived -> targetId.clean()?.let(NotificationDestination::Inbox)
+    val route = if (destinationPresent) parseDestination(destination) else when (kind) {
+        NotificationKind.NewFollower -> when {
+            actualUsername != null -> NotificationDestination.Profile(username = actualUsername)
+            actorIdResolved != null -> NotificationDestination.Profile(userId = actorIdResolved)
             else -> null
         }
+        // The legacy story namespace is unambiguous; the exact loader validates expiry.
+        NotificationKind.StoryLike, NotificationKind.StoryView, NotificationKind.StoryReply -> targetId.clean()?.let(NotificationDestination::Story)
+        // An old engagement target could mean either post or message: never guess.
+        else -> null
     }
-    val suppressPreview =
-        kind == NotificationKind.StoryView ||
-            kind == NotificationKind.StoryLike ||
-            kind == NotificationKind.NewFollower
-    val payloadObj = payload as? JsonObject
-    val preview =
-        if (suppressPreview || route == null) {
-            null
-        } else {
-            payloadObj?.let { fields ->
-                ((fields["target_preview"] ?: fields["preview"]) as? JsonPrimitive)?.contentOrNull?.trim()
-            }
-        }
-    val targetMediaUrl =
-        payloadObj?.get("target_media_url")?.let { (it as? JsonPrimitive)?.contentOrNull.clean() }
+    val preview = (payload as? JsonObject)?.takeIf { route != null }?.let { fields ->
+        ((fields["target_preview"] ?: fields["preview"]) as? JsonPrimitive)?.contentOrNull?.trim()
+    }
     return AppNotification(
-        id = id,
-        createdAt = parseInstant(createdAt),
-        isRead = state.equals("read", ignoreCase = true),
-        kind = kind,
-        actorUserId = actorIdResolved,
-        actorUsername = actualUsername,
-        actorAvatarUrl = firstActor?.avatarUrl.clean(),
-        actorName = firstActor?.name.clean(),
-        actorCount = actorCount.coerceAtLeast(1),
-        updatedAt = parseInstant(updatedAt ?: createdAt),
-        postId = null,
-        storyId = null,
-        conversationId = null,
-        title = "",
-        body = preview.orEmpty(),
+        id = id, createdAt = parseInstant(createdAt),
+        isRead = state.equals("read", ignoreCase = true), kind = kind,
+        actorUserId = actorIdResolved, actorUsername = actualUsername,
+        actorAvatarUrl = firstActor?.avatarUrl.clean(), actorName = firstActor?.name.clean(),
+        actorCount = actorCount.coerceAtLeast(1), updatedAt = parseInstant(updatedAt ?: createdAt),
+        postId = null, storyId = null, conversationId = null, title = "", body = preview.orEmpty(),
         destination = route,
-        actors = mappedActors,
-        isGuest = isGuest,
-        targetMediaUrl = targetMediaUrl,
     )
 }
 
 private fun parseDestination(value: JsonElement?): NotificationDestination? {
     val obj = value as? JsonObject ?: return null
-    fun field(vararg keys: String): String? =
-        keys.firstNotNullOfOrNull { k -> (obj[k] as? JsonPrimitive)?.contentOrNull.clean() }
+    fun field(key: String) = (obj[key] as? JsonPrimitive)?.contentOrNull.clean()
     return when (field("type")) {
-        "post" -> field("post_id", "postId")?.let { NotificationDestination.Post(it, field("message_id", "messageId")) }
+        "post" -> field("post_id")?.let { NotificationDestination.Post(it, field("message_id")) }
         "profile" -> field("username")?.let { NotificationDestination.Profile(username = it) }
-        "story" -> field("story_id", "storyId")?.let(NotificationDestination::Story)
-        "inbox" -> field("message_id", "messageId")?.let(NotificationDestination::Inbox)
+        "story" -> field("story_id")?.let(NotificationDestination::Story)
+        "inbox" -> field("message_id")?.let(NotificationDestination::Inbox)
         else -> null
     }
 }
@@ -353,6 +268,6 @@ private fun parseV3Kind(type: String): NotificationKind = when (type.lowercase()
     "story_like" -> NotificationKind.StoryLike
     "story_view" -> NotificationKind.StoryView
     "story_comment" -> NotificationKind.StoryReply
-    "message", "question" -> NotificationKind.MessageReceived
+    "message" -> NotificationKind.MessageReceived
     else -> NotificationKind.System
 }

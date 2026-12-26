@@ -1,0 +1,58 @@
+{
+  "android.voice.speaker": {
+    "en": "Speaker",
+    "ar": "مكبر الصوت"
+  },
+  "android.voice.headphones": {
+    "en": "Headphones",
+    "ar": "سماعات الرأس"
+  },
+  "android.voice.bluetooth": {
+    "en": "Bluetooth",
+    "ar": "بلوتوث"
+  },
+  "android.room.channel": {
+    "en": "Room you are in",
+    "ar": "الغرفة التي أنت فيها"
+  },
+  "android.room.channelInfo": {
+    "en": "Shown while a room goes on outside the app.",
+    "ar": "يظهر ما دامت الغرفة مستمرة خارج التطبيق."
+  },
+  "android.room.newsChannel": {
+    "en": "Room news",
+    "ar": "أخبار الغرفة"
+  },
+  "android.room.newsChannelInfo": {
+    "en": "Join requests, and rooms that open or close.",
+    "ar": "طلبات الانضمام والغرف التي تُفتح أو تُغلق."
+  },
+  "android.room.waiting": {
+    "en": "Waiting to get in",
+    "ar": "في انتظار الدخول"
+  },
+  "android.room.mute": {
+    "en": "Mute",
+    "ar": "كتم"
+  },
+  "android.room.unmute": {
+    "en": "Unmute",
+    "ar": "إلغاء الكتم"
+  },
+  "android.room.resume": {
+    "en": "Listen",
+    "ar": "استماع"
+  },
+  "android.room.leave": {
+    "en": "Leave",
+    "ar": "مغادرة"
+  },
+  "android.room.reconnecting": {
+    "en": "Reconnecting…",
+    "ar": "جارٍ إعادة الاتصال…"
+  },
+  "android.room.paused": {
+    "en": "Voice is paused",
+    "ar": "الصوت متوقف مؤقتًا"
+  }
+}

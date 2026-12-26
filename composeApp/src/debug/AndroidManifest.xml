@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- adb shell am start -n me.onvo.onvo.kmp.dev/me.onvo.composeApp.GalleryActivity -e page Type -e language ar -e theme light -->
+    <activity
+        android:name="me.onvo.composeApp.GalleryActivity"
+        android:exported="true"
+        android:label="ONVO design"
+        android:theme="@style/Theme.Onvo" />
+  </application>
+</manifest>

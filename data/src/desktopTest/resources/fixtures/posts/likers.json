@@ -1,0 +1,100 @@
+{
+  "data": [
+    {
+      "id": "9",
+      "username": "tariq",
+      "display_name": "Tariq Mansour",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/6e/08/profile/avatar-1-6e08ae67.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/6e/08/profile_large/avatar-1-6e08ae67.webp",
+      "is_verified": false,
+      "liked_at": "2026-12-24T20:13:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "8",
+      "username": "ava",
+      "display_name": "Ava Stone",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/b5/d7/profile/avatar-0-b5d7fb9d.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/b5/d7/profile_large/avatar-0-b5d7fb9d.webp",
+      "is_verified": true,
+      "liked_at": "2026-12-24T20:12:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "7",
+      "username": "kenji",
+      "display_name": "Kenji Watanabe",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/91/81/profile/avatar-7-9181f8e0.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/91/81/profile_large/avatar-7-9181f8e0.webp",
+      "is_verified": false,
+      "liked_at": "2026-12-24T20:11:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "6",
+      "username": "nour",
+      "display_name": "Nour Haddad",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/3b/11/profile/avatar-6-3b118589.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/3b/11/profile_large/avatar-6-3b118589.webp",
+      "is_verified": false,
+      "liked_at": "2026-12-24T20:10:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "5",
+      "username": "diego",
+      "display_name": "Diego Alvarez",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/db/9f/profile/avatar-5-db9f0af2.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/db/9f/profile_large/avatar-5-db9f0af2.webp",
+      "is_verified": false,
+      "liked_at": "2026-12-24T20:09:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "4",
+      "username": "sana",
+      "display_name": "Sana Rahimi",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/fd/53/profile/avatar-4-fd533e3c.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/fd/53/profile_large/avatar-4-fd533e3c.webp",
+      "is_verified": true,
+      "liked_at": "2026-12-24T20:08:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "3",
+      "username": "leo",
+      "display_name": "Leo Park",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/8f/85/profile/avatar-3-8f85ded8.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/8f/85/profile_large/avatar-3-8f85ded8.webp",
+      "is_verified": false,
+      "liked_at": "2026-12-24T20:07:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    },
+    {
+      "id": "2",
+      "username": "maya",
+      "display_name": "Maya Lin",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/c0/5e/profile/avatar-5-c05eb84b.webp",
+      "avatar_url_large": "http://127.0.0.1:41806/cdn/static/c0/5e/profile_large/avatar-5-c05eb84b.webp",
+      "is_verified": true,
+      "liked_at": "2026-12-24T20:06:10.000Z",
+      "is_following": true,
+      "is_private": false,
+      "follow_requested": false
+    }
+  ]
+}

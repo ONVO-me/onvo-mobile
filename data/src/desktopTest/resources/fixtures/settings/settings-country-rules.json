@@ -1,0 +1,60 @@
+{
+  "data": {
+    "plus_active": false,
+    "user": {
+      "id": "10",
+      "username": "isla",
+      "email": "isla@onvo.test",
+      "email_verified": true,
+      "oauth": {
+        "google": false,
+        "apple": false,
+        "twitter": false
+      },
+      "phone": null,
+      "display_name": "Isla Murphy",
+      "given_name": "Isla",
+      "gender": "female",
+      "avatar_url": null,
+      "profile_skin": "classic",
+      "profile_header": "game",
+      "header_url": null,
+      "small_avatar": false,
+      "show_country": false,
+      "show_room": false,
+      "bio": "Making quiet games about loud cities.",
+      "country": "US",
+      "preferred_categories": [],
+      "is_verified": false,
+      "created_at": "2026-08-26T21:41:10.000Z"
+    },
+    "preferences": {
+      "language": "en",
+      "creator_badge": null,
+      "theme": null,
+      "safety": {},
+      "inbox": {
+        "dm_countries": {
+          "mode": "block",
+          "countries": [
+            "IN"
+          ]
+        }
+      },
+      "notifications": {
+        "notify_new_like": true
+      },
+      "privacy_status": null,
+      "og": null
+    },
+    "links": [
+      {
+        "id": "23",
+        "type": "gh",
+        "url": "https://github.com/isla",
+        "title": null,
+        "position": 0
+      }
+    ]
+  }
+}

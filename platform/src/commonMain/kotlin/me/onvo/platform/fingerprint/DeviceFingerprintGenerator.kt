@@ -12,6 +12,6 @@ interface DeviceFingerprintGenerator {
     suspend fun getOrCreate(): String
 }
 
-expect class DeviceFingerprintProvider {
+expect class DeviceFingerprintProvider() {
     fun rawTraits(): String
 }

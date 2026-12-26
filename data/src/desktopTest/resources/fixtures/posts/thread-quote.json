@@ -1,0 +1,71 @@
+{
+  "data": [
+    {
+      "id": "313",
+      "post_id": "259",
+      "parent_message_id": null,
+      "quote_message_id": "312",
+      "body": "I’ll build the bridge. Who’s bringing the ladder?",
+      "media_type": null,
+      "category": "general",
+      "media_url": null,
+      "media": null,
+      "is_anonymous": false,
+      "is_reply": true,
+      "is_root": true,
+      "visibility": "public",
+      "is_seen": true,
+      "sender_vuse": null,
+      "flagged": false,
+      "flagged_reason": null,
+      "sender_muted": false,
+      "author": {
+        "id": "2",
+        "username": "maya",
+        "display_name": "Maya Lin",
+        "avatar_url": "http://127.0.0.1:41806/cdn/static/c0/5e/profile/avatar-5-c05eb84b.webp",
+        "avatar_url_large": "http://127.0.0.1:41806/cdn/static/c0/5e/profile_large/avatar-5-c05eb84b.webp",
+        "is_verified": true,
+        "membership_badge": "plus",
+        "country": null
+      },
+      "reposted_by": null,
+      "counts": {
+        "likes": 0,
+        "reposts": 0,
+        "replies": 0,
+        "bookmarks": 0
+      },
+      "viewer": {
+        "liked": false,
+        "bookmarked": false,
+        "reposted": false
+      },
+      "last_activity_at": "2026-12-24T21:41:30.600Z",
+      "question": null,
+      "quote": {
+        "id": "312",
+        "post_id": "258",
+        "body": "Meet me by the water in Mosslight. Let’s build a treehouse together.",
+        "is_anonymous": false,
+        "author": {
+          "id": "4",
+          "username": "sana",
+          "display_name": "Sana Rahimi",
+          "avatar_url": "http://127.0.0.1:41806/cdn/static/fd/53/profile/avatar-4-fd533e3c.webp",
+          "avatar_url_large": "http://127.0.0.1:41806/cdn/static/fd/53/profile_large/avatar-4-fd533e3c.webp",
+          "is_verified": true,
+          "membership_badge": "creator",
+          "creator_badge": "creator",
+          "country": null
+        }
+      },
+      "sender_hint": null,
+      "sent_status": null,
+      "created_at": "2026-12-24T21:41:30.600Z"
+    }
+  ],
+  "meta": {
+    "has_more": false
+  }
+}

@@ -1,0 +1,654 @@
+{
+  "inbox.list.search": {
+    "en": "Search messages",
+    "ar": "ابحث في الرسائل"
+  },
+  "inbox.list.new": {
+    "en": "New message",
+    "ar": "رسالة جديدة"
+  },
+  "inbox.list.newGroup": {
+    "en": "New group",
+    "ar": "مجموعة جديدة"
+  },
+  "inbox.list.rows": {
+    "en": "Conversations",
+    "ar": "المحادثات"
+  },
+  "inbox.list.options": {
+    "en": "Inbox options",
+    "ar": "خيارات الوارد"
+  },
+  "inbox.list.showUpdates": {
+    "en": "Show updates",
+    "ar": "عرض التحديثات"
+  },
+  "inbox.list.noMatches": {
+    "en": "No matching messages",
+    "ar": "لا توجد رسائل مطابقة"
+  },
+  "inbox.list.noMatchesHint": {
+    "en": "Try a different name or start a new message.",
+    "ar": "جرّب اسمًا آخر أو ابدأ رسالة جديدة."
+  },
+  "inbox.list.clearFilters": {
+    "en": "Clear filters",
+    "ar": "مسح الفلاتر"
+  },
+  "inbox.list.searchOlder": {
+    "en": "Search older messages",
+    "ar": "ابحث في رسائل أقدم"
+  },
+  "inbox.list.people": {
+    "en": "People on ONVO",
+    "ar": "أشخاص على ONVO"
+  },
+  "inbox.list.error": {
+    "en": "Couldn’t load your messages.",
+    "ar": "تعذّر تحميل رسائلك."
+  },
+  "inbox.list.partialError": {
+    "en": "Some messages didn’t load.",
+    "ar": "لم تُحمَّل بعض الرسائل."
+  },
+  "inbox.list.offline": {
+    "en": "You’re offline. These are your saved messages.",
+    "ar": "أنت غير متصل. هذه رسائلك المحفوظة."
+  },
+  "inbox.list.offlineEmpty": {
+    "en": "Connect to the internet to see your messages.",
+    "ar": "اتصل بالإنترنت لعرض رسائلك."
+  },
+  "inbox.list.select": {
+    "en": "Select a conversation",
+    "ar": "اختر محادثة"
+  },
+  "inbox.list.signedOut": {
+    "en": "Sign in to see your messages.",
+    "ar": "سجّل الدخول لعرض رسائلك."
+  },
+  "inbox.start.title": {
+    "en": "Start a conversation",
+    "ar": "ابدأ محادثة"
+  },
+  "inbox.start.text": {
+    "en": "Message someone directly or share your link to receive anonymous messages.",
+    "ar": "راسل شخصًا على الخاص أو شارك رابطك لاستقبال رسائل مجهولة."
+  },
+  "inbox.start.copyLink": {
+    "en": "Copy message link",
+    "ar": "نسخ رابط الرسائل"
+  },
+  "inbox.start.viewProfile": {
+    "en": "View public profile",
+    "ar": "عرض الملف العام"
+  },
+  "inbox.start.groups": {
+    "en": "Start a private group to chat and share games with friends.",
+    "ar": "اختر أصدقاءك وشاركوا الرسائل والألعاب في محادثة واحدة."
+  },
+  "inbox.start.games": {
+    "en": "Game shares and invitations you send or receive will appear here.",
+    "ar": "ستظهر هنا الألعاب والدعوات التي ترسلها أو تتلقّاها."
+  },
+  "inbox.start.anonymous": {
+    "en": "Share your link to receive anonymous messages.",
+    "ar": "شارك رابطك لاستقبال رسائل مجهولة."
+  },
+  "inbox.filter.all": {
+    "en": "All",
+    "ar": "الكل"
+  },
+  "inbox.filter.chats": {
+    "en": "Chats",
+    "ar": "المحادثات"
+  },
+  "inbox.filter.anonymous": {
+    "en": "Anonymous",
+    "ar": "المجهولة"
+  },
+  "inbox.filter.groups": {
+    "en": "Groups",
+    "ar": "المجموعات"
+  },
+  "inbox.filter.games": {
+    "en": "Games",
+    "ar": "الألعاب"
+  },
+  "inbox.filter.gamesLong": {
+    "en": "Games & invites",
+    "ar": "الألعاب والدعوات"
+  },
+  "inbox.row.you": {
+    "en": "You · {text}",
+    "ar": "أنت · {text}"
+  },
+  "inbox.row.draft": {
+    "en": "Draft · {text}",
+    "ar": "مسودة · {text}"
+  },
+  "inbox.row.deleted": {
+    "en": "Message deleted",
+    "ar": "حُذفت الرسالة"
+  },
+  "inbox.row.hidden": {
+    "en": "Message hidden",
+    "ar": "رسالة مخفية"
+  },
+  "inbox.row.anonymous": {
+    "en": "Anonymous",
+    "ar": "مجهول"
+  },
+  "inbox.row.muted": {
+    "en": "Muted",
+    "ar": "مكتومة"
+  },
+  "inbox.row.mentioned": {
+    "en": "Mentioned you",
+    "ar": "إشارة إليك"
+  },
+  "inbox.row.unread": {
+    "en": "Unread",
+    "ar": "غير مقروءة"
+  },
+  "inbox.row.unreadCount.one": {
+    "en": "{count} unread message",
+    "ar": "رسالة واحدة غير مقروءة"
+  },
+  "inbox.row.unreadCount.two": {
+    "en": "{count} unread messages",
+    "ar": "رسالتان غير مقروءتين"
+  },
+  "inbox.row.unreadCount.few": {
+    "en": "{count} unread messages",
+    "ar": "{count} رسائل غير مقروءة"
+  },
+  "inbox.row.unreadCount.many": {
+    "en": "{count} unread messages",
+    "ar": "{count} رسالة غير مقروءة"
+  },
+  "inbox.row.unreadCount.other": {
+    "en": "{count} unread messages",
+    "ar": "{count} رسالة غير مقروءة"
+  },
+  "inbox.row.markRead": {
+    "en": "Mark as read",
+    "ar": "تحديد كمقروءة"
+  },
+  "inbox.row.mute": {
+    "en": "Mute chat",
+    "ar": "كتم المحادثة"
+  },
+  "inbox.row.unmute": {
+    "en": "Unmute chat",
+    "ar": "إلغاء كتم المحادثة"
+  },
+  "inbox.new.recent": {
+    "en": "Recent",
+    "ar": "الأحدث"
+  },
+  "inbox.new.suggested": {
+    "en": "Suggested",
+    "ar": "اقتراحات"
+  },
+  "inbox.new.none": {
+    "en": "No people found.",
+    "ar": "لا توجد نتائج."
+  },
+  "inbox.new.error": {
+    "en": "Couldn’t load people.",
+    "ar": "تعذّر تحميل الأشخاص."
+  },
+  "inbox.group.create": {
+    "en": "Create group",
+    "ar": "إنشاء المجموعة"
+  },
+  "inbox.group.createHint": {
+    "en": "Name the group and choose at least two people.",
+    "ar": "اختر شخصين على الأقل وسمِّ مجموعتك."
+  },
+  "inbox.group.name": {
+    "en": "Group name",
+    "ar": "اسم المجموعة"
+  },
+  "inbox.group.search": {
+    "en": "Search by name or username",
+    "ar": "ابحث بالاسم أو اسم المستخدم"
+  },
+  "inbox.group.noPeople": {
+    "en": "Try another name or username.",
+    "ar": "جرّب اسمًا آخر."
+  },
+  "inbox.group.picked": {
+    "en": "{count} of {max} selected",
+    "ar": "المختارون: {count} من {max}"
+  },
+  "inbox.group.unpick": {
+    "en": "Remove {name}",
+    "ar": "إزالة {name}"
+  },
+  "inbox.group.add": {
+    "en": "Add people",
+    "ar": "إضافة أعضاء"
+  },
+  "inbox.group.addHint": {
+    "en": "New members only see messages sent after they join.",
+    "ar": "يرى الأعضاء الجدد الرسائل المرسلة بعد انضمامهم فقط."
+  },
+  "inbox.group.addFailed": {
+    "en": "Couldn’t add everyone. Check who can receive messages and try again.",
+    "ar": "تعذرت إضافة أحد الأعضاء. تحقّق من إعدادات الرسائل."
+  },
+  "inbox.group.full": {
+    "en": "This group has reached {max} people.",
+    "ar": "وصل عدد أعضاء المجموعة إلى {max}."
+  },
+  "inbox.group.members": {
+    "en": "Group members",
+    "ar": "أعضاء المجموعة"
+  },
+  "inbox.group.memberCount.one": {
+    "en": "{count} member",
+    "ar": "عضو واحد"
+  },
+  "inbox.group.memberCount.two": {
+    "en": "{count} members",
+    "ar": "عضوان"
+  },
+  "inbox.group.memberCount.few": {
+    "en": "{count} members",
+    "ar": "{count} أعضاء"
+  },
+  "inbox.group.memberCount.many": {
+    "en": "{count} members",
+    "ar": "{count} عضوًا"
+  },
+  "inbox.group.memberCount.other": {
+    "en": "{count} members",
+    "ar": "{count} عضو"
+  },
+  "inbox.group.owner": {
+    "en": "Owner",
+    "ar": "المالك"
+  },
+  "inbox.group.private": {
+    "en": "Private group",
+    "ar": "مجموعة خاصة"
+  },
+  "inbox.group.remove": {
+    "en": "Remove member",
+    "ar": "إزالة العضو"
+  },
+  "inbox.group.removeText": {
+    "en": "@{username} will lose access to this conversation.",
+    "ar": "لن يتمكّن @{username} من قراءة رسائل المجموعة بعد إزالته."
+  },
+  "inbox.group.leave": {
+    "en": "Leave group",
+    "ar": "مغادرة المجموعة"
+  },
+  "inbox.group.leaveText": {
+    "en": "You’ll lose access to this conversation.",
+    "ar": "ستفقد الوصول إلى رسائل هذه المجموعة."
+  },
+  "inbox.group.leaveOwner": {
+    "en": "Ownership will pass to another member and you’ll lose access to this conversation.",
+    "ar": "ستنتقل ملكية المجموعة إلى عضو آخر وستفقد الوصول إلى الرسائل."
+  },
+  "inbox.group.leaveLast": {
+    "en": "As the last member, leaving deletes the group and its messages.",
+    "ar": "ستُحذف المجموعة ورسائلها لأنك العضو الوحيد."
+  },
+  "inbox.group.gone": {
+    "en": "You no longer have access to this group.",
+    "ar": "لم تعد هذه المجموعة متاحة لك."
+  },
+  "inbox.chat.private": {
+    "en": "Private chat",
+    "ar": "محادثة خاصة"
+  },
+  "inbox.chat.startDirect": {
+    "en": "Only the two of you can see these messages.",
+    "ar": "هذه الرسائل خاصة بينكما."
+  },
+  "inbox.chat.startGroup": {
+    "en": "Send the first message or share a game with your group.",
+    "ar": "أرسل أول رسالة أو شارك لعبة مع المجموعة."
+  },
+  "inbox.chat.loadFailed": {
+    "en": "Couldn’t load this chat.",
+    "ar": "تعذّر تحميل المحادثة."
+  },
+  "inbox.chat.today": {
+    "en": "Today",
+    "ar": "اليوم"
+  },
+  "inbox.chat.yesterday": {
+    "en": "Yesterday",
+    "ar": "أمس"
+  },
+  "inbox.chat.jumpMention": {
+    "en": "Jump to mention",
+    "ar": "انتقل إلى الإشارة"
+  },
+  "inbox.chat.latest": {
+    "en": "Latest messages",
+    "ar": "آخر الرسائل"
+  },
+  "inbox.chat.lockedGroup": {
+    "en": "Add someone to continue the conversation.",
+    "ar": "أضف شخصًا لبدء المحادثة."
+  },
+  "inbox.chat.lockedBlocked": {
+    "en": "Unblock this account to continue.",
+    "ar": "ألغِ الحظر لمتابعة المحادثة."
+  },
+  "inbox.chat.lockedFollow": {
+    "en": "Follow this account to send messages and invitations.",
+    "ar": "تابع هذا الحساب لإرسال الرسائل والدعوات."
+  },
+  "inbox.chat.lockedFollowing": {
+    "en": "This person only receives messages from people they follow.",
+    "ar": "يستقبل هذا الحساب رسائل من يتابعهم فقط."
+  },
+  "inbox.chat.lockedOther": {
+    "en": "This account isn’t accepting your messages right now.",
+    "ar": "لا يمكنك مراسلة هذا الحساب حاليًا."
+  },
+  "inbox.chat.blockText": {
+    "en": "This stops direct messages and removes follows in both directions.",
+    "ar": "ستتوقف الرسائل والمتابعة بينكما."
+  },
+  "inbox.chat.actionFailed": {
+    "en": "Couldn’t update the message.",
+    "ar": "تعذّر تحديث الرسالة."
+  },
+  "inbox.chat.rejected": {
+    "en": "This message can’t be sent as written. Change it and try again.",
+    "ar": "لا يمكن إرسال الرسالة بهذه الصيغة. عدّلها وحاول مجددًا."
+  },
+  "inbox.chat.noRecipients": {
+    "en": "Nobody in this group can receive your messages right now.",
+    "ar": "لا يمكن لأي عضو في المجموعة استقبال رسائلك حاليًا."
+  },
+  "inbox.chat.replyGone": {
+    "en": "The message you’re replying to was deleted.",
+    "ar": "حُذفت الرسالة التي تردّ عليها."
+  },
+  "inbox.message.you": {
+    "en": "You",
+    "ar": "أنت"
+  },
+  "inbox.message.member": {
+    "en": "Member",
+    "ar": "عضو"
+  },
+  "inbox.message.edit": {
+    "en": "Edit",
+    "ar": "تعديل"
+  },
+  "inbox.message.copy": {
+    "en": "Copy text",
+    "ar": "نسخ النص"
+  },
+  "inbox.message.copied": {
+    "en": "Message copied",
+    "ar": "نُسخت الرسالة"
+  },
+  "inbox.message.unsendTitle": {
+    "en": "Unsend this message?",
+    "ar": "إلغاء إرسال الرسالة؟"
+  },
+  "inbox.message.unsendText": {
+    "en": "This removes the message for everyone in this chat.",
+    "ar": "ستُحذف الرسالة من المحادثة للجميع."
+  },
+  "inbox.message.edited": {
+    "en": "Edited",
+    "ar": "معدّلة"
+  },
+  "inbox.message.read": {
+    "en": "Read",
+    "ar": "تمت القراءة"
+  },
+  "inbox.message.sent": {
+    "en": "Sent",
+    "ar": "تم الإرسال"
+  },
+  "inbox.message.sending": {
+    "en": "Sending…",
+    "ar": "جارٍ الإرسال…"
+  },
+  "inbox.message.waiting": {
+    "en": "Waiting for connection",
+    "ar": "بانتظار الاتصال"
+  },
+  "inbox.message.failed": {
+    "en": "Not sent. Tap to try again.",
+    "ar": "لم تُرسل. اضغط لإعادة المحاولة."
+  },
+  "inbox.message.notSent": {
+    "en": "Not sent",
+    "ar": "لم تُرسل"
+  },
+  "inbox.message.discard": {
+    "en": "Delete message",
+    "ar": "حذف الرسالة"
+  },
+  "inbox.message.actions": {
+    "en": "Message actions",
+    "ar": "إجراءات الرسالة"
+  },
+  "inbox.message.react": {
+    "en": "React",
+    "ar": "تفاعل"
+  },
+  "inbox.message.unreact": {
+    "en": "Remove reaction",
+    "ar": "إزالة التفاعل"
+  },
+  "inbox.message.showOriginal": {
+    "en": "Show original message",
+    "ar": "عرض الرسالة الأصلية"
+  },
+  "inbox.message.story": {
+    "en": "Replied to a story",
+    "ar": "ردّ على قصة"
+  },
+  "inbox.message.photo": {
+    "en": "Photo",
+    "ar": "صورة"
+  },
+  "inbox.message.reportPerson": {
+    "en": "Report @{username}",
+    "ar": "الإبلاغ عن @{username}"
+  },
+  "inbox.composer.placeholder": {
+    "en": "Write a message…",
+    "ar": "اكتب رسالة…"
+  },
+  "inbox.composer.edit": {
+    "en": "Edit message",
+    "ar": "تعديل الرسالة"
+  },
+  "inbox.composer.editing": {
+    "en": "Editing message",
+    "ar": "تعديل الرسالة"
+  },
+  "inbox.composer.save": {
+    "en": "Save edit",
+    "ar": "حفظ التعديل"
+  },
+  "inbox.composer.mentions": {
+    "en": "Mentions",
+    "ar": "الإشارات"
+  },
+  "inbox.composer.mention": {
+    "en": "Mention a member",
+    "ar": "الإشارة إلى عضو"
+  },
+  "inbox.composer.attach": {
+    "en": "Share a game or room",
+    "ar": "شارك لعبة أو غرفة"
+  },
+  "inbox.composer.left": {
+    "en": "{count} characters left",
+    "ar": "الأحرف المتبقية: {count}"
+  },
+  "inbox.picker.search": {
+    "en": "Search games",
+    "ar": "ابحث عن لعبة"
+  },
+  "inbox.picker.games": {
+    "en": "Games",
+    "ar": "الألعاب"
+  },
+  "inbox.picker.invite": {
+    "en": "Invite to play",
+    "ar": "دعوة للعب"
+  },
+  "inbox.picker.rooms": {
+    "en": "Rooms",
+    "ar": "الغرف"
+  },
+  "inbox.picker.roomCount": {
+    "en": "Rooms · {count}",
+    "ar": "الغرف · {count}"
+  },
+  "inbox.picker.noGames": {
+    "en": "No published games yet.",
+    "ar": "لا توجد ألعاب منشورة بعد."
+  },
+  "inbox.picker.noMatches": {
+    "en": "No games found",
+    "ar": "لم نجد ألعابًا بهذا الاسم"
+  },
+  "inbox.picker.noRooms": {
+    "en": "No public rooms yet",
+    "ar": "لا توجد غرف عامة حاليًا"
+  },
+  "inbox.picker.clear": {
+    "en": "Clear search",
+    "ar": "مسح البحث"
+  },
+  "inbox.picker.gamesError": {
+    "en": "Couldn’t load games.",
+    "ar": "تعذّر تحميل الألعاب."
+  },
+  "inbox.picker.roomsError": {
+    "en": "Couldn’t load rooms.",
+    "ar": "تعذّر تحميل الغرف."
+  },
+  "inbox.picker.approval": {
+    "en": "Require approval",
+    "ar": "يتطلب موافقة"
+  },
+  "inbox.picker.code": {
+    "en": "Code required",
+    "ar": "رمز الدخول مطلوب"
+  },
+  "inbox.question.anonymous": {
+    "en": "Anonymous message",
+    "ar": "رسالة مجهولة"
+  },
+  "inbox.question.onlyYou": {
+    "en": "Only you",
+    "ar": "أنت فقط"
+  },
+  "inbox.question.back": {
+    "en": "Back to messages",
+    "ar": "العودة إلى الرسائل"
+  },
+  "inbox.question.hiddenHarassment": {
+    "en": "We hid this message because it may contain harassment.",
+    "ar": "أخفينا هذه الرسالة لأنها قد تحتوي على إساءة."
+  },
+  "inbox.question.hiddenOther": {
+    "en": "We hid this message because it may contain harmful content.",
+    "ar": "أخفينا هذه الرسالة لأنها قد تحتوي على محتوى مؤذٍ."
+  },
+  "inbox.question.show": {
+    "en": "Show message",
+    "ar": "عرض الرسالة"
+  },
+  "inbox.question.hide": {
+    "en": "Hide message",
+    "ar": "إخفاء الرسالة"
+  },
+  "inbox.question.publicNote": {
+    "en": "If you reply publicly, this message and your answer will appear in your posts. The sender stays anonymous.",
+    "ar": "إذا رددت علنًا، ستظهر الرسالة وردّك في منشوراتك دون كشف المرسل."
+  },
+  "inbox.question.reply": {
+    "en": "Reply publicly",
+    "ar": "ردّ علني"
+  },
+  "inbox.question.replyNoteAnonymous": {
+    "en": "The message and your reply will appear in Posts. The sender stays anonymous.",
+    "ar": "ستظهر الرسالة وردّك في المنشورات دون الكشف عن هوية المرسل."
+  },
+  "inbox.question.replyNoteNamed": {
+    "en": "The message, sender’s name and your reply will appear in Posts.",
+    "ar": "ستظهر الرسالة واسم المرسل وردّك في المنشورات."
+  },
+  "inbox.question.messageSender": {
+    "en": "Message @{username}",
+    "ar": "مراسلة @{username}"
+  },
+  "inbox.question.shareImage": {
+    "en": "Share as image",
+    "ar": "مشاركة كصورة"
+  },
+  "inbox.question.viewPost": {
+    "en": "View post",
+    "ar": "عرض المنشور"
+  },
+  "inbox.question.archived": {
+    "en": "Question archived",
+    "ar": "أُرشفت الرسالة"
+  },
+  "inbox.question.undo": {
+    "en": "Undo",
+    "ar": "تراجع"
+  },
+  "inbox.link.title": {
+    "en": "Share your message link",
+    "ar": "شارك رابط الرسائل"
+  },
+  "inbox.link.share": {
+    "en": "Share link",
+    "ar": "مشاركة الرابط"
+  },
+  "inbox.link.noteUnknown": {
+    "en": "This link opens the message box on your public profile.",
+    "ar": "يفتح الرابط خانة الرسائل في ملفك العام."
+  },
+  "inbox.link.noteLimited": {
+    "en": "Your settings limit who can send anonymous messages.",
+    "ar": "إعداداتك تحدّ من استقبال الرسائل المجهولة."
+  },
+  "inbox.link.review": {
+    "en": "Review settings",
+    "ar": "مراجعة الإعدادات"
+  },
+  "inbox.link.noteOpen": {
+    "en": "Anyone with the link can send you an anonymous message without an account.",
+    "ar": "يمكن لأي شخص لديه الرابط إرسال رسالة مجهولة إليك بدون حساب."
+  },
+  "inbox.link.text": {
+    "en": "Send me an anonymous message on ONVO",
+    "ar": "أرسل لي رسالة مجهولة على ONVO"
+  },
+  "inbox.link.card": {
+    "en": "Share as a card",
+    "ar": "مشاركة كبطاقة"
+  },
+  "inbox.hint.bannerCta": {
+    "en": "Unlock with Plus",
+    "ar": "فعّلها مع بلس"
+  },
+  "inbox.senderInfo.lockedSubtitle": {
+    "en": "Plus shows the approximate location and device when available. The sender stays anonymous.",
+    "ar": "يعرض بلس الموقع التقريبي والجهاز عند توفرهما. تبقى هوية المرسِل مجهولة."
+  }
+}

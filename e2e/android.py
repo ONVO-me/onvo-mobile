@@ -78,6 +78,32 @@ def open_url(url: str, package_name: str | None = None) -> bool:
         return False
 
 
+def press_back() -> None:
+    try:
+        _adb("shell", "input", "keyevent", "4", timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def swipe(x1: int, y1: int, x2: int, y2: int, duration_ms: int = 350, vw: int = 320, vh: int = 640) -> None:
+    """Scroll via adb input swipe, scaling logical viewport coordinates to physical display pixels."""
+    try:
+        size_out = _adb("shell", "wm", "size", timeout=15)
+        phys_w, phys_h = vw, vh
+        for line in size_out.splitlines():
+            if "Physical size:" in line or "Override size:" in line:
+                dims = line.split(":", 1)[1].strip().split("x")
+                if len(dims) == 2 and dims[0].isdigit() and dims[1].isdigit():
+                    phys_w, phys_h = int(dims[0]), int(dims[1])
+        sx1 = int(x1 * phys_w / max(1, vw))
+        sy1 = int(y1 * phys_h / max(1, vh))
+        sx2 = int(x2 * phys_w / max(1, vw))
+        sy2 = int(y2 * phys_h / max(1, vh))
+        _adb("shell", "input", "swipe", str(sx1), str(sy1), str(sx2), str(sy2), str(duration_ms), timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def foreground(package_name: str) -> bool:
     try:
         output = _adb("shell", "dumpsys", "activity", "activities", timeout=30)

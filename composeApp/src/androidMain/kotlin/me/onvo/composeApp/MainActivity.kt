@@ -1,73 +1,79 @@
 package me.onvo.composeApp
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import com.google.firebase.FirebaseApp
-import me.onvo.composeApp.di.appModules
-import me.onvo.onvo.BuildConfig
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import me.onvo.composeApp.arrivals.Arrival
+import me.onvo.composeApp.arrivals.arrival
+import me.onvo.composeApp.shell.OnvoRoot
+import me.onvo.composeApp.shell.ShellViewModel
+import me.onvo.navigation.PublicAddress
+import me.onvo.onvo.R
 import me.onvo.platform.auth.onOAuthRedirectIntent
 import me.onvo.platform.push.handleNotificationTap
 import me.onvo.platform.system.AndroidActivityHolder
-import me.onvo.platform.system.PlatformDeepLinkBus
-import me.onvo.ui.feature.notifications.LocalEnableAlerts
-import org.koin.android.ext.koin.androidContext
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
+import me.onvo.platform.system.ScreenTurning
+import me.onvo.platform.system.Turning
+import org.koin.android.ext.android.get
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
+/** The one window of the app. Turning it, or changing language and size, never builds it again: a game may run in it. */
 class MainActivity : ComponentActivity() {
+    private val shell by viewModel<ShellViewModel>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The splash screen was the window's background until here.
+        setTheme(R.style.Theme_Onvo)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        lifecycleScope.launch { ScreenTurning.current.collect(::turn) }
+        // What started the app before it was closed is old news when somebody comes back to it.
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) handle(intent)
+        setContent { OnvoRoot(shell) }
+    }
 
-        val demoMode = BuildConfig.DEBUG && intent?.getBooleanExtra(EXTRA_DEMO_MODE, false) == true
-        if (demoMode) {
-            stopKoin()
-            startKoin {
-                androidContext(applicationContext)
-                modules(appModules(demoMode = true))
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handle(intent)
+    }
+
+    private fun handle(intent: Intent) {
+        if (handleNotificationTap(intent)) return
+        when (val arrival = intent.arrival(this, get<PublicAddress>()::read)) {
+            is Arrival.Link -> shell.receive(arrival.link)
+            is Arrival.Post -> shell.receive(arrival.draft)
+            is Arrival.NewRoom -> shell.receiveNewRoom()
+            is Arrival.GameFile -> shell.receiveFile(arrival.address)
+            is Arrival.SignInAnswer -> onOAuthRedirectIntent(arrival.address)
+            null -> Unit
+        }
+    }
+
+    private val isTablet get() = resources.configuration.smallestScreenWidthDp >= TABLET
+    private var wasTablet = false
+
+    private fun turn(turning: Turning) {
+        wasTablet = isTablet
+        requestedOrientation =
+            when {
+                isTablet -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                turning == Turning.Upright -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                turning == Turning.Landscape -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                else -> ActivityInfo.SCREEN_ORIENTATION_FULL_USER
             }
-        }
+    }
 
-        handleInboundIntent(intent)
-        if (savedInstanceState == null && !demoMode) {
-            handleNotificationTap(intent)
-        }
-
-        setContent {
-            val needsPermission =
-                remember(demoMode) {
-                    mutableStateOf(
-                        !demoMode &&
-                            Build.VERSION.SDK_INT >= 33 &&
-                            FirebaseApp.getApps(this).isNotEmpty() &&
-                            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED,
-                    )
-                }
-            val launcher =
-                rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-                    needsPermission.value = false
-                }
-            val enable: (() -> Unit)? =
-                if (needsPermission.value) {
-                    { launcher.launch(Manifest.permission.POST_NOTIFICATIONS) }
-                } else {
-                    null
-                }
-            CompositionLocalProvider(LocalEnableAlerts provides enable) {
-                App(demoMode = demoMode)
-            }
-        }
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // A phone that was unfolded is a tablet now. Every other change is up to who asked for it.
+        if (isTablet != wasTablet) turn(ScreenTurning.current.value)
     }
 
     override fun onResume() {
@@ -80,23 +86,7 @@ class MainActivity : ComponentActivity() {
         AndroidActivityHolder.setCurrent(null)
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        handleNotificationTap(intent)
-        handleInboundIntent(intent)
-    }
-
-    private fun handleInboundIntent(intent: Intent?) {
-        val uri = intent?.data ?: return
-        val raw = uri.toString()
-        if (uri.scheme == "onvo" && uri.host == "oauth") {
-            onOAuthRedirectIntent(raw)
-        } else if (uri.scheme == "onvo" || uri.host == "onvo.me" || uri.host == "www.onvo.me") {
-            PlatformDeepLinkBus.onIncomingUrl(raw)
-        }
-    }
-
-    companion object {
-        const val EXTRA_DEMO_MODE: String = "onvo_demo"
+    private companion object {
+        const val TABLET = 600
     }
 }

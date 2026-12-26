@@ -1,0 +1,25 @@
+{
+  "data": {
+    "user": {
+      "id": "1",
+      "username": "you",
+      "display_name": "You",
+      "avatar_url": "http://127.0.0.1:41806/cdn/static/74/e9/profile/avatar-1-74e9521a.webp",
+      "is_verified": false,
+      "email_verified": true,
+      "plus_active": false
+    },
+    "counts": {
+      "unread_notifications": 0,
+      "pending_follow_requests": 0,
+      "unread_messages": 11,
+      "pending_inbox": 11,
+      "archived": 0,
+      "sent": 1
+    },
+    "guest_avatar_url": "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y&s=240",
+    "web_modal": null,
+    "dialog": null,
+    "vuse": "user_d4tvm1qb"
+  }
+}
