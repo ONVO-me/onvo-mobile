@@ -39,6 +39,7 @@ emu_log="${RUNNER_TEMP:-/tmp}/emulator-${port}.log"
 "$ANDROID_HOME/emulator/emulator" \
   -avd onvo-ci \
   -port "$port" \
+  -memory 4096 \
   -no-window \
   -no-audio \
   -no-snapshot \

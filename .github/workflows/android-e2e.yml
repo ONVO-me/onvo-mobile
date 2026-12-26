@@ -200,14 +200,15 @@ jobs:
 
       - name: Capture Android logcat and screenshot on E2E failure
         if: failure() && env.ONVO_WORK != ''
+        timeout-minutes: 2
         run: |
           set +e
           mkdir -p "$ONVO_WORK/screenshots"
           echo "=== adb crash logcat ==="
-          adb -s "$ONVO_DEVICE" logcat -d -b crash | tail -n 120
+          timeout 15 adb -s "$ONVO_DEVICE" logcat -d -b crash | tail -n 120
           echo "=== adb AndroidRuntime / ONVO logcat ==="
-          adb -s "$ONVO_DEVICE" logcat -d *:E | tail -n 120
-          adb -s "$ONVO_DEVICE" exec-out screencap -p > "$ONVO_WORK/screenshots/99-failure-state.png" || true
+          timeout 15 adb -s "$ONVO_DEVICE" logcat -d *:E | tail -n 120
+          timeout 15 adb -s "$ONVO_DEVICE" exec-out screencap -p > "$ONVO_WORK/screenshots/99-failure-state.png" || true
 
       - name: Upload sanitized JUnit report
         if: always() && steps.client.outcome == 'success'
