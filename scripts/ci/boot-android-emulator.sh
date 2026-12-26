@@ -45,7 +45,8 @@ emu_log="${RUNNER_TEMP:-/tmp}/emulator-${port}.log"
   -no-snapshot \
   -no-boot-anim \
   -dns-server 8.8.8.8,1.1.1.1 \
-  -gpu swiftshader_indirect \
+  -gpu swangle_indirect \
+  -feature -Vulkan \
   </dev/null > "$emu_log" 2>&1 &
 emulator_pid=$!
 

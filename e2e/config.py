@@ -93,7 +93,7 @@ LABELS = {
         ),
         "password_field": ("your password", "password", "enter password"),
         "bookmarks": ("bookmarks", "bookmark", "saved posts"),
-        "share": ("my link", "share", "share post", "share profile"),
+        "share": ("your onvo link", "my link", "share", "share post", "share profile"),
         "share_as_card": ("card", "share as card", "share as a card"),
         "share_as_link": ("link", "share as link"),
         "save_image": ("save image", "save", "photos"),
