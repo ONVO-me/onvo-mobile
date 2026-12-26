@@ -14,6 +14,9 @@ import me.onvo.platform.db.DatabaseFilePathProvider
 import me.onvo.platform.fingerprint.DeviceFingerprintProvider
 import me.onvo.platform.media.AudioPlayer
 import me.onvo.platform.media.AudioPlayerFactory
+import me.onvo.platform.media.MediaExporter
+import me.onvo.platform.media.MediaFiles
+import me.onvo.platform.media.PlatformMedia
 import me.onvo.platform.media.VideoPlayer
 import me.onvo.platform.media.VideoPlayerFactory
 import me.onvo.platform.network.NetworkStatus
@@ -55,6 +58,8 @@ val platformModule =
         single<PushPermission> { PushPermissionFactory().create(tokens = get()) }
         single<AudioPlayer> { AudioPlayerFactory().create() }
         single<VideoPlayer> { VideoPlayerFactory().create() }
+        single<MediaFiles> { PlatformMedia.files }
+        single<MediaExporter> { PlatformMedia.exporter }
         single<NetworkStatus> { NetworkStatusFactory().create() }
         single { ActivityProvider() }
         single { HapticsFactory().create() }

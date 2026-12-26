@@ -233,13 +233,18 @@ _EXACT_BACK_LABELS = {
 }
 
 
-def _find_exact_top_back(nodes: list[dict], eff_h: int) -> dict | None:
+def _find_exact_top_back(nodes: list[dict], eff_h: int, vw: int = 402) -> dict | None:
     max_y = eff_h * 0.28
+    max_w = max(180, int(vw * 0.55))
+    max_h = max(120, int(eff_h * 0.25))
     for n in nodes:
         if not is_visible(n) or n.get("enabled", True) is False:
             continue
         bb = n.get("bounds") or {}
         if bb.get("y", 999) >= max_y:
+            continue
+        # Skip full-screen modal sheet scrims labeled "Close" whose center sits over sheet content.
+        if bb.get("width", 0) > max_w or bb.get("height", 0) > max_h:
             continue
         if any(t.lower().strip() in _EXACT_BACK_LABELS for t in node_texts(n)):
             return n
@@ -249,8 +254,9 @@ def _find_exact_top_back(nodes: list[dict], eff_h: int) -> dict | None:
 def _step_back(ui, lang: str = "en") -> bool:
     """Navigate back one level via exact top Back/Close button or Android key.back / iOS swipe."""
     nodes = ui.nodes()
+    vw, _ = _viewport(ui)
     eff_h = _effective_height(nodes, ui.viewport_height)
-    btn = _find_exact_top_back(nodes, eff_h)
+    btn = _find_exact_top_back(nodes, eff_h, vw)
     if btn:
         ui.click_node(btn)
         time.sleep(1.0)
@@ -283,8 +289,9 @@ def _dismiss_overlay_or_back(ui, lang: str = "en", max_steps: int = 6) -> None:
     _dismiss_ios_alerts(ui, max_rounds=2)
     for _ in range(max_steps):
         nodes = ui.nodes()
+        vw, _ = _viewport(ui)
         eff_h = _effective_height(nodes, ui.viewport_height)
-        top_btn = _find_exact_top_back(nodes, eff_h)
+        top_btn = _find_exact_top_back(nodes, eff_h, vw)
         if top_btn:
             ui.click_node(top_btn)
             time.sleep(0.9)
@@ -452,8 +459,9 @@ def _ensure_self_profile(ui, lang: str = "en") -> None:
     _tap_tab(ui, "tab_profile", lang, settle=1.4)
     for _ in range(4):
         nodes = ui.nodes()
+        vw, _ = _viewport(ui)
         eff_h = _effective_height(nodes, ui.viewport_height)
-        top_btn = _find_exact_top_back(nodes, eff_h)
+        top_btn = _find_exact_top_back(nodes, eff_h, vw)
         if top_btn:
             ui.click_node(top_btn)
             time.sleep(1.0)
@@ -586,8 +594,23 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
             ui.click_node(cont_btn)
             time.sleep(settle + 0.6)
 
-        # Wait strictly for PasswordStep ("Enter your password" / "Signing in as ...")
-        pw_ready = ui.wait_for_any(_is_password_step, timeout=15.0)
+        # Wait strictly for PasswordStep ("Enter your password" / "Signing in as ...").
+        # Retry Continue if emulator virtual network was still bringing up DNS right after boot.
+        pw_ready = ui.wait_for_any(_is_password_step, timeout=10.0)
+        for _offline_retry in range(3):
+            if pw_ready:
+                break
+            cur_nodes = ui.nodes()
+            if find_by_candidates(cur_nodes, ("you’re offline", "you're offline", "offline")):
+                ui.diag.append(f"auth_offline_retry={_offline_retry + 1}")
+                time.sleep(4.0)
+                retry_btn = find_label_key(ui.nodes(), "step_continue", "en")
+                if retry_btn:
+                    ui.click_node(retry_btn)
+                    time.sleep(settle + 0.6)
+                pw_ready = ui.wait_for_any(_is_password_step, timeout=10.0)
+            else:
+                break
         if not pw_ready:
             _dump_labels(ui, "auth-password-step-missing", limit=40)
             ui.capture(evidence, screenshots, "02-password-step-missing")
@@ -742,7 +765,7 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
     # DOMAIN 4: ONVO 4.0 Games Store, Rooms, Library & Build Studio
     # =========================================================================
     evidence.begin("live-discover-catalog")
-    _tap_tab(ui, "tab_games", "en", settle=1.8)
+    _tap_tab(ui, "tab_games", "en", settle=2.8)
     ui.capture(evidence, screenshots, "19-games-store")
 
     rooms_btn = find_label_key(ui.nodes(), "games_rooms", "en")
@@ -898,9 +921,9 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
     if light_ok:
         _tap_tab(ui, "tab_timeline", "en", settle=1.3)
         ui.capture(evidence, screenshots, "38-light-home")
-        _tap_tab(ui, "tab_games", "en", settle=1.3)
+        _tap_tab(ui, "tab_games", "en", settle=2.6)
         ui.capture(evidence, screenshots, "39-light-games")
-        _tap_tab(ui, "tab_build", "en", settle=1.3)
+        _tap_tab(ui, "tab_build", "en", settle=2.0)
         ui.capture(evidence, screenshots, "40-light-build")
         _tap_tab(ui, "tab_inbox", "en", settle=1.3)
         ui.capture(evidence, screenshots, "41-light-inbox")

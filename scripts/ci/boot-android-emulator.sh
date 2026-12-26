@@ -73,4 +73,13 @@ adb -s "$device" shell svc data enable >/dev/null 2>&1 || true
 adb -s "$device" shell pm disable-user --user 0 com.google.android.gms >/dev/null 2>&1 || true
 adb -s "$device" shell pm disable-user --user 0 com.google.android.apps.wellbeing >/dev/null 2>&1 || true
 
+# Wait briefly for Android ConnectivityManager to report a validated network so live E2E
+# does not hit "You're offline" on its first API call immediately after boot.
+for _ in $(seq 1 15); do
+  if adb -s "$device" shell dumpsys connectivity 2>/dev/null | grep -q "VALIDATED"; then
+    break
+  fi
+  sleep 2
+done
+
 echo "android_emulator_ready device=$device image=$image"

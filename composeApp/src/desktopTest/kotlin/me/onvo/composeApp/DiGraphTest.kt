@@ -69,6 +69,13 @@ class DiGraphTest {
         val screens = Screens(features)
         assertTrue(screens.slots.isNotEmpty(), "feature slots are registered")
     }
+
+    @Test
+    fun composableInjectedPlatformBridgesAreBound() {
+        val koin = app.koin
+        assertTrue(koin.get<me.onvo.platform.media.MediaFiles>() === me.onvo.platform.media.PlatformMedia.files)
+        assertTrue(koin.get<me.onvo.platform.media.MediaExporter>() === me.onvo.platform.media.PlatformMedia.exporter)
+    }
 }
 
 /** Gives a definition whatever plain values it asks for. Services are never made up. */
