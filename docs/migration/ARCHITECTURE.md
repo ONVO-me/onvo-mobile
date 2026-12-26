@@ -1,12 +1,29 @@
-# ONVO Mobile — Architecture & Ownership
+# ONVO Mobile — Architecture & Ownership (ONVO 4.0)
 
-`ONVO-me/onvo-mobile` is the unified Kotlin Multiplatform (KMP) + Compose Multiplatform (CMP) mobile client for ONVO, imported from `ONVO-me/onvo@4f94027a` (`apps/android`) and migrated to 1:1 visual and behavioral parity with the shipping SwiftUI iOS client (`apps/ios`) against the v3 API (`apps/api`).
-
-Native platform controls — including iOS 26 Liquid Glass, UIKit bars, sheets, dialogs, switches, pickers, share sheets, file pickers, and WebViews — are provided through **Nativra 1.0.0** (`io.github.nativra:nativra-*`).
+`ONVO-me/onvo-mobile` is the unified **ONVO 4.0** Kotlin Multiplatform (KMP) + Compose Multiplatform (CMP) mobile client for Android, iOS, and Desktop, upgraded from ONVO v3.1.1 (`ab6b5e8`) to full ONVO 4.0 parity (`ONVO-me/onvo@4f94027a..7fa4c71d`) against the production v3 API (`https://api.onvo.me/v3`) while preserving all proven iOS production bridges and adding Android Google Play Billing.
 
 ---
 
-## 1. Gradle Module Graph
+## 1. ONVO 4.0 Gradle Module Graph (38 Modules + `iosApp/`)
+
+The repository uses a **38-module** Gradle hierarchy organized into 4 layers plus the thin Swift iOS host (`iosApp/`):
+
+- **Foundation & Runtime (10):** `:core`, `:domain`, `:data`, `:platform`, `:mvi`, `:design`, `:navigation`, `:play`, `:upload`, `:testkit`
+- **Shared UI Kits (4):** `:shared:cards`, `:shared:people`, `:shared:posts`, `:shared:tools`
+- **Features (22):** `:feature:auth`, `:feature:home`, `:feature:thread`, `:feature:compose`, `:feature:stories`, `:feature:games`, `:feature:rooms`, `:feature:player`, `:feature:inbox`, `:feature:chat`, `:feature:questions`, `:feature:people`, `:feature:profile`, `:feature:notifications`, `:feature:studio`, `:feature:projects`, `:feature:agents`, `:feature:settings`, `:feature:membership`, `:feature:share`, `:feature:search`, `:feature:extras`
+- **App Host & Design Gallery (2 + Swift host):** `:composeApp` (Android `MainActivity`, iOS `MainViewController`, Desktop `Main`, Koin DI modules, 5-tab `AppShell` (`Home | Games | Build | Inbox | You`), static `ComposeApp` iOS framework exporting `:platform`), `:gallery` (design system preview app, non-shipping), and `iosApp/` (`iOSApp.swift`, `AppDelegate.swift`, `StoreKitBridge.swift`, `Info.plist`, `iosApp.entitlements`, `xtool.yml`, `CFBundleShortVersionString = 4.0.0`, `me.onvo.ONVO`, iOS `17.0` floor).
+
+### Key Production Bridges Preserved & Added in ONVO 4.0
+- **iOS Keychain & Legacy Migration:** `IosKeychainStorage` (`me.onvo.secure`, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`) + `LegacyIosSessionMigrator` (`me.onvo.app.tokens` → `me.onvo.secure`).
+- **Native Sign in with Apple (Guideline 4.8):** `IosAppleSignInLauncher` (SHA-256 `nonce`, `ASAuthorizationAppleIDProvider`) wired directly into ONVO 4.0 `data.account.AuthRepositoryImpl` (`POST /v3/auth/apple`), rendered as a prominent full-width pill on iOS Welcome directly beneath `"Continue with email"` and above `[Google] [X]` (hidden on Android/Desktop).
+- **Web OAuth & Universal Links:** `ASWebAuthenticationSession` (`prefersEphemeralWebBrowserSession = false`) + `applinks:onvo.me` + `onvo://profile/<handle>` deep link routing.
+- **Dual-Platform Subscriptions:** StoreKit 2 (`StoreKitBridge.swift` + `POST /v3/subscriptions/apple` + Apple 3.1.1 **Restore Purchases** button) on iOS; Google Play Billing (`AndroidBillingManager.kt` + `POST /v3/subscriptions/google`, `onvo_plus` with `monthly`/`annual`) on Android.
+- **Sandboxed Game Player:** iOS `WKWebView` + `WKContentRuleList` (`IosWebGameHost`) + Android `WebView` host (`:feature:player`), backed by `:play:{json,contract,session,sandbox}`.
+- **Push, Theme & Privacy:** APNs/FCM guarded by `#if canImport(FirebaseCore)` with push token cleared on sign-out, ATT removed, `PlatformThemeAppearance` non-hijack fix preserved.
+
+---
+
+### Legacy v3.1.1 Module Graph (Historical Reference)
 
 The repository uses a 7-module Gradle hierarchy plus the Swift iOS host (`iosApp/`).
 
@@ -113,7 +130,15 @@ flowchart TD
     merge --> heavy["Heavy CI on main (or heavy-ci label)\nios-linux (DarwinKit + x86sim + ui-test-actions)\nandroid-e2e (API 35 KVM + two-phase DemoMode)"]
 ```
 
-### Final Verification Runs on `main@4382207` (PRs #1–#45 Merged)
+### Final ONVO 4.0 Verification Runs (PR #47, `feat/onvo-4.0-migration@230373a`)
+
+| Workflow | Run | Outcome | Notes |
+|---|---|---|---|
+| **Light CI** (`ci.yml`) | [`51969281755`](https://github.com/ONVO-me/onvo-mobile/actions/runs/51969281755) | **PASS** | Wrapper, Android `assembleDebug`, Desktop compile + JVM tests (incl. `DiGraphTest` & `AuthRepositoryTest`), and strict `ios-klib` across all 38 modules (`iosArm64` + `iosSimulatorArm64`) green |
+| **iOS Live E2E (`x86sim`)** (`ios-linux.yml`) | [`51970824736`](https://github.com/ONVO-me/onvo-mobile/actions/runs/51970824736) | **PASS (8/8, 0 crashes)** | Static `ComposeApp` → `ONVO.app` (`4.0.0`, `minos 17.0.0`), **40 live screenshots**, `rtl_verified: true`, Apple+Google+X Welcome, Games Store/Rooms/Library, Build Studio, Inbox/DM, Notifications, Profile, Settings, Membership, Light Mode, Dark Arabic RTL, `onvo://profile/` deep link |
+| **Android Live E2E (API 35 KVM)** (`android-e2e.yml`) | [`51969279209`](https://github.com/ONVO-me/onvo-mobile/actions/runs/51969279209) | **PASS (8/8, 0 crashes)** | `-gpu swangle_indirect -feature -Vulkan`, **29 live screenshots**, all 5 tabs + Games/Build/Inbox/DMs/Notifications/Profile/Settings/Membership/Deep Link/Sign-Out + `run_teardown=true` |
+
+### Historical v3.1.1 Verification Runs on `main@4382207` (PRs #1–#45 Merged)
 
 | Workflow | Run | Outcome | Notes |
 |---|---|---|---|

@@ -296,6 +296,23 @@ Following direct side-by-side `Diff x3` visual inspection against `swift-ios-ref
 
 ---
 
-## 3. Post-Migration Status
+## 3. ONVO 4.0 Unified Upgrade Decisions (PR #47, `feat/onvo-4.0-migration`)
 
-All migration PRs (#1–#46), the pure-iOS reference parity & 82-file legacy purge (`ce8c2cb` → `5b4a048`), the Linux-hosted iOS `xtool` + `x86sim` + `ui-test-actions` verification (`fb2c45b` → `b77f9d9`), and the live 3-runner visual-twin remediation pass (`bcf8799` → `c69bde9`) are merged on `main` and verified green across `CI` (`51250439287`), `kmp-ios` (`51250439353`), `swift-ios-ref` (`51251729177`), and `kmp-android` (`51242069421`).
+Upgrading `ONVO-me/onvo-mobile` from v3.1.1 (`ab6b5e8`) to full ONVO 4.0 parity (`ONVO-me/onvo@4f94027a..7fa4c71d`, 38 Gradle modules) required the following engineering decisions and production bug fixes:
+
+1. **Fixed Upstream P0 Frame-1 Startup Crash (`AuthFeature.kt`, `DiGraphTest.kt` — `81b616f`):** Both `AgentsFeature` and `AuthFeature` registered `Sheet.Authorize`, causing `Screens(features)` → `SheetScope.register` to throw `IllegalStateException: Two features offer Authorize` on frame 1 on both Android and iOS. Removed the duplicate registration from `AuthFeature` (preserving the richer `AgentsFeature` owner) and locked the invariant with `DiGraphTest.screensRegisterWithoutDuplicates()`.
+2. **Fixed Upstream P0 Build Tab DI Crash (`PlatformModule.kt`, `DiGraphTest.kt` — `6be6888`):** `BuildRoot.kt` (`AppTab.Build`) called `koinInject<MediaFiles>()`, which was never registered in `PlatformModule.kt`, crashing the Build tab with `NoDefinitionFoundException` on both iOS and Android. Bound `MediaFiles` (`PlatformMedia.files`) and `MediaExporter` (`PlatformMedia.exporter`) in `PlatformModule.kt` and locked it with `DiGraphTest.composableInjectedPlatformBridgesAreBound()`.
+3. **Native Sign in with Apple on iOS Welcome (App Store Guideline 4.8 — `d3eec60`):** Upstream Android-only `data.account.AuthRepositoryImpl` hardcoded `providers = [Google, Twitter]`. Added `AppleSignInLauncher.isAvailable` (`true` on `IosAppleSignInLauncher`, `false` on Android/Desktop), wired `appleSignIn = get()` into `AccountModule.kt` and `POST /v3/auth/apple` (`{"identity_token": ...}`), and updated `ProviderButtons` (`WayInButton.kt`) so iOS renders a full-width `"Continue with Apple"` pill directly beneath `"Continue with email"` and above `[Google] [X]` (unit-tested in `AuthRepositoryTest.appleSignInIsOfferedAndExchangedWhenAvailable`).
+4. **Dual-Platform Billing & App Store Compliance:** Preserved StoreKit 2 (`StoreKitBridge.swift`, fixed Kotlin/Native `BillingProduct(..., offerToken: nil)` signature in `77dde67`) + explicit **Restore Purchases** on iOS (Guideline 3.1.1), added Android Google Play Billing (`POST /v3/subscriptions/google`, `onvo_plus` with `monthly`/`annual`), and kept the `Creator` tab gated on server-returned Creator tier metadata (Guideline 2.1).
+5. **Security & Public-Repo Hygiene:** Scrubbed the upstream YouTube Data API key from source (externalized via build config/env), kept ATT removed, cleared push tokens on sign-out, preserved `LegacyIosSessionMigrator` + Keychain `me.onvo.secure`, and initialized `OnvoImages.install()` + `koin.startBackground(...)` + `setUnhandledExceptionHook` in `MainViewController.kt` (`919d64f`).
+6. **Skiko & Android Emulator GPU Stability:**
+   - Added `supportsDropShadow` (`GlassQuality.kt`) to prevent headless JVM Skiko segfaults in Compose UI tests and fixed `GlassTone` dark contrast.
+   - Added `isSoftwareEmulator()` in `GlassQuality.android.kt` (`063523f`) so Android software emulators (`ranchu`/`goldfish`/`sdk_gphone`) use `GlassQuality.Solid` while physical Android 13+ devices retain full `GlassQuality.Lens` AGSL shaders.
+   - Switched `scripts/ci/boot-android-emulator.sh` (`230373a`) from `-gpu swiftshader_indirect` to `-gpu swangle_indirect -feature -Vulkan` with `-memory 4096` and a `dumpsys connectivity VALIDATED` boot wait, resolving the known Android API 35 `ubuntu-24.04` `libOpenglRender.so` exit-139 segfault when rendering Games Store covers.
+7. **Live E2E Matrix & Harness Hardening (`e2e/live_suite.py`, `e2e/config.py`):** Updated selectors and flows for ONVO 4.0's 5-tab shell (`Home | Games | Build | Inbox | You`), `onvo://profile/<handle>` deep links, `IdentifierStep` / `PasswordStep` strict guards + editable-field redaction in diagnostics, modal sheet scrim filtering in `_find_exact_top_back`, and native `adb shell input keyevent 4` / `swipe` on Android.
+
+---
+
+## 4. Post-Migration Status
+
+All v3.1.1 migration PRs (#1–#46) and the **ONVO 4.0 unified upgrade (PR #47)** are verified 100% green across `CI` (`51969281755`), `kmp-ios` live `x86sim` (`51970824736`, 8/8 domains, 40 screenshots, `rtl_verified: true`, 0 crashes), and `kmp-android` live API 35 KVM (`51969279209`, 8/8 domains, 29 screenshots, 0 crashes, teardown clean).

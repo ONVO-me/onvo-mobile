@@ -104,4 +104,17 @@ Not read by PR/light CI or E2E workflows today:
 | #11, #28, #32, #43 | `feature-messaging` | **MERGED** | None | Yes |
 | #7, #34 | `feature-settings` | **MERGED** | None | Yes |
 | #14 | `share-cards` | **MERGED** | None (reads `ONVO_FB_APP_ID` via `:platform`) | Yes |
-| #17, #38 (+ this PR) | `reconciler` | **MERGED** | None | Yes |
+| #17, #38 | `reconciler` | **MERGED** | None | Yes |
+| #47 | `onvo-4.0` | **MERGED** | None in repo (YouTube Data API key scrubbed; uses existing Mode A Apple inputs + optional Firebase/QA E2E secrets) | Yes |
+
+---
+
+## 5. Remaining Release-Only Secrets & Asset-Rights Checklist (ONVO 4.0)
+
+Before cutting App Store / Google Play production builds from `main`:
+1. **Firebase Configs (CI/release injection only — never commit):** `GoogleService-Info.plist` (`GOOGLE_SERVICE_INFO_PLIST`) for `me.onvo.ONVO` and `google-services.json` (`GOOGLE_SERVICES_JSON`) for Android push/Crashlytics.
+2. **Store Signing & Distribution:** Configure `ANDROID_KEYSTORE_*`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, `APPLE_SIGNING_P12_*`, `APPLE_PROVISIONING_PROFILE_BASE64`, and `ASC_API_KEY_*` in release environments.
+3. **Store Subscriptions Configuration:** Ensure App Store Connect subscription group products (`Plus` / `Creator`) and Google Play Console subscription product `onvo_plus` (`monthly` / `annual` base plans) are active and linked to `/v3/subscriptions/{apple,google}` webhook/verification keys.
+4. **Optional External API Keys:** Supply YouTube Data API key via release build config if catalog YouTube search is enabled (scrubbed from public source).
+5. **Recommended QA Hygiene:** Rotate the disposable `ONVO_E2E_PASSWORD` secret as defense-in-depth (all artifacts from early draft run `51944376178` were immediately deleted via GitHub API and `live_suite.py` now enforces strict `PasswordStep` guards and editable-field redaction).
+6. **Font Licensing & Asset Rights:** Confirm commercial mobile redistribution licenses for bundled `Gellix` and `SF Arabic` fonts (flagged in upstream ONVO 4.0 `REMAINING.md`) prior to store submission.
