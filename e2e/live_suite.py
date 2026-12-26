@@ -23,6 +23,7 @@ from e2e.selectors import (
 
 def _dump_labels(ui, tag: str, limit: int = 28) -> None:
     labels: list[str] = []
+    text_roles = {"textfield", "text_field", "securetextfield", "secure_text_field", "edittext", "input", "textbox"}
     for n in ui.last_nodes:
         if not is_visible(n):
             continue
@@ -30,7 +31,9 @@ def _dump_labels(ui, tag: str, limit: int = 28) -> None:
         if texts:
             b = n.get("bounds") or {}
             role = node_role(n)
-            labels.append(f"{role}:{texts[0][:32]}@{int(b.get('x', 0))},{int(b.get('y', 0))}")
+            props = n.get("properties") or {}
+            shown = "<redacted>" if (role in text_roles or props.get("editable") or props.get("password")) else texts[0][:32]
+            labels.append(f"{role}:{shown}@{int(b.get('x', 0))},{int(b.get('y', 0))}")
         if len(labels) >= limit:
             break
     ui.diag.append(f"nodes[{tag}]=" + " | ".join(labels))
@@ -475,25 +478,30 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
             evidence.finish("fail", "Could not locate identifier field on IdentifierStep")
             raise RuntimeError("Missing identifier field")
 
+        def _is_password_step(ns: list[dict]) -> bool:
+            if find_by_candidates(ns, ("what’s your email?", "what's your email?", "ما بريدك الإلكتروني")):
+                return False
+            return bool(
+                find_by_candidates(ns, ("enter your password", "signing in as", "forgot password?", "أدخل كلمة المرور"))
+            )
+
+        def _find_exact_submit(ns: list[dict]) -> dict | None:
+            for n in ns:
+                if not is_visible(n) or n.get("enabled", True) is False:
+                    continue
+                if any(t.lower().strip() in {"sign in", "log in", "تسجيل الدخول"} for t in node_texts(n)):
+                    return n
+            return None
+
         ui.set_text(id_field, identifier)
+        time.sleep(0.5)
         cont_btn = find_label_key(ui.nodes(), "step_continue", "en")
-        if not cont_btn and row() == "android":
-            try:
-                ui.cmd("key.back")
-                time.sleep(0.5)
-            except Exception:
-                pass
-            cont_btn = find_label_key(ui.nodes(), "step_continue", "en")
         if cont_btn:
             ui.click_node(cont_btn)
             time.sleep(settle + 0.6)
 
-        # Wait for PasswordStep
-        pw_ready = ui.wait_for_any(
-            lambda ns: find_label_key(ns, "sign_in_submit", "en")
-            or _find_single_input(ns, "password_field"),
-            timeout=15.0,
-        )
+        # Wait strictly for PasswordStep ("Enter your password" / "Signing in as ...")
+        pw_ready = ui.wait_for_any(_is_password_step, timeout=15.0)
         if not pw_ready:
             _dump_labels(ui, "auth-password-step-missing", limit=40)
             ui.capture(evidence, screenshots, "02-password-step-missing")
@@ -508,39 +516,33 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
             ui.capture(evidence, screenshots, "03-auth-forgot-password")
             _step_back(ui, "en")
             time.sleep(settle)
+            ui.wait_for_any(_is_password_step, timeout=10.0)
 
         # 1b. Invalid password error check
-        pw_field = _find_single_input(ui.nodes(), "password_field")
-        if pw_field:
-            ui.set_text(pw_field, "WrongPass!000", is_password=True)
-            submit = find_label_key(ui.nodes(), "sign_in_submit", "en")
-            if not submit and row() == "android":
-                try:
-                    ui.cmd("key.back")
-                    time.sleep(0.5)
-                except Exception:
-                    pass
-                submit = find_label_key(ui.nodes(), "sign_in_submit", "en")
-            if submit:
-                ui.click_node(submit)
-                time.sleep(2.4)
-                ui.capture(evidence, screenshots, "02-auth-invalid-error")
+        if _is_password_step(ui.nodes()):
+            pw_field = _find_single_input(ui.last_nodes, "password_field")
+            if pw_field:
+                ui.set_text(pw_field, "WrongPass!000", is_password=True)
+                time.sleep(0.4)
+                submit = _find_exact_submit(ui.nodes())
+                if submit:
+                    ui.click_node(submit)
+                    time.sleep(2.4)
+                    ui.capture(evidence, screenshots, "02-auth-invalid-error")
 
-        # 1c. Live sign-in with real QA password
-        pw_field = _find_single_input(ui.nodes(), "password_field")
+        # 1c. Live sign-in with real QA password (strictly guarded to PasswordStep only)
+        if not _is_password_step(ui.nodes()):
+            _dump_labels(ui, "auth-not-on-password-step", limit=40)
+            evidence.finish("fail", "Not on PasswordStep before entering password")
+            raise RuntimeError("Refusing to type password outside PasswordStep")
+        pw_field = _find_single_input(ui.last_nodes, "password_field")
         if not pw_field:
             _dump_labels(ui, "auth-missing-password", limit=40)
             evidence.finish("fail", "Could not locate password field on PasswordStep")
             raise RuntimeError("Missing password field")
         ui.set_text(pw_field, password, is_password=True)
-        submit = find_label_key(ui.nodes(), "sign_in_submit", "en")
-        if not submit and row() == "android":
-            try:
-                ui.cmd("key.back")
-                time.sleep(0.5)
-            except Exception:
-                pass
-            submit = find_label_key(ui.nodes(), "sign_in_submit", "en")
+        time.sleep(0.4)
+        submit = _find_exact_submit(ui.nodes())
         if not submit:
             evidence.finish("fail", "Missing Sign in submit button")
             raise RuntimeError("Missing sign in submit button")
