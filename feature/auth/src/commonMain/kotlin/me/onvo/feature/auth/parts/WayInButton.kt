@@ -50,10 +50,10 @@ fun ProviderButtons(
 ) {
     if (providers.isEmpty()) return
     val isStacked = providers.size == 1 || LocalDensity.current.fontScale > 1.3f
-    val button: @Composable (SignInProvider, Modifier) -> Unit = { provider, place ->
+    val button: @Composable (SignInProvider, Boolean, Modifier) -> Unit = { provider, full, place ->
         ProviderButton(
             provider = provider,
-            isFull = isStacked,
+            isFull = full,
             isRunning = running == provider,
             isLastUsed = lastWay == provider.wire,
             enabled = enabled,
@@ -63,11 +63,21 @@ fun ProviderButtons(
     }
     if (isStacked) {
         Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (provider in providers) button(provider, Modifier.fillMaxWidth())
+            for (provider in providers) button(provider, true, Modifier.fillMaxWidth())
+        }
+    } else if (providers.size >= 3) {
+        // When Apple is present alongside Google/X on iOS, give the primary platform provider a
+        // full-width pill (App Store Guideline 4.8) above the balanced 2-column row so labels
+        // never wrap on compact iPhones.
+        Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            button(providers.first(), true, Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (provider in providers.drop(1)) button(provider, false, Modifier.weight(1f))
+            }
         }
     } else {
         Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (provider in providers) button(provider, Modifier.weight(1f))
+            for (provider in providers) button(provider, false, Modifier.weight(1f))
         }
     }
 }

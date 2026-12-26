@@ -4,6 +4,8 @@ package me.onvo.platform.auth
  * Native Apple Sign-In. iOS only — Android + Desktop return `NotSupportedOnPlatform`.
  */
 interface AppleSignInLauncher {
+    val isAvailable: Boolean get() = false
+
     suspend fun launch(): AppleSignInResult
 }
 

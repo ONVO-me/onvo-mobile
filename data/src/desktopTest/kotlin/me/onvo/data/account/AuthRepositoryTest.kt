@@ -320,4 +320,39 @@ class AuthRepositoryTest {
         assertEquals(AuthState.Anonymous, old.authState.value)
         old.shutdown()
     }
+
+    @Test
+    fun appleSignInIsOfferedAndExchangedWhenAvailable() = runTest {
+        val server =
+            signedOut().apply {
+                on("POST auth/apple", data(session))
+            }
+        val availableApple =
+            object : AppleSignInLauncher {
+                override val isAvailable: Boolean = true
+
+                override suspend fun launch(): AppleSignInResult =
+                    AppleSignInResult.Success(identityToken = "apple-id-token-123", email = null, fullName = null)
+            }
+        val iosAuth =
+            AuthRepositoryImpl(
+                server.api,
+                server.http,
+                server.storage,
+                server.tokens,
+                browser,
+                backgroundScope,
+                server.now,
+                appleSignIn = availableApple,
+            )
+        assertEquals(listOf(SignInProvider.Apple, SignInProvider.Google, SignInProvider.Twitter), iosAuth.providers)
+        val pending = iosAuth.open(SignInProvider.Apple).ok()
+        assertEquals(SignInProvider.Apple, pending.provider)
+        assertEquals(listOf<String?>("""{"identity_token":"apple-id-token-123"}"""), server.bodies("POST auth/apple"))
+        iosAuth.install(pending).ok()
+        assertEquals(listOf<String?>("a", "r", "v"), server.saved)
+
+        // Default (Android/Desktop) keeps Apple hidden
+        assertEquals(listOf(SignInProvider.Google, SignInProvider.Twitter), auth(server).providers)
+    }
 }

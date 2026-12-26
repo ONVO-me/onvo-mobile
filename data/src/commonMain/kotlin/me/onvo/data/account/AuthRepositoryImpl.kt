@@ -27,6 +27,8 @@ import me.onvo.domain.account.PendingRegistration
 import me.onvo.domain.account.ResetProof
 import me.onvo.domain.account.SignInProvider
 import me.onvo.domain.session.SessionGeneration
+import me.onvo.platform.auth.AppleSignInLauncher
+import me.onvo.platform.auth.AppleSignInResult
 import me.onvo.platform.auth.OAuthLaunchResult
 import me.onvo.platform.auth.WebOAuthLauncher
 import me.onvo.platform.storage.SecureStorage
@@ -39,6 +41,7 @@ class AuthRepositoryImpl(
     private val browser: WebOAuthLauncher,
     private val scope: CoroutineScope,
     private val now: () -> Instant = { Clock.System.now() },
+    private val appleSignIn: AppleSignInLauncher? = null,
 ) : AuthRepository {
     private val borrowed = BorrowedLogin(http)
     private val registration = SavedRegistration(storage, now)
@@ -72,8 +75,13 @@ class AuthRepositoryImpl(
             }
     }
 
-    // The server has no page of Apple that a browser on Android could open.
-    override val providers: List<SignInProvider> = listOf(SignInProvider.Google, SignInProvider.Twitter)
+    // Native Sign in with Apple on iOS (App Store Guideline 4.8); web OAuth for Google/X on all platforms.
+    override val providers: List<SignInProvider> =
+        buildList {
+            if (appleSignIn?.isAvailable == true) add(SignInProvider.Apple)
+            add(SignInProvider.Google)
+            add(SignInProvider.Twitter)
+        }
 
     private class ProvidedLogin(
         override val provider: SignInProvider,
@@ -88,6 +96,21 @@ class AuthRepositoryImpl(
     override suspend fun open(provider: SignInProvider): AppResult<PendingLogin, AppError> {
         if (provider !in providers) return AppResult.failure(AppError.Auth.NotSupportedOnPlatform(provider.wire))
         val login = SessionGeneration.current
+        if (provider == SignInProvider.Apple) {
+            val launcher =
+                appleSignIn?.takeIf { it.isAvailable }
+                    ?: return AppResult.failure(AppError.Auth.NotSupportedOnPlatform(provider.wire))
+            val identityToken =
+                when (val result = launcher.launch()) {
+                    AppleSignInResult.Cancelled -> return AppResult.failure(AppError.Auth.OAuthCancelled())
+                    AppleSignInResult.NotSupportedOnPlatform -> return AppResult.failure(AppError.Auth.NotSupportedOnPlatform(provider.wire))
+                    is AppleSignInResult.Failed -> return AppResult.failure(AppError.Auth.OAuthFailed(provider.wire))
+                    is AppleSignInResult.Success -> result.identityToken
+                }
+            return api
+                .post("auth/apple", jsonBody("identity_token" to identityToken), auth = Auth.None) { it.tokens() }
+                .map { pair -> ProvidedLogin(provider, pair, login, newUsername(pair)) }
+        }
         // Another app can open our address too. The answer has to name this attempt.
         val attempt = Uuid.random().toString()
         val back = "onvo://oauth/${provider.wire}/callback?nonce=$attempt"

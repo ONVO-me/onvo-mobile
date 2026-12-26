@@ -65,6 +65,7 @@ val accountModule =
                 tokens = get(),
                 browser = get(),
                 scope = get<AppCoroutineScope>().scope,
+                appleSignIn = get(),
             )
         }
         single { SettingsStore(api = get(), values = get(), tokens = get(), scope = get<AppCoroutineScope>().scope) } binds

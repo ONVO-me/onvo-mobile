@@ -117,6 +117,8 @@ class IosWebOAuthLauncher : WebOAuthLauncher {
  * Native Sign in with Apple bridge with cryptographically secure SHA-256 `nonce`.
  */
 class IosAppleSignInLauncher : AppleSignInLauncher {
+    override val isAvailable: Boolean = true
+
     override suspend fun launch(): AppleSignInResult = withContext(Dispatchers.Main) {
         suspendCancellableCoroutine { cont ->
             val rawNonce = generateRandomNonce(32)

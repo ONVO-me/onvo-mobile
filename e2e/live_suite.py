@@ -295,7 +295,21 @@ def _dismiss_overlay_or_back(ui, lang: str = "en", max_steps: int = 6) -> None:
 
 
 def _find_editable_fields(nodes: list[dict]) -> list[dict]:
-    text_roles = {"textfield", "text_field", "securetextfield", "secure_text_field", "edittext", "input", "textbox"}
+    text_roles = {
+        "textfield",
+        "text_field",
+        "securetextfield",
+        "secure_text_field",
+        "searchfield",
+        "search_field",
+        "edittext",
+        "input",
+        "textbox",
+        "text_input",
+        "textinput",
+        "textview",
+        "text_view",
+    }
 
     def _is_editable(n: dict) -> bool:
         props = n.get("properties") or {}
@@ -314,7 +328,8 @@ def _find_single_input(nodes: list[dict], label_key: str) -> dict | None:
     if editable:
         hit = find_label_key(editable, label_key, "en")
         return hit or editable[0]
-    return find_label_key(nodes, label_key, "en")
+    non_buttons = [n for n in nodes if is_visible(n) and node_role(n) != "button"]
+    return find_label_key(non_buttons, label_key, "en")
 
 
 def _open_settings_from_profile(ui, lang: str = "en") -> bool:
@@ -500,14 +515,49 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
         _dump_labels(ui, "auth-welcome")
         ui.capture(evidence, screenshots, "01-auth-login")
 
+        def _is_identifier_step(ns: list[dict]) -> bool:
+            if _is_welcome_visible(ns):
+                return False
+            return bool(
+                find_by_candidates(
+                    ns,
+                    (
+                        "what’s your email?",
+                        "what's your email?",
+                        "username, email, or phone",
+                        "you@example.com or username",
+                        "ما بريدك الإلكتروني",
+                    ),
+                )
+            )
+
         # Step 1: Welcome -> "Continue with email" -> IdentifierStep
         email_btn = find_label_key(ui.last_nodes, "email_entry", "en")
         if email_btn:
             ui.click_node(email_btn)
             time.sleep(settle)
-            ui.wait_for_any(lambda ns: _find_single_input(ns, "identifier_field"), timeout=10.0)
+            if not ui.wait_for_any(_is_identifier_step, timeout=8.0):
+                # Retry with direct pointer tap on iOS/Android in case the first click hit during entrance motion
+                email_btn2 = find_label_key(ui.nodes(), "email_entry", "en")
+                if email_btn2:
+                    b = email_btn2.get("bounds") or {}
+                    if "x" in b and "y" in b:
+                        ui.cmd(
+                            "pointer.click",
+                            x=int(b["x"] + b.get("width", 40) / 2),
+                            y=int(b["y"] + b.get("height", 24) / 2),
+                        )
+                        time.sleep(settle)
+                ui.wait_for_any(_is_identifier_step, timeout=10.0)
 
-        id_field = _find_single_input(ui.nodes(), "identifier_field")
+        if not _is_identifier_step(ui.nodes()):
+            _dump_labels(ui, "auth-identifier-step-missing", limit=40)
+            ui.capture(evidence, screenshots, "01-auth-identifier-step-missing")
+            evidence.finish("fail", "Did not advance from WelcomeScreen to IdentifierStep")
+            raise RuntimeError("IdentifierStep did not appear")
+
+        _dump_labels(ui, "auth-identifier-step", limit=32)
+        id_field = _find_single_input(ui.last_nodes, "identifier_field")
         if not id_field:
             _dump_labels(ui, "auth-missing-identifier", limit=40)
             ui.capture(evidence, screenshots, "01-auth-missing-identifier")
