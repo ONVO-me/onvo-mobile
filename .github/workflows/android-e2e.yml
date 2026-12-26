@@ -194,6 +194,10 @@ jobs:
           launch: python3 -m e2e.launch
           ready: python3 -m e2e.ready
 
+      - name: Validate E2E outcome
+        if: always() && steps.client.outcome == 'success'
+        run: python3 -m e2e.check_result
+
       - name: Capture Android logcat and screenshot on E2E failure
         if: failure() && env.ONVO_WORK != ''
         run: |
@@ -204,10 +208,6 @@ jobs:
           echo "=== adb AndroidRuntime / ONVO logcat ==="
           adb -s "$ONVO_DEVICE" logcat -d *:E | tail -n 120
           adb -s "$ONVO_DEVICE" exec-out screencap -p > "$ONVO_WORK/screenshots/99-failure-state.png" || true
-
-      - name: Validate E2E outcome
-        if: always() && steps.client.outcome == 'success'
-        run: python3 -m e2e.check_result
 
       - name: Upload sanitized JUnit report
         if: always() && steps.client.outcome == 'success'

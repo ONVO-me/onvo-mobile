@@ -255,6 +255,10 @@ def _step_back(ui, lang: str = "en") -> bool:
         ui.click_node(btn)
         time.sleep(1.0)
         return True
+    # Never send hardware Back on a bare root tab (no top Back/Close button) — on Android
+    # that backgrounds/exits the activity to the launcher.
+    if _is_tab_shell_visible(nodes, eff_h, lang):
+        return False
     if row() == "android":
         from e2e import android
         android.press_back()
@@ -430,13 +434,17 @@ def _set_appearance_via_settings(
 
 def _ensure_self_profile(ui, lang: str = "en") -> None:
     _dismiss_overlay_or_back(ui, lang, max_steps=5)
-    _tap_tab(ui, "tab_profile", lang, settle=1.0)
+    _tap_tab(ui, "tab_profile", lang, settle=1.4)
     for _ in range(4):
         nodes = ui.nodes()
-        if find_label_key(nodes, "settings", lang) or find_label_key(nodes, "edit_profile", lang):
-            return
-        _step_back(ui, lang)
-    _tap_tab(ui, "tab_profile", lang, settle=1.0)
+        eff_h = _effective_height(nodes, ui.viewport_height)
+        top_btn = _find_exact_top_back(nodes, eff_h)
+        if top_btn:
+            ui.click_node(top_btn)
+            time.sleep(1.0)
+            continue
+        return
+    _tap_tab(ui, "tab_profile", lang, settle=1.2)
 
 
 def _find_live_thread_card(nodes: list[dict], viewport_height: int) -> dict | None:
