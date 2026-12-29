@@ -6,6 +6,7 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Build
+import android.os.PowerManager
 import android.view.Window
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -21,6 +22,9 @@ import androidx.core.util.Consumer
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import me.onvo.domain.play.PlayStage
 import me.onvo.feature.player.service.RoomNotifications
 import me.onvo.feature.player.voice.MicrophoneGate
@@ -60,9 +64,42 @@ actual fun PlayerWindow(
         }
     }
     if (isPlaying) {
+        val lifecycleOwner = LocalLifecycleOwner.current
         DisposableEffect(activity) {
             val restore = activity.window.goFullScreen()
             onDispose(restore)
+        }
+        // Enable Sustained Performance Mode on supported devices during full-screen play to avoid
+        // thermal clock-throttling cliffs on long 3D WebGL sessions, releasing on pause/exit.
+        DisposableEffect(activity, lifecycleOwner) {
+            val supported =
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                    activity.getSystemService(PowerManager::class.java)?.isSustainedPerformanceModeSupported == true
+            if (!supported) {
+                onDispose {}
+            } else {
+                fun setSustained(enabled: Boolean) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                        runCatching { activity.window.setSustainedPerformanceMode(enabled) }
+                    }
+                }
+                val observer =
+                    LifecycleEventObserver { _, event ->
+                        when (event) {
+                            Lifecycle.Event.ON_RESUME -> setSustained(true)
+                            Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> setSustained(false)
+                            else -> Unit
+                        }
+                    }
+                if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                    setSustained(true)
+                }
+                lifecycleOwner.lifecycle.addObserver(observer)
+                onDispose {
+                    lifecycleOwner.lifecycle.removeObserver(observer)
+                    setSustained(false)
+                }
+            }
         }
     }
     if (isPlaying && keepsAwake) {

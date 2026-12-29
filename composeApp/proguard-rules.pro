@@ -14,8 +14,12 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
-# Ktor
--keep class io.ktor.** { *; }
+# Ktor (surgical rules instead of blanket io.ktor.** keep so R8 shrinks & inlines unused code)
+-keep class * implements io.ktor.client.HttpClientEngineContainer {
+    public <init>();
+}
+-keep class io.ktor.client.engine.okhttp.** { *; }
+-keep class io.ktor.serialization.kotlinx.json.** { *; }
 # Ktor 3.5's optional IntelliJ debugger detector probes these desktop-JVM types.
 # Android has neither; the probe catches Throwable (including NoClassDefFoundError)
 # and returns false. Suppress only those two absent optional types, not Ktor warnings.
@@ -38,11 +42,21 @@
     public <init>();
 }
 
-# Koin
--keep class org.koin.** { *; }
+# Koin (DSL uses direct Kotlin lambdas; keep only qualifier/ViewModel/component entry points)
+-keep class org.koin.core.component.KoinComponent
+-keep class org.koin.core.qualifier.** { *; }
+-keep class org.koin.androidx.viewmodel.** { *; }
 
-# Coil
--keep class coil3.** { *; }
+# Coil 3 (preserve ServiceLoader fetchers/decoders + OkHttp/GIF/SVG components while allowing R8 shrinking)
+-keep class * implements coil3.util.FetcherServiceLoaderTarget {
+    public <init>();
+}
+-keep class * implements coil3.util.DecoderServiceLoaderTarget {
+    public <init>();
+}
+-keep class coil3.network.okhttp.** { *; }
+-keep class coil3.gif.** { *; }
+-keep class coil3.svg.** { *; }
 
 # The voice of a room routes its sound itself (NoAudioHandler), so the audio switch of LiveKit is
 # left out of the app. Its default handler still names those classes and is never started.

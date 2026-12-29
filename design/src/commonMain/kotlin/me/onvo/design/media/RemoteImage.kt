@@ -1,6 +1,7 @@
 package me.onvo.design.media
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -164,11 +165,19 @@ private fun LoadingImage(
 
     if (arrival.showsPlaceholder) placeholder(if (arrival.isMissing) ImageAbsence.Missing else ImageAbsence.Loading)
     // A new request object is a new try for the same address.
+    // Omit graphicsLayer entirely once shown (or on instant memory/critical loads) to avoid
+    // permanent per-image RenderNode/alpha layers across scrolling feeds.
+    val imageModifier =
+        if (arrival.needsAlphaLayer) {
+            Modifier.fillMaxSize().graphicsLayer { alpha = arrival.alpha }
+        } else {
+            Modifier.fillMaxSize()
+        }
     AsyncImage(
         model = request,
         contentDescription = null,
         imageLoader = remember(context) { OnvoImages.loader(context) },
-        modifier = Modifier.fillMaxSize().graphicsLayer { alpha = arrival.alpha },
+        modifier = imageModifier,
         onState = { state ->
             arrival.follow(state, fades = !isCritical)
             if (state is AsyncImagePainter.State.Success) onLoaded?.invoke(state.result.image.width, state.result.image.height)
@@ -186,18 +195,23 @@ private fun LoadingImage(
     }
 }
 
-/** The way of one picture from "not there" to "shown". */
+/**
+ * The way of one picture from "not there" to "shown".
+ * Lazily allocates [Animatable] only when a non-cached, non-critical fade-in is actually required
+ * and releases it as soon as the fade completes.
+ */
 @Stable
-private class ImageArrival(
+internal class ImageArrival(
     private val scope: CoroutineScope,
 ) {
-    private val fade = Animatable(1f)
+    private var fade by mutableStateOf<Animatable<Float, AnimationVector1D>?>(null)
     private var isShown by mutableStateOf(false)
     var isMissing by mutableStateOf(false)
         private set
 
-    val alpha: Float get() = fade.value
+    val alpha: Float get() = fade?.value ?: 1f
     val showsPlaceholder: Boolean get() = !isShown
+    val needsAlphaLayer: Boolean get() = fade != null && !isShown
 
     /** Runs before the frame is drawn, so a picture from memory never blinks. */
     fun follow(
@@ -210,7 +224,12 @@ private class ImageArrival(
             is AsyncImagePainter.State.Success -> {
                 isMissing = false
                 if (isShown) return
-                if (!fades || state.result.dataSource == DataSource.MEMORY_CACHE) isShown = true else fadeIn()
+                if (!fades || state.result.dataSource == DataSource.MEMORY_CACHE) {
+                    fade = null
+                    isShown = true
+                } else {
+                    fadeIn()
+                }
             }
             // A blurry picture is better than none.
             is AsyncImagePainter.State.Error -> if (!isShown) isMissing = true
@@ -219,10 +238,15 @@ private class ImageArrival(
     }
 
     private fun fadeIn() {
+        val anim = Animatable(0f)
+        fade = anim
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            fade.snapTo(0f)
-            fade.animateTo(1f, OnvoMotion.fade())
-            isShown = true
+            try {
+                anim.animateTo(1f, OnvoMotion.fade())
+            } finally {
+                isShown = true
+                fade = null
+            }
         }
     }
 }

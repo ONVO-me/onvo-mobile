@@ -152,8 +152,15 @@ jobs:
             echo "Transient Gradle/Maven error on attempt $attempt; retrying in 20s..."
             sleep 20
           done
-          apk=$(find composeApp/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)
+          apk=$(find composeApp/build/outputs/apk/debug -maxdepth 1 -name '*-x86_64-debug.apk' -print -quit)
+          if [ -z "$apk" ]; then
+            apk=$(find composeApp/build/outputs/apk/debug -maxdepth 1 -name '*-universal-debug.apk' -print -quit)
+          fi
+          if [ -z "$apk" ]; then
+            apk=$(find composeApp/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)
+          fi
           test -f "$apk"
+          echo "Selected debug APK for x86_64 emulator: $apk"
           echo "ONVO_APP_BUNDLE=$(realpath "$apk")" >> "$GITHUB_ENV"
 
       - name: Reset deterministic live QA baseline state

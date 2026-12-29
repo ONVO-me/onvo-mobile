@@ -99,10 +99,12 @@ internal fun AppShell(
         // TalkBack must not wander behind the game, and once full-screen play settles we skip
         // drawing the completely occluded GlassScene/Pages/TabBar (preserving all navigation state).
         GlassScene(
-            Modifier
-                .fillMaxSize()
-                .then(if (isPlaying) Modifier.clearAndSetSemantics {} else Modifier)
-                .drawWithContent { if (!isOccluded) drawContent() },
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .then(if (isPlaying) Modifier.clearAndSetSemantics {} else Modifier)
+                    .drawWithContent { if (!isOccluded) drawContent() },
+            occluded = isOccluded,
         ) {
             Row(Modifier.fillMaxSize()) {
                 if (isWide) ShellRail(place.tab, status, router::select)

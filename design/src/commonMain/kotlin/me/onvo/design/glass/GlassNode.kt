@@ -138,6 +138,10 @@ internal class GlassNode(
         if (isAttached) invalidateDraw()
     }
 
+    override fun releaseLayer() {
+        if (isAttached) backdrop.releaseLayer(requireGraphicsContext())
+    }
+
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
         backdrop.coordinates = coordinates
         if (state?.sources?.let(backdrop::hasMoved) == true) invalidateDraw()

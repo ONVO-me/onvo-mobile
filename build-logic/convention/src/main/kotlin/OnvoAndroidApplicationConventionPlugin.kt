@@ -94,9 +94,25 @@ class OnvoAndroidApplicationConventionPlugin : Plugin<Project> {
                     }
                 }
 
+                // Produce targeted arm64-v8a / armeabi-v7a / x86_64 APKs alongside a universal
+                // APK for direct sideloading and emulator E2E while keeping AAB bundle tasks untouched.
+                val isBundleTask = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+                if (!isBundleTask) {
+                    splits {
+                        abi {
+                            isEnable = true
+                            reset()
+                            include("arm64-v8a", "armeabi-v7a", "x86_64")
+                            isUniversalApk = true
+                        }
+                    }
+                }
+
                 packaging {
                     resources.excludes.add("META-INF/{AL2.0,LGPL2.1}")
                     resources.excludes.add("META-INF/versions/9/previous-compilation-data.bin")
+                    // Strip legacy/unused JNA and emulator-only 32-bit x86 native libraries.
+                    jniLibs.excludes.addAll(listOf("**/mips/**", "**/mips64/**", "**/armeabi/**", "**/x86/**"))
                 }
             }
         }

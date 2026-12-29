@@ -21,13 +21,14 @@ import coil3.request.bitmapConfig
 import coil3.toBitmap
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import me.onvo.platform.http.SharedAndroidOkHttp
 
 internal actual fun httpStatus(error: Throwable): Int? = (error as? HttpException)?.response?.code
 
 internal actual fun isConnectionProblem(error: Throwable): Boolean = error is IOException
 
 internal actual fun ComponentRegistry.Builder.addPlatformComponents() {
-    add(OkHttpNetworkFetcherFactory())
+    add(OkHttpNetworkFetcherFactory(callFactory = { SharedAndroidOkHttp.coilClient }))
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) add(AnimatedImageDecoder.Factory()) else add(GifDecoder.Factory())
 }
 

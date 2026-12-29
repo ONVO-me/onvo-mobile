@@ -193,28 +193,32 @@ class ApiClientFactory(
         val apiRoot = baseUrlProvider.get().apiBaseUrl
 
         // Token grants and refreshes must never recurse through the auth interceptor below.
+        // Created lazily so cold start does not allocate a second Ktor HttpClient pipeline until
+        // a refresh or guest token mint is actually required.
         val refreshClient =
-            HttpClient(engineFactory) {
-                expectSuccess = false
-                // The API never redirects. A network that does would get the tokens.
-                followRedirects = false
-                install(HttpTimeout) {
-                    requestTimeoutMillis = 30_000
-                    connectTimeoutMillis = 10_000
-                    socketTimeoutMillis = 30_000
-                }
-                install(ContentNegotiation) { json(this@ApiClientFactory.json) }
-                install(identityPlugin(identity, apiRoot))
-                install(Logging) {
-                    this.logger =
-                        object : Logger {
-                            override fun log(message: String) {
-                                this@ApiClientFactory.logger.debug(message, tag = "Ktor/refresh")
+            lazy {
+                HttpClient(engineFactory) {
+                    expectSuccess = false
+                    // The API never redirects. A network that does would get the tokens.
+                    followRedirects = false
+                    install(HttpTimeout) {
+                        requestTimeoutMillis = 30_000
+                        connectTimeoutMillis = 10_000
+                        socketTimeoutMillis = 30_000
+                    }
+                    install(ContentNegotiation) { json(this@ApiClientFactory.json) }
+                    install(identityPlugin(identity, apiRoot))
+                    install(Logging) {
+                        this.logger =
+                            object : Logger {
+                                override fun log(message: String) {
+                                    this@ApiClientFactory.logger.debug(message, tag = "Ktor/refresh")
+                                }
                             }
-                        }
-                    // The refresh request/response carry tokens — never log bodies, redact bearer.
-                    level = if (isDebug) LogLevel.HEADERS else LogLevel.NONE
-                    sanitizeHeader { name -> secretHeaders.any { name.equals(it, ignoreCase = true) } }
+                        // The refresh request/response carry tokens — never log bodies, redact bearer.
+                        level = if (isDebug) LogLevel.HEADERS else LogLevel.NONE
+                        sanitizeHeader { name -> secretHeaders.any { name.equals(it, ignoreCase = true) } }
+                    }
                 }
             }
 
@@ -295,7 +299,7 @@ class ApiClientFactory(
                 val staleAccess =
                     request.headers[HttpHeaders.Authorization]?.removePrefix("Bearer ")?.trim()
                 if (staleAccess == null) return@intercept call
-                val newAccess = refreshTokens(refreshClient, apiRoot, staleAccess)
+                val newAccess = refreshTokens(refreshClient.value, apiRoot, staleAccess)
                 if (newAccess.isNullOrEmpty()) {
                     call
                 } else {
@@ -318,7 +322,7 @@ class ApiClientFactory(
      */
     private suspend fun sign(
         request: HttpRequestBuilder,
-        refreshClient: HttpClient,
+        refreshClient: Lazy<HttpClient>,
         apiRoot: String,
     ) {
         val mode = request.attributes.getOrNull(AuthMode) ?: Auth.User
@@ -328,7 +332,7 @@ class ApiClientFactory(
             if (AccessToken.read(access)?.isAboutToExpire(currentEpochMillis()) != true) return
             val renewed =
                 try {
-                    refreshTokens(refreshClient, apiRoot, access)
+                    refreshTokens(refreshClient.value, apiRoot, access)
                 } catch (_: RefreshUnavailable) {
                     access
                 }
@@ -344,7 +348,7 @@ class ApiClientFactory(
      * new token, and a server that gives none is not asked again for a minute.
      */
     private suspend fun guestToken(
-        client: HttpClient,
+        client: Lazy<HttpClient>,
         apiRoot: String,
     ): String? = guestMutex.withLock {
         val known = secureStorage.getString(StorageKeys.GUEST_TOKEN)?.takeIf { it.isNotEmpty() }
@@ -355,7 +359,7 @@ class ApiClientFactory(
         try {
             val response =
                 guestGrant { cookie ->
-                    client.post {
+                    client.value.post {
                         url(apiRoot + "v3/auth/token")
                         contentType(ContentType.Application.Json)
                         if (cookie != null) header(HttpHeaders.Cookie, cookie)

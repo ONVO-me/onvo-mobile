@@ -64,6 +64,13 @@ internal class GlassSourceNode :
         layer = null
     }
 
+    /** Returns the recorded offscreen layer to the graphics context while occluded. */
+    fun releaseLayer() {
+        if (!isAttached) return
+        layer?.let { requireGraphicsContext().releaseGraphicsLayer(it) }
+        layer = null
+    }
+
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
         this.coordinates = coordinates
         val position = coordinates.positionInRoot()

@@ -1,7 +1,8 @@
 package me.onvo.composeApp
 
 import android.app.Application
-import com.google.android.gms.ads.MobileAds
+import android.os.Handler
+import android.os.Looper
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +17,7 @@ import me.onvo.design.theme.preloadOnvoFonts
 import me.onvo.domain.play.PlayActivityApi
 import me.onvo.onvo.BuildConfig
 import me.onvo.platform.AppContextHolder
+import me.onvo.platform.ads.AndroidAdsInit
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
@@ -44,7 +46,11 @@ class OnvoApplication : Application() {
         startupScope.launch { OnvoImages.warmUp(this@OnvoApplication) }
 
         if (!BuildConfig.LOCAL_DEVELOPMENT) {
-            initializeAdMob()
+            // Defer MobileAds init past the first frame and off the main thread so cold start
+            // stays fast; AndroidAdProvider awaits AndroidAdsInit before any ad request runs.
+            Handler(Looper.getMainLooper()).post {
+                AndroidAdsInit.startAsync(this@OnvoApplication)
+            }
         }
     }
 
@@ -52,9 +58,5 @@ class OnvoApplication : Application() {
         super.onTrimMemory(level)
         // Nobody sees the pictures now, and a running game needs the memory more.
         if (level >= TRIM_MEMORY_UI_HIDDEN) OnvoImages.trimMemory(this)
-    }
-
-    private fun initializeAdMob() {
-        runCatching { MobileAds.initialize(this) }
     }
 }

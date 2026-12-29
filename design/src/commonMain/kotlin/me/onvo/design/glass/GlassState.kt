@@ -8,6 +8,9 @@ import androidx.compose.runtime.setValue
 /** Something that draws the scene again. */
 internal interface GlassViewer {
     fun redraw()
+
+    /** Releases any held offscreen GPU backdrop layer while the scene is occluded. */
+    fun releaseLayer() = Unit
 }
 
 /** Connects the sources of a scene with its glass. */
@@ -33,5 +36,15 @@ internal class GlassState {
     /** The source has moved, or has drawn again on a platform where a layer does not follow by itself. */
     fun redrawGlass() {
         for (index in glasses.indices) glasses[index].redraw()
+    }
+
+    /**
+     * Releases all offscreen GPU layers owned by sources and glass backdrops when the entire scene
+     * is occluded (e.g. behind full-screen WebGL gameplay). Layers are lazily recreated on the next
+     * draw frame when the scene becomes visible again.
+     */
+    fun releaseLayers() {
+        for (index in sources.indices) sources[index].releaseLayer()
+        for (index in glasses.indices) glasses[index].releaseLayer()
     }
 }

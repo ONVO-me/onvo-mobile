@@ -75,9 +75,14 @@ internal class Backdrop {
         return backdrop.takeIf { isDrawn }
     }
 
-    fun release(context: GraphicsContext) {
-        coordinates = null
+    /** Releases only the GPU offscreen layer while preserving layout coordinates for instant rebuild. */
+    fun releaseLayer(context: GraphicsContext) {
         layer?.let { context.releaseGraphicsLayer(it) }
         layer = null
+    }
+
+    fun release(context: GraphicsContext) {
+        coordinates = null
+        releaseLayer(context)
     }
 }
