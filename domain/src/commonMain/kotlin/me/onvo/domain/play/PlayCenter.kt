@@ -157,6 +157,12 @@ interface PlayCenter {
      */
     fun prefetch(gameId: String)
 
+    /**
+     * Lazily warms up the game runtime (scripts and WebView renderer process) during idle time once
+     * the user enters a game surface, without impacting app cold-start or non-gaming RAM.
+     */
+    fun warmUp() = Unit
+
     /** Bytes the live release of a game takes on this device, null when it is not stored. Follows every change. */
     fun downloadSize(gameId: String): Flow<Long?> = flowOf(null)
 

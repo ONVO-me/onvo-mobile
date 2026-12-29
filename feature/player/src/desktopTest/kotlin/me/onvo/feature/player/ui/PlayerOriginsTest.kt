@@ -4,7 +4,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import me.onvo.navigation.PlayerOrigins
 
 class PlayerOriginsTest {
@@ -43,5 +45,14 @@ class PlayerOriginsTest {
     fun `a frame without a size is no origin`() {
         origins.setCover("a", shelf, Rect(10f, 10f, 12f, 12f))
         assertNull(origins.cover("a", screen))
+    }
+
+    @Test
+    fun `opaque full-screen occlusion flag starts false and toggles cleanly`() {
+        assertFalse(origins.isOpaqueFullScreen)
+        origins.isOpaqueFullScreen = true
+        assertTrue(origins.isOpaqueFullScreen)
+        origins.isOpaqueFullScreen = false
+        assertFalse(origins.isOpaqueFullScreen)
     }
 }

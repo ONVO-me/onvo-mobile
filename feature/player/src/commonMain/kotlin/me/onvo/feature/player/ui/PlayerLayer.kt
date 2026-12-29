@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -106,6 +108,15 @@ private fun PlayerStage(
     val scope = rememberCoroutineScope()
     val isFullScreen = stage == PlayStage.FullScreen
     val isPlaying = isFullScreen && !motion.isParked
+    val isSettledFullScreen by remember(motion) { derivedStateOf { !motion.isParked && motion.shown <= 0.001f } }
+    val showCover by remember(motion) { derivedStateOf { motion.shown > 0.5f } }
+
+    LaunchedEffect(origins, isFullScreen, isSettledFullScreen) {
+        origins.isOpaqueFullScreen = isFullScreen && isSettledFullScreen
+    }
+    DisposableEffect(origins) {
+        onDispose { origins.isOpaqueFullScreen = false }
+    }
 
     SystemBack(isFullScreen && state.panel == null, onProgress = {}, onCancel = {}) { onIntent(PlayerIntent.Back) }
 
@@ -135,25 +146,30 @@ private fun PlayerStage(
             }
 
             if (!motion.isParked) {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { alpha = 1 - motion.shown }
-                        .background(Color.Black)
-                        // The app behind the game hears nothing of the touches on it.
-                        .pointerInput(Unit) {},
-                )
+                if (!isSettledFullScreen) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .graphicsLayer { alpha = 1 - motion.shown }
+                            .background(Color.Black)
+                            // The app behind the game hears nothing of the touches on it.
+                            .pointerInput(Unit) {},
+                    )
+                }
                 key(state.key) {
                     Box(Modifier.fillMaxSize().morphing(motion, springs.isReduced).background(Color.Black)) {
                         val label = tr("player.a11y.game", "game" to state.title)
                         game(state.session.host, Modifier.placedIn(geometry.game).semantics { contentDescription = label })
                         CompositionLocalProvider(LocalLayoutDirection provides direction) { Curtain(state, geometry, onIntent) }
-                        // The game turns into the cover it came from.
-                        RemoteImage(
-                            state.game?.cover,
-                            null,
-                            Modifier.fillMaxSize().graphicsLayer { alpha = ((motion.shown - 0.5f) * 2).coerceIn(0f, 1f) },
-                        )
+                        // Unmount the full-screen cover layer once the morph crosses 0.5f so no extra
+                        // full-screen texture or GraphicsLayer sits over active gameplay.
+                        if (showCover) {
+                            RemoteImage(
+                                state.game?.cover,
+                                null,
+                                Modifier.fillMaxSize().graphicsLayer { alpha = ((motion.shown - 0.5f) * 2).coerceIn(0f, 1f) },
+                            )
+                        }
                     }
                 }
             }
@@ -161,17 +177,19 @@ private fun PlayerStage(
                 CompositionLocalProvider(LocalLayoutDirection provides direction) {
                     if (isPlaying && state.isRunning) {
                         val pull =
-                            BarPull(
-                                onDrag = { motion.dragged(it, geometry.size.height, screen, isMirrored, density) },
-                                onEnd = { distance, predicted ->
-                                    if (DismissDrag.minimizes(distance, predicted)) {
-                                        haptics.tap()
-                                        onIntent(PlayerIntent.Minimize)
-                                    } else {
-                                        scope.launch { motion.release(springs.control()) }
-                                    }
-                                },
-                            )
+                            remember(motion, geometry.size.height, screen, isMirrored, density, haptics, onIntent, scope, springs) {
+                                BarPull(
+                                    onDrag = { motion.dragged(it, geometry.size.height, screen, isMirrored, density) },
+                                    onEnd = { distance, predicted ->
+                                        if (DismissDrag.minimizes(distance, predicted)) {
+                                            haptics.tap()
+                                            onIntent(PlayerIntent.Minimize)
+                                        } else {
+                                            scope.launch { motion.release(springs.control()) }
+                                        }
+                                    },
+                                )
+                            }
                         // The controls disappear before the picture shrinks.
                         Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1 - (motion.shown * 5).coerceAtMost(1f) }) {
                             WithTextUpTo(1.3f) { AroundGame(state, geometry, pull, onIntent) }

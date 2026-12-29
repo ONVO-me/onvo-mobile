@@ -154,6 +154,19 @@ fun rememberImagePrefetcher(size: DpSize): suspend (List<String?>) -> Unit {
     }
 }
 
+/**
+ * Releases decoded bitmaps from the in-memory Coil cache whenever [trigger] transitions to `true`
+ * (e.g. entering settled full-screen gameplay) to give GPU/WebView maximum RAM headroom. Pictures
+ * restore smoothly from the on-disk cache once the user returns to the app shell.
+ */
+@Composable
+fun TrimImageMemoryOn(trigger: Boolean) {
+    val context = LocalPlatformContext.current
+    LaunchedEffect(trigger, context) {
+        if (trigger) OnvoImages.trimMemory(context)
+    }
+}
+
 internal fun imageRequest(
     context: PlatformContext,
     url: String,

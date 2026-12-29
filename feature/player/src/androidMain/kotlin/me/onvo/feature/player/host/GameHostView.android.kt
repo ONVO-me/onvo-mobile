@@ -7,7 +7,6 @@ import android.widget.FrameLayout
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
@@ -23,17 +22,24 @@ actual fun GameHostView(
 ) {
     val game = host as? WebGameHost
     val nobody = remember { MutableStateFlow(false) }
-    val isInteractive by (game?.isInteractive ?: nobody).collectAsStateWithLifecycle()
+    val isInteractiveState = (game?.isInteractive ?: nobody).collectAsStateWithLifecycle()
     val keyboard = WindowInsets.ime
     val density = LocalDensity.current
     AndroidView(
         factory = ::GameStageView,
         modifier =
             modifier.layout { measurable, constraints ->
-                // A text field of the game stays above the keyboard. One of the app is not its business.
-                val covered = if (isInteractive) keyboard.getBottom(density) else 0
-                val height = (constraints.maxHeight - covered).coerceAtLeast(constraints.maxHeight / 4)
-                val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+                // Read interactive & IME state inside the layout pass only, so toggling sheets or
+                // panels never recomposes GameHostView, and closed-IME frames skip constraint churn.
+                val covered = if (isInteractiveState.value) keyboard.getBottom(density) else 0
+                val measureConstraints =
+                    if (covered > 0) {
+                        val height = (constraints.maxHeight - covered).coerceAtLeast(constraints.maxHeight / 4)
+                        constraints.copy(minHeight = height, maxHeight = height)
+                    } else {
+                        constraints
+                    }
+                val placeable = measurable.measure(measureConstraints)
                 layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, 0) }
             },
         onRelease = { it.host = null },

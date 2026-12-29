@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.onvo.play.contract.PlayError
 import me.onvo.play.session.PagePort
+import me.onvo.play.session.encodeGameMessageBatch
 import org.json.JSONObject
 
 /**
@@ -37,9 +38,9 @@ internal class GameBridge(
     var waitingSince: Long? = null
         private set
 
-    private var reply: JavaScriptReplyProxy? = null
+    @Volatile private var reply: JavaScriptReplyProxy? = null
     private var taken: CompletableDeferred<Unit>? = null
-    private var isClosed = false
+    @Volatile private var isClosed = false
 
     /** Has to be called before the page is loaded. */
     fun install() {
@@ -89,19 +90,25 @@ internal class GameBridge(
         }
     }
 
-    override suspend fun send(messages: List<String>) = withContext(Dispatchers.Main.immediate) {
+    override suspend fun send(messages: List<String>) {
         if (isClosed) throw PlayError.connectionLost
-        val taken = CompletableDeferred<Unit>()
-        this@GameBridge.taken = taken
-        waitingSince = System.nanoTime()
-        val batch = messages.joinToString(",", "[", "]")
-        val reply = reply
-        if (reply != null) {
-            reply.postMessage(batch)
-        } else {
-            webView.evaluateJavascript("${name}push(${quoted(batch)})", null)
+        // Assemble the JSON array batch (and legacy JS escape if needed) off the main thread
+        // before hopping to Dispatchers.Main.immediate for the actual WebView post.
+        val batch = encodeGameMessageBatch(messages)
+        val preQuotedLegacy = if (reply == null) "${name}push(${quoted(batch)})" else null
+        withContext(Dispatchers.Main.immediate) {
+            if (isClosed) throw PlayError.connectionLost
+            val taken = CompletableDeferred<Unit>()
+            this@GameBridge.taken = taken
+            waitingSince = System.nanoTime()
+            val activeReply = reply
+            if (activeReply != null) {
+                activeReply.postMessage(batch)
+            } else {
+                webView.evaluateJavascript(preQuotedLegacy ?: "${name}push(${quoted(batch)})", null)
+            }
+            taken.await()
         }
-        taken.await()
     }
 
     /** These two end a line in the JavaScript of old web views, also inside of a string. */

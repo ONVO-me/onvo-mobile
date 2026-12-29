@@ -24,6 +24,7 @@ import me.onvo.play.session.GameSession
 import me.onvo.play.session.PageConnection
 import me.onvo.play.session.PagePort
 import me.onvo.play.session.connect
+import me.onvo.play.session.encodeGameMessageBatch
 import platform.CoreGraphics.CGRectZero
 import platform.Foundation.NSData
 import platform.Foundation.NSError
@@ -97,7 +98,7 @@ internal class IosWebGameHost(
             override var onMessage: ((message: String, gesture: Boolean) -> Unit)? = null
 
             override suspend fun send(messages: List<String>) {
-                val batch = messages.joinToString(prefix = "[", postfix = "]", separator = ",")
+                val batch = encodeGameMessageBatch(messages)
                 val encoded = Json.encodeToString(batch)
                 val ack = CompletableDeferred<Unit>()
                 withContext(Dispatchers.Main) {

@@ -7,6 +7,7 @@ import java.io.InputStream
 import java.io.SequenceInputStream
 import java.util.concurrent.atomic.AtomicBoolean
 import me.onvo.play.bundles.GamePage
+import me.onvo.play.bundles.SmallAssetCache
 
 /**
  * Answers every request of one page. It serves the document once and the files of its game as
@@ -23,6 +24,7 @@ internal class GameServer(
 ) {
     private val isServed = AtomicBoolean()
     private val head = "$DOCTYPE<script>$scripts;document.currentScript.remove()</script>".encodeToByteArray()
+    private val smallAssets = SmallAssetCache()
 
     fun answer(request: WebResourceRequest): WebResourceResponse {
         val url = request.url.toString()
@@ -39,7 +41,18 @@ internal class GameServer(
                 .firstOrNull { it.key.equals("Range", ignoreCase = true) }
                 ?.value
         val answer = page.files?.answer(url, range) ?: return refusal()
-        val body = if (request.method == "HEAD") empty() else answer.openForWebView()
+        val body =
+            when {
+                request.method == "HEAD" -> empty()
+                range == null && answer.status == 200 -> {
+                    val cached =
+                        smallAssets.getOrLoad(url, answer.count) {
+                            answer.open().use { it.readBytes() }
+                        }
+                    if (cached != null) ByteArrayInputStream(cached) else answer.openForWebView()
+                }
+                else -> answer.openForWebView()
+            }
         return WebResourceResponse(answer.mimeType, answer.encoding, answer.status, answer.reason, answer.webViewHeaders, body)
     }
 
@@ -49,9 +62,9 @@ internal class GameServer(
         return WebResourceResponse("text/html", "utf-8", 200, "OK", headers, SequenceInputStream(ByteArrayInputStream(head), rest))
     }
 
-    private fun refusal() = WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", mapOf("Cache-Control" to "no-store"), empty())
+    private fun refusal() = WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", REFUSAL_HEADERS, empty())
 
-    private fun empty(): InputStream = ByteArrayInputStream(ByteArray(0))
+    private fun empty(): InputStream = ByteArrayInputStream(EMPTY_BYTES)
 
     init {
         check(page.data.size > DOCTYPE.length && DOCTYPE.indices.all { page.data[it] == DOCTYPE[it].code.toByte() }) {
@@ -61,5 +74,7 @@ internal class GameServer(
 
     private companion object {
         const val DOCTYPE = "<!doctype html>"
+        val EMPTY_BYTES = ByteArray(0)
+        val REFUSAL_HEADERS = mapOf("Cache-Control" to "no-store")
     }
 }

@@ -60,6 +60,7 @@ class StoreViewModel(
 
     /** Runs while the Store is in front of the person, and keeps it fresh. */
     suspend fun watch() = coroutineScope {
+        play.warmUp()
         launch { grid.open().join() }
         launch { view.loadBlocked() }
         launch {
@@ -100,11 +101,11 @@ class StoreViewModel(
         ).awaitAll()
     }
 
-    /** What somebody played last is what they most likely play next. */
+    /** What somebody played last (or the hero featured game for new players) is what they most likely play next. */
     private fun prefetchPlayed() {
-        games.store.value.played
-            .firstOrNull()
-            ?.let { play.prefetch(it.id) }
+        val store = games.store.value
+        val candidate = store.played.firstOrNull() ?: store.featured.firstOrNull()
+        candidate?.let { play.prefetch(it.id) }
     }
 
     private fun show(shelves: Shelves) = update {

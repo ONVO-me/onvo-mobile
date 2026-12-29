@@ -298,9 +298,14 @@ class TestHost(
 
 class TestHosts : GameHostFactory {
     var starts = true
+    var warmUps = 0
     val made = mutableListOf<TestHost>()
 
     override fun create(session: GameSession) = TestHost(session, starts).also { made += it }
+
+    override fun warmUp() {
+        warmUps += 1
+    }
 }
 
 private object NoDocuments : DocumentStore {

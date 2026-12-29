@@ -23,3 +23,22 @@ interface PagePort {
      */
     var onMessage: ((message: String, gesture: Boolean) -> Unit)?
 }
+
+/**
+ * Encodes a batch of already-serialized JSON message objects into a single JSON array string with
+ * an exact pre-allocated [StringBuilder] capacity to minimize allocations during high-frequency
+ * multiplayer room ticks. Safe to call off the main thread.
+ */
+fun encodeGameMessageBatch(messages: List<String>): String {
+    if (messages.isEmpty()) return "[]"
+    var capacity = 2 + (messages.size - 1)
+    for (i in messages.indices) capacity += messages[i].length
+    return buildString(capacity) {
+        append('[')
+        for (i in messages.indices) {
+            if (i > 0) append(',')
+            append(messages[i])
+        }
+        append(']')
+    }
+}

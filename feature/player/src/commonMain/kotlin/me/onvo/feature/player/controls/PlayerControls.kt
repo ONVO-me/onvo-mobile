@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,6 +60,7 @@ import me.onvo.feature.player.ui.PlayerState
 import me.onvo.feature.player.ui.PlayerText
 
 /** What a pull on the bar does. Distances are in dp, down is positive. */
+@Immutable
 internal class BarPull(
     val onDrag: (Float) -> Unit = {},
     /** The distance, and where the throw would end. */

@@ -128,7 +128,10 @@ class GamePageViewModel(
                 .map { page -> page.game?.version?.takeIf { page.phase == GamePagePhase.Ready } }
                 .filterNotNull()
                 .distinctUntilChanged()
-                .collect { play.prefetch(id) }
+                .collect {
+                    play.warmUp()
+                    play.prefetch(id)
+                }
         }
     }
 

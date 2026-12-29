@@ -387,6 +387,10 @@ class PlayCenterImpl(
         }
     }
 
+    override fun warmUp() {
+        parts.hosts.warmUp()
+    }
+
     override fun downloadSize(gameId: String): Flow<Long?> = downloads
         .map {
             release(gameId)?.let { parts.launcher.size(it) }

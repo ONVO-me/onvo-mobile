@@ -2,25 +2,63 @@ package me.onvo.feature.player.host
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.os.Handler
+import android.os.Looper
 import android.webkit.WebView
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewFeature
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import me.onvo.play.session.GameSession
 
 /** Runs games in the web view of the system. */
 class WebGameHosts(
     private val context: Context,
 ) : GameHostFactory {
-    private var isWarm = false
+    private val app = context.applicationContext
+    private val scriptsScheduled = AtomicBoolean(false)
+    private val chromiumScheduled = AtomicBoolean(false)
+    private val chromiumWarmed = AtomicBoolean(false)
+    private val warmScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    override fun create(session: GameSession): GameHost = WebGameHost(context, session)
+    override fun create(session: GameSession): GameHost {
+        warmUpChromiumNow()
+        return WebGameHost(app, session)
+    }
 
-    /** Loading the web view into the process takes most of the time before the first game. */
+    /**
+     * Preloads static JS bridge scripts on [Dispatchers.IO] and schedules Chromium WebView
+     * provider + renderer warm-up for main-thread idle time so entering Games never drops a frame
+     * and app cold-start stays untouched.
+     */
     override fun warmUp() {
-        if (isWarm) return
-        isWarm = true
+        if (scriptsScheduled.compareAndSet(false, true)) {
+            warmScope.launch { runCatching { GameScripts.preload(app) } }
+        }
+        if (!chromiumScheduled.compareAndSet(false, true)) return
+        val mainLooper = Looper.getMainLooper()
+        if (Looper.myLooper() === mainLooper) {
+            Looper.myQueue().addIdleHandler {
+                warmUpChromiumNow()
+                false
+            }
+        } else {
+            Handler(mainLooper).post {
+                Looper.myQueue().addIdleHandler {
+                    warmUpChromiumNow()
+                    false
+                }
+            }
+        }
+    }
+
+    private fun warmUpChromiumNow() {
+        if (!chromiumWarmed.compareAndSet(false, true)) return
         try {
-            val isDebuggable = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+            val isDebuggable = app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
             GameChromeClient.isLogging = isDebuggable
             if (isDebuggable) WebView.setWebContentsDebuggingEnabled(true)
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) return

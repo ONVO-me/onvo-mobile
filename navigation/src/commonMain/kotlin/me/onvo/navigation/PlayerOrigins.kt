@@ -2,7 +2,10 @@ package me.onvo.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -30,6 +33,13 @@ class PlayerOrigins {
 
     /** The cover inside the capsule of a minimized game, as it was last seen. */
     var capsule: Rect? = null
+
+    /**
+     * True once a full-screen game has completely settled over the app shell (morph finished, not
+     * being dragged). Lets the background shell skip redundant draw passes and trim image caches
+     * while occluded, restoring immediately on the first frame of drag-to-minimize or close.
+     */
+    var isOpaqueFullScreen by mutableStateOf(false)
 
     fun setCover(
         game: String,

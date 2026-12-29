@@ -1,21 +1,22 @@
 package me.onvo.feature.player.controls
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
@@ -66,7 +67,9 @@ class VoiceGlide {
 
 /**
  * Radial lemon voice aura around a live mic button or speaking avatar.
- * Rests completely (0 frame callbacks) when quiet.
+ * Rests completely (0 frame callbacks) when quiet, caps active redraws to ~30 FPS, keeps state
+ * reads strictly in the draw phase, and reuses a cached radial [Brush] with zero per-frame
+ * allocations.
  */
 @Composable
 internal fun VoiceAura(
@@ -77,7 +80,7 @@ internal fun VoiceAura(
 ) {
     val isStill = LocalReduceMotion.current
     val glide = remember { VoiceGlide() }
-    var loud by remember { mutableDoubleStateOf(0.0) }
+    val loudState = remember { mutableDoubleStateOf(0.0) }
 
     val isWanted =
         when (source) {
@@ -93,63 +96,78 @@ internal fun VoiceAura(
 
     LaunchedEffect(source, isStill, isWanted) {
         if (!isWanted) {
-            loud = 0.0
+            loudState.doubleValue = 0.0
             return@LaunchedEffect
         }
-        var lastNanos = 0L
+        var lastDrawNanos = 0L
         while (true) {
             withFrameNanos { nanos ->
-                val dt = if (lastNanos == 0L) 0.016 else ((nanos - lastNanos) / 1_000_000_000.0).coerceAtMost(0.1)
-                lastNanos = nanos
+                if (lastDrawNanos != 0L && nanos - lastDrawNanos < VOICE_FRAME_INTERVAL_NANOS) return@withFrameNanos
+                val dt = if (lastDrawNanos == 0L) 0.033 else ((nanos - lastDrawNanos) / 1_000_000_000.0).coerceAtMost(0.1)
+                lastDrawNanos = nanos
                 if (source is VoiceAuraSource.Talking) {
                     glide.target = if (source.isTalking) (if (isStill) 0.6 else VoiceGlide.murmur(nanos / 1_000_000_000.0)) else 0.0
                 }
                 glide.step(dt)
-                loud = glide.value
+                loudState.doubleValue = glide.value
             }
             if (glide.isResting && (source !is VoiceAuraSource.Talking || !source.isTalking)) break
         }
     }
 
     val lemon = OnvoColors.Lemon
-    Canvas(modifier) {
-        if (loud <= 0.002) return@Canvas
-        val v = loud.toFloat()
-        val scale = if (isStill) 0.6f else v
-        val baseRadius = size.minDimension / 2f
-        val glowRadius = baseRadius * (1f + reach) * (0.72f + 0.34f * scale)
-        val glowAlpha = min(1f, v * 1.5f)
-        drawCircle(
-            brush =
+    Spacer(
+        modifier.drawWithCache {
+            val glowCenter = Offset(size.width / 2f, size.height / 2f)
+            val baseRadius = size.minDimension / 2f
+            val maxGlowRadius = (baseRadius * (1f + reach) * 1.06f).coerceAtLeast(1f)
+            val rimStrokeWidth = 2.5.dp.toPx()
+            val rimStroke = Stroke(rimStrokeWidth)
+            val rimRadius = baseRadius + rimStrokeWidth
+            val glowBrush =
                 Brush.radialGradient(
-                    0.30f to lemon.copy(alpha = 0.75f * glowAlpha),
-                    0.55f to lemon.copy(alpha = 0.42f * glowAlpha),
-                    0.80f to lemon.copy(alpha = 0.12f * glowAlpha),
+                    0.30f to lemon.copy(alpha = 0.75f),
+                    0.55f to lemon.copy(alpha = 0.42f),
+                    0.80f to lemon.copy(alpha = 0.12f),
                     1.00f to Color.Transparent,
-                    center = center,
-                    radius = glowRadius,
-                ),
-            radius = glowRadius,
-            center = center,
-        )
-        val discAlpha = min(1f, v * 2.4f) * 0.42f
-        drawCircle(
-            color = lemon.copy(alpha = discAlpha),
-            radius = baseRadius * (1f + 0.2f * scale),
-            center = center,
-        )
-        if (hasRim) {
-            drawCircle(
-                color = lemon.copy(alpha = min(1f, v * 4f)),
-                radius = baseRadius + 2.5.dp.toPx(),
-                center = center,
-                style = Stroke(2.5.dp.toPx()),
-            )
-        }
-    }
+                    center = glowCenter,
+                    radius = maxGlowRadius,
+                )
+            onDrawBehind {
+                val loud = loudState.doubleValue
+                if (loud <= 0.002) return@onDrawBehind
+                val v = loud.toFloat()
+                val scale = if (isStill) 0.6f else v
+                val glowScale = (0.72f + 0.34f * scale) / 1.06f
+                val glowAlpha = min(1f, v * 1.5f)
+                withTransform({ scale(glowScale, glowScale, pivot = glowCenter) }) {
+                    drawCircle(
+                        brush = glowBrush,
+                        radius = maxGlowRadius,
+                        center = glowCenter,
+                        alpha = glowAlpha,
+                    )
+                }
+                val discAlpha = min(1f, v * 2.4f) * 0.42f
+                drawCircle(
+                    color = lemon.copy(alpha = discAlpha),
+                    radius = baseRadius * (1f + 0.2f * scale),
+                    center = glowCenter,
+                )
+                if (hasRim) {
+                    drawCircle(
+                        color = lemon.copy(alpha = min(1f, v * 4f)),
+                        radius = rimRadius,
+                        center = glowCenter,
+                        style = rimStroke,
+                    )
+                }
+            }
+        },
+    )
 }
 
-/** Four compact animated equalizer bars indicating active speech. */
+/** Four compact animated equalizer bars indicating active speech, capped to ~30 FPS. */
 @Composable
 internal fun VoiceBars(
     modifier: Modifier = Modifier,
@@ -158,20 +176,26 @@ internal fun VoiceBars(
     color: Color = OnvoTheme.colors.accent,
 ) {
     val reduceMotion = LocalReduceMotion.current
-    var timeSec by remember { mutableDoubleStateOf(0.0) }
+    val timeSecState = remember { mutableDoubleStateOf(0.0) }
     LaunchedEffect(isMoving, reduceMotion) {
         if (!isMoving || reduceMotion) return@LaunchedEffect
+        var lastDrawNanos = 0L
         while (true) {
-            withFrameNanos { nanos -> timeSec = nanos / 1_000_000_000.0 }
+            withFrameNanos { nanos ->
+                if (lastDrawNanos != 0L && nanos - lastDrawNanos < VOICE_FRAME_INTERVAL_NANOS) return@withFrameNanos
+                lastDrawNanos = nanos
+                timeSecState.doubleValue = nanos / 1_000_000_000.0
+            }
         }
     }
     Canvas(modifier.size(width = height * 1.25f, height = height)) {
+        val timeSec = timeSecState.doubleValue
         val barWidth = size.width / 7f
-        val stillLevels = floatArrayOf(0.5f, 0.9f, 0.7f, 0.4f)
+        val corner = CornerRadius(barWidth / 2f, barWidth / 2f)
         for (bar in 0 until 4) {
             val level =
                 if (reduceMotion || !isMoving) {
-                    stillLevels[bar]
+                    STILL_LEVELS[bar]
                 } else {
                     VoiceGlide.murmur(timeSec * 1.15 + bar * 1.9).toFloat()
                 }
@@ -180,8 +204,13 @@ internal fun VoiceBars(
                 color = color,
                 topLeft = Offset(x = bar * barWidth * 2f, y = (size.height - barHeight) / 2f),
                 size = Size(width = barWidth, height = barHeight),
-                cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f),
+                cornerRadius = corner,
             )
         }
     }
 }
+
+/** ~30 FPS cap for voice overlay indicators so active gameplay retains maximum GPU headroom. */
+internal const val VOICE_FRAME_INTERVAL_NANOS = 33_333_333L
+
+private val STILL_LEVELS = floatArrayOf(0.5f, 0.9f, 0.7f, 0.4f)

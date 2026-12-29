@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -33,8 +34,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.onvo.design.controls.rememberTabBarState
 import me.onvo.design.glass.GlassScene
 import me.onvo.design.glass.glassSource
+import me.onvo.design.media.TrimImageMemoryOn
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.domain.play.PlayStage
+import me.onvo.navigation.LocalPlayerOrigins
 import me.onvo.navigation.Slot
 import me.onvo.navigation.SlotContent
 import me.onvo.navigation.hidesTabBar
@@ -88,9 +91,19 @@ internal fun AppShell(
 
     val startInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start)
     val isPlaying = status.stage == PlayStage.FullScreen
+    val origins = LocalPlayerOrigins.current
+    val isOccluded = isPlaying && origins.isOpaqueFullScreen
+    // Free decoded feed/store bitmaps once the full-screen game settles to maximize WebGL/GPU RAM.
+    TrimImageMemoryOn(isOccluded)
     Box(modifier.fillMaxSize()) {
-        // TalkBack must not wander behind the game.
-        GlassScene(Modifier.fillMaxSize().then(if (isPlaying) Modifier.clearAndSetSemantics {} else Modifier)) {
+        // TalkBack must not wander behind the game, and once full-screen play settles we skip
+        // drawing the completely occluded GlassScene/Pages/TabBar (preserving all navigation state).
+        GlassScene(
+            Modifier
+                .fillMaxSize()
+                .then(if (isPlaying) Modifier.clearAndSetSemantics {} else Modifier)
+                .drawWithContent { if (!isOccluded) drawContent() },
+        ) {
             Row(Modifier.fillMaxSize()) {
                 if (isWide) ShellRail(place.tab, status, router::select)
                 NoticeColumn(status.isOnline, Modifier.weight(1f).consumeWindowInsets(if (isWide) startInsets else NoInsets)) {

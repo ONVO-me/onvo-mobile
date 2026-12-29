@@ -17,6 +17,14 @@ class GameFileAnswer internal constructor(
     val reason: String
     val headers: Map<String, String>
 
+    /** `type` without its parameters, as a `WebResourceResponse` wants it. */
+    val mimeType: String = type.substringBefore(';')
+
+    val encoding: String? = type.substringAfter("charset=", "").ifEmpty { null }
+
+    /** [headers] without those that a `WebResourceResponse` writes by itself. */
+    val webViewHeaders: Map<String, String>
+
     /** Bytes that follow the headers. */
     val count: Long
 
@@ -26,39 +34,45 @@ class GameFileAnswer internal constructor(
     init {
         val headers = LinkedHashMap(sharedHeaders)
         headers["Content-Type"] = type
+        val contentRange: String?
         when (range) {
             is ByteRange.Whole -> {
                 status = 200
                 reason = "OK"
                 offset = 0
                 count = place.count
+                contentRange = null
             }
             is ByteRange.Part -> {
                 status = 206
                 reason = "Partial Content"
                 offset = range.first
                 count = range.last - range.first + 1
-                headers["Content-Range"] = "bytes ${range.first}-${range.last}/${place.count}"
+                contentRange = "bytes ${range.first}-${range.last}/${place.count}"
+                headers["Content-Range"] = contentRange
             }
             is ByteRange.Outside -> {
                 status = 416
                 reason = "Range Not Satisfiable"
                 offset = 0
                 count = 0
-                headers["Content-Range"] = "bytes */${place.count}"
+                contentRange = "bytes */${place.count}"
+                headers["Content-Range"] = contentRange
             }
         }
         headers["Content-Length"] = count.toString()
         this.headers = headers
+        // Avoid allocating a fresh Map + Set per WebView request on the 99% whole-file path.
+        this.webViewHeaders =
+            if (contentRange == null) {
+                sharedHeaders
+            } else {
+                LinkedHashMap<String, String>(sharedHeaders.size + 1).apply {
+                    putAll(sharedHeaders)
+                    put("Content-Range", contentRange)
+                }
+            }
     }
-
-    /** `type` without its parameters, as a `WebResourceResponse` wants it. */
-    val mimeType: String get() = type.substringBefore(';')
-
-    val encoding: String? get() = type.substringAfter("charset=", "").ifEmpty { null }
-
-    /** [headers] without those that a `WebResourceResponse` writes by itself. */
-    val webViewHeaders: Map<String, String> get() = headers - setOf("Content-Type", "Content-Length")
 
     /** The body: exactly [count] bytes. It reads from the disk piece by piece. */
     fun open(): InputStream = FileStream(start = offset, available = count)

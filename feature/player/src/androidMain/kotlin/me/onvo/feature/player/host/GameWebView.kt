@@ -33,6 +33,7 @@ internal class GameWebView(
             field = value
             isFocusable = value
             isFocusableInTouchMode = value
+            keepScreenOn = value
             importantForAccessibility =
                 if (value) IMPORTANT_FOR_ACCESSIBILITY_YES else IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             if (!value) clearFocus()

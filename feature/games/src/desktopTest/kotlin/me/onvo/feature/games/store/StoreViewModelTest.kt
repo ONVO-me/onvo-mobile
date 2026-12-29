@@ -154,6 +154,15 @@ class StoreViewModelTest : ViewModelTest() {
     }
 
     @Test
+    fun featuredGameIsPrefetchedWhenNoPlayedHistory() = test {
+        games.sections = StoreSections(featured = gamesOf("hero", "second").toImmutableList())
+        val model = model()
+        backgroundScope.launch { model.watch() }
+        runCurrent()
+        assertEquals(listOf("hero"), play.prefetched)
+    }
+
+    @Test
     fun genreTilesTakeTheBestGameWithArt() {
         fun of(
             id: String,

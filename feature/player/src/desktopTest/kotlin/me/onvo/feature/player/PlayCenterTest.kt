@@ -395,6 +395,14 @@ class PlayCenterTest {
     }
 
     @Test
+    fun warmUpDelegatesToHostFactory() = playTest { clock ->
+        val bench = CenterBench(clock)
+        assertEquals(0, bench.hosts.warmUps)
+        bench.center.warmUp()
+        assertEquals(1, bench.hosts.warmUps)
+    }
+
+    @Test
     fun aDownloadIsRemovedAndDoesNotComeBackByItself() = playTest { clock ->
         val bench = CenterBench(clock)
         val sizes = mutableListOf<Long?>()
