@@ -101,9 +101,14 @@ class FakePlay : PlayCenter by unused() {
     override val stage = MutableStateFlow(PlayStage.None)
     override val nowPlaying = MutableStateFlow<NowPlaying?>(null)
     val prefetched = mutableListOf<String>()
+    var warmUps = 0
 
     override fun prefetch(gameId: String) {
         prefetched += gameId
+    }
+
+    override fun warmUp() {
+        warmUps += 1
     }
 }
 

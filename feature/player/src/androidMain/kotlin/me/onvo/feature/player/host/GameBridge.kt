@@ -40,6 +40,7 @@ internal class GameBridge(
 
     @Volatile private var reply: JavaScriptReplyProxy? = null
     private var taken: CompletableDeferred<Unit>? = null
+
     @Volatile private var isClosed = false
 
     /** Has to be called before the page is loaded. */
