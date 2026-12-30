@@ -8,6 +8,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -15,9 +17,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import me.onvo.design.controls.LocalIsCovered
 import me.onvo.design.theme.LocalReduceMotion
 import me.onvo.design.theme.OnvoColors
 import me.onvo.design.theme.OnvoTheme
@@ -46,9 +51,13 @@ private data class ShadeLight(
 fun LivingShade(
     modifier: Modifier = Modifier,
     tone: LivingShadeTone = LivingShadeTone.Calm,
+    active: Boolean = true,
 ) {
     val isDark = OnvoTheme.colors.isDark
     val isReduced = LocalReduceMotion.current
+    val isCovered = LocalIsCovered.current
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+    val shouldAnimate = !isReduced && active && !isCovered && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
     val ground =
         when {
             tone == LivingShadeTone.Poster -> Color(0xFFE4F5C4)
@@ -81,7 +90,7 @@ fun LivingShade(
             }
         }
     val phaseState =
-        if (isReduced) {
+        if (!shouldAnimate) {
             null
         } else {
             rememberInfiniteTransition(label = "livingShade").animateFloat(

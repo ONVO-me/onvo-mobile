@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.asComposeImageBitmap
 import coil3.ComponentRegistry
 import coil3.ImageLoader
 import coil3.PlatformContext
+import coil3.memory.MemoryCache
 import coil3.network.HttpException
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.ImageRequest
@@ -23,6 +24,11 @@ internal actual fun ComponentRegistry.Builder.addPlatformComponents() {
 }
 
 internal actual fun ImageLoader.Builder.configurePlatform(): ImageLoader.Builder = this
+
+internal actual fun MemoryCache.Builder.configureMemoryCache(context: PlatformContext): MemoryCache.Builder =
+    maxSizePercent(context, 0.15)
+
+internal actual fun schedulePlatformMemoryReclaim() = Unit
 
 internal actual fun imageCacheFolder(context: PlatformContext): String? =
     File(System.getProperty("java.io.tmpdir"), "onvo-pictures").absolutePath

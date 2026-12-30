@@ -19,6 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -80,8 +83,22 @@ internal fun FeaturedPager(
         delay(DWELL)
         games.getOrNull(pager.settledPage)?.let(onSettle)
     }
+    // Defer off-screen featured poster precomposition until after initial Games Store mount
+    // to avoid decoding two full-bleed covers simultaneously on frame 1.
+    var warmBeyond by remember { mutableStateOf(false) }
+    LaunchedEffect(games.size) {
+        if (games.size > 1 && !warmBeyond) {
+            delay(350)
+            warmBeyond = true
+        }
+    }
     Column(modifier.fillMaxWidth()) {
-        HorizontalPager(pager, Modifier.fillMaxWidth(), beyondViewportPageCount = 1, key = { games[it].id }) { page ->
+        HorizontalPager(
+            pager,
+            Modifier.fillMaxWidth(),
+            beyondViewportPageCount = if (warmBeyond) 1 else 0,
+            key = { games[it].id },
+        ) { page ->
             Poster(games[page], pager, page, games.size, layout, height)
         }
         if (games.size > 1) {

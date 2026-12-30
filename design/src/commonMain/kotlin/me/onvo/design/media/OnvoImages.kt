@@ -31,6 +31,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import okio.Path.Companion.toPath
@@ -63,7 +64,7 @@ object OnvoImages {
             add(RenditionInterceptor(failures))
             add(SvgDecoder.Factory())
             addPlatformComponents()
-        }.memoryCache { MemoryCache.Builder().maxSizePercent(context, MEMORY_SHARE).build() }
+        }.memoryCache { MemoryCache.Builder().configureMemoryCache(context).build() }
         .apply {
             imageCacheFolder(context)?.let { folder ->
                 diskCache {
@@ -105,6 +106,29 @@ object OnvoImages {
     /** Frees decoded pictures, for the system's low memory call. */
     fun trimMemory(context: PlatformContext) {
         loader(context).memoryCache?.clear()
+        schedulePlatformMemoryReclaim()
+    }
+
+    /**
+     * Trims oldest off-screen decoded bitmaps once the cache exceeds [triggerFraction] of its cap,
+     * preserving the hottest [keepFraction] so visible viewport pictures never flicker on tab hops.
+     */
+    fun trimStale(
+        context: PlatformContext,
+        triggerFraction: Double = 0.60,
+        keepFraction: Double = 0.45,
+    ) {
+        val cache = loader(context).memoryCache ?: return
+        val maxBytes = cache.maxSize
+        if (maxBytes <= 0L) return
+        val triggerBytes = (maxBytes * triggerFraction).toLong()
+        if (cache.size <= triggerBytes) return
+        val targetBytes = (maxBytes * keepFraction).toLong()
+        for (key in cache.keys.toList()) {
+            if (cache.size <= targetBytes) break
+            cache.remove(key)
+        }
+        schedulePlatformMemoryReclaim()
     }
 
     /**
@@ -116,9 +140,9 @@ object OnvoImages {
         loader.memoryCache?.clear()
         failures.forgetAll()
         withContext(Dispatchers.IO) { loader.diskCache?.clear() }
+        schedulePlatformMemoryReclaim()
     }
 
-    private const val MEMORY_SHARE = 0.2
     private const val DISK_BYTES = 160L * 1024 * 1024
     private const val PREFETCH_AT_ONCE = 3
 }
@@ -164,6 +188,22 @@ fun TrimImageMemoryOn(trigger: Boolean) {
     val context = LocalPlatformContext.current
     LaunchedEffect(trigger, context) {
         if (trigger) OnvoImages.trimMemory(context)
+    }
+}
+
+/**
+ * Gently evicts stale off-screen decoded bitmaps after [settleMillis] of navigation inactivity
+ * (e.g. after switching tabs or popping a heavy screen) while keeping visible viewport bitmaps hot.
+ */
+@Composable
+fun ReclaimImageMemoryOnSettle(
+    key: Any?,
+    settleMillis: Long = 3_500L,
+) {
+    val context = LocalPlatformContext.current
+    LaunchedEffect(key, context) {
+        delay(settleMillis)
+        OnvoImages.trimStale(context)
     }
 }
 
@@ -258,6 +298,12 @@ internal expect fun ComponentRegistry.Builder.addPlatformComponents()
 
 /** Platform-specific decoder/bitmap defaults (e.g. RGB_565 for opaque images on Android). */
 internal expect fun ImageLoader.Builder.configurePlatform(): ImageLoader.Builder
+
+/** Platform-specific in-memory decoded bitmap cap matching native memory budgets. */
+internal expect fun MemoryCache.Builder.configureMemoryCache(context: PlatformContext): MemoryCache.Builder
+
+/** Conservatively hints the platform runtime to reclaim unreferenced native memory after trimming. */
+internal expect fun schedulePlatformMemoryReclaim()
 
 internal expect fun imageCacheFolder(context: PlatformContext): String?
 

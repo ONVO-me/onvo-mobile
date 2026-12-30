@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.onvo.design.controls.rememberTabBarState
 import me.onvo.design.glass.GlassScene
-import me.onvo.design.glass.glassSource
+import me.onvo.design.media.ReclaimImageMemoryOnSettle
 import me.onvo.design.media.TrimImageMemoryOn
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.domain.play.PlayStage
@@ -95,6 +95,8 @@ internal fun AppShell(
     val isOccluded = isPlaying && origins.isOpaqueFullScreen
     // Free decoded feed/store bitmaps once the full-screen game settles to maximize WebGL/GPU RAM.
     TrimImageMemoryOn(isOccluded)
+    // Conservatively trim stale off-screen bitmaps + hint native GC after settling on a new tab/route.
+    ReclaimImageMemoryOnSettle(place.tab to place.stack.size)
     Box(modifier.fillMaxSize()) {
         // TalkBack must not wander behind the game, and once full-screen play settles we skip
         // drawing the completely occluded GlassScene/Pages/TabBar (preserving all navigation state).
@@ -115,7 +117,7 @@ internal fun AppShell(
                         onBack = router::back,
                         bottomInset = inset,
                         bareInset = systemBar + if (isWide) capsule else 0.dp,
-                        modifier = Modifier.glassSource().nestedScroll(barState.nestedScroll),
+                        modifier = Modifier.nestedScroll(barState.nestedScroll),
                     )
                 }
             }

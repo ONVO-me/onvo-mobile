@@ -34,6 +34,7 @@ fun GlassScene(
     content: @Composable GlassSceneScope.() -> Unit,
 ) {
     val state = remember { GlassState() }
+    state.isOccluded = occluded
     LaunchedEffect(state, occluded) {
         if (occluded) state.releaseLayers()
     }

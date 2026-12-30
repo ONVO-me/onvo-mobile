@@ -18,6 +18,9 @@ import androidx.compose.ui.node.TraversableNode
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.platform.InspectorInfo
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Marks the content that the glass of this [GlassScene] shows blurred. Give the marked content its own
@@ -50,6 +53,7 @@ internal class GlassSourceNode :
     var coordinates: LayoutCoordinates? = null
         private set
     private var position = Offset.Unspecified
+    private var trailingRedraw: Job? = null
 
     override fun onAttach() {
         state = currentValueOf(LocalGlassState)
@@ -57,6 +61,8 @@ internal class GlassSourceNode :
     }
 
     override fun onDetach() {
+        trailingRedraw?.cancel()
+        trailingRedraw = null
         state?.sources?.remove(this)
         state = null
         coordinates = null
@@ -64,8 +70,10 @@ internal class GlassSourceNode :
         layer = null
     }
 
-    /** Returns the recorded offscreen layer to the graphics context while occluded. */
+    /** Returns the recorded offscreen layer to the graphics context while occluded or unused. */
     fun releaseLayer() {
+        trailingRedraw?.cancel()
+        trailingRedraw = null
         if (!isAttached) return
         layer?.let { requireGraphicsContext().releaseGraphicsLayer(it) }
         layer = null
@@ -76,20 +84,46 @@ internal class GlassSourceNode :
         val position = coordinates.positionInRoot()
         if (position != this.position) {
             this.position = position
-            state?.redrawGlass()
+            trailingRedraw?.cancel()
+            trailingRedraw = null
+            state?.redrawGlass(force = true)
         }
     }
 
     override fun ContentDrawScope.draw() {
         val state = state
-        if (state == null || state.glassCount == 0 || !canDrawEffects()) {
+        if (state == null || state.glassCount == 0 || state.isOccluded || !canDrawEffects()) {
+            if (layer != null) releaseLayer()
             drawContent()
             return
         }
         val layer = layer ?: requireGraphicsContext().createGraphicsLayer().also { layer = it }
         layer.record { this@draw.drawContent() }
         drawLayer(layer)
-        if (layersAreCopies) state.redrawGlass()
+        if (layersAreCopies) {
+            if (state.redrawGlass(force = false)) {
+                trailingRedraw?.cancel()
+                trailingRedraw = null
+            } else {
+                scheduleTrailingRedraw(state)
+            }
+        }
+    }
+
+    private fun scheduleTrailingRedraw(target: GlassState) {
+        if (!isAttached) return
+        trailingRedraw?.cancel()
+        trailingRedraw =
+            coroutineScope.launch {
+                delay(SETTLE_REDRAW_DELAY_MS)
+                if (isAttached && state === target && !target.isOccluded && target.glassCount > 0) {
+                    target.redrawGlass(force = true)
+                }
+            }
+    }
+
+    companion object {
+        private const val SETTLE_REDRAW_DELAY_MS = 42L
     }
 }
 
