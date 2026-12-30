@@ -272,7 +272,7 @@ class MindwireChatClientImpl(
                 val channel = response.bodyAsChannel()
                 val dataLines = StringBuilder()
                 while (!channel.isClosedForRead) {
-                    val line = channel.readUTF8Line(limit = MAX_SSE_LINE_CHARS) ?: break
+                    val line = channel.readUTF8Line(MAX_SSE_LINE_CHARS) ?: break
                     when {
                         line.isEmpty() -> {
                             parseSsePayload(dataLines.toString())?.let { emit(it) }

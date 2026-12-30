@@ -220,7 +220,7 @@ class AndroidBillingManager : BillingManager, PurchasesUpdatedListener {
                 .setProductDetailsParamsList(listOf(productParams))
                 .setObfuscatedAccountId(orderId)
                 .build()
-        suspendCancellableCoroutine { cont ->
+        suspendCancellableCoroutine<BillingPurchaseResult> { cont ->
             pendingPurchaseCont = cont
             cont.invokeOnCancellation {
                 if (pendingPurchaseCont === cont) pendingPurchaseCont = null
@@ -269,7 +269,7 @@ class AndroidBillingManager : BillingManager, PurchasesUpdatedListener {
                 .setProductDetailsParamsList(listOf(productParams))
         billingAccountTokenUuid(userId)?.let { flowBuilder.setObfuscatedAccountId(it) }
 
-        suspendCancellableCoroutine { cont ->
+        suspendCancellableCoroutine<BillingPurchaseResult> { cont ->
             pendingPurchaseCont = cont
             cont.invokeOnCancellation {
                 if (pendingPurchaseCont === cont) pendingPurchaseCont = null
