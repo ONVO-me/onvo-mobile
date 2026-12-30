@@ -73,7 +73,8 @@ def summarize_window(samples: list[dict], start_ms: int, end_ms: int) -> dict:
         all_main.extend(float(x) for x in (s.get("main_ms") or []))
 
     total_frames = len(all_frames) if all_frames else sum(int(s.get("frames_count_only", 0)) for s in win)
-    janky = sum(1 for x in all_frames if x > 16.67)
+    # 60 Hz frame budget is 16.67 ms; probe rounds to 0.1 ms (16.7 ms = locked 60 Hz), so count >17.5 ms as janky.
+    janky = sum(1 for x in all_frames if x > 17.5)
     gt50 = sum(1 for x in all_frames if x > 50.0)
     gt100 = sum(1 for x in all_frames if x > 100.0)
     gt700 = sum(1 for x in all_frames if x > 700.0)

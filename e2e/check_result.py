@@ -35,6 +35,15 @@ LIVE_CASES = (
     "live-settings-themes-rtl-plus-deeplinks",
 )
 
+PERF_CASES = (
+    "perf-prebench-signin",
+    "S1-cold-start-idle",
+    "S2-feed-stories-stress",
+    "S3-store-glass-tabs",
+    "S4-gameplay-overlay",
+    "S5-theme-rtl-leak-check",
+)
+
 # Default alias for backward-compatible unit tests
 CASES = SMOKE_CASES
 OPTIONAL_CASES = SMOKE_OPTIONAL_CASES
@@ -45,8 +54,9 @@ class Evidence:
     def __init__(self, platform_row: str, mode: str | None = None):
         self.platform = platform_row
         self.mode = mode or e2e_mode()
-        self.cases = LIVE_CASES if self.mode == "live" else SMOKE_CASES
-        self.optional_cases = set() if self.mode == "live" else SMOKE_OPTIONAL_CASES
+        is_perf = os.environ.get("ONVO_PERF_BENCH") == "1"
+        self.cases = PERF_CASES if is_perf else (LIVE_CASES if self.mode == "live" else SMOKE_CASES)
+        self.optional_cases = set() if (is_perf or self.mode == "live") else SMOKE_OPTIONAL_CASES
         self.results: dict[str, tuple[str, int, str]] = {
             case: ("unreached", 0, "") for case in self.cases
         }
