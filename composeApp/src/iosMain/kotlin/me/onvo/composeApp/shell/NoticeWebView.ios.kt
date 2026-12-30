@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
 import kotlinx.cinterop.readValue
 import me.onvo.core.net.OnvoHosts
+import org.koin.compose.koinInject
 import platform.CoreGraphics.CGRectZero
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLRequest
@@ -35,8 +36,9 @@ internal actual fun NoticeWebView(
     modifier: Modifier,
 ) {
     val latestAction = rememberUpdatedState(onAction)
+    val hosts = koinInject<OnvoHosts>()
     val bridge =
-        remember {
+        remember(hosts) {
             object : NSObject(), WKScriptMessageHandlerProtocol {
                 override fun userContentController(
                     userContentController: WKUserContentController,
@@ -44,7 +46,8 @@ internal actual fun NoticeWebView(
                 ) {
                     val frame = didReceiveScriptMessage.frameInfo
                     val origin = frame.securityOrigin
-                    if (!frame.mainFrame || origin.protocol.lowercase() != "https" || !OnvoHosts.isSite(origin.host.lowercase())) {
+                    val originUrl = "${origin.protocol}://${origin.host}"
+                    if (!frame.mainFrame || !hosts.isSite(originUrl)) {
                         return
                     }
                     val action = didReceiveScriptMessage.body as? String ?: return
@@ -90,8 +93,7 @@ internal actual fun NoticeWebView(
                         return
                     }
                     val scheme = targetUrl?.scheme?.lowercase()
-                    val host = targetUrl?.host?.lowercase()
-                    val isOnvoSite = scheme == "https" && host != null && OnvoHosts.isSite(host)
+                    val isOnvoSite = hosts.isSite(target)
                     if (decidePolicyForNavigationAction.navigationType == WKNavigationTypeLinkActivated) {
                         if (targetUrl != null && (scheme == "https" || scheme == "http")) {
                             UIApplication.sharedApplication.openURL(targetUrl, options = emptyMap<Any?, Any>(), completionHandler = null)
@@ -123,8 +125,8 @@ internal actual fun NoticeWebView(
     DisposableEffect(webView, url) {
         webView.navigationDelegate = delegate
         val target = NSURL.URLWithString(url)
-        val isAllowed = target?.scheme?.lowercase() == "https" && target.host?.lowercase()?.let(OnvoHosts::isSite) == true
-        if (isAllowed && target != null) {
+        val isAllowed = target != null && hosts.isSite(url)
+        if (isAllowed) {
             webView.loadRequest(NSURLRequest.requestWithURL(target))
         } else {
             latestAction.value("close")

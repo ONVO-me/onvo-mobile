@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.viewinterop.AndroidView
 import me.onvo.core.net.OnvoHosts
+import org.koin.compose.koinInject
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -27,6 +28,7 @@ internal actual fun NoticeWebView(
 ) {
     val act by rememberUpdatedState(onAction)
     val links by rememberUpdatedState(LocalUriHandler.current)
+    val hosts = koinInject<OnvoHosts>()
     AndroidView(
         modifier = modifier,
         factory = { context ->
@@ -48,13 +50,13 @@ internal actual fun NoticeWebView(
                                 request: WebResourceRequest,
                             ): Boolean {
                                 val uri = request.url
+                                val address = uri.toString()
                                 val scheme = uri.scheme?.lowercase()
-                                val host = uri.host?.lowercase()
-                                val isOnvoSite = scheme == "https" && host != null && OnvoHosts.isSite(host)
+                                val isOnvoSite = hosts.isSite(address)
                                 if (!request.isForMainFrame) return !isOnvoSite
                                 if (request.isRedirect) return !isOnvoSite
                                 if (request.hasGesture() && (scheme == "https" || scheme == "http")) {
-                                    links.openUri(uri.toString())
+                                    links.openUri(address)
                                 }
                                 return true
                             }
