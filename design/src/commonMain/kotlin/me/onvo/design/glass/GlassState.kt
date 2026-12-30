@@ -4,6 +4,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.setValue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /** Something that draws the scene again. */
 internal interface GlassViewer {
@@ -14,14 +18,21 @@ internal interface GlassViewer {
 }
 
 /** Connects the sources of a scene with its glass. */
-internal class GlassState {
+internal class GlassState(
+    private val timeSource: TimeSource = TimeSource.Monotonic,
+) {
     val sources = mutableStateListOf<GlassSourceNode>()
 
     /** A source only records its content while somebody looks at it. */
     var glassCount by mutableIntStateOf(0)
         private set
 
+    /** True while the entire scene is covered by an opaque full-screen layer (e.g. gameplay). */
+    var isOccluded: Boolean = false
+
     private val glasses = ArrayList<GlassViewer>()
+    private var lastDrawMark: TimeMark? = null
+    private var lastRedrawMark: TimeMark? = null
 
     fun add(glass: GlassViewer) {
         glasses += glass
@@ -31,11 +42,37 @@ internal class GlassState {
     fun remove(glass: GlassViewer) {
         glasses -= glass
         glassCount = glasses.size
+        if (glassCount == 0) {
+            for (index in sources.indices) sources[index].releaseLayer()
+        }
     }
 
-    /** The source has moved, or has drawn again on a platform where a layer does not follow by itself. */
-    fun redrawGlass() {
+    /**
+     * Notifies all glass viewers that the source has changed.
+     *
+     * When [force] is `false` (continuous scroll frames on `layersAreCopies` platforms such as iOS),
+     * rapid back-to-back draws (`< 22 ms` apart, i.e. fast fling) are paced to ~30 Hz (`>= 32 ms`
+     * between backdrop re-recordings) while slow drags and single updates redraw at full rate.
+     * Returns `true` if viewers were invalidated immediately, or `false` if throttled so the caller
+     * can schedule a coalesced trailing settle flush.
+     */
+    fun redrawGlass(force: Boolean = true): Boolean {
+        if (isOccluded || glasses.isEmpty()) return true
+        val now = timeSource.markNow()
+        if (!force) {
+            val prevDraw = lastDrawMark
+            val prevRedraw = lastRedrawMark
+            lastDrawMark = now
+            val isFastFling = prevDraw != null && (now - prevDraw) < FAST_FLING_GAP
+            if (isFastFling && prevRedraw != null && (now - prevRedraw) < FLING_REDRAW_INTERVAL) {
+                return false
+            }
+        } else {
+            lastDrawMark = now
+        }
+        lastRedrawMark = now
         for (index in glasses.indices) glasses[index].redraw()
+        return true
     }
 
     /**
@@ -46,5 +83,10 @@ internal class GlassState {
     fun releaseLayers() {
         for (index in sources.indices) sources[index].releaseLayer()
         for (index in glasses.indices) glasses[index].releaseLayer()
+    }
+
+    companion object {
+        internal val FAST_FLING_GAP: Duration = 22.milliseconds
+        internal val FLING_REDRAW_INTERVAL: Duration = 32.milliseconds
     }
 }

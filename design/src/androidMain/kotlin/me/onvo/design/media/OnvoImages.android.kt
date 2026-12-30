@@ -12,6 +12,7 @@ import coil3.PlatformContext
 import coil3.decode.BitmapFactoryDecoder
 import coil3.gif.AnimatedImageDecoder
 import coil3.gif.GifDecoder
+import coil3.memory.MemoryCache
 import coil3.network.HttpException
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.ImageRequest
@@ -33,6 +34,13 @@ internal actual fun ComponentRegistry.Builder.addPlatformComponents() {
 }
 
 internal actual fun ImageLoader.Builder.configurePlatform(): ImageLoader.Builder = allowRgb565(true)
+
+internal actual fun MemoryCache.Builder.configureMemoryCache(context: PlatformContext): MemoryCache.Builder =
+    maxSizePercent(context, ANDROID_MEMORY_SHARE)
+
+internal actual fun schedulePlatformMemoryReclaim() = Unit
+
+private const val ANDROID_MEMORY_SHARE = 0.12
 
 internal actual fun imageCacheFolder(context: PlatformContext): String? = context.cacheDir.resolve("pictures").absolutePath
 

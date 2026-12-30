@@ -11,11 +11,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import coil3.PlatformContext
 import coil3.compose.LocalPlatformContext
+import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
@@ -136,16 +144,23 @@ fun rememberCoverTone(
     val address = remember(url, MediaUrl.webOrigin) { MediaUrl.resolve(url) }
     var tone by remember(address, title) { mutableStateOf(address?.let(CoverTones::known) ?: CoverTone.of(title)) }
     LaunchedEffect(address, context) {
-        if (address != null && !tone.isFromArt) CoverTones.load(context, address)?.let { tone = it }
+        if (address != null && !tone.isFromArt) {
+            CoverTones.load(context, address)?.let { loaded ->
+                if (loaded != tone) tone = loaded
+            }
+        }
     }
     return tone
 }
 
 /** Tones that were read already. Used on the main thread only. */
+@OptIn(ExperimentalCoroutinesApi::class)
 private object CoverTones {
     private const val MOST = 300
     private const val SAMPLE = 32
+    private val pixelDispatcher = Dispatchers.Default.limitedParallelism(2)
     private val known = LinkedHashMap<String, CoverTone>()
+    private val inFlight = HashMap<String, Deferred<CoverTone?>>()
 
     fun known(url: String): CoverTone? = known[MediaUrl.identity(url)]
 
@@ -153,24 +168,44 @@ private object CoverTones {
         context: PlatformContext,
         url: String,
     ): CoverTone? {
-        val request =
-            ImageRequest
-                .Builder(context)
-                .data(url)
-                .size(SAMPLE)
-                .still()
-                .readable()
-                .build()
-        val image = (OnvoImages.loader(context).execute(request) as? SuccessResult)?.image ?: return null
-        val tone =
-            withContext(Dispatchers.Default) {
-                val bitmap = image.toPixels() ?: return@withContext null
-                val pixels = IntArray(bitmap.width * bitmap.height)
-                bitmap.readPixels(pixels)
-                CoverTone.of(pixels)
-            } ?: return null
-        if (known.size >= MOST) known.remove(known.keys.first())
-        known[MediaUrl.identity(url)] = tone
-        return tone
+        val id = MediaUrl.identity(url)
+        known[id]?.let { return it }
+        inFlight[id]?.let { existing ->
+            try {
+                return existing.await()
+            } catch (_: CancellationException) {
+                currentCoroutineContext().ensureActive()
+            }
+        }
+        return coroutineScope {
+            val job =
+                async {
+                    val request =
+                        ImageRequest
+                            .Builder(context)
+                            .data(url)
+                            .size(SAMPLE)
+                            .memoryCachePolicy(CachePolicy.DISABLED)
+                            .still()
+                            .readable()
+                            .build()
+                    val image = (OnvoImages.loader(context).execute(request) as? SuccessResult)?.image ?: return@async null
+                    withContext(pixelDispatcher) {
+                        val bitmap = image.toPixels() ?: return@withContext null
+                        val pixels = IntArray(bitmap.width * bitmap.height)
+                        bitmap.readPixels(pixels)
+                        CoverTone.of(pixels)
+                    }
+                }
+            inFlight[id] = job
+            try {
+                val tone = job.await() ?: return@coroutineScope null
+                if (known.size >= MOST) known.remove(known.keys.first())
+                known[id] = tone
+                tone
+            } finally {
+                if (inFlight[id] === job) inFlight.remove(id)
+            }
+        }
     }
 }

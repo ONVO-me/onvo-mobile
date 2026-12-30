@@ -181,7 +181,10 @@ internal class GlassNode(
 
     /** Draws the scene behind the glass, or returns false when there is none yet. */
     private fun DrawScope.drawBackdrop(geometry: GlassGeometry): Boolean {
-        val sources = state?.sources ?: return false
+        val currentState = state ?: return false
+        if (currentState.isOccluded) return false
+        val sources = currentState.sources
+        if (sources.isEmpty()) return false
         val effect = geometry.effect ?: return false
         val layer =
             backdrop.record(
