@@ -45,20 +45,61 @@ def _dismiss_profile_setup(ui) -> bool:
     nodes = ui.nodes()
     if not find_by_candidates(nodes, ("complete your profile", "أكمل ملفك الشخصي")):
         return False
-    # Never match bare "close" here — full-screen modal sheet scrims are labeled "Close" at (0,0),
-    # and clicking their center taps sheet content (e.g. Country picker). Delegate X-button dismissal
-    # to `_dismiss_overlay_or_back`, which skips full-screen scrims via `_find_exact_top_back`.
-    btn = find_by_candidates(
-        nodes,
-        ("not now", "skip", "later", "ليس الآن", "تخطي", "لاحقًا", "لاحقا"),
-    )
-    if btn:
-        ui.click_node(btn)
-        time.sleep(1.2)
-        return True
-    _dismiss_overlay_or_back(ui, "en", max_steps=4)
-    time.sleep(1.0)
-    return True
+    # Wait for OnvoSheet's slide-up spring (`graphicsLayer { translationY }`) to finish settling on x86sim;
+    # Compose semantics report the final untranslated bounds before the visual sheet finishes sliding up.
+    time.sleep(1.8)
+    vw, vh = _viewport(ui)
+
+    for attempt in range(3):
+        nodes = ui.nodes()
+        if not find_by_candidates(nodes, ("complete your profile", "أكمل ملفك الشخصي")):
+            return True
+        # 1. SwiftUI "Not now" / "Skip" button
+        btn = find_by_candidates(
+            nodes,
+            ("not now", "skip", "ليس الآن", "تخطي"),
+        )
+        if btn:
+            ui.diag.append(f"profile_setup_dismiss=not_now attempt={attempt}")
+            ui.click_node(btn)
+            time.sleep(1.4)
+            continue
+
+        # 2. Small top-right X button (skip full-screen modal scrim at 0,0) via direct pointer tap
+        x_btn = None
+        for n in nodes:
+            if not is_visible(n) or n.get("enabled", True) is False:
+                continue
+            bb = n.get("bounds") or {}
+            w, h = bb.get("width", 0), bb.get("height", 0)
+            x, y = bb.get("x", 0), bb.get("y", 999)
+            if w <= 0 or h <= 0 or w > 120 or h > 120 or y >= vh * 0.28:
+                continue
+            if any(t.lower().strip() in {"close", "إغلاق", "done", "تم"} for t in node_texts(n)):
+                x_btn = n
+                break
+        if x_btn is not None and attempt == 0:
+            bb = x_btn.get("bounds") or {}
+            cx = int(bb["x"] + bb.get("width", 36) / 2)
+            cy = int(bb["y"] + bb.get("height", 36) / 2)
+            ui.diag.append(f"profile_setup_dismiss=pointer_x ({cx},{cy}) bb={bb}")
+            ui.cmd("pointer.click", x=cx, y=cy)
+            time.sleep(1.6)
+            continue
+
+        # 3. Drag the sheet handle down to dismiss (`OnvoSheet` draggable)
+        if attempt == 1:
+            ui.diag.append("profile_setup_dismiss=swipe_down")
+            _fast_fling(ui, vw // 2, int(vh * 0.14), vw // 2, int(vh * 0.88))
+            time.sleep(1.6)
+            continue
+
+        # 4. Tap the visible dark scrim strip above the sheet rounded corner
+        ui.diag.append("profile_setup_dismiss=scrim_top_tap")
+        ui.cmd("pointer.click", x=28, y=64)
+        time.sleep(1.6)
+
+    return not bool(find_by_candidates(ui.nodes(), ("complete your profile", "أكمل ملفك الشخصي")))
 
 
 def _ensure_signed_in(ui, screenshots: Path, evidence) -> None:
