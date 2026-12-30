@@ -127,7 +127,7 @@ internal fun RoomRailContent(
                 horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.lg),
                 flingBehavior = rememberSnapFlingBehavior(list),
             ) {
-                items(rooms, key = { it.id }) { RoomCard(it, Modifier.width(if (isLarge) 300.dp else 280.dp).animateItem()) }
+                items(rooms, key = { it.id }, contentType = { "room" }) { RoomCard(it, Modifier.width(if (isLarge) 300.dp else 280.dp).animateItem()) }
             }
         } else if (isLarge) {
             Column(Modifier.padding(horizontal = margin), Arrangement.spacedBy(OnvoSpacing.lg)) {

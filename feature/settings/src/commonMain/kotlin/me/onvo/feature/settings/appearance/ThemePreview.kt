@@ -24,9 +24,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import me.onvo.design.theme.LocalLanguage
+import me.onvo.design.theme.OnvoColors
 import me.onvo.design.theme.OnvoShape
-import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.settings.ThemePreference
 
 /** A tiny ONVO in the colors of [theme]. "System" shows one half of each. */
@@ -68,8 +67,9 @@ internal fun ThemePreview(
 private fun MiniPage(
     isDark: Boolean,
     modifier: Modifier = Modifier,
-) = OnvoTheme(isDark, LocalLanguage.current) {
-    val colors = OnvoTheme.colors
+) {
+    // Draws only colored boxes (no text); avoid nesting 4x `OnvoTheme` font/typeface resolution.
+    val colors = if (isDark) OnvoColors.Dark else OnvoColors.Light
     Column(modifier.fillMaxSize().background(colors.canvas).padding(12.dp), Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(14.dp).background(colors.fill, CircleShape))

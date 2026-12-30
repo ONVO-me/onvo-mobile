@@ -1,5 +1,5 @@
 "NSMicrophoneUsageDescription" = "ONVO använder mikrofonen för att du ska kunna prata med spelarna i ditt rum. Den är bara på när du har tryckt på mikrofonknappen.";
 "NSCameraUsageDescription" = "Ta en bild till din story, ditt inlägg eller din profil.";
 "NSPhotoLibraryAddUsageDescription" = "Spara ett delningskort, en bild eller din QR-kod i Bilder.";
-"NSUserTrackingUsageDescription" = "ONVO använder enhetens identifierare för att mäta hur annonser fungerar och anpassa innehållet och erbjudandena du ser.";
 "NSFaceIDUsageDescription" = "Bekräfta att det är du innan du ändrar e-post, lösenord eller konto.";
+"NSPhotoLibraryUsageDescription" = "Välj foton för din profilbild, inlägg och händelser.";

@@ -1,5 +1,5 @@
 "NSMicrophoneUsageDescription" = "ONVO gebruikt de microfoon zodat je kunt praten met de spelers in je lobby. Die staat pas aan als je op de micknop tikt.";
 "NSCameraUsageDescription" = "Maak een foto voor je story, post of profiel.";
 "NSPhotoLibraryAddUsageDescription" = "Bewaar een deelkaart, een foto of je QR-code in Foto’s.";
-"NSUserTrackingUsageDescription" = "ONVO gebruikt de ID van je apparaat om te meten hoe advertenties werken en om de inhoud en acties die je ziet aan te passen.";
 "NSFaceIDUsageDescription" = "Bevestig dat jij het bent voordat je je e-mailadres, wachtwoord of account wijzigt.";
+"NSPhotoLibraryUsageDescription" = "Selecteer foto's voor je profielfoto, berichten en verhalen.";

@@ -1,5 +1,5 @@
-# Compiled when the app is installed, so that the first start and the first scroll do not wait for
-# the interpreter. Compose, Navigation and Coil bring profiles of their own.
+# Baseline Profile: HSPL (startup) reserved strictly for cold-start DEX layout;
+# HPL (hot/AOT) compiles scroll, navigation, and feature paths without bloating startup DEX.
 HSPLme/onvo/composeApp/**->**(**)**
 HSPLme/onvo/navigation/**->**(**)**
 HSPLme/onvo/core/**->**(**)**
@@ -9,28 +9,29 @@ HSPLme/onvo/design/**->**(**)**
 HSPLme/onvo/data/**->**(**)**
 HSPLme/onvo/platform/**->**(**)**
 HSPLme/onvo/shared/**->**(**)**
-HSPLme/onvo/play/**->**(**)**
-HSPLme/onvo/feature/agents/**->**(**)**
-HSPLme/onvo/feature/auth/**->**(**)**
-HSPLme/onvo/feature/chat/**->**(**)**
 HSPLme/onvo/feature/home/**->**(**)**
-HSPLme/onvo/feature/games/**->**(**)**
-HSPLme/onvo/feature/inbox/**->**(**)**
-HSPLme/onvo/feature/notifications/**->**(**)**
-HSPLme/onvo/feature/people/**->**(**)**
-HSPLme/onvo/feature/player/**->**(**)**
-HSPLme/onvo/feature/profile/**->**(**)**
-HSPLme/onvo/feature/projects/**->**(**)**
-HSPLme/onvo/feature/rooms/**->**(**)**
-HSPLme/onvo/feature/search/**->**(**)**
-HSPLme/onvo/feature/share/**->**(**)**
 HSPLme/onvo/feature/stories/**->**(**)**
-HSPLme/onvo/feature/studio/**->**(**)**
-HSPLme/onvo/feature/thread/**->**(**)**
-HSPLme/onvo/feature/settings/**->**(**)**
-HSPLio/ktor/**->**(**)**
-HSPLokhttp3/**->**(**)**
-HSPLorg/koin/**->**(**)**
-HSPLcoil3/**->**(**)**
+HPLme/onvo/play/**->**(**)**
+HPLme/onvo/feature/agents/**->**(**)**
+HPLme/onvo/feature/auth/**->**(**)**
+HPLme/onvo/feature/chat/**->**(**)**
+HPLme/onvo/feature/games/**->**(**)**
+HPLme/onvo/feature/inbox/**->**(**)**
+HPLme/onvo/feature/membership/**->**(**)**
+HPLme/onvo/feature/notifications/**->**(**)**
+HPLme/onvo/feature/people/**->**(**)**
+HPLme/onvo/feature/player/**->**(**)**
+HPLme/onvo/feature/profile/**->**(**)**
+HPLme/onvo/feature/projects/**->**(**)**
+HPLme/onvo/feature/rooms/**->**(**)**
+HPLme/onvo/feature/search/**->**(**)**
+HPLme/onvo/feature/share/**->**(**)**
+HPLme/onvo/feature/studio/**->**(**)**
+HPLme/onvo/feature/thread/**->**(**)**
+HPLme/onvo/feature/settings/**->**(**)**
+HPLio/ktor/**->**(**)**
+HPLokhttp3/**->**(**)**
+HPLorg/koin/**->**(**)**
+HPLcoil3/**->**(**)**
 Lme/onvo/composeApp/MainActivity;
 Lme/onvo/composeApp/OnvoApplication;

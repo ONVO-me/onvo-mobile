@@ -1,5 +1,5 @@
 "NSMicrophoneUsageDescription" = "ONVO, odandaki oyuncularla konuşabilmen için mikrofonu kullanır. Yalnızca mikrofon düğmesine dokunduğunda açılır.";
 "NSCameraUsageDescription" = "Hikayen, gönderin veya profilin için fotoğraf çek.";
 "NSPhotoLibraryAddUsageDescription" = "Paylaşım kartını, bir fotoğrafı veya QR kodunu Fotoğraflar’a kaydet.";
-"NSUserTrackingUsageDescription" = "ONVO, reklam performansını ölçmek ve gördüğün içerik ile tanıtımları kişiselleştirmek için cihaz tanımlayıcını kullanır.";
 "NSFaceIDUsageDescription" = "E-postanı, parolanı veya hesabını değiştirmeden önce sen olduğunu doğrula.";
+"NSPhotoLibraryUsageDescription" = "Profil fotoğrafınız, gönderileriniz ve hikayeleriniz için fotoğraf seçin.";

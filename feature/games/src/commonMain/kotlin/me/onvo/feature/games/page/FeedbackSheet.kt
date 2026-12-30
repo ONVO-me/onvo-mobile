@@ -78,7 +78,7 @@ fun FeedbackSheetRoot(
                     maxLines = 6,
                 )
                 OnvoButton(
-                    title = tr("inbox.composer.send"),
+                    title = tr("dm.send"),
                     onClick = {
                         if (isBusy || trimmed.isEmpty()) return@OnvoButton
                         isBusy = true

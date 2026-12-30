@@ -368,7 +368,14 @@ class SettingsStore(
 
     override suspend fun close(how: AccountClosing): EmptyResult<AppError> = work
         .turn { api.post("settings/account/delete", jsonBody("action" to how.wire)) }
-        .onSuccess { tokens.clear() }
+        .onSuccess {
+            if (how == AccountClosing.Delete) {
+                values.remove("looksAround")
+                values.remove("guestAvatarUrl")
+                values.remove("guestSeenWebviews")
+            }
+            tokens.clear()
+        }
 
     // Lists
 

@@ -26,6 +26,7 @@ androidxExifinterface = "1.4.1"
 androidxSecurityCrypto = "1.1.0-alpha06"
 androidxWebkit = "1.18.0"
 androidxCore = "1.17.0"
+androidxProfileinstaller = "1.4.1"
 lifecycleProcess = "2.9.0"
 
 # Room voice (Android)
@@ -124,6 +125,7 @@ navigation3-ui = { group = "org.jetbrains.androidx.navigation3", name = "navigat
 
 # Compose activity & AndroidX (Android only)
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "androidxProfileinstaller" }
 androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activityCompose" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidxCore" }
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "androidxWebkit" }

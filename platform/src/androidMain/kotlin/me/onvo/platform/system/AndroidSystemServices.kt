@@ -118,7 +118,12 @@ class AndroidImagePicker : ImagePicker {
                         if (cont.isActive) cont.resume(uri?.toString())
                     }
                 cont.invokeOnCancellation { launcher.unregister() }
-                launcher.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+                try {
+                    launcher.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+                } catch (_: RuntimeException) {
+                    launcher.unregister()
+                    if (cont.isActive) cont.resume(null)
+                }
             }
         }
     }

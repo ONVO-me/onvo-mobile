@@ -184,23 +184,24 @@ private fun LazyItemScope.arriving(
 /** Lights a row up for a moment, for a message that somebody was led to. */
 @Composable
 private fun Modifier.spotlight(number: Int?): Modifier {
-    var isLit by remember(number) { mutableStateOf(number != null) }
+    if (number == null) return this
+    var isLit by remember(number) { mutableStateOf(true) }
     LaunchedEffect(number) {
-        if (number == null) return@LaunchedEffect
         delay(1_600)
         isLit = false
     }
-    val light by animateFloatAsState(if (isLit) 1f else 0f, tween(if (isLit) 150 else 500), label = "spot")
+    val light = animateFloatAsState(if (isLit) 1f else 0f, tween(if (isLit) 150 else 500), label = "spot")
     val color = OnvoTheme.colors.accentSoft
     return drawBehind {
-        if (light == 0f) return@drawBehind
+        val alpha = light.value
+        if (alpha == 0f) return@drawBehind
         val side = 8.dp.toPx()
         drawRoundRect(
             color,
             topLeft = Offset(-side, 0f),
             size = Size(size.width + 2 * side, size.height + 6.dp.toPx()),
             cornerRadius = CornerRadius(OnvoRadius.xl.toPx()),
-            alpha = light,
+            alpha = alpha,
         )
     }
 }

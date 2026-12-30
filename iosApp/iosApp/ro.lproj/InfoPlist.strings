@@ -1,5 +1,5 @@
 "NSMicrophoneUsageDescription" = "ONVO folosește microfonul ca să poți vorbi cu jucătorii din camera ta. E pornit doar după ce atingi butonul de microfon.";
 "NSCameraUsageDescription" = "Fă o poză pentru story, postare sau profil.";
 "NSPhotoLibraryAddUsageDescription" = "Salvează în Poze un card, o poză sau codul tău QR.";
-"NSUserTrackingUsageDescription" = "ONVO folosește identificatorul dispozitivului tău ca să măsoare performanța reclamelor și să personalizeze conținutul și promoțiile pe care le vezi.";
 "NSFaceIDUsageDescription" = "Confirmă că ești tu înainte să-ți schimbi emailul, parola sau contul.";
+"NSPhotoLibraryUsageDescription" = "Selectează fotografii pentru poza de profil, postări și povești.";

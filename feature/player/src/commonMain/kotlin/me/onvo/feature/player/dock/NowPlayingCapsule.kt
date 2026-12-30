@@ -103,14 +103,14 @@ internal sealed interface DockStatus {
                     val wait = (entry as? RoomEntryState.Waiting)?.wait
                     Waiting(PlayerText.wait(entry).first, (wait as? RoomWait.Approval)?.expiresAt)
                 }
-                phase is PlayPhase.Failed -> Line(PlayerWords.failure(phase.failure), isBad = true)
+                phase is PlayPhase.Failed -> Line(Strings.text(PlayerWords.failure(phase.failure)), isBad = true)
                 // It is there for seconds, and everything below comes back after it.
                 notice != null -> Line(notice.text)
                 room != null ->
                     Line(
                         PlayerText.line(text("dock.people", "count" to room.connectedPlayers), PlayerText.roomName(room.listing)),
                     )
-                ending != null -> Line(PlayerWords.ending(ending.reason))
+                ending != null -> Line(Strings.text(PlayerWords.ending(ending.reason)))
                 phase is PlayPhase.Preparing -> Line(text("load.opening"))
                 else -> Line(text("dock.paused"))
             }

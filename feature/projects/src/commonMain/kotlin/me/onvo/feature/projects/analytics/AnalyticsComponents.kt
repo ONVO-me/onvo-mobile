@@ -262,13 +262,16 @@ internal object InsightText {
     @Composable
     fun sourceLabel(source: String): String =
         when (source.lowercase()) {
-            "store" -> tr("studio.insights.source.store")
-            "feed", "timeline" -> tr("studio.insights.source.feed")
-            "profile" -> tr("studio.insights.source.profile")
-            "room", "rooms" -> tr("studio.insights.source.room")
-            "link", "share", "direct" -> tr("studio.insights.source.link")
-            "search" -> tr("studio.insights.source.search")
-            "chat", "dm" -> tr("inbox.tab.chats")
+            "store" -> tr("studio.insights.from.store")
+            "feed", "timeline" -> tr("studio.insights.from.timeline")
+            "profile" -> tr("studio.insights.from.profile")
+            "room", "rooms" -> tr("studio.insights.from.room")
+            "link", "share" -> tr("studio.insights.from.link")
+            "direct" -> tr("studio.insights.from.direct")
+            "story", "stories" -> tr("studio.insights.from.story")
+            "external" -> tr("studio.insights.from.external")
+            "search" -> tr("studio.insights.from.search")
+            "chat", "dm" -> tr("studio.insights.from.dm")
             else -> source.replaceFirstChar { it.uppercase() }
         }
 

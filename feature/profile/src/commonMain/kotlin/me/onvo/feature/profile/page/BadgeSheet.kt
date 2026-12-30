@@ -197,13 +197,17 @@ internal fun BadgeSheet(
 private fun BadgeCharm(mark: BadgeMark) {
     var dragX by remember { mutableFloatStateOf(0f) }
     var dragY by remember { mutableFloatStateOf(0f) }
-    val transition = rememberInfiniteTransition()
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = (2.0 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(4800, easing = LinearEasing), RepeatMode.Restart),
-    )
-    val isHeld = dragX != 0f || dragY != 0f
+    val reduceMotion = OnvoTheme.motion.isReduced
+    val phase =
+        if (reduceMotion) {
+            null
+        } else {
+            rememberInfiniteTransition().animateFloat(
+                initialValue = 0f,
+                targetValue = (2.0 * PI).toFloat(),
+                animationSpec = infiniteRepeatable(tween(4800, easing = LinearEasing), RepeatMode.Restart),
+            )
+        }
     Box(
         Modifier
             .size(124.dp)
@@ -224,8 +228,10 @@ private fun BadgeCharm(mark: BadgeMark) {
                 )
             }
             .graphicsLayer {
-                rotationY = if (isHeld) dragX / 2.4f else sin(phase) * 16f
-                rotationX = if (isHeld) -dragY / 2.4f else cos(phase * 0.7f) * 7f
+                val held = dragX != 0f || dragY != 0f
+                val angle = phase?.value ?: 0f
+                rotationY = if (held) dragX / 2.4f else if (phase != null) sin(angle) * 16f else 0f
+                rotationX = if (held) -dragY / 2.4f else if (phase != null) cos(angle * 0.7f) * 7f else 0f
                 cameraDistance = 12f * density
             },
         contentAlignment = Alignment.Center,

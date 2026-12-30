@@ -157,11 +157,13 @@ final class StoreKitBridge: NSObject, IosBillingHost {
                         callback.onFailed(message: "App Store transaction verification failed")
                         return
                     }
+                    let accepted = await self.verifyAndFinish(verification)
                     let envName = Self.environmentName(transaction.environment)
-                    await MainActor.run {
-                        IosBillingBridge.shared.updateEntitlement(entitled: true, environmentName: envName)
+                    if accepted {
+                        await MainActor.run {
+                            IosBillingBridge.shared.updateEntitlement(entitled: true, environmentName: envName)
+                        }
                     }
-                    _ = await self.verifyAndFinish(verification)
                     callback.onSuccess(
                         productId: transaction.productID,
                         jwsRepresentation: verification.jwsRepresentation
@@ -188,11 +190,14 @@ final class StoreKitBridge: NSObject, IosBillingHost {
                       Self.productIDs.contains(transaction.productID),
                       transaction.revocationDate == nil else { continue }
                 let envName = Self.environmentName(transaction.environment)
-                await MainActor.run {
-                    IosBillingBridge.shared.updateEntitlement(entitled: true, environmentName: envName)
+                let accepted = await self.verifyAndFinish(result)
+                if accepted {
+                    await MainActor.run {
+                        IosBillingBridge.shared.updateEntitlement(entitled: true, environmentName: envName)
+                    }
+                    restored = true
+                    break
                 }
-                restored = await self.verifyAndFinish(result)
-                break
             }
             if !restored {
                 await self.refreshEntitlement()
@@ -355,6 +360,7 @@ final class StoreKitBridge: NSObject, IosBillingHost {
 }
 
 private final class BoolContinuationCallback: NSObject, IosBillingBoolCallback {
+    private let lock = NSLock()
     private var handler: ((Bool) -> Void)?
 
     init(_ handler: @escaping (Bool) -> Void) {
@@ -362,7 +368,10 @@ private final class BoolContinuationCallback: NSObject, IosBillingBoolCallback {
     }
 
     func onResult(value: Bool) {
-        handler?(value)
+        lock.lock()
+        let fn = handler
         handler = nil
+        lock.unlock()
+        fn?(value)
     }
 }

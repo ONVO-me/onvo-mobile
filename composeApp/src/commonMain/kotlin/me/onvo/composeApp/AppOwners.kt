@@ -6,6 +6,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.lifecycle.HasDefaultViewModelProviderFactory
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.SAVED_STATE_REGISTRY_OWNER_KEY
@@ -74,20 +75,51 @@ internal class AppOwners :
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
     }
 
+    fun handleEvent(event: Lifecycle.Event) {
+        if (lifecycleRegistry.currentState != Lifecycle.State.DESTROYED) {
+            lifecycleRegistry.handleLifecycleEvent(event)
+        }
+    }
+
     fun dispose() {
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         viewModelStoreField.clear()
     }
 }
 
-/** For a window that brings no owners of its own, as on the desktop. */
+/**
+ * Provides ViewModelStore / SavedStateRegistry owners for non-Android roots.
+ * Pass [preserveLifecycle] = `true` on iOS so Compose Multiplatform's real UIKit
+ * `LocalLifecycleOwner` (which dispatches `ON_STOP`/`ON_START` on background/foreground)
+ * stays active instead of being shadowed by a static `RESUMED` registry.
+ */
 @Composable
-internal fun WithAppOwners(content: @Composable () -> Unit) {
+internal fun WithAppOwners(
+    preserveLifecycle: Boolean = false,
+    content: @Composable () -> Unit,
+) {
     val owners = rememberAppOwners(null)
-    CompositionLocalProvider(
-        LocalLifecycleOwner provides owners,
-        LocalSavedStateRegistryOwner provides owners,
-        LocalViewModelStoreOwner provides owners,
-        content = content,
-    )
+    if (preserveLifecycle) {
+        val parentLifecycle = LocalLifecycleOwner.current.lifecycle
+        DisposableEffect(parentLifecycle, owners) {
+            val observer =
+                LifecycleEventObserver { _, event ->
+                    if (event != Lifecycle.Event.ON_DESTROY) owners.handleEvent(event)
+                }
+            parentLifecycle.addObserver(observer)
+            onDispose { parentLifecycle.removeObserver(observer) }
+        }
+        CompositionLocalProvider(
+            LocalSavedStateRegistryOwner provides owners,
+            LocalViewModelStoreOwner provides owners,
+            content = content,
+        )
+    } else {
+        CompositionLocalProvider(
+            LocalLifecycleOwner provides owners,
+            LocalSavedStateRegistryOwner provides owners,
+            LocalViewModelStoreOwner provides owners,
+            content = content,
+        )
+    }
 }

@@ -33,6 +33,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -135,15 +136,17 @@ private fun PlanStage(
     content: @Composable () -> Unit,
 ) {
     val reduceMotion = LocalReduceMotion.current
-    val transition = rememberInfiniteTransition(label = "planStage")
-    val progress by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 14_000), RepeatMode.Reverse),
-        label = "pan",
-    )
-    val scale = if (reduceMotion) 1.04f else 1.02f + 0.12f * progress
-    val shiftX = if (reduceMotion) 0f else 8f - 18f * progress
+    val progress =
+        if (reduceMotion) {
+            null
+        } else {
+            rememberInfiniteTransition(label = "planStage").animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(durationMillis = 14_000), RepeatMode.Reverse),
+                label = "pan",
+            )
+        }
     val shape = RoundedCornerShape(30.dp)
 
     Box(
@@ -159,19 +162,23 @@ private fun PlanStage(
             contentScale = ContentScale.Crop,
             modifier =
                 Modifier.fillMaxSize().graphicsLayer {
+                    val p = progress?.value
+                    val scale = if (p == null) 1.04f else 1.02f + 0.12f * p
                     scaleX = scale
                     scaleY = scale
-                    translationX = shiftX
+                    translationX = if (p == null) 0f else 8f - 18f * p
                 },
         )
         Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    0f to Color.Black.copy(alpha = 0.16f),
-                    0.5f to Color.Transparent,
-                    1f to Color.Black.copy(alpha = 0.36f),
-                ),
-            ),
+            Modifier.fillMaxSize().drawWithCache {
+                val scrim =
+                    Brush.verticalGradient(
+                        0f to Color.Black.copy(alpha = 0.16f),
+                        0.5f to Color.Transparent,
+                        1f to Color.Black.copy(alpha = 0.36f),
+                    )
+                onDrawBehind { drawRect(scrim) }
+            },
         )
         Box(Modifier.fillMaxSize().padding(12.dp)) {
             content()

@@ -11,6 +11,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import me.onvo.core.text.Strings
 import me.onvo.domain.chats.ChatID
 import org.koin.mp.KoinPlatform
@@ -26,15 +27,19 @@ class AlertActions : BroadcastReceiver() {
         val account = intent.getStringExtra(ACCOUNT)
         val text = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(TEXT)?.toString()
         val pending = goAsync()
-        // The chats live on the main thread. The scope ends with this one answer.
+        // The chats live on the main thread. Bound execution below Android's 10s goAsync() ANR window.
         CoroutineScope(Dispatchers.Main).launch {
             try {
-                when (intent.action) {
-                    REPLY -> answers.reply(chat, account, text.orEmpty())
-                    READ -> answers.markRead(chat, account)
+                withTimeoutOrNull(8_500L) {
+                    when (intent.action) {
+                        REPLY -> answers.reply(chat, account, text.orEmpty())
+                        READ -> answers.markRead(chat, account)
+                    }
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
+            } catch (_: Throwable) {
+                // Best-effort notification quick-action; never crash the receiver process.
             } finally {
                 pending.finish()
             }

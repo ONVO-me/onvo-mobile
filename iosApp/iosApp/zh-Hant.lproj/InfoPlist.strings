@@ -1,5 +1,5 @@
 "NSMicrophoneUsageDescription" = "ONVO 使用麥克風，讓你和房間裡的玩家通話。只有在你點一下麥克風按鈕後才會開啟。";
 "NSCameraUsageDescription" = "為你的限時動態、貼文或個人檔案拍攝照片。";
 "NSPhotoLibraryAddUsageDescription" = "將分享卡片、照片或你的 QR Code 儲存到「照片」。";
-"NSUserTrackingUsageDescription" = "ONVO 使用你的裝置識別碼來衡量廣告成效，並為你提供個人化的內容和推廣資訊。";
 "NSFaceIDUsageDescription" = "在更改電子郵件、密碼或帳號之前，確認是你本人。";
+"NSPhotoLibraryUsageDescription" = "為你的個人頭像、貼文與限時動態選擇照片。";

@@ -21,7 +21,6 @@ kotlin {
             implementation(libs.ktor.client.logging)
             implementation(libs.ktor.client.auth)
             implementation(libs.ktor.serialization.json)
-            implementation(libs.ktor.client.mock)
 
             // Settings
             implementation(libs.multiplatform.settings)

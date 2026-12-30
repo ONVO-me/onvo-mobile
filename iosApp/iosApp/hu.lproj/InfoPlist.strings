@@ -1,5 +1,5 @@
 "NSMicrophoneUsageDescription" = "Az ONVO a mikrofonnal teszi lehetővé, hogy beszélj a szobádban lévő játékosokkal. Csak akkor van bekapcsolva, ha megnyomtad a mikrofon gombot.";
 "NSCameraUsageDescription" = "Készíts fotót a sztoridhoz, a posztodhoz vagy a profilodhoz.";
 "NSPhotoLibraryAddUsageDescription" = "Ments megosztókártyát, fotót vagy a QR-kódodat a Fotók közé.";
-"NSUserTrackingUsageDescription" = "Az ONVO az eszközöd azonosítójával méri a hirdetések teljesítményét, és szabja személyre a neked megjelenő tartalmakat és ajánlatokat.";
 "NSFaceIDUsageDescription" = "Igazold, hogy te vagy az, mielőtt módosítod az e-mail-címed, a jelszavad vagy a fiókod.";
+"NSPhotoLibraryUsageDescription" = "Válassz fotókat a profilképedhez, bejegyzéseidhez és történeteidhez.";

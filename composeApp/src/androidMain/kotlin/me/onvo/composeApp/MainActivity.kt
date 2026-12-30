@@ -76,14 +76,19 @@ class MainActivity : ComponentActivity() {
         if (isTablet != wasTablet) turn(ScreenTurning.current.value)
     }
 
+    override fun onStart() {
+        super.onStart()
+        AndroidActivityHolder.setCurrent(this)
+    }
+
     override fun onResume() {
         super.onResume()
         AndroidActivityHolder.setCurrent(this)
     }
 
-    override fun onPause() {
-        super.onPause()
-        AndroidActivityHolder.setCurrent(null)
+    override fun onDestroy() {
+        AndroidActivityHolder.clearIfCurrent(this)
+        super.onDestroy()
     }
 
     private companion object {

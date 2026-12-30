@@ -3,6 +3,7 @@ package me.onvo.feature.games.page
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import me.onvo.core.error.AppError
+import me.onvo.core.text.AppLocale
 import me.onvo.core.text.Strings
 import me.onvo.design.text.tr
 import me.onvo.design.theme.LocalLanguage
@@ -26,7 +27,7 @@ internal object PageWords {
                 }
             }
         // Each name keeps its own direction beside the others.
-        val separator = if (LocalLanguage.current == "ar") "، " else ", "
+        val separator = if (AppLocale.usesArabicFont(LocalLanguage.current)) "، " else ", "
         return names.takeIf { it.isNotEmpty() }?.joinToString(separator) { "\u2068$it\u2069" }
     }
 

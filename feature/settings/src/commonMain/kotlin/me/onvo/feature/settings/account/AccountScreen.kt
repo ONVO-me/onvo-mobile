@@ -158,7 +158,7 @@ private fun SignIn(
     onEdit: (Contact) -> Unit,
 ) {
     GroupedSection(title = tr("settings.security.signIn")) {
-        ContactRow(Contact.Username, OnvoIcon.Mention, account.username?.let { "@$it" }, onEdit)
+        ContactRow(Contact.Username, OnvoIcon.Mention, account.username?.let { OnvoFormat.leftToRight("@$it") }, onEdit)
         ContactRow(
             contact = Contact.Email,
             icon = OnvoIcon.Mail,

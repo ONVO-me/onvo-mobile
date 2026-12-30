@@ -2,6 +2,7 @@ package me.onvo.feature.membership.plan
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -183,7 +184,22 @@ class MembershipViewModel(
             session.state
                 .map { it.member?.id }
                 .distinctUntilChanged()
-                .collect { id -> if (id != null) load(force = false) }
+                .collect { id ->
+                    if (id != null) {
+                        billing?.let { store ->
+                            if (store.isAvailable) {
+                                try {
+                                    store.reconcilePendingEntitlements()
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (_: Throwable) {
+                                    // Best-effort entitlement reconciliation on sign-in.
+                                }
+                            }
+                        }
+                        load(force = false)
+                    }
+                }
         }
     }
 
@@ -221,24 +237,37 @@ class MembershipViewModel(
             }
         update { copy(isPurchasing = true, guestNotice = null) }
         viewModelScope.launch {
-            val result = runCatching { store.purchase(productId, buyerToken) }.getOrElse {
-                BillingPurchaseResult.Failed(it.message ?: "Purchase failed")
-            }
+            val result =
+                try {
+                    store.purchase(productId, buyerToken)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (t: Throwable) {
+                    BillingPurchaseResult.Failed(t.message ?: "Purchase failed")
+                }
             update { copy(isPurchasing = false) }
             when (result) {
                 is BillingPurchaseResult.Success -> {
                     if (isGuest && store.platform == BillingPlatform.AppStore) {
-                        when (membership.openGuestAccount(result.jwsRepresentation)) {
-                            GuestAccountResult.Opened -> {
-                                session.refresh()
-                                load(force = true)
-                                update { copy(welcome = effectiveShown) }
-                            }
-                            GuestAccountResult.HasLogin -> {
-                                update { copy(guestNotice = MembershipState.GuestNotice.OtherAccount) }
-                            }
-                            GuestAccountResult.Later -> {
-                                update { copy(welcome = effectiveShown, guestNotice = MembershipState.GuestNotice.Later) }
+                        // `StoreKitBridge.verifyAndFinish` may have already opened the guest account
+                        // via `jwsVerifier`; avoid double-calling `openGuestAccount` if already signed in.
+                        if (session.state.value.member != null) {
+                            session.refresh()
+                            load(force = true)
+                            update { copy(welcome = effectiveShown) }
+                        } else {
+                            when (membership.openGuestAccount(result.jwsRepresentation)) {
+                                GuestAccountResult.Opened -> {
+                                    session.refresh()
+                                    load(force = true)
+                                    update { copy(welcome = effectiveShown) }
+                                }
+                                GuestAccountResult.HasLogin -> {
+                                    update { copy(guestNotice = MembershipState.GuestNotice.OtherAccount) }
+                                }
+                                GuestAccountResult.Later -> {
+                                    update { copy(welcome = effectiveShown, guestNotice = MembershipState.GuestNotice.Later) }
+                                }
                             }
                         }
                     } else {
@@ -260,7 +289,14 @@ class MembershipViewModel(
         if (!store.isAvailable || state.value.isRestoring) return
         update { copy(isRestoring = true, guestNotice = null) }
         viewModelScope.launch {
-            val restored = runCatching { store.restore() }.getOrDefault(false)
+            val restored =
+                try {
+                    store.restore()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Throwable) {
+                    false
+                }
             if (session.state.value.member != null) {
                 load(force = true)
                 session.refresh()
@@ -269,7 +305,13 @@ class MembershipViewModel(
             if (restored) {
                 send(MembershipEffect.Success("membership.restored"))
             } else {
-                send(MembershipEffect.Problem("membership.error.restoreNone"))
+                val key =
+                    if (store.platform == BillingPlatform.GooglePlay) {
+                        "membership.error.restoreNoneAndroid"
+                    } else {
+                        "membership.error.restoreNone"
+                    }
+                send(MembershipEffect.Problem(key))
             }
         }
     }

@@ -1,7 +1,9 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlin.native.runtime.NativeRuntimeApi::class)
 
 package me.onvo.core.text
 
+import kotlin.native.runtime.GC
+import kotlinx.cinterop.autoreleasepool
 import kotlinx.serialization.json.Json
 import platform.Foundation.NSBundle
 import platform.Foundation.NSFileManager
@@ -34,36 +36,55 @@ internal actual fun loadStringTable(areas: List<String>): StringTable {
         return null
     }
 
-    val legacyAreas: Map<String, Map<String, String>> by lazy {
-        val out = linkedMapOf<String, MutableMap<String, String>>()
-        for (area in areas) {
-            val texts = read("app/$area.json")?.let { Json.decodeFromString<Map<String, Map<String, String>>>(it) } ?: continue
-            for ((key, versions) in texts) {
-                for ((language, text) in versions) {
-                    out.getOrPut(language) { linkedMapOf() }[key] = text
+    val legacyLock = TableLock()
+    var legacyAreas: MutableMap<String, Map<String, String>>? = null
+
+    fun takeLegacyArea(language: String): Map<String, String>? = legacyLock.withLock {
+        val cache =
+            legacyAreas ?: run {
+                val out = linkedMapOf<String, MutableMap<String, String>>()
+                for (area in areas) {
+                    autoreleasepool {
+                        val texts = read("app/$area.json")?.let { Json.decodeFromString<Map<String, Map<String, String>>>(it) }
+                        if (texts != null) {
+                            for ((key, versions) in texts) {
+                                for ((lang, text) in versions) {
+                                    out.getOrPut(lang) { linkedMapOf() }[key] = text
+                                }
+                            }
+                        }
+                    }
+                }
+                out.mapValues { it.value.toMap() }.toMutableMap().also { legacyAreas = it }
+            }
+        cache.remove(language)
+    }
+
+    fun loadLocale(
+        language: String,
+        scheduleGc: Boolean,
+    ): Map<String, String> {
+        val merged = linkedMapOf<String, String>()
+        if (language == AppLocale.ENGLISH || language == AppLocale.ARABIC) {
+            autoreleasepool {
+                read("$language.json")?.let { merged.putAll(Json.decodeFromString<Map<String, String>>(it)) }
+            }
+            takeLegacyArea(language)?.let { merged.putAll(it) }
+        }
+        for (table in AppLocale.localeTables) {
+            autoreleasepool {
+                read("locales/$language/$table.json")?.let {
+                    merged.putAll(Json.decodeFromString<Map<String, String>>(it))
                 }
             }
         }
-        out
-    }
-
-    fun loadLocale(language: String): Map<String, String> {
-        val merged = linkedMapOf<String, String>()
-        if (language == AppLocale.ENGLISH || language == AppLocale.ARABIC) {
-            read("$language.json")?.let { merged.putAll(Json.decodeFromString<Map<String, String>>(it)) }
-            legacyAreas[language]?.let { merged.putAll(it) }
-        }
-        for (table in AppLocale.localeTables) {
-            read("locales/$language/$table.json")?.let {
-                merged.putAll(Json.decodeFromString<Map<String, String>>(it))
-            }
-        }
+        if (scheduleGc) GC.schedule()
         return merged
     }
 
     // Preload English fallback only at startup (matching Swift `L.swift`); other locales load lazily on demand.
-    val preloaded = mapOf(AppLocale.ENGLISH to loadLocale(AppLocale.ENGLISH))
-    return StringTable(preloaded, loader = ::loadLocale)
+    val preloaded = mapOf(AppLocale.ENGLISH to loadLocale(AppLocale.ENGLISH, scheduleGc = false))
+    return StringTable(preloaded, loader = { lang -> loadLocale(lang, scheduleGc = true) })
 }
 
 private fun discoverStringsPrefix(root: String): String? {

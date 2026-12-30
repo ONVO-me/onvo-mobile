@@ -79,14 +79,18 @@ class StringTable(
 ) {
     @Volatile
     private var cache: Map<String, Map<String, String>> = words
+    private val cacheLock = TableLock()
 
     private fun dict(language: String): Map<String, String> {
         cache[language]?.let { return it }
         val norm = AppLocale.normalize(language)
         cache[norm]?.let { return it }
-        val loaded = loader?.invoke(norm).orEmpty()
-        cache = cache + (norm to loaded)
-        return loaded
+        return cacheLock.withLock {
+            cache[norm]?.let { return@withLock it }
+            val loaded = loader?.invoke(norm).orEmpty()
+            cache = cache + (norm to loaded)
+            loaded
+        }
     }
 
     /** The text for a key, in English when the language has none, otherwise the key itself. */
@@ -108,7 +112,13 @@ class StringTable(
     ): String {
         val form = key + "." + PluralCategory.of(count, language).name.lowercase()
         val langDict = dict(language)
-        return langDict[form] ?: langDict["$key.other"] ?: dict(AppLocale.ENGLISH)["$key.other"] ?: text(key, language)
+        val enDict by lazy { dict(AppLocale.ENGLISH) }
+        val enForm = key + "." + PluralCategory.of(count, AppLocale.ENGLISH).name.lowercase()
+        return langDict[form]
+            ?: langDict["$key.other"]
+            ?: enDict[enForm]
+            ?: enDict["$key.other"]
+            ?: text(key, language)
     }
 
     companion object {

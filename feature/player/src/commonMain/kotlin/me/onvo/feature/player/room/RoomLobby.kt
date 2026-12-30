@@ -89,7 +89,7 @@ private fun LobbyHeader(room: RoomSnapshot) {
         if (ready > 0) {
             val players = room.members.count { !it.spectator }
             Text(
-                tr("player.room.readyCount", "ready" to ready, "total" to players),
+                tr("player.room.readyCount", "ready" to ready, "count" to players),
                 color = OnvoTheme.colors.textSecondary,
                 style = OnvoTheme.type.meta,
             )

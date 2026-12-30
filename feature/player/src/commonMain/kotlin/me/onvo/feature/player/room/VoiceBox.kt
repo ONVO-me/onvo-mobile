@@ -72,7 +72,7 @@ internal fun VoiceBox(
         val issue = voice.micIssue ?: (status as? VoiceStatus.Failed)?.issue
         if (issue != null) {
             InfoNote(
-                PlayerWords.voiceIssue(issue),
+                tr(PlayerWords.voiceIssue(issue)),
                 Modifier.padding(horizontal = OnvoSpacing.lg, vertical = OnvoSpacing.sm),
                 OnvoIcon.Alert,
                 NoteTone.Danger,

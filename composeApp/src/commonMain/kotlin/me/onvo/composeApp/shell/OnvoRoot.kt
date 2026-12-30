@@ -3,8 +3,14 @@ package me.onvo.composeApp.shell
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.intl.Locale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.withContext
 import me.onvo.composeApp.device.DeviceChoices
 import me.onvo.core.text.AppLocale
 import me.onvo.core.text.Strings
@@ -22,13 +28,18 @@ fun OnvoRoot(shell: ShellViewModel) {
     val themes = koinInject<ThemeRepository>()
     val languages = koinInject<LanguageRepository>()
     val theme by themes.current.collectAsStateWithLifecycle(ThemePreference.System)
-    val language =
+    val requestedLanguage =
         languages.current
             .collectAsStateWithLifecycle(LanguagePreference.System)
             .value
             .resolved(Locale.current.toLanguageTag())
+    var appliedLanguage by remember { mutableStateOf(requestedLanguage) }
     val system = rememberSystemAppearance()
-    LaunchedEffect(language) { Strings.setLanguage(language) }
+    LaunchedEffect(requestedLanguage) {
+        withContext(Dispatchers.IO) { Strings.preload(requestedLanguage) }
+        Strings.setLanguage(requestedLanguage)
+        appliedLanguage = requestedLanguage
+    }
     OnvoTheme(
         isDark =
             when (theme) {
@@ -36,7 +47,7 @@ fun OnvoRoot(shell: ShellViewModel) {
                 ThemePreference.Light -> false
                 ThemePreference.Dark -> true
             },
-        language = language,
+        language = appliedLanguage,
         highContrast = system.highContrast,
         reduceMotion = system.reduceMotion,
     ) { DeviceChoices { OnvoApp(shell) } }

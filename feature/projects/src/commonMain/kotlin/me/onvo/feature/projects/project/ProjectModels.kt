@@ -45,13 +45,15 @@ class ProjectModels(
             scope.launch {
                 model.state.first { it.work == null }
                 model.keep()
-                leases.remove(model.id)
+                if (leases[model.id] === lease) leases.remove(model.id)
                 model.scope.cancel()
             }
     }
 
     override fun clearSession() {
         leases.values.forEach {
+            it.ending?.cancel()
+            it.ending = null
             it.model.scope.coroutineContext.job
                 .cancel()
         }

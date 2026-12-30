@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import me.onvo.core.format.OnvoCountry
 import me.onvo.core.format.OnvoFormat
+import me.onvo.core.text.AppLocale
 import me.onvo.design.icons.OnvoIcon
 import me.onvo.design.text.tr
 import me.onvo.design.theme.LocalLanguage
@@ -37,7 +38,7 @@ object RoomWords {
     fun countries(
         codes: List<String>,
         language: String,
-    ): String = codes.joinToString(if (language == "ar") "، " else ", ") { OnvoCountry.name(it, language) }
+    ): String = codes.joinToString(if (AppLocale.usesArabicFont(language)) "، " else ", ") { OnvoCountry.name(it, language) }
 
     /** Everything a card shows, for TalkBack. */
     @Composable

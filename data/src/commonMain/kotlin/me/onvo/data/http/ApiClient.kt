@@ -33,6 +33,7 @@ import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.util.AttributeKey
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -188,6 +189,9 @@ class ApiClientFactory(
     private val refreshMutex = Mutex()
     private val guestMutex = Mutex()
     private var guestAskedAt = 0L
+    private var refreshFailedAt = 0L
+    private var refreshFailedStatus = 0
+    private var refreshFailedGeneration = -1L
 
     fun create(): HttpClient {
         val apiRoot = baseUrlProvider.get().apiBaseUrl
@@ -269,6 +273,9 @@ class ApiClientFactory(
                 url(apiRoot + "v3/")
             }
         }.also { client ->
+            client.coroutineContext[Job]?.invokeOnCompletion {
+                if (refreshClient.isInitialized()) refreshClient.value.close()
+            }
             // onvo-new-api refresh flow: on `401 token_expired` (or `401 unauthorized` with
             // details.refresh), single-flight `POST /v3/auth/refresh`, store the new pair, swap the
             // Authorization header, and re-execute the original request ONCE. On refresh failure,
@@ -293,7 +300,7 @@ class ApiClientFactory(
                         if (t is CancellationException) throw t
                         ""
                     }
-                if (!shouldRefresh(rawBody)) {
+                if (!shouldRefresh(rawBody) || request.attributes.contains(RefreshAttempted)) {
                     return@intercept call
                 }
                 val staleAccess =
@@ -334,6 +341,7 @@ class ApiClientFactory(
                 try {
                     refreshTokens(refreshClient.value, apiRoot, access)
                 } catch (_: RefreshUnavailable) {
+                    request.attributes.put(RefreshAttempted, Unit)
                     access
                 }
             request.headers.remove(HttpHeaders.Authorization)
@@ -427,6 +435,10 @@ class ApiClientFactory(
             secureStorage.getString(StorageKeys.REFRESH_TOKEN)?.takeIf { it.isNotEmpty() }
                 ?: return null
         val generation = SessionGeneration.current
+        val now = currentEpochMillis()
+        if (refreshFailedGeneration == generation && now - refreshFailedAt < REFRESH_COOLDOWN_MS) {
+            throw RefreshUnavailable(refreshFailedStatus)
+        }
         return try {
             val response =
                 refreshClient.post {
@@ -443,6 +455,7 @@ class ApiClientFactory(
                 secureStorage.remove(StorageKeys.ACCESS_TOKEN)
                 secureStorage.remove(StorageKeys.REFRESH_TOKEN)
                 secureStorage.remove(StorageKeys.VUSE)
+                refreshFailedAt = 0L
                 SessionGeneration.advance()
                 return null
             }
@@ -455,16 +468,23 @@ class ApiClientFactory(
             pair.vuse?.takeIf { it.isNotEmpty() }?.let {
                 secureStorage.putString(StorageKeys.VUSE, it)
             }
+            refreshFailedAt = 0L
             newAccess
         } catch (t: Throwable) {
-            if (t is CancellationException || t is RefreshUnavailable) throw t
-            throw RefreshUnavailable(0, t)
+            if (t is CancellationException) throw t
+            val err = (t as? RefreshUnavailable) ?: RefreshUnavailable(0, t)
+            refreshFailedAt = currentEpochMillis()
+            refreshFailedStatus = err.status
+            refreshFailedGeneration = generation
+            throw err
         }
     }
 
     private companion object {
         const val REGION_BLOCKED = 451
         const val GUEST_PAUSE_MS = 60_000L
+        const val REFRESH_COOLDOWN_MS = 3_000L
+        val RefreshAttempted = AttributeKey<Unit>("onvo.refreshAttempted")
         val secretHeaders = setOf(HttpHeaders.Authorization, HttpHeaders.Cookie, HttpHeaders.SetCookie)
 
         val ProbeJson =

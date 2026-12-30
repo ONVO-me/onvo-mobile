@@ -138,7 +138,12 @@ class SearchViewModel(
         fun topicsFor(query: String): ImmutableList<Category> {
             if (query.length < 2) return persistentListOf()
 
-            fun names(topic: Category) = listOf("en", "ar").map { Strings.text("topic.${topic.slug}", it, emptyMap()) }
+            val langs = buildSet {
+                add("en")
+                add("ar")
+                add(Strings.language.value)
+            }
+            fun names(topic: Category) = langs.map { Strings.text("topic.${topic.slug}", it, emptyMap()) }
 
             fun words(name: String) = name.split(' ', '&').filter { it.isNotEmpty() }
             return Category.entries

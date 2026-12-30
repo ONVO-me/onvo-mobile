@@ -51,6 +51,7 @@ kotlin {
                 "ImageIO",
                 "UserNotifications",
                 "WebKit",
+                "Network",
             ).forEach { framework ->
                 linkerOpts.add("-framework")
                 linkerOpts.add(framework)
@@ -136,6 +137,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.profileinstaller)
             implementation(libs.koin.android)
             implementation(libs.kotlinx.coroutines.android)
 

@@ -72,7 +72,13 @@ class AndroidSecureStorage : SecureStorage {
             val created = CompletableFuture<LoadedState>()
             if (!futureRef.compareAndSet(null, created)) return
             warmScope.launch {
-                created.complete(initEncryptedPrefs(app))
+                val loaded =
+                    try {
+                        initEncryptedPrefs(app)
+                    } catch (_: Throwable) {
+                        LoadedState(null, ConcurrentHashMap())
+                    }
+                created.complete(loaded)
             }
         }
 

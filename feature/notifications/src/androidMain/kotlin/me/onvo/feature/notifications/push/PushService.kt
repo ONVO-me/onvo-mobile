@@ -30,7 +30,11 @@ class PushService : FirebaseMessagingService() {
     /** Runs on a thread of Firebase, which keeps the process awake until this returns. */
     override fun onMessageReceived(message: RemoteMessage) {
         val receiver = KoinPlatform.getKoinOrNull()?.getOrNull<PushReceiver>() ?: return
-        runBlocking { withTimeoutOrNull(LIMIT) { receiver.receive(message.data) } }
+        try {
+            runBlocking { withTimeoutOrNull(LIMIT) { receiver.receive(message.data) } }
+        } catch (_: Throwable) {
+            // Never crash FirebaseMessagingService on transient push-handling faults.
+        }
     }
 
     private companion object {

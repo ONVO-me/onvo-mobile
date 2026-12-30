@@ -152,7 +152,7 @@ internal class AndroidMusicSession : MusicSession {
         val ready =
             try {
                 opened.get()
-            } catch (_: ExecutionException) {
+            } catch (_: Exception) {
                 fail()
                 return
             }

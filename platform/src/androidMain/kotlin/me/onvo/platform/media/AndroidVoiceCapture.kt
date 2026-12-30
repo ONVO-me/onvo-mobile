@@ -34,6 +34,7 @@ internal class AndroidVoiceCapture : VoiceCapture {
         val context = AppContextHolder.require()
         val isAllowed = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         if (!isAllowed) return false
+        if (recorder != null || file != null) cancel()
         val target =
             withContext(Dispatchers.IO) {
                 val folder = File(context.cacheDir, "voice").apply { mkdirs() }

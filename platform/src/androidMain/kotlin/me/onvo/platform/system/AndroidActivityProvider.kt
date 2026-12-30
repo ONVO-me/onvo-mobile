@@ -15,6 +15,10 @@ object AndroidActivityHolder {
         ref = activity?.let { WeakReference(it) }
     }
 
+    fun clearIfCurrent(activity: Activity) {
+        if (ref?.get() === activity) ref = null
+    }
+
     fun current(): Activity? = ref?.get()
 }
 

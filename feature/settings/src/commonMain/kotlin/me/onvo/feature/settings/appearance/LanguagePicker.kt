@@ -74,7 +74,7 @@ fun LanguagePickerSheet(
                         )
                     }
                 }
-                items(selectable, key = { it.code }) { pref ->
+                items(selectable, key = { it.code }, contentType = { "language" }) { pref ->
                     val locale = AppLocale.of(pref.code)
                     val title = locale?.nativeName ?: pref.code
                     val detail = locale?.englishName?.takeIf { it != title }

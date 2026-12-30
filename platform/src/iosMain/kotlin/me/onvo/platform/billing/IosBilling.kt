@@ -1,5 +1,6 @@
 package me.onvo.platform.billing
 
+import kotlin.concurrent.Volatile
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,9 +67,11 @@ interface IosBillingHost {
 object IosBillingBridge {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    @Volatile
     internal var host: IosBillingHost? = null
         private set
 
+    @Volatile
     internal var jwsVerifier: (suspend (String) -> Boolean)? = null
 
     private val _products = MutableStateFlow<List<BillingProduct>>(emptyList())

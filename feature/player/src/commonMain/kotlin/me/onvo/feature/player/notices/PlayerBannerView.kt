@@ -241,7 +241,7 @@ private fun EndingBanner(
     isBusy: Boolean,
     onIntent: (PlayerIntent) -> Unit,
 ) = BannerCapsule(OnvoIcon.Door, OnvoTheme.colors.text) {
-    BannerText(PlayerWords.ending(banner.ending.reason))
+    BannerText(tr(PlayerWords.ending(banner.ending.reason)))
     if (PlayerWords.canRejoin(banner.ending.reason)) {
         OnvoButton(
             tr("player.closed.rejoin"),

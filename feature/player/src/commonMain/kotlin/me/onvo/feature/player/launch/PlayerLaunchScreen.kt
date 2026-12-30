@@ -204,7 +204,7 @@ internal fun PlayerFailureScreen(
             size = 28.dp,
             tint = OnvoTheme.colors.textSecondary,
         )
-        Text(PlayerWords.failure(failure), color = OnvoTheme.colors.text, style = OnvoTheme.type.body, textAlign = TextAlign.Center)
+        Text(tr(PlayerWords.failure(failure)), color = OnvoTheme.colors.text, style = OnvoTheme.type.body, textAlign = TextAlign.Center)
     }
 }) {
     Column(Modifier.widthIn(max = 340.dp).fillMaxWidth(), Arrangement.spacedBy(OnvoSpacing.md)) {

@@ -32,6 +32,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import me.onvo.core.format.OnvoFormat
 import me.onvo.design.icons.Icon
 import me.onvo.design.icons.OnvoIcon
@@ -142,7 +145,8 @@ fun LiveDot(
     color: Color = OnvoTheme.colors.ring,
     size: Dp = 7.dp,
 ) {
-    if (OnvoTheme.motion.isReduced) {
+    val lifecycleState = LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    if (OnvoTheme.motion.isReduced || !lifecycleState.value.isAtLeast(Lifecycle.State.STARTED)) {
         Spacer(modifier.size(size).drawBehind { dot(color, 0.6f) })
         return
     }

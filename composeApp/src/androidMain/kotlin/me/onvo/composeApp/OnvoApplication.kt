@@ -10,6 +10,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import me.onvo.composeApp.di.appModules
 import me.onvo.composeApp.di.picturesModule
+import me.onvo.composeApp.shell.startBackground
+import me.onvo.core.text.AppLocale
 import me.onvo.core.text.Strings
 import me.onvo.data.games.PlayActivityHttp
 import me.onvo.design.media.OnvoImages
@@ -37,16 +39,18 @@ class OnvoApplication : Application() {
         startupScope.launch { Strings.preload(deviceLang) }
         startupScope.launch { preloadOnvoFonts(this@OnvoApplication) }
 
-        startKoin {
-            androidContext(this@OnvoApplication)
-            modules(appModules() + picturesModule)
-            if (BuildConfig.PLAY_ACTIVITY) {
-                modules(module { single<PlayActivityApi> { PlayActivityHttp(get(), get(), get(), get(), platform = "android") } })
+        val koinApp =
+            startKoin {
+                androidContext(this@OnvoApplication)
+                modules(appModules() + picturesModule)
+                if (BuildConfig.PLAY_ACTIVITY) {
+                    modules(module { single<PlayActivityApi> { PlayActivityHttp(get(), get(), get(), get(), platform = "android") } })
+                }
             }
-        }
 
         OnvoImages.install()
         startupScope.launch { OnvoImages.warmUp(this@OnvoApplication) }
+        koinApp.koin.startBackground { AppLocale.normalize(Locale.getDefault().toLanguageTag()) }
 
         if (!BuildConfig.LOCAL_DEVELOPMENT) {
             // Defer MobileAds init past the first frame and off the main thread so cold start

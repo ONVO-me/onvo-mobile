@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import me.onvo.core.text.AppLocale
 import me.onvo.domain.account.PreferencesRepository
 import me.onvo.domain.repository.LanguageRepository
 import me.onvo.domain.repository.ThemeRepository
@@ -80,7 +81,7 @@ class AppearanceViewModel(
         if (language == state.value.language) return
         viewModelScope.launch {
             languages.set(language)
-            val code = if (language == LanguagePreference.System) system.first().code() else language.code()
+            val code = if (language == LanguagePreference.System) system.first().code else language.code
             system.choose(code.takeIf { language != LanguagePreference.System })
             // Mails and push messages follow.
             preferences.setLanguage(code)
@@ -88,8 +89,8 @@ class AppearanceViewModel(
     }
 }
 
-/** The language ONVO speaks when it follows the device: the first one it knows. */
-private fun AppLanguages.first(): LanguagePreference =
-    if (ofDevice().firstOrNull { it == "ar" || it == "en" } == "ar") LanguagePreference.Arabic else LanguagePreference.English
-
-private fun LanguagePreference.code(): String = if (this == LanguagePreference.Arabic) "ar" else "en"
+/** The language ONVO speaks when it follows the device: the first one it knows across all 30 locales. */
+private fun AppLanguages.first(): LanguagePreference {
+    val matched = ofDevice().firstNotNullOfOrNull { AppLocale.of(it)?.code } ?: AppLocale.ENGLISH
+    return LanguagePreference.ofCode(matched)
+}

@@ -4,6 +4,7 @@ package me.onvo.feature.extras.browser
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -71,7 +72,8 @@ internal actual fun WebPage(
                 }
             }
         state.start?.let { startUrl ->
-            NSURL.URLWithString(startUrl)?.let { webView.loadRequest(NSURLRequest.requestWithURL(it)) }
+            val targetUrl = if (state.generation == 0) startUrl else state.url.ifBlank { startUrl }
+            NSURL.URLWithString(targetUrl)?.let { webView.loadRequest(NSURLRequest.requestWithURL(it)) }
         }
         onDispose {
             state.controls = null
@@ -80,7 +82,9 @@ internal actual fun WebPage(
         }
     }
 
-    UIKitView(factory = { webView }, modifier = modifier)
+    key(state.generation) {
+        UIKitView(factory = { webView }, modifier = modifier)
+    }
 }
 
 @Composable

@@ -173,7 +173,13 @@ internal class OkHttpSocket(
         // The deadline of the upgrade would end a quiet room.
         opened.source.timeout().clearTimeout()
         opened.sink.timeout().timeout(WRITE_SECONDS, TimeUnit.SECONDS)
-        synchronized(lock) { connection = opened }
+        synchronized(lock) {
+            if (isClosing) {
+                opened.cancel()
+                return null
+            }
+            connection = opened
+        }
         output.trySend(SocketEvent.Opened)
         lastHeard = System.nanoTime()
         startThread("onvo-room-write") { write(opened) }
@@ -202,11 +208,13 @@ internal class OkHttpSocket(
             when (frame.opcode) {
                 WebSocketFrame.TEXT ->
                     try {
-                        deliver(SocketEvent.Text(frame.payload.decodeToString(throwOnInvalidSequence = true)))
+                        if (!deliver(SocketEvent.Text(frame.payload.decodeToString(throwOnInvalidSequence = true)))) {
+                            return SocketEvent.Closed(1000, "")
+                        }
                     } catch (_: CharacterCodingException) {
                         throw WebSocketViolation(1007, "bad_text")
                     }
-                WebSocketFrame.BINARY -> deliver(SocketEvent.Binary(frame.payload))
+                WebSocketFrame.BINARY -> if (!deliver(SocketEvent.Binary(frame.payload))) return SocketEvent.Closed(1000, "")
                 WebSocketFrame.PING -> answer(frame)
                 WebSocketFrame.PONG -> heardPong(frame.payload.decodeToString().toLongOrNull() ?: 0)
                 WebSocketFrame.CLOSE -> return closed(frame.payload)
@@ -221,11 +229,12 @@ internal class OkHttpSocket(
     }
 
     /** Waits for room in the channel. A local close ends the wait. */
-    private fun deliver(event: SocketEvent) {
+    private fun deliver(event: SocketEvent): Boolean {
         isListening = false
-        output.trySendBlocking(event)
+        val sent = output.trySendBlocking(event)
         lastHeard = System.nanoTime()
         isListening = true
+        return !sent.isClosed
     }
 
     private fun answer(ping: WebSocketFrame) {

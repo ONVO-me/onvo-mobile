@@ -2,16 +2,22 @@
 
 package me.onvo.feature.player
 
+import kotlin.concurrent.Volatile
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.usePinned
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.withContext
 import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
 import me.onvo.domain.games.Game
@@ -62,6 +68,7 @@ import platform.Foundation.NSData
 import platform.Foundation.NSDate
 import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSISO8601DateFormatter
+import platform.Foundation.NSLock
 import platform.Foundation.NSMutableURLRequest
 import platform.Foundation.NSString
 import platform.Foundation.NSURL
@@ -187,7 +194,13 @@ private class IosPlayLauncher(
     }
 
     override suspend fun prefetch(game: Game) {
-        runCatching { loadDocument(game, isPreview = false) {} }
+        try {
+            loadDocument(game, isPreview = false) {}
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            // Prefetch is strictly best-effort.
+        }
     }
 
     override suspend fun size(game: Game): Long? = store.size(game)
@@ -242,7 +255,7 @@ private class IosPlayLauncher(
                     "$webOrigin/games/${game.id}/${game.version}/archive.json",
                 ).distinct()
             for (manifestUrl in candidates) {
-                val manifestData = NSURL.URLWithString(manifestUrl)?.let { NSData.dataWithContentsOfURL(it) }?.toByteArray()
+                val manifestData = withContext(Dispatchers.IO) { IosBundleStore.fetchHttpsBytes(manifestUrl, maxBytes = 1L shl 20) }
                 if (manifestData != null && IosBundleStore.sha256Hex(manifestData) == digest) {
                     val archive = store.tryParseArchive(manifestData)
                     if (archive != null) {
@@ -253,9 +266,9 @@ private class IosPlayLauncher(
         }
         val pageUrl = game.pageUrl?.takeIf(String::isNotBlank)
         if (pageUrl != null) {
-            val data = NSURL.URLWithString(pageUrl)?.let { NSData.dataWithContentsOfURL(it) }
-            if (data != null && data.length.toInt() > 0) {
-                return store.storeBundle(data.toByteArray(), digest, game.title)
+            val data = withContext(Dispatchers.IO) { IosBundleStore.fetchHttpsBytes(pageUrl) }
+            if (data != null && data.isNotEmpty()) {
+                return store.storeBundle(data, digest, game.title)
             }
         }
         throw PlayFailureException(PlayFailure.Service)
@@ -347,7 +360,7 @@ private class IosPlayServices(
     private val addresses: PlayAddresses,
     private val account: PlayAccount,
 ) {
-    private val session: NSURLSession by lazy {
+    private val httpSession: NSURLSession by lazy {
         val config =
             NSURLSessionConfiguration.ephemeralSessionConfiguration().apply {
                 HTTPShouldSetCookies = false
@@ -358,10 +371,22 @@ private class IosPlayServices(
         NSURLSession.sessionWithConfiguration(config)
     }
 
+    /** Long-lived WebSocket session: `timeoutIntervalForResource = 0.0` so room sockets never expire after 8s. */
+    private val socketSession: NSURLSession by lazy {
+        val config =
+            NSURLSessionConfiguration.ephemeralSessionConfiguration().apply {
+                HTTPShouldSetCookies = false
+                URLCache = null
+                timeoutIntervalForRequest = 60.0
+                timeoutIntervalForResource = 0.0
+            }
+        NSURLSession.sessionWithConfiguration(config)
+    }
+
     private val environment by lazy {
         PlayEnvironment(
-            transport = IosPlayTransport(session),
-            dialer = IosPlaySocketDialer(session),
+            transport = IosPlayTransport(httpSession),
+            dialer = IosPlaySocketDialer(socketSession),
         )
     }
 
@@ -471,15 +496,28 @@ private class ClosedPlaySocket : PlaySocket {
 private class IosPlaySocket(
     private val task: NSURLSessionWebSocketTask,
 ) : PlaySocket {
-    private val channel = Channel<SocketEvent>(Channel.UNLIMITED)
+    private val stateLock = NSLock()
+    private val channel = Channel<SocketEvent>(capacity = 64, onBufferOverflow = BufferOverflow.SUSPEND)
+
+    @Volatile
     private var closed = false
+
+    @Volatile
+    private var queuedBytes = 0
+
     override val events: ReceiveChannel<SocketEvent> = channel
-    override val bufferedBytes: Int = 0
+    override val bufferedBytes: Int get() = queuedBytes
 
     init {
         task.resume()
         channel.trySend(SocketEvent.Opened)
         receiveNext()
+    }
+
+    private fun addBuffered(delta: Int) {
+        stateLock.lock()
+        queuedBytes = (queuedBytes + delta).coerceAtLeast(0)
+        stateLock.unlock()
     }
 
     private fun receiveNext() {
@@ -505,13 +543,18 @@ private class IosPlaySocket(
 
     override fun send(text: String) {
         if (closed) return
+        val size = text.encodeToByteArray().size
+        addBuffered(size)
         task.sendMessage(NSURLSessionWebSocketMessage(string = text)) { error ->
+            addBuffered(-size)
             if (error != null) finish(1006, error.localizedDescription)
         }
     }
 
     override fun send(bytes: ByteArray) {
         if (closed) return
+        val size = bytes.size
+        addBuffered(size)
         val data =
             bytes.usePinned { pinned ->
                 NSData.create(
@@ -520,6 +563,7 @@ private class IosPlaySocket(
                 )
             }
         task.sendMessage(NSURLSessionWebSocketMessage(data = data)) { error ->
+            addBuffered(-size)
             if (error != null) finish(1006, error.localizedDescription)
         }
     }
@@ -538,8 +582,14 @@ private class IosPlaySocket(
         code: Int,
         reason: String,
     ) {
-        if (closed) return
+        stateLock.lock()
+        if (closed) {
+            stateLock.unlock()
+            return
+        }
         closed = true
+        queuedBytes = 0
+        stateLock.unlock()
         val reasonData = reason.takeIf(String::isNotEmpty)?.let { NSString.create(string = it).dataUsingEncoding(NSUTF8StringEncoding) }
         task.cancelWithCloseCode(
             closeCode = if (code == 1000) NSURLSessionWebSocketCloseCodeNormalClosure else code.toLong(),
@@ -552,8 +602,14 @@ private class IosPlaySocket(
         code: Int,
         reason: String,
     ) {
-        if (closed) return
+        stateLock.lock()
+        if (closed) {
+            stateLock.unlock()
+            return
+        }
         closed = true
+        queuedBytes = 0
+        stateLock.unlock()
         channel.trySend(SocketEvent.Closed(code, reason))
         channel.close()
     }

@@ -61,7 +61,7 @@ class UploadService : Service() {
             startForeground(UploadNotices.RUNNING, notice)
         }
         true
-    } catch (error: IllegalStateException) {
+    } catch (error: RuntimeException) {
         Logger.withTag("Upload").i(error) { "The upload has no place in front" }
         false
     }

@@ -1,5 +1,5 @@
 "NSMicrophoneUsageDescription" = "ルームのプレイヤーと話すためにマイクを使用します。マイクボタンをタップするまで、マイクはオンになりません。";
 "NSCameraUsageDescription" = "ストーリー、投稿、プロフィール用の写真を撮るためにカメラを使用します。";
 "NSPhotoLibraryAddUsageDescription" = "シェアカード、写真、QRコードを「写真」に保存するために使用します。";
-"NSUserTrackingUsageDescription" = "デバイスの識別子を使用して、広告の効果を測定し、表示するコンテンツやおすすめ情報をパーソナライズします。";
 "NSFaceIDUsageDescription" = "メールアドレス、パスワード、アカウントを変更する前に、本人であることを確認します。";
+"NSPhotoLibraryUsageDescription" = "プロフィール画像、投稿、ストーリーに使う写真を選択します。";

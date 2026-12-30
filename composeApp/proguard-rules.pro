@@ -58,6 +58,11 @@
 -keep class coil3.gif.** { *; }
 -keep class coil3.svg.** { *; }
 
+# Preserve @JavascriptInterface methods invoked by Android WebView JS (NoticeBridge, GameBridge)
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
 # The voice of a room routes its sound itself (NoAudioHandler), so the audio switch of LiveKit is
 # left out of the app. Its default handler still names those classes and is never started.
 -dontwarn com.twilio.audioswitch.**

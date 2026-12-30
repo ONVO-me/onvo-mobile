@@ -88,8 +88,10 @@ internal enum class FlaggedReason(
     ;
 
     companion object {
+        private val SEPARATORS = Regex("[\\s-]+")
+
         fun of(code: String?): FlaggedReason {
-            val name = code?.trim()?.lowercase()?.replace(Regex("[\\s-]+"), "_")
+            val name = code?.trim()?.lowercase()?.replace(SEPARATORS, "_")
             return entries.firstOrNull { name in it.codes } ?: Other
         }
     }
