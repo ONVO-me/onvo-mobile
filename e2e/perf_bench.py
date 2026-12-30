@@ -1,0 +1,303 @@
+"""Controlled Apples-to-Apples S1-S5 iOS Resource & Frame Telemetry Benchmark Driver.
+
+Executes the EXACT same 5 isolated scenarios (S1-S5) with identical gestures,
+wait cadences, and viewport interactions against BOTH Native Swift (`oblien/onvo/apps/ios`)
+and KMP iOS (`ONVO-me/onvo-mobile`) inside `x86sim`.
+
+Writes `$ONVO_WORK/perf_windows.json` with exact epoch-ms scenario windows so
+`e2e/perf_aggregate.py` joins them with `PerfTelemetryProbe.swift`'s 1s Mach/CADisplayLink
+JSONL telemetry stream.
+"""
+import json
+import os
+import time
+from pathlib import Path
+
+from e2e.config import app_id, row
+from e2e.live_suite import (
+    _dismiss_ios_alerts,
+    _dismiss_overlay_or_back,
+    _find_live_thread_card,
+    _find_single_input,
+    _is_tab_shell_visible,
+    _is_welcome_visible,
+    _set_appearance_via_settings,
+    _swipe,
+    _tap_tab,
+    _viewport,
+)
+from e2e.selectors import find_by_candidates, find_label_key, is_visible, node_role, node_texts
+
+
+def _now_ms() -> int:
+    return int(time.time() * 1000)
+
+
+def _dismiss_profile_setup(ui) -> bool:
+    nodes = ui.nodes()
+    if not find_by_candidates(nodes, ("complete your profile", "أكمل ملفك الشخصي")):
+        return False
+    btn = find_by_candidates(
+        nodes,
+        ("not now", "skip", "later", "close", "ليس الآن", "تخطي", "لاحقًا"),
+        roles={"button"},
+    )
+    if btn:
+        ui.click_node(btn)
+        time.sleep(1.2)
+        return True
+    return False
+
+
+def _ensure_signed_in(ui, screenshots: Path, evidence) -> None:
+    identifier = os.environ.get("ONVO_E2E_IDENTIFIER", "").strip()
+    password = os.environ.get("ONVO_E2E_PASSWORD", "").strip()
+    if not identifier or not password:
+        raise RuntimeError("ONVO_E2E_IDENTIFIER and ONVO_E2E_PASSWORD are required")
+
+    def _ready_pred(ns: list[dict]):
+        if _dismiss_ios_alerts(ui, max_rounds=1):
+            return None
+        return (
+            find_label_key(ns, "auth_markers", "en")
+            or (_is_tab_shell_visible(ns, ui.viewport_height, "en") and {"shell": True})
+        )
+
+    if not ui.wait_for_any(_ready_pred, timeout=60.0):
+        raise RuntimeError("App did not render Welcome or Tab Shell within 60s")
+    _dismiss_ios_alerts(ui, max_rounds=4, initial_wait=1.2)
+    _dismiss_profile_setup(ui)
+
+    if _is_tab_shell_visible(ui.nodes(), ui.viewport_height, "en"):
+        return
+
+    # Welcome -> Continue with username / email
+    email_btn = find_label_key(ui.last_nodes, "email_entry", "en")
+    if email_btn:
+        ui.click_node(email_btn)
+        time.sleep(1.2)
+
+    id_field = ui.wait_for_any(lambda ns: _find_single_input(ns, "identifier_field"), timeout=15.0)
+    if not id_field:
+        raise RuntimeError("Could not locate identifier field")
+    ui.set_text(id_field, identifier)
+    time.sleep(0.5)
+
+    next_btn = find_label_key(ui.nodes(), "continue_btn", "en", roles={"button"})
+    if next_btn:
+        ui.click_node(next_btn)
+        time.sleep(1.4)
+
+    pw_field = ui.wait_for_any(lambda ns: _find_single_input(ns, "password_field"), timeout=15.0)
+    if not pw_field:
+        raise RuntimeError("Could not locate password field")
+    ui.set_text(pw_field, password, is_password=True)
+    time.sleep(0.5)
+
+    sign_in_btn = find_label_key(ui.nodes(), "sign_in_btn", "en", roles={"button"})
+    if sign_in_btn:
+        ui.click_node(sign_in_btn)
+
+    def _signed_in_pred(ns: list[dict]):
+        if _dismiss_ios_alerts(ui, max_rounds=1):
+            return None
+        if find_by_candidates(ns, ("complete your profile", "أكمل ملفك الشخصي")):
+            return {"setup": True}
+        return _is_tab_shell_visible(ns, ui.viewport_height, "en") and {"shell": True}
+
+    if not ui.wait_for_any(_signed_in_pred, timeout=45.0):
+        ui.capture(evidence, screenshots, "00-perf-signin-failed")
+        raise RuntimeError("Sign-in did not reach shell within 45s")
+    _dismiss_profile_setup(ui)
+    time.sleep(1.5)
+
+
+def _fast_fling(ui, x1: int, y1: int, x2: int, y2: int) -> None:
+    _swipe(ui, x1, y1, x2, y2, duration_ms=220)
+
+
+def exercise_perf_bench(ui, evidence, screenshots: Path) -> None:
+    """Run controlled S1-S5 resource & frame telemetry benchmark."""
+    from e2e import x86sim
+
+    windows: dict = {
+        "runner_role": os.environ.get("ONVO_RUNNER_ROLE", "unknown"),
+        "row": row(),
+        "scenarios": {},
+    }
+
+    # Pre-bench: authenticate once, then cleanly cold-restart for S1
+    evidence.begin("perf-prebench-signin")
+    _ensure_signed_in(ui, screenshots, evidence)
+    evidence.finish("pass")
+
+    # =========================================================================
+    # S1: Cold Start & 10s Idle Settled
+    # =========================================================================
+    evidence.begin("S1-cold-start-idle")
+    x86sim.terminate(app_id())
+    time.sleep(2.5)
+    launch_start_ms = _now_ms()
+    x86sim.launch(app_id(), demo=False)
+
+    def _shell_ready(ns: list[dict]):
+        if _dismiss_ios_alerts(ui, max_rounds=1):
+            return None
+        if find_by_candidates(ns, ("complete your profile", "أكمل ملفك الشخصي")):
+            _dismiss_profile_setup(ui)
+            return None
+        return _is_tab_shell_visible(ns, ui.viewport_height, "en") and {"shell": True}
+
+    if not ui.wait_for_any(_shell_ready, timeout=60.0):
+        evidence.finish("fail", "Cold restart did not reach Home tab shell")
+        raise RuntimeError("S1 cold restart timeout")
+    ttid_ms = _now_ms() - launch_start_ms
+    time.sleep(2.5)  # Allow initial feed network + first frame render to settle
+
+    s1_start = _now_ms()
+    time.sleep(10.0)  # Pure zero-touch idle window
+    s1_end = _now_ms()
+    ui.capture(evidence, screenshots, "s1-home-idle")
+    windows["scenarios"]["S1_cold_idle"] = {
+        "cold_launch_start_ms": launch_start_ms,
+        "ttid_ms": ttid_ms,
+        "start_ts_ms": s1_start,
+        "end_ts_ms": s1_end,
+    }
+    evidence.finish("pass", f"ttid_ms={ttid_ms}")
+
+    # =========================================================================
+    # S2: Heavy Feed & Stories Stress
+    # =========================================================================
+    evidence.begin("S2-feed-stories-stress")
+    _tap_tab(ui, "tab_timeline", "en", settle=0.8)
+    vw, vh = _viewport(ui)
+    s2_start = _now_ms()
+    # 5 consecutive fast flings down + 5 fast flings up
+    for _ in range(5):
+        _fast_fling(ui, vw // 2, int(vh * 0.78), vw // 2, int(vh * 0.24))
+    for _ in range(5):
+        _fast_fling(ui, vw // 2, int(vh * 0.26), vw // 2, int(vh * 0.78))
+    # Tap Games feed pill if visible + 2 flings + return to For you
+    nodes = ui.nodes()
+    games_pill = find_by_candidates(nodes, ("games",), roles={"button"})
+    if games_pill and (games_pill.get("bounds") or {}).get("y", 999) < vh * 0.26:
+        ui.click_node(games_pill)
+        time.sleep(0.9)
+        _fast_fling(ui, vw // 2, int(vh * 0.76), vw // 2, int(vh * 0.28))
+        _fast_fling(ui, vw // 2, int(vh * 0.28), vw // 2, int(vh * 0.76))
+        fy = find_by_candidates(ui.nodes(), ("for you",), roles={"button"})
+        if fy and (fy.get("bounds") or {}).get("y", 999) < vh * 0.26:
+            ui.click_node(fy)
+            time.sleep(0.7)
+    # Open a peer Story ring & advance 1 frame & dismiss
+    ui.cmd("pointer.click", x=int(vw * 0.34), y=int(vh * 0.22))
+    time.sleep(1.5)
+    ui.cmd("pointer.click", x=int(vw * 0.78), y=int(vh * 0.50))
+    time.sleep(0.8)
+    _dismiss_overlay_or_back(ui, "en", max_steps=3)
+    # Open a Thread card, scroll, and return
+    thread_card = _find_live_thread_card(ui.nodes(), ui.viewport_height)
+    if thread_card:
+        ui.click_node(thread_card)
+        time.sleep(1.2)
+        _fast_fling(ui, vw // 2, int(vh * 0.75), vw // 2, int(vh * 0.30))
+        _dismiss_overlay_or_back(ui, "en", max_steps=3)
+    s2_end = _now_ms()
+    ui.capture(evidence, screenshots, "s2-after-feed")
+    windows["scenarios"]["S2_feed_stories"] = {"start_ts_ms": s2_start, "end_ts_ms": s2_end}
+    evidence.finish("pass")
+
+    # =========================================================================
+    # S3: Games Store + Melting Art + Liquid Glass + 10 Rapid Tab Hops
+    # =========================================================================
+    evidence.begin("S3-store-glass-tabs")
+    _tap_tab(ui, "tab_games", "en", settle=1.0)
+    vw, vh = _viewport(ui)
+    s3_start = _now_ms()
+    for _ in range(4):
+        _fast_fling(ui, vw // 2, int(vh * 0.78), vw // 2, int(vh * 0.26))
+    for _ in range(4):
+        _fast_fling(ui, vw // 2, int(vh * 0.26), vw // 2, int(vh * 0.78))
+    # Open Game Detail sheet & close
+    ui.cmd("pointer.click", x=vw // 2, y=int(vh * 0.42))
+    time.sleep(1.4)
+    _dismiss_overlay_or_back(ui, "en", max_steps=3)
+    # 10 rapid 5-tab hops with identical cadence
+    hop_order = [
+        "tab_timeline", "tab_games", "tab_build", "tab_inbox", "tab_profile",
+        "tab_timeline", "tab_games", "tab_build", "tab_inbox", "tab_profile",
+        "tab_timeline",
+    ]
+    for tab_key in hop_order:
+        _tap_tab(ui, tab_key, "en", settle=0.65)
+    s3_end = _now_ms()
+    ui.capture(evidence, screenshots, "s3-after-tabs")
+    windows["scenarios"]["S3_store_glass_tabs"] = {"start_ts_ms": s3_start, "end_ts_ms": s3_end}
+    evidence.finish("pass")
+
+    # =========================================================================
+    # S4: Live Gameplay + Room Overlay (PlayStage.FullScreen, 15s active WebGL)
+    # =========================================================================
+    evidence.begin("S4-gameplay-overlay")
+    _tap_tab(ui, "tab_games", "en", settle=1.2)
+    nodes = ui.nodes()
+    game_hit = find_by_candidates(nodes, ("mosslight", "wave race", "neon", "play"))
+    if game_hit:
+        ui.click_node(game_hit)
+    else:
+        ui.cmd("pointer.click", x=vw // 2, y=int(vh * 0.42))
+    time.sleep(1.8)
+    play_btn = find_by_candidates(ui.nodes(), ("play solo", "play", "start", "join"), roles={"button"})
+    if play_btn:
+        ui.click_node(play_btn)
+        time.sleep(3.0)
+    else:
+        time.sleep(2.0)
+
+    s4_start = _now_ms()
+    time.sleep(15.0)  # Active WebGL/Canvas rendering window
+    ui.capture(evidence, screenshots, "s4-gameplay")
+    # Try opening in-game Room Chat / Voice overlay for 4s
+    room_btn = find_by_candidates(ui.nodes(), ("chat", "room", "voice", "players"), roles={"button"})
+    if room_btn:
+        ui.click_node(room_btn)
+        time.sleep(4.0)
+        ui.capture(evidence, screenshots, "s4-overlay")
+    else:
+        time.sleep(4.0)
+    s4_end = _now_ms()
+    windows["scenarios"]["S4_gameplay_overlay"] = {"start_ts_ms": s4_start, "end_ts_ms": s4_end}
+
+    # Exit back to 5-tab shell cleanly
+    _dismiss_overlay_or_back(ui, "en", max_steps=6)
+    _tap_tab(ui, "tab_timeline", "en", settle=1.0)
+    evidence.finish("pass")
+
+    # =========================================================================
+    # S5: Theme + Language + RTL Switch & Memory Leak Check
+    # =========================================================================
+    evidence.begin("S5-theme-rtl-leak-check")
+    s5_active_start = _now_ms()
+    _set_appearance_via_settings(ui, theme="light", current_lang="en")
+    _set_appearance_via_settings(ui, theme="dark", language="ar", current_lang="en")
+    for tab_key in ("tab_timeline", "tab_games", "tab_build", "tab_inbox", "tab_profile"):
+        _tap_tab(ui, tab_key, "ar", settle=0.7)
+    _set_appearance_via_settings(ui, theme="light", language="en", current_lang="ar")
+    for tab_key in ("tab_timeline", "tab_games", "tab_build", "tab_inbox", "tab_profile", "tab_timeline"):
+        _tap_tab(ui, tab_key, "en", settle=0.7)
+    s5_active_end = _now_ms()
+
+    # Settle 10.0s completely untouched on Home for retained RAM leak check & idle CPU%
+    s5_settled_start = _now_ms()
+    time.sleep(10.0)
+    s5_settled_end = _now_ms()
+    ui.capture(evidence, screenshots, "s5-settled-home")
+
+    windows["scenarios"]["S5_theme_rtl_active"] = {"start_ts_ms": s5_active_start, "end_ts_ms": s5_active_end}
+    windows["scenarios"]["S5_settled_leak_check"] = {"start_ts_ms": s5_settled_start, "end_ts_ms": s5_settled_end}
+    evidence.finish("pass")
+
+    work = Path(os.environ["ONVO_WORK"])
+    (work / "perf_windows.json").write_text(json.dumps(windows, indent=2), encoding="utf-8")
+    ui.diag.append(f"perf_windows_saved={work / 'perf_windows.json'}")

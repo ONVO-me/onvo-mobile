@@ -326,6 +326,10 @@ def _drain_ios_system_alerts(ui: UI, max_rounds: int = 4, initial_wait: float = 
 
 def exercise(client, evidence, screenshots: Path, diag: list[str], *, relaunch_fn=relaunch_demo) -> None:
     ui = UI(client, diag)
+    if os.environ.get("ONVO_PERF_BENCH") == "1":
+        from e2e.perf_bench import exercise_perf_bench
+        exercise_perf_bench(ui, evidence, screenshots)
+        return
     if e2e_mode() == "live":
         from e2e.live_suite import exercise_live
         exercise_live(ui, evidence, screenshots)

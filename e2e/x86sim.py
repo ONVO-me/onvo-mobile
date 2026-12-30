@@ -20,13 +20,20 @@ def build_launch_cmd(
 ) -> list[str]:
     """Build `x86sim launch` command; passes both `--env ONVO_DEMO=1` and `-- --demo` in demo mode."""
     cmd = ["x86sim", "--phone", device or device_id(), "launch"]
+    if os.environ.get("ONVO_PERF_TELEMETRY") == "1":
+        cmd.extend(["--env", "ONVO_PERF_TELEMETRY=1"])
     if demo:
         cmd.extend(["--env", "ONVO_DEMO=1"])
         if demo_screen:
             cmd.extend(["--env", f"ONVO_DEMO_SCREEN={demo_screen}"])
     cmd.append(bundle_id)
+    extra_args: list[str] = []
     if demo:
-        cmd.extend(["--", "--demo"])
+        extra_args.append("--demo")
+    if os.environ.get("ONVO_PERF_TELEMETRY") == "1":
+        extra_args.append("--perf-telemetry")
+    if extra_args:
+        cmd.extend(["--", *extra_args])
     return cmd
 
 

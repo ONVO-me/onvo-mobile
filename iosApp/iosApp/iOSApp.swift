@@ -11,6 +11,8 @@ struct iOSApp: App {
     @State private var lastStoreReconcileAt: Date = .distantPast
 
     init() {
+        PerfTelemetryProbe.startIfEnabled()
+
         // 1. Migrate legacy v3.1.1 Keychain (`me.onvo.app.tokens`) & UserDefaults (`onvo_theme`,
         //    `onvo_lang`) BEFORE Koin / AuthRepository checks for stored credentials.
         _ = LegacyIosSessionMigrator().migrateIfNeeded()
