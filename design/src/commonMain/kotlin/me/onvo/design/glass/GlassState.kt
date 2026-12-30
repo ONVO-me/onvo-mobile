@@ -63,8 +63,8 @@ internal class GlassState(
             val prevDraw = lastDrawMark
             val prevRedraw = lastRedrawMark
             lastDrawMark = now
-            val isFastFling = prevDraw != null && (now - prevDraw) < FAST_FLING_GAP
-            if (isFastFling && prevRedraw != null && (now - prevRedraw) < FLING_REDRAW_INTERVAL) {
+            val isFastFling = prevDraw != null && prevDraw.elapsedNow() < FAST_FLING_GAP
+            if (isFastFling && prevRedraw != null && prevRedraw.elapsedNow() < FLING_REDRAW_INTERVAL) {
                 return false
             }
         } else {

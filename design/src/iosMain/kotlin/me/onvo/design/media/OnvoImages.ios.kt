@@ -1,4 +1,8 @@
-@file:OptIn(kotlin.experimental.ExperimentalNativeApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+@file:OptIn(
+    kotlin.experimental.ExperimentalNativeApi::class,
+    kotlin.native.runtime.NativeRuntimeApi::class,
+    kotlinx.coroutines.ExperimentalCoroutinesApi::class,
+)
 
 package me.onvo.design.media
 
