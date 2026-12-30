@@ -351,9 +351,15 @@ def exercise_perf_bench(ui, evidence, screenshots: Path) -> None:
     _set_appearance_via_settings(ui, theme="dark", language="ar", current_lang="en")
     for tab_key in ("tab_timeline", "tab_games", "tab_build", "tab_inbox", "tab_profile"):
         _tap_tab(ui, tab_key, "ar", settle=0.7)
-    _set_appearance_via_settings(ui, theme="light", language="en", current_lang="ar")
+    reverted_en = _set_appearance_via_settings(ui, theme="light", language="en", current_lang="ar")
+    if not reverted_en:
+        # Retry once after hopping away & back to Profile so the RTL top gear bar is freshly laid out.
+        _dismiss_overlay_or_back(ui, "ar", max_steps=4)
+        _tap_tab(ui, "tab_timeline", "ar", settle=0.8)
+        reverted_en = _set_appearance_via_settings(ui, theme="light", language="en", current_lang="ar")
+    final_lang = "en" if reverted_en else "ar"
     for tab_key in ("tab_timeline", "tab_games", "tab_build", "tab_inbox", "tab_profile", "tab_timeline"):
-        _tap_tab(ui, tab_key, "en", settle=0.7)
+        _tap_tab(ui, tab_key, final_lang, settle=0.7)
     s5_active_end = _now_ms()
 
     # Settle 10.0s completely untouched on Home for retained RAM leak check & idle CPU%
@@ -371,10 +377,11 @@ def exercise_perf_bench(ui, evidence, screenshots: Path) -> None:
     # S4: Live Gameplay + Room Overlay (PlayStage.FullScreen, 15s active WebGL)
     # =========================================================================
     evidence.begin("S4-gameplay-overlay")
-    _tap_tab(ui, "tab_games", "en", settle=1.2)
+    _tap_tab(ui, "tab_games", final_lang, settle=1.2)
     vw, vh = _viewport(ui)
     nodes = ui.nodes()
-    play_now = find_by_candidates(nodes, ("play now", "play solo", "play"))
+    play_labels = ("play now", "play solo", "play", "العب الآن", "العب بمفردك", "العب")
+    play_now = find_by_candidates(nodes, play_labels)
     if play_now:
         ui.click_node(play_now)
         time.sleep(4.0)
@@ -385,7 +392,10 @@ def exercise_perf_bench(ui, evidence, screenshots: Path) -> None:
         else:
             ui.cmd("pointer.click", x=vw // 2, y=int(vh * 0.42))
         time.sleep(1.8)
-        play_btn = find_by_candidates(ui.nodes(), ("play now", "play solo", "play", "start", "join"))
+        play_btn = find_by_candidates(
+            ui.nodes(),
+            (*play_labels, "start", "join", "ابدأ", "انضم"),
+        )
         if play_btn:
             ui.click_node(play_btn)
             time.sleep(4.0)
@@ -400,7 +410,10 @@ def exercise_perf_bench(ui, evidence, screenshots: Path) -> None:
         ui.capture(evidence, screenshots, "s4-gameplay")
         # Try opening in-game Room Chat / Voice overlay for 4s
         try:
-            room_btn = find_by_candidates(ui.nodes(), ("chat", "room", "voice", "players"))
+            room_btn = find_by_candidates(
+                ui.nodes(),
+                ("chat", "room", "voice", "players", "الدردشة", "الغرفة", "الصوت", "اللاعبون"),
+            )
             if room_btn:
                 ui.click_node(room_btn)
                 time.sleep(4.0)
