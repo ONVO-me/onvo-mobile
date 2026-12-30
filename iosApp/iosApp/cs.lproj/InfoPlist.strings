@@ -1,5 +1,5 @@
 "NSMicrophoneUsageDescription" = "ONVO používá mikrofon k povídání s hráči ve tvé místnosti. Zapne se až po klepnutí na tlačítko mikrofonu.";
 "NSCameraUsageDescription" = "Vyfoť fotku do svého příběhu, příspěvku nebo na profil.";
 "NSPhotoLibraryAddUsageDescription" = "Ulož si do Fotek kartu ke sdílení, fotku nebo svůj QR kód.";
-"NSUserTrackingUsageDescription" = "ONVO používá identifikátor zařízení k měření výkonu reklam a k přizpůsobení obsahu a nabídek, které uvidíš.";
 "NSFaceIDUsageDescription" = "Potvrď, že jsi to ty, než změníš e-mail, heslo nebo účet.";
+"NSPhotoLibraryUsageDescription" = "Vyberte fotky pro svůj profilový obrázek, příspěvky a příběhy.";

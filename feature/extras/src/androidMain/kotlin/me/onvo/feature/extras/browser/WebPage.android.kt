@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.http.SslError
 import android.os.Build
+import android.view.View
 import android.webkit.CookieManager
 import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
@@ -36,20 +37,29 @@ internal actual fun WebPage(
     key(state.generation) {
         AndroidView(
             factory = { context ->
-                webView(context).apply {
-                    webViewClient = PageClient(state, { outside(it) }, { refused() })
-                    webChromeClient = PageChrome(state)
-                    // Files are the business of a real browser, which asks where to put them.
-                    setDownloadListener { url, _, _, _, _ -> if (WebRules.decide(url) is WebDecision.Load) outside(url) else refused() }
-                    state.controls = controls(this)
-                    state.start?.let { loadUrl(if (state.generation == 0) it else state.url) }
+                try {
+                    webView(context).apply {
+                        webViewClient = PageClient(state, { outside(it) }, { refused() })
+                        webChromeClient = PageChrome(state)
+                        // Files are the business of a real browser, which asks where to put them.
+                        setDownloadListener { url, _, _, _, _ -> if (WebRules.decide(url) is WebDecision.Load) outside(url) else refused() }
+                        state.controls = controls(this)
+                        state.start?.let { loadUrl(if (state.generation == 0) it else state.url) }
+                    }
+                } catch (_: RuntimeException) {
+                    state.controls = null
+                    state.problem = WebProblem.Crashed
+                    state.isLoading = false
+                    View(context)
                 }
             },
             modifier = modifier,
             onRelease = { view ->
                 state.controls = null
-                view.stopLoading()
-                view.destroy()
+                if (view is WebView) {
+                    view.stopLoading()
+                    view.destroy()
+                }
             },
         )
     }

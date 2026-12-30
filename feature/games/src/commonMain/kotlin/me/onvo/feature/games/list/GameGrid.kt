@@ -71,9 +71,9 @@ internal fun LazyGridScope.gameGrid(
 
         else -> {
             items(list.games, key = { "$place.${it.id}" }, contentType = { "game" }) { game ->
-                val alpha by animateFloatAsState(if (list.isChanging) 0.45f else 1f, OnvoTheme.motion.fade(), label = "changing")
+                val alphaState = animateFloatAsState(if (list.isChanging) 0.45f else 1f, OnvoTheme.motion.fade(), label = "changing")
                 LaunchedEffect(game.id, rows.items.size) { onIntent(GameListIntent.Reached(game)) }
-                Box(Modifier.animateItem().graphicsLayer { this.alpha = alpha }) { card(game) }
+                Box(Modifier.animateItem().graphicsLayer { alpha = alphaState.value }) { card(game) }
             }
             wide("$place.end") { End(list, onIntent) }
         }

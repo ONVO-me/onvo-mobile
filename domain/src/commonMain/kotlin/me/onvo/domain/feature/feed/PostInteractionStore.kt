@@ -1,5 +1,6 @@
 package me.onvo.domain.feature.feed
 
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -45,6 +46,7 @@ class PostInteractionStore(
     private val feedRepository: FeedRepository,
     private val dispatchers: DispatcherProvider,
 ) : SessionScopedCache {
+    @Volatile
     var sessionVersion: Long = 0
         private set
     private val _publications = MutableSharedFlow<Post>(extraBufferCapacity = 64)

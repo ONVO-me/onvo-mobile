@@ -21,8 +21,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -58,14 +57,14 @@ fun BottomActionBar(
         Box(
             Modifier
                 .fillMaxWidth()
-                .drawBehind {
-                    drawRect(
+                .drawWithCache {
+                    val scrim =
                         Brush.verticalGradient(
                             0f to canvas.copy(alpha = 0f),
                             0.55f to canvas.copy(alpha = 0.86f),
                             1f to canvas,
-                        ),
-                    )
+                        )
+                    onDrawBehind { drawRect(scrim) }
                 }.windowInsetsPadding(
                     // Above the keyboard, the system bar or the tab bar, whichever reaches higher.
                     WindowInsets.safeDrawing
@@ -90,16 +89,20 @@ fun Modifier.fadeUnderBars(
     top: Dp = 0.dp,
     bottom: Dp = 96.dp,
     color: Color = OnvoTheme.colors.canvas,
-): Modifier = drawWithContent {
-    drawContent()
+): Modifier = drawWithCache {
     val clear = color.copy(alpha = 0f)
     val topHeight = top.toPx()
-    if (topHeight > 0f) {
-        drawRect(Brush.verticalGradient(listOf(color, clear), 0f, topHeight), size = Size(size.width, topHeight))
-    }
-    val height = bottom.toPx()
-    if (height > 0f) {
-        val start = size.height - height
-        drawRect(Brush.verticalGradient(listOf(clear, color), start, size.height), Offset(0f, start), Size(size.width, height))
+    val topBrush = if (topHeight > 0f) Brush.verticalGradient(listOf(color, clear), 0f, topHeight) else null
+    val bottomHeight = bottom.toPx()
+    val bottomStart = size.height - bottomHeight
+    val bottomBrush = if (bottomHeight > 0f) Brush.verticalGradient(listOf(clear, color), bottomStart, size.height) else null
+    onDrawWithContent {
+        drawContent()
+        if (topBrush != null) {
+            drawRect(topBrush, size = Size(size.width, topHeight))
+        }
+        if (bottomBrush != null) {
+            drawRect(bottomBrush, Offset(0f, bottomStart), Size(size.width, bottomHeight))
+        }
     }
 }

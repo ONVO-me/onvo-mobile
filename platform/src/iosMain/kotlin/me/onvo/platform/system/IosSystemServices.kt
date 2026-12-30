@@ -169,7 +169,7 @@ private object IosAppLanguages : AppLanguages {
     override fun ofDevice(): List<String> =
         NSLocale.preferredLanguages
             .filterIsInstance<String>()
-            .map { it.substringBefore('-').substringBefore('_').lowercase() }
+            .map { it.replace('_', '-') }
             .distinct()
 }
 

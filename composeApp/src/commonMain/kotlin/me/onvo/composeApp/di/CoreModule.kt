@@ -1,5 +1,6 @@
 package me.onvo.composeApp.di
 
+import co.touchlab.kermit.Severity
 import me.onvo.core.crash.CrashReporter
 import me.onvo.core.crash.CrashReporting
 import me.onvo.core.crash.NoOpCrashReporter
@@ -9,12 +10,16 @@ import me.onvo.core.flag.FeatureFlagProvider
 import me.onvo.core.flag.StaticFeatureFlagProvider
 import me.onvo.core.log.AppLogger
 import me.onvo.core.log.KermitAppLogger
+import me.onvo.platform.PlatformInfo
 import org.koin.dsl.module
 
 /** What every layer needs: logs, dispatchers, the scope of the app. */
 val coreModule =
     module {
-        single<AppLogger> { KermitAppLogger() }
+        single<AppLogger> {
+            val isDebug = getOrNull<PlatformInfo>()?.isDebug ?: false
+            KermitAppLogger(minSeverity = if (isDebug) Severity.Verbose else Severity.Warn)
+        }
         single<DispatcherProvider> { DefaultDispatcherProvider() }
         // Application-lifetime scope for navigation-surviving work (uploads, destructive account
         // mutations) launched from composables that have no ViewModel of their own.

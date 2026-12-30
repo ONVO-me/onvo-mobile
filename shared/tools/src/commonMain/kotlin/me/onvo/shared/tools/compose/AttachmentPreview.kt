@@ -24,6 +24,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import me.onvo.core.format.OnvoFormat
 import me.onvo.design.controls.IconButton
 import me.onvo.design.controls.IconButtonSurface
 import me.onvo.design.controls.Spinner
@@ -52,7 +53,7 @@ fun AttachmentPreview(
         is ComposerAttachment.Game ->
             RowPreview(
                 title = attachment.ref.title ?: tr("invite.as.game"),
-                detail = attachment.ref.creator?.let { "@$it" } ?: tr("invite.as.game"),
+                detail = attachment.ref.creator?.let { OnvoFormat.leftToRight("@$it") } ?: tr("invite.as.game"),
                 onRemove = onRemove,
                 modifier = modifier,
             ) {

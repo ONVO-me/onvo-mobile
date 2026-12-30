@@ -3,7 +3,9 @@ package me.onvo.data.session
 import io.ktor.http.HttpMethod
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import me.onvo.core.error.AppError
 import me.onvo.core.error.isOffline
@@ -68,6 +71,8 @@ internal class AccountSession(
     /** Two sources know the numbers: the later news wins. See [CountsClock]. */
     private val clock = CountsClock()
     private val lock = Mutex()
+    private val refreshLock = Mutex()
+    private var inFlightRefresh: Pair<Long, CompletableDeferred<EmptyResult<AppError>>>? = null
 
     init {
         scope.launch { generations.collectLatest { follow() } }
@@ -140,6 +145,38 @@ internal class AccountSession(
     override suspend fun refresh(): EmptyResult<AppError> {
         val account = account() ?: return AppResult.success(Unit)
         val generation = generations.value
+        var owner = false
+        val deferred =
+            refreshLock.withLock {
+                val existing = inFlightRefresh
+                if (existing != null && existing.first == generation && !existing.second.isCompleted) {
+                    existing.second
+                } else {
+                    owner = true
+                    CompletableDeferred<EmptyResult<AppError>>().also { inFlightRefresh = generation to it }
+                }
+            }
+        if (!owner) return deferred.await()
+        return try {
+            val res = doRefresh(account, generation)
+            deferred.complete(res)
+            res
+        } catch (t: Throwable) {
+            deferred.completeExceptionally(t)
+            throw t
+        } finally {
+            withContext(NonCancellable) {
+                refreshLock.withLock {
+                    if (inFlightRefresh?.second === deferred) inFlightRefresh = null
+                }
+            }
+        }
+    }
+
+    private suspend fun doRefresh(
+        account: String,
+        generation: Long,
+    ): EmptyResult<AppError> {
         val asked = lock.withLock { clock.asks() }
         val result = api.fresh(statusRequest) { it.accountStatus() }
         val status = (result as? AppResult.Success)?.value ?: return result.map { }

@@ -135,9 +135,9 @@ class AndroidAudioPlayer : AudioPlayer {
                 mainHandler.post {
                     try {
                         block()
-                        cont.resume(Unit) {}
+                        if (cont.isActive) cont.resume(Unit) {}
                     } catch (t: Throwable) {
-                        cont.cancel(t)
+                        if (cont.isActive) cont.cancel(t)
                     }
                 }
             }

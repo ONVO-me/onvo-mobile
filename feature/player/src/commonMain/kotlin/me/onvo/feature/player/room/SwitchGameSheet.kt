@@ -55,6 +55,7 @@ import me.onvo.design.icons.Icon
 import me.onvo.design.icons.OnvoIcon
 import me.onvo.design.media.CoverImage
 import me.onvo.design.text.tr
+import me.onvo.design.text.trPlural
 import me.onvo.design.theme.OnvoRadius
 import me.onvo.design.theme.OnvoShape
 import me.onvo.design.theme.OnvoSize
@@ -264,7 +265,7 @@ private fun SwitchGameSheet(
     choice?.let { picked ->
         ConfirmDialog(
             title = tr("player.switch.ask", "game" to PlayerText.title(picked)),
-            message = tr("player.switch.body", "count" to (room?.connectedPlayers ?: 1)),
+            message = tr("player.switch.body"),
             confirmTitle = tr("player.switch.confirm"),
             onConfirm = {
                 choice = null
@@ -310,7 +311,7 @@ private fun SwitchGameTile(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = if (barrier != null) tr(barrier.messageKey) else tr("player.facts.capacity", "max" to game.capacity),
+                text = if (barrier != null) tr(barrier.messageKey) else trPlural("studio.players.max", game.capacity),
                 style = OnvoTheme.type.caption,
                 color = if (barrier != null) OnvoTheme.colors.warning else OnvoTheme.colors.textSecondary,
                 maxLines = 2,

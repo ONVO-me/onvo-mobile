@@ -272,7 +272,7 @@ class MindwireChatClientImpl(
                 val channel = response.bodyAsChannel()
                 val dataLines = StringBuilder()
                 while (!channel.isClosedForRead) {
-                    val line = channel.readUTF8Line() ?: break
+                    val line = channel.readUTF8Line(MAX_SSE_LINE_CHARS) ?: break
                     when {
                         line.isEmpty() -> {
                             parseSsePayload(dataLines.toString())?.let { emit(it) }
@@ -280,8 +280,11 @@ class MindwireChatClientImpl(
                         }
                         line.startsWith(":") -> Unit // SSE keepalive comment
                         line.startsWith("data:") -> {
-                            if (dataLines.isNotEmpty()) dataLines.append('\n')
-                            dataLines.append(line.removePrefix("data:").trimStart())
+                            val chunk = line.removePrefix("data:").trimStart()
+                            if (dataLines.length + chunk.length + 1 <= MAX_SSE_EVENT_CHARS) {
+                                if (dataLines.isNotEmpty()) dataLines.append('\n')
+                                dataLines.append(chunk)
+                            }
                         }
                     }
                 }
@@ -371,6 +374,9 @@ class MindwireChatClientImpl(
     ): String = "build/sessions/$sessionId/agent/$operation"
 
     companion object {
+        private const val MAX_SSE_LINE_CHARS = 512 * 1024
+        private const val MAX_SSE_EVENT_CHARS = 1024 * 1024
+
         internal fun parseSsePayload(payload: String): MindwireEvent? {
             val trimmed = payload.trim()
             if (trimmed.isEmpty() || trimmed == "[DONE]") return null

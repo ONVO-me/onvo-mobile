@@ -38,8 +38,8 @@ internal object PlayerNews {
                 Strings.text(if (now.hostReturn.isMine) "player.host.yours" else "player.host.away")
             now.release?.version != before.release?.version && now.release != null ->
                 Strings.text("player.release.available", "version" to now.release.version)
-            issue != old.voice.micIssue && issue != null -> PlayerWords.voiceIssue(issue)
-            link != old.voice.link && link is VoiceMachine.Link.Failed -> PlayerWords.voiceIssue(link.issue)
+            issue != old.voice.micIssue && issue != null -> Strings.text(PlayerWords.voiceIssue(issue))
+            link != old.voice.link && link is VoiceMachine.Link.Failed -> Strings.text(PlayerWords.voiceIssue(link.issue))
             new.voice.mic != old.voice.mic && new.voice.mic == VoiceMachine.Mic.Live -> Strings.text("player.voice.micOn")
             new.voice.mic != old.voice.mic && old.voice.mic == VoiceMachine.Mic.Live -> Strings.text("player.voice.micOff")
             else -> message(old, new, is24Hour)

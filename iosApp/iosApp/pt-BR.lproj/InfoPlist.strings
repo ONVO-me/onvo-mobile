@@ -1,5 +1,5 @@
 "NSMicrophoneUsageDescription" = "O ONVO usa o microfone para você falar com os jogadores da sua sala. Ele só é ligado depois que você toca no botão do microfone.";
 "NSCameraUsageDescription" = "Tire uma foto para seu story, post ou perfil.";
 "NSPhotoLibraryAddUsageDescription" = "Salve um cartão de compartilhamento, uma foto ou seu QR code em Fotos.";
-"NSUserTrackingUsageDescription" = "O ONVO usa o identificador do seu dispositivo para medir o desempenho dos anúncios e personalizar o conteúdo e as promoções que você vê.";
 "NSFaceIDUsageDescription" = "Confirme que é você antes de alterar seu e-mail, sua senha ou sua conta.";
+"NSPhotoLibraryUsageDescription" = "Selecione fotos para sua foto de perfil, publicações e stories.";

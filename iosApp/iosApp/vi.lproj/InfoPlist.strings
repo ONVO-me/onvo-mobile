@@ -1,5 +1,5 @@
 "NSMicrophoneUsageDescription" = "ONVO dùng micrô để bạn nói chuyện với người chơi trong phòng của mình. Micrô chỉ bật sau khi bạn chạm vào nút mic.";
 "NSCameraUsageDescription" = "Chụp ảnh cho story, bài viết hoặc trang cá nhân của bạn.";
 "NSPhotoLibraryAddUsageDescription" = "Lưu thẻ chia sẻ, ảnh hoặc mã QR của bạn vào Ảnh.";
-"NSUserTrackingUsageDescription" = "ONVO dùng mã nhận dạng thiết bị của bạn để đo hiệu quả quảng cáo và cá nhân hóa nội dung, khuyến mãi bạn thấy.";
 "NSFaceIDUsageDescription" = "Xác nhận đây là bạn trước khi đổi email, mật khẩu hoặc tài khoản.";
+"NSPhotoLibraryUsageDescription" = "Chọn ảnh cho ảnh hồ sơ, bài đăng và tin của bạn.";

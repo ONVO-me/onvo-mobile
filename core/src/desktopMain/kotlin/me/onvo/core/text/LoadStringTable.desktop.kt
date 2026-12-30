@@ -7,17 +7,24 @@ internal actual fun loadStringTable(areas: List<String>): StringTable {
     fun read(name: String): String? =
         Strings::class.java.getResourceAsStream("/onvo/strings/$name")?.use { it.readBytes().decodeToString() }
 
-    val legacyAreas: Map<String, Map<String, String>> by lazy {
-        val out = linkedMapOf<String, MutableMap<String, String>>()
-        for (area in areas) {
-            val texts = read("app/$area.json")?.let { Json.decodeFromString<Map<String, Map<String, String>>>(it) } ?: continue
-            for ((key, versions) in texts) {
-                for ((language, text) in versions) {
-                    out.getOrPut(language) { linkedMapOf() }[key] = text
+    val legacyLock = TableLock()
+    var legacyAreas: MutableMap<String, Map<String, String>>? = null
+
+    fun takeLegacyArea(language: String): Map<String, String>? = legacyLock.withLock {
+        val cache =
+            legacyAreas ?: run {
+                val out = linkedMapOf<String, MutableMap<String, String>>()
+                for (area in areas) {
+                    val texts = read("app/$area.json")?.let { Json.decodeFromString<Map<String, Map<String, String>>>(it) } ?: continue
+                    for ((key, versions) in texts) {
+                        for ((lang, text) in versions) {
+                            out.getOrPut(lang) { linkedMapOf() }[key] = text
+                        }
+                    }
                 }
+                out.mapValues { it.value.toMap() }.toMutableMap().also { legacyAreas = it }
             }
-        }
-        out
+        cache.remove(language)
     }
 
     fun loadLocale(language: String): Map<String, String> {
@@ -25,7 +32,7 @@ internal actual fun loadStringTable(areas: List<String>): StringTable {
         // 1. Legacy base file (`en.json` / `ar.json`) + `app/<area>.json` (keeps Android-only keys).
         if (language == AppLocale.ENGLISH || language == AppLocale.ARABIC) {
             read("$language.json")?.let { merged.putAll(Json.decodeFromString<Map<String, String>>(it)) }
-            legacyAreas[language]?.let { merged.putAll(it) }
+            takeLegacyArea(language)?.let { merged.putAll(it) }
         }
         // 2. Upstream 30-language modular tables (`locales/<lang>/<table.json>`). These win.
         for (table in AppLocale.localeTables) {

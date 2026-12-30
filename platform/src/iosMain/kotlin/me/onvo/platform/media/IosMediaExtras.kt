@@ -212,6 +212,7 @@ class IosVoiceCapture : VoiceCapture {
     private var startedAtMs: Long = 0L
 
     override suspend fun start(): Boolean {
+        if (recorder != null || filePath != null) cancel()
         val session = AVAudioSession.sharedInstance()
         session.setCategory(AVAudioSessionCategoryPlayAndRecord, error = null)
         session.setActive(true, error = null)
@@ -225,7 +226,10 @@ class IosVoiceCapture : VoiceCapture {
                 AVEncoderAudioQualityKey to 64,
             )
         val rec = AVAudioRecorder(uRL = url, settings = settings, error = null)
-        if (!rec.record()) return false
+        if (!rec.record()) {
+            session.setActive(false, error = null)
+            return false
+        }
         recorder = rec
         filePath = path
         startedAtMs = (NSDate().timeIntervalSince1970 * 1000).toLong()
@@ -239,6 +243,7 @@ class IosVoiceCapture : VoiceCapture {
         rec.stop()
         recorder = null
         filePath = null
+        AVAudioSession.sharedInstance().setActive(false, error = null)
         val elapsed = ((NSDate().timeIntervalSince1970 * 1000).toLong() - startedAtMs).coerceAtLeast(1L)
         _elapsedMs.value = elapsed
         return VoiceFile(path = path, mime = "audio/mp4", durationMs = elapsed)
@@ -249,6 +254,7 @@ class IosVoiceCapture : VoiceCapture {
         recorder = null
         filePath?.let { NSFileManager.defaultManager.removeItemAtPath(it, error = null) }
         filePath = null
+        AVAudioSession.sharedInstance().setActive(false, error = null)
         _elapsedMs.value = 0L
         _level.value = 0f
     }

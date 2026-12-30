@@ -2,7 +2,10 @@ package me.onvo.composeApp.shell
 
 import android.annotation.SuppressLint
 import android.graphics.Color
+import android.view.View
+import android.view.ViewGroup
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -13,6 +16,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.viewinterop.AndroidView
+import me.onvo.core.net.OnvoHosts
+import org.koin.compose.koinInject
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -23,36 +28,62 @@ internal actual fun NoticeWebView(
 ) {
     val act by rememberUpdatedState(onAction)
     val links by rememberUpdatedState(LocalUriHandler.current)
+    val hosts = koinInject<OnvoHosts>()
     AndroidView(
         modifier = modifier,
         factory = { context ->
-            WebView(context).apply {
-                setBackgroundColor(Color.TRANSPARENT)
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                settings.allowFileAccess = false
-                settings.allowContentAccess = false
-                settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                addJavascriptInterface(NoticeBridge { action -> post { act(action) } }, "onvo")
-                webViewClient =
-                    object : WebViewClient() {
-                        // The bridge is for this one page. Everything it links to opens where links open.
-                        override fun shouldOverrideUrlLoading(
-                            view: WebView,
-                            request: WebResourceRequest,
-                        ): Boolean {
-                            if (!request.isForMainFrame || request.isRedirect) return false
-                            if (request.hasGesture()) links.openUri(request.url.toString())
-                            return true
+            try {
+                WebView(context).apply {
+                    setBackgroundColor(Color.TRANSPARENT)
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.allowFileAccess = false
+                    settings.allowContentAccess = false
+                    settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                    addJavascriptInterface(NoticeBridge { action -> post { act(action) } }, "onvo")
+                    webViewClient =
+                        object : WebViewClient() {
+                            // The bridge is strictly for ONVO site pages. Any off-site redirect is blocked;
+                            // tapped links open externally.
+                            override fun shouldOverrideUrlLoading(
+                                view: WebView,
+                                request: WebResourceRequest,
+                            ): Boolean {
+                                val uri = request.url
+                                val address = uri.toString()
+                                val scheme = uri.scheme?.lowercase()
+                                val isOnvoSite = hosts.isSite(address)
+                                if (!request.isForMainFrame) return !isOnvoSite
+                                if (request.isRedirect) return !isOnvoSite
+                                if (request.hasGesture() && (scheme == "https" || scheme == "http")) {
+                                    links.openUri(address)
+                                }
+                                return true
+                            }
+
+                            override fun onRenderProcessGone(
+                                view: WebView,
+                                detail: RenderProcessGoneDetail,
+                            ): Boolean {
+                                view.removeJavascriptInterface("onvo")
+                                (view.parent as? ViewGroup)?.removeView(view)
+                                runCatching { view.destroy() }
+                                act("close")
+                                return true
+                            }
                         }
-                    }
-                loadUrl(url)
+                    loadUrl(url)
+                }
+            } catch (_: RuntimeException) {
+                View(context).also { it.post { act("close") } }
             }
         },
         onRelease = { view ->
-            view.removeJavascriptInterface("onvo")
-            view.stopLoading()
-            view.destroy()
+            if (view is WebView) {
+                view.removeJavascriptInterface("onvo")
+                view.stopLoading()
+                view.destroy()
+            }
         },
     )
 }

@@ -20,6 +20,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
@@ -63,9 +64,7 @@ internal class LiveKitRoom(
     /** The service accepted the grant. A failure after that is about the audio network. */
     private var isJoined = false
 
-    init {
-        scope.launch { room.events.collect(::receive) }
-    }
+    private val eventsJob: Job = scope.launch { room.events.collect(::receive) }
 
     /** An unreachable service gets a second try. Everything later has its own recovery. */
     suspend fun connect(
@@ -94,6 +93,7 @@ internal class LiveKitRoom(
     suspend fun close() {
         if (isClosed) return
         isClosed = true
+        eventsJob.cancel()
         device.close()
         voices.clear()
         withContext(NonCancellable + Dispatchers.Default) {

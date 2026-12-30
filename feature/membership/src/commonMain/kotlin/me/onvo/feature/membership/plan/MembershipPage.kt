@@ -92,7 +92,7 @@ internal fun MembershipPage(
             when (state.guestNotice) {
                 MembershipState.GuestNotice.OtherAccount ->
                     InfoNote(
-                        tr("membership.error.otherAccount"),
+                        tr("membership.other.title"),
                         icon = OnvoIcon.Alert,
                         tone = NoteTone.Warning,
                         actionTitle = tr("shell.guest.signIn"),
@@ -108,7 +108,7 @@ internal fun MembershipPage(
                     )
                 null -> Unit
             }
-            if (state.billingAvailable && state.effectiveShown == Membership.Plus) {
+            if (state.billingAvailable && state.billingPlatform == BillingPlatform.AppStore && state.effectiveShown == Membership.Plus) {
                 InfoNote(tr("membership.guest.note"), icon = OnvoIcon.Person, tone = NoteTone.Highlight)
                 StorePurchaseSection(state, onIntent)
                 OnvoButton(tr("membership.action.signIn"), links.onSignIn, kind = ButtonKind.Plain, fullWidth = true)

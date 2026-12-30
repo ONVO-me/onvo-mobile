@@ -14,6 +14,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlin.math.cos
 import kotlin.math.sin
 import me.onvo.design.theme.OnvoTheme
@@ -28,11 +31,14 @@ fun OnvoBackdrop(modifier: Modifier = Modifier) {
     val light = if (colors.isDark) Color(0xFF1A2409) else Color(0xFFEAF9CB)
     val glow = if (colors.isDark) Color(0xFF0B1005) else Color(0xFFF7FCEB)
     var time by remember { mutableLongStateOf(0L) }
+    val lifecycleOwner = LocalLifecycleOwner.current
     if (!OnvoTheme.motion.isReduced) {
-        LaunchedEffect(Unit) {
-            while (true) {
-                // The light moves less than a pixel per frame, so 20 pictures a second look the same.
-                withInfiniteAnimationFrameMillis { if (it - time >= 50) time = it }
+        LaunchedEffect(lifecycleOwner) {
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    // The light moves less than a pixel per frame, so 20 pictures a second look the same.
+                    withInfiniteAnimationFrameMillis { if (it - time >= 50) time = it }
+                }
             }
         }
     }

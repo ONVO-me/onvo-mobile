@@ -6,6 +6,9 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -92,8 +95,11 @@ class ResponseCache(
         }
     }
 
+    private val clearScope = CoroutineScope(SupervisorJob() + io)
+
     override fun clearSession() {
         mustClear = true
+        clearScope.launch { disk { } }
     }
 
     /** Deletes everything now. */

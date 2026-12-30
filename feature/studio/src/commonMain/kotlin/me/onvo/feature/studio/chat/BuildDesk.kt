@@ -228,6 +228,13 @@ class BuildDesk(
             }
             MindwireEvent.Type.Result, MindwireEvent.Type.Error -> {
                 updateSession(sessionId) { s -> s.copy(updatedAt = now, updatedAtRaw = nowRaw) }
+                if (visibleId != sessionId) {
+                    val controller = chats[sessionId]
+                    if (controller != null && !controller.isRunning && controller.draft.isEmpty()) {
+                        controller.detach()
+                        chats.remove(sessionId)
+                    }
+                }
             }
             else -> Unit
         }

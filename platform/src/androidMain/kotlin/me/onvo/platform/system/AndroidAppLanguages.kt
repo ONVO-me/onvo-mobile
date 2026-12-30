@@ -30,5 +30,5 @@ private class AndroidAppLanguages : AppLanguages {
     private fun manager(): LocaleManager? =
         if (Build.VERSION.SDK_INT >= 33) AppContextHolder.applicationContext?.getSystemService(LocaleManager::class.java) else null
 
-    private fun LocaleList.codes(): List<String> = (0 until size()).map { get(it).language }
+    private fun LocaleList.codes(): List<String> = (0 until size()).map { get(it).toLanguageTag() }
 }

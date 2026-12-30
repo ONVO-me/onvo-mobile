@@ -227,7 +227,7 @@ private fun MoreMenu(
             )
         }
     Box {
-        IconButton(OnvoIcon.More, tr("chat.menu"), { isOpen = true })
+        IconButton(OnvoIcon.More, tr("inbox.more"), { isOpen = true })
         OnvoMenu(isOpen, { isOpen = false }, items)
     }
 }

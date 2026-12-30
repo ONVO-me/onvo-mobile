@@ -123,7 +123,13 @@ internal class LiveKitTransport(
         room.device.setSilent(audio.isInterrupted)
         room.device.meter = meter
         rooms[connection] = room
-        room.connect(url, token)
+        try {
+            room.connect(url, token)
+        } catch (error: Throwable) {
+            if (rooms[connection] === room) rooms.remove(connection)
+            farewells.launch { room.close() }
+            throw error
+        }
     }
 
     override fun disconnect(connection: Int) {

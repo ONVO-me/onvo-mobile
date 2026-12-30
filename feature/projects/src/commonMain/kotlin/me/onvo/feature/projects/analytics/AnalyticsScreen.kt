@@ -602,7 +602,7 @@ private fun RetentionSection(retention: List<CreatorReport.Retention>) {
             val share = row.share ?: return@forEach
             InsightRow(
                 label = "D${row.day}",
-                value = "${InsightText.percent(share)} (${OnvoFormat.compact(row.retained)}/${OnvoFormat.compact(row.cohort)})",
+                value = "${InsightText.percent(share)} (${OnvoFormat.leftToRight("${OnvoFormat.compact(row.retained)}/${OnvoFormat.compact(row.cohort)}")})",
             )
         }
     }
@@ -621,7 +621,7 @@ private fun HabitsSection(totals: CreatorReport.Metrics) {
             "studio.insights.shares" to OnvoFormat.compact(totals.shares),
             "studio.insights.errors" to OnvoFormat.compact(totals.errors),
         )
-    InsightFactsSection("studio.insights.more", rows)
+    InsightFactsSection("studio.insights.habits", rows)
 }
 
 @Composable

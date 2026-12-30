@@ -12,6 +12,7 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +23,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import me.onvo.platform.AppContextHolder
 import me.onvo.platform.system.AndroidActivityHolder
@@ -61,6 +64,8 @@ class AndroidBillingManager : BillingManager, PurchasesUpdatedListener {
     @Volatile private var cachedDetails: ProductDetails? = null
     @Volatile private var pendingPurchaseCont: CancellableContinuation<BillingPurchaseResult>? = null
 
+    private val connectLock = Mutex()
+    private val purchaseLock = Mutex()
     private var client: BillingClient? = null
 
     override fun setJwsVerifier(verifier: suspend (tokenOrJws: String) -> Boolean) {
@@ -84,9 +89,9 @@ class AndroidBillingManager : BillingManager, PurchasesUpdatedListener {
             .also { client = it }
     }
 
-    private suspend fun ensureConnected(): BillingClient? {
-        val bc = getOrCreateClient() ?: return null
-        if (bc.isReady) return bc
+    private suspend fun ensureConnected(): BillingClient? = connectLock.withLock {
+        val bc = getOrCreateClient() ?: return@withLock null
+        if (bc.isReady) return@withLock bc
         val connected =
             suspendCancellableCoroutine { cont ->
                 bc.startConnection(
@@ -101,7 +106,7 @@ class AndroidBillingManager : BillingManager, PurchasesUpdatedListener {
                     },
                 )
             }
-        return if (connected) bc else null
+        if (connected) bc else null
     }
 
     override suspend fun loadProducts() {
@@ -203,11 +208,11 @@ class AndroidBillingManager : BillingManager, PurchasesUpdatedListener {
     override suspend fun purchaseGift(
         months: Int,
         orderId: String,
-    ): BillingPurchaseResult {
-        val bc = ensureConnected() ?: return BillingPurchaseResult.Failed("Google Play Billing unavailable")
+    ): BillingPurchaseResult = purchaseLock.withLock {
+        val bc = ensureConnected() ?: return@withLock BillingPurchaseResult.Failed("Google Play Billing unavailable")
         if (cachedGiftDetails[months] == null) loadGiftProducts()
-        val details = cachedGiftDetails[months] ?: return BillingPurchaseResult.Failed("Gift product not available")
-        val activity = AndroidActivityHolder.current() ?: return BillingPurchaseResult.Failed("No active window")
+        val details = cachedGiftDetails[months] ?: return@withLock BillingPurchaseResult.Failed("Gift product not available")
+        val activity = AndroidActivityHolder.current() ?: return@withLock BillingPurchaseResult.Failed("No active window")
         val productParams = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(details).build()
         val flowParams =
             BillingFlowParams
@@ -215,7 +220,7 @@ class AndroidBillingManager : BillingManager, PurchasesUpdatedListener {
                 .setProductDetailsParamsList(listOf(productParams))
                 .setObfuscatedAccountId(orderId)
                 .build()
-        return suspendCancellableCoroutine { cont ->
+        suspendCancellableCoroutine<BillingPurchaseResult> { cont ->
             pendingPurchaseCont = cont
             cont.invokeOnCancellation {
                 if (pendingPurchaseCont === cont) pendingPurchaseCont = null
@@ -242,15 +247,15 @@ class AndroidBillingManager : BillingManager, PurchasesUpdatedListener {
     override suspend fun purchase(
         productId: String,
         userId: String?,
-    ): BillingPurchaseResult {
-        val bc = ensureConnected() ?: return BillingPurchaseResult.Failed("Google Play Billing unavailable")
+    ): BillingPurchaseResult = purchaseLock.withLock {
+        val bc = ensureConnected() ?: return@withLock BillingPurchaseResult.Failed("Google Play Billing unavailable")
         if (cachedDetails == null) loadProducts()
-        val details = cachedDetails ?: return BillingPurchaseResult.Failed("Product not available")
+        val details = cachedDetails ?: return@withLock BillingPurchaseResult.Failed("Product not available")
         val targetPeriod = if (productId == OnvoProductIds.ANNUAL) BillingPeriod.Annual else BillingPeriod.Monthly
         val offerToken =
             _products.value.firstOrNull { it.period == targetPeriod }?.offerToken
-                ?: return BillingPurchaseResult.Failed("Subscription offer not found")
-        val activity = AndroidActivityHolder.current() ?: return BillingPurchaseResult.Failed("No active window")
+                ?: return@withLock BillingPurchaseResult.Failed("Subscription offer not found")
+        val activity = AndroidActivityHolder.current() ?: return@withLock BillingPurchaseResult.Failed("No active window")
 
         val productParams =
             BillingFlowParams.ProductDetailsParams
@@ -264,7 +269,7 @@ class AndroidBillingManager : BillingManager, PurchasesUpdatedListener {
                 .setProductDetailsParamsList(listOf(productParams))
         billingAccountTokenUuid(userId)?.let { flowBuilder.setObfuscatedAccountId(it) }
 
-        return suspendCancellableCoroutine { cont ->
+        suspendCancellableCoroutine<BillingPurchaseResult> { cont ->
             pendingPurchaseCont = cont
             cont.invokeOnCancellation {
                 if (pendingPurchaseCont === cont) pendingPurchaseCont = null
@@ -306,8 +311,28 @@ class AndroidBillingManager : BillingManager, PurchasesUpdatedListener {
                     return
                 }
                 val token = purchase.purchaseToken
+                val isGift = purchase.products.any { OnvoProductIds.googleGiftMonths(it) != null }
+                if (isGift) {
+                    // Gift consumables are delivered & consumed by the server via `gifts.deliver(...)`.
+                    if (cont?.isActive == true) {
+                        cont.resume(
+                            BillingPurchaseResult.Success(
+                                productId = purchase.products.firstOrNull().orEmpty(),
+                                jwsRepresentation = token,
+                            ),
+                        )
+                    }
+                    return
+                }
                 scope.launch {
-                    val verified = runCatching { tokenVerifier?.invoke(token) == true }.getOrDefault(false)
+                    val verified =
+                        try {
+                            tokenVerifier?.invoke(token) == true
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Throwable) {
+                            false
+                        }
                     if (verified) {
                         _entitled.value = true
                         _entitlementEnvironment.value = BillingEnvironment.GooglePlay
@@ -371,7 +396,14 @@ class AndroidBillingManager : BillingManager, PurchasesUpdatedListener {
         var verifiedAny = false
         for (p in active) {
             if (verify || !p.isAcknowledged) {
-                val ok = runCatching { tokenVerifier?.invoke(p.purchaseToken) == true }.getOrDefault(false)
+                val ok =
+                    try {
+                        tokenVerifier?.invoke(p.purchaseToken) == true
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Throwable) {
+                        false
+                    }
                 if (ok) verifiedAny = true
             }
         }

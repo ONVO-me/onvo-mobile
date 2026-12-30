@@ -80,6 +80,10 @@ internal class GameWebView(
         // Nothing of this device, of the app or of the last session is there for a game.
         settings.allowFileAccess = false
         settings.allowContentAccess = false
+        @Suppress("DEPRECATION")
+        settings.allowFileAccessFromFileURLs = false
+        @Suppress("DEPRECATION")
+        settings.allowUniversalAccessFromFileURLs = false
         settings.setGeolocationEnabled(false)
         settings.domStorageEnabled = false
         settings.cacheMode = WebSettings.LOAD_NO_CACHE

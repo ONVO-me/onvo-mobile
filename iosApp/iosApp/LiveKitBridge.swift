@@ -1,6 +1,7 @@
 import AVFAudio
 import ComposeApp
 import Foundation
+import QuartzCore
 import UIKit
 #if canImport(LiveKit)
 import LiveKit
@@ -66,6 +67,14 @@ final class LiveKitBridge: NSObject, IosVoiceHost, @unchecked Sendable {
     }
 
     func stopAudio() {
+        #if canImport(LiveKit)
+        Task { @MainActor in
+            if let existing = self.meterRenderer {
+                AudioManager.shared.remove(localAudioRenderer: existing)
+                self.meterRenderer = nil
+            }
+        }
+        #endif
         audioQueue.async { [weak self] in
             guard let self else { return }
             self.isActive = false
@@ -143,56 +152,68 @@ final class LiveKitBridge: NSObject, IosVoiceHost, @unchecked Sendable {
         capture: Int32,
         callback: any IosVoiceResultCallback
     ) {
-        Task {
+        #if canImport(LiveKit)
+        Task { @MainActor in
+            self.currentCapture = capture
             let granted = await AVAudioApplication.requestRecordPermission()
+            guard self.currentCapture == capture else {
+                callback.onFailure(issueCode: "cancelled")
+                return
+            }
             guard granted else {
-                await MainActor.run { callback.onFailure(issueCode: "microphone_denied") }
+                if self.currentCapture == capture { self.currentCapture = nil }
+                callback.onFailure(issueCode: "microphone_denied")
                 return
             }
             guard AVAudioSession.sharedInstance().isInputAvailable else {
-                await MainActor.run { callback.onFailure(issueCode: "microphone_missing") }
+                if self.currentCapture == capture { self.currentCapture = nil }
+                callback.onFailure(issueCode: "microphone_missing")
                 return
             }
             do {
                 try await self.activateSpeakingSession()
             } catch {
-                await MainActor.run { callback.onFailure(issueCode: "microphone_busy") }
+                if self.currentCapture == capture { self.currentCapture = nil }
+                callback.onFailure(issueCode: "microphone_busy")
                 return
             }
-            #if canImport(LiveKit)
-            await MainActor.run {
-                self.currentCapture = capture
-                Task { @MainActor in
-                    let track = LocalAudioTrack.createTrack(
-                        options: AudioCaptureOptions(
-                            echoCancellation: true,
-                            noiseSuppression: true,
-                            autoGainControl: true
-                        )
-                    )
-                    guard self.currentCapture == capture else {
-                        callback.onFailure(issueCode: "cancelled")
-                        return
-                    }
-                    self.localTrack = track
-                    do {
-                        try await track.start()
-                        guard self.currentCapture == capture else {
-                            try? await track.stop()
-                            callback.onFailure(issueCode: "cancelled")
-                            return
-                        }
-                        callback.onSuccess()
-                    } catch {
-                        self.localTrack = nil
-                        callback.onFailure(issueCode: "microphone_failed")
-                    }
-                }
+            guard self.currentCapture == capture else {
+                callback.onFailure(issueCode: "cancelled")
+                return
             }
-            #else
-            await MainActor.run { callback.onFailure(issueCode: "media") }
-            #endif
+            if let previous = self.localTrack {
+                self.localTrack = nil
+                try? await previous.stop()
+            }
+            guard self.currentCapture == capture else {
+                callback.onFailure(issueCode: "cancelled")
+                return
+            }
+            let track = LocalAudioTrack.createTrack(
+                options: AudioCaptureOptions(
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                )
+            )
+            self.localTrack = track
+            do {
+                try await track.start()
+                guard self.currentCapture == capture else {
+                    if self.localTrack === track { self.localTrack = nil }
+                    try? await track.stop()
+                    callback.onFailure(issueCode: "cancelled")
+                    return
+                }
+                callback.onSuccess()
+            } catch {
+                if self.localTrack === track { self.localTrack = nil }
+                callback.onFailure(issueCode: "microphone_failed")
+            }
         }
+        #else
+        callback.onFailure(issueCode: "media")
+        #endif
     }
 
     func closeMicrophone(capture: Int32) {
@@ -487,15 +508,15 @@ private final class BridgeRoomDelegate: NSObject, RoomDelegate, @unchecked Senda
 
 private final class BridgeAudioMeter: NSObject, AudioRenderer, @unchecked Sendable {
     private let report: @Sendable (Double) -> Void
-    private var lastReport = Date.distantPast
+    private var lastReport: CFTimeInterval = 0
 
     init(report: @escaping @Sendable (Double) -> Void) {
         self.report = report
     }
 
     func render(pcmBuffer: AVAudioPCMBuffer) {
-        let now = Date()
-        guard now.timeIntervalSince(lastReport) >= 0.08 else { return }
+        let now = CACurrentMediaTime()
+        guard now - lastReport >= 0.08 else { return }
         lastReport = now
         guard let channel = pcmBuffer.floatChannelData?[0] else { return }
         let count = Int(pcmBuffer.frameLength)

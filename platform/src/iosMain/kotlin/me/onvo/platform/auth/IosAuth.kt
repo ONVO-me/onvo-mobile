@@ -129,20 +129,19 @@ class IosAppleSignInLauncher : AppleSignInLauncher {
                 }
             val controller = ASAuthorizationController(authorizationRequests = listOf(request))
             val presentationProvider = AppleSignInPresentationProvider()
-            var delegateRef: AppleSignInDelegate? = null
+            var strongRefs: Triple<ASAuthorizationController, AppleSignInDelegate, AppleSignInPresentationProvider>? = null
             val delegate =
                 AppleSignInDelegate { result ->
-                    @Suppress("UNUSED_EXPRESSION")
-                    presentationProvider
-                    delegateRef = null
+                    strongRefs = null
                     if (cont.isActive) cont.resume(result)
                 }
-            delegateRef = delegate
+            strongRefs = Triple(controller, delegate, presentationProvider)
             controller.delegate = delegate
             controller.presentationContextProvider = presentationProvider
             controller.performRequests()
             cont.invokeOnCancellation {
-                delegateRef = null
+                @Suppress("UNUSED_VALUE")
+                strongRefs = null
             }
         }
     }

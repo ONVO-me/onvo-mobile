@@ -1,5 +1,5 @@
 "NSMicrophoneUsageDescription" = "방에 있는 플레이어와 이야기할 수 있도록 마이크를 사용해요. 마이크 버튼을 탭한 뒤에만 켜져요.";
 "NSCameraUsageDescription" = "스토리, 게시물, 프로필에 쓸 사진을 찍기 위해 카메라를 사용해요.";
 "NSPhotoLibraryAddUsageDescription" = "공유 카드, 사진, QR 코드를 사진 앱에 저장하기 위해 사용해요.";
-"NSUserTrackingUsageDescription" = "기기 식별자를 사용해 광고 성과를 측정하고, 표시되는 콘텐츠와 프로모션을 맞춤 설정해요.";
 "NSFaceIDUsageDescription" = "이메일, 비밀번호, 계정을 변경하기 전에 본인인지 확인해요.";
+"NSPhotoLibraryUsageDescription" = "프로필 사진, 게시물 및 스토리에 사용할 사진을 선택합니다.";

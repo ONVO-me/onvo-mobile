@@ -27,14 +27,22 @@ class Shared<K : Any, T>(
     ): AppResult<T, AppError> {
         val job =
             lock.withLock {
-                running.getOrPut(key) {
-                    scope.async(start = CoroutineStart.LAZY) {
-                        try {
-                            work()
-                        } finally {
-                            withContext(NonCancellable) { lock.withLock { running.remove(key) } }
+                running[key] ?: run {
+                    lateinit var created: Deferred<AppResult<T, AppError>>
+                    created =
+                        scope.async(start = CoroutineStart.LAZY) {
+                            try {
+                                work()
+                            } finally {
+                                withContext(NonCancellable) {
+                                    lock.withLock {
+                                        if (running[key] === created) running.remove(key)
+                                    }
+                                }
+                            }
                         }
-                    }
+                    running[key] = created
+                    created
                 }
             }
         return unlessAccountChanged { job.await() }

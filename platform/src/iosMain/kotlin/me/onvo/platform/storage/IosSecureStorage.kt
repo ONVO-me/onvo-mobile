@@ -59,6 +59,7 @@ private fun sharedAccessGroup(): String? =
 private object DefaultKeychainCache {
     val lock = NSLock()
     val entries = HashMap<String, String?>(16)
+    var writeGeneration: Long = 0L
     var entitlementUnavailable: Boolean = false
 }
 
@@ -69,11 +70,10 @@ object IosKeychainWarmup {
             "accessToken",
             "refreshToken",
             "vuse",
-            "anonToken",
-            "anonVuse",
-            "accessExpiry",
+            "guestToken",
+            "guestVuse",
+            "play.guest",
             "device_fingerprint",
-            "playGuest",
         )
 
     fun warmUp(storage: SecureStorage = IosKeychainStorage()) {
@@ -90,6 +90,7 @@ class IosKeychainStorage(
     private val usesSharedCache = service == SECURE_KEYCHAIN_SERVICE
     private val localLock = NSLock()
     private val localCache = HashMap<String, String?>(8)
+    private var localWriteGeneration: Long = 0L
     private var localEntitlementUnavailable = false
 
     private inline fun <T> withLock(block: () -> T): T {
@@ -124,6 +125,12 @@ class IosKeychainStorage(
             if (includeGroup && accessGroup != null) add(CfEntry.Obj(kSecAttrAccessGroup, accessGroup))
         }
 
+    private fun generation(): Long = if (usesSharedCache) DefaultKeychainCache.writeGeneration else localWriteGeneration
+
+    private fun bumpGeneration() {
+        if (usesSharedCache) DefaultKeychainCache.writeGeneration++ else localWriteGeneration++
+    }
+
     override fun putString(
         key: String,
         value: String,
@@ -136,7 +143,10 @@ class IosKeychainStorage(
             withLock { markEntitlementUnavailable() }
             putWithGroup(key, data, includeGroup = false)
         }
-        withLock { cacheMap()[key] = value }
+        withLock {
+            bumpGeneration()
+            cacheMap()[key] = value
+        }
     }
 
     private fun putWithGroup(
@@ -165,10 +175,12 @@ class IosKeychainStorage(
     }
 
     override fun getString(key: String): String? {
-        withLock {
-            val map = cacheMap()
-            if (map.containsKey(key)) return map[key]
-        }
+        val readGen =
+            withLock {
+                val map = cacheMap()
+                if (map.containsKey(key)) return map[key]
+                generation()
+            }
         val tryGroup = withLock { shouldUseGroup() }
         val value =
             if (tryGroup) {
@@ -182,10 +194,17 @@ class IosKeychainStorage(
             } else {
                 readKeychainString(service = service, account = key, accessGroup = null)
             }
-        withLock {
+        return withLock {
             val map = cacheMap()
-            if (!map.containsKey(key)) map[key] = value
-            return map[key]
+            // Do not populate stale pre-write reads after a concurrent put/remove/clear.
+            if (generation() == readGen && !map.containsKey(key)) {
+                map[key] = value
+                value
+            } else if (map.containsKey(key)) {
+                map[key]
+            } else {
+                value
+            }
         }
     }
 
@@ -195,7 +214,10 @@ class IosKeychainStorage(
             if (status == errSecMissingEntitlement) withLock { markEntitlementUnavailable() }
         }
         withCfDictionary(baseEntries(key, includeGroup = false)) { SecItemDelete(it) }
-        withLock { cacheMap()[key] = null }
+        withLock {
+            bumpGeneration()
+            cacheMap()[key] = null
+        }
     }
 
     override fun clear() {
@@ -204,7 +226,10 @@ class IosKeychainStorage(
             if (status == errSecMissingEntitlement) withLock { markEntitlementUnavailable() }
         }
         withCfDictionary(baseEntries(key = null, includeGroup = false)) { SecItemDelete(it) }
-        withLock { cacheMap().clear() }
+        withLock {
+            bumpGeneration()
+            cacheMap().clear()
+        }
     }
 
     override fun contains(key: String): Boolean = getString(key) != null

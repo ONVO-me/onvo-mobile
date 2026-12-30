@@ -48,7 +48,7 @@ internal class RoomNotifications(
         art: Bitmap?,
     ): Notification {
         makeChannels()
-        val people = room.people.takeIf { it > 0 }?.let { Strings.plural("rooms.players", it) }
+        val people = room.people.takeIf { it > 0 }?.let { Strings.text("player.dock.people", "count" to it) }
         val detail =
             when {
                 room.roomId == null -> Strings.text("android.room.waiting")

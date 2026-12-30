@@ -70,6 +70,9 @@ class OnvoAndroidApplicationConventionPlugin : Plugin<Project> {
                     getByName("release") {
                         isMinifyEnabled = true
                         isShrinkResources = true
+                        ndk {
+                            debugSymbolLevel = "SYMBOL_TABLE"
+                        }
                         // Shortcuts name the package in a file, where no placeholder works.
                         resValue("string", "application_id", "me.onvo.onvo")
                         proguardFiles(
@@ -111,6 +114,10 @@ class OnvoAndroidApplicationConventionPlugin : Plugin<Project> {
                 packaging {
                     resources.excludes.add("META-INF/{AL2.0,LGPL2.1}")
                     resources.excludes.add("META-INF/versions/9/previous-compilation-data.bin")
+                    resources.excludes.add("DebugProbesKt.bin")
+                    resources.excludes.add("META-INF/INDEX.LIST")
+                    resources.excludes.add("kotlin-tooling-metadata.json")
+                    resources.excludes.add("**/*.proto")
                     // Strip legacy/unused JNA and emulator-only 32-bit x86 native libraries.
                     jniLibs.excludes.addAll(listOf("**/mips/**", "**/mips64/**", "**/armeabi/**", "**/x86/**"))
                 }

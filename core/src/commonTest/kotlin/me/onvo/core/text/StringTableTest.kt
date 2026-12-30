@@ -42,4 +42,53 @@ class StringTableTest {
         assertEquals(PluralCategory.Few, PluralCategory.of(3, "ru"))
         assertEquals(PluralCategory.Many, PluralCategory.of(5, "ru"))
     }
+
+    @Test
+    fun `english plural fallback uses singular form before other`() {
+        val table =
+            StringTable(
+                words =
+                    mapOf(
+                        "en" to mapOf("item.one" to "1 item", "item.other" to "{count} items"),
+                        "fr" to emptyMap(),
+                    ),
+            )
+        assertEquals("1 item", table.plural("item", 1, "fr"))
+        assertEquals("{count} items", table.plural("item", 3, "fr"))
+    }
+
+    @Test
+    fun `all 30 locales resolve critical player, membership, crew, and studio keys`() {
+        val requiredKeys =
+            listOf(
+                "player.load.service",
+                "player.dock.people",
+                "player.room.readyCount",
+                "membership.action.signIn",
+                "membership.other.title",
+                "membership.error.restoreNone",
+                "membership.error.restoreNoneAndroid",
+                "alerts.text.crewInvite",
+                "alerts.text.crewJoined",
+                "studio.insights.habits",
+                "studio.insights.from.store",
+                "studio.insights.from.search",
+                "inbox.more",
+                "dm.send",
+            )
+        for (locale in AppLocale.all) {
+            for (key in requiredKeys) {
+                val resolved = Strings.text(key, locale.code)
+                assertEquals(
+                    true,
+                    resolved != key && resolved.isNotBlank(),
+                    "Expected non-key translation for '$key' in locale '${locale.code}', got '$resolved'",
+                )
+            }
+            val giftMonth = Strings.plural("gift.length.month", 3, locale.code)
+            assertEquals(true, giftMonth != "gift.length.month" && "{count}" !in giftMonth)
+            val giftYear = Strings.plural("gift.length.year", 1, locale.code)
+            assertEquals(true, giftYear != "gift.length.year")
+        }
+    }
 }
