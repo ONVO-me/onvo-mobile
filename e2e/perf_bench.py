@@ -45,16 +45,18 @@ def _dismiss_profile_setup(ui) -> bool:
     nodes = ui.nodes()
     if not find_by_candidates(nodes, ("complete your profile", "أكمل ملفك الشخصي")):
         return False
-    # Omit `roles={"button"}` because Compose iOS semantics may expose clickable chips as text/other.
+    # Never match bare "close" here — full-screen modal sheet scrims are labeled "Close" at (0,0),
+    # and clicking their center taps sheet content (e.g. Country picker). Delegate X-button dismissal
+    # to `_dismiss_overlay_or_back`, which skips full-screen scrims via `_find_exact_top_back`.
     btn = find_by_candidates(
         nodes,
-        ("not now", "skip", "later", "close", "ليس الآن", "تخطي", "لاحقًا", "لاحقا"),
+        ("not now", "skip", "later", "ليس الآن", "تخطي", "لاحقًا", "لاحقا"),
     )
     if btn:
         ui.click_node(btn)
         time.sleep(1.2)
         return True
-    _dismiss_overlay_or_back(ui, "en", max_steps=3)
+    _dismiss_overlay_or_back(ui, "en", max_steps=4)
     time.sleep(1.0)
     return True
 
