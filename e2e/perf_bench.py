@@ -17,6 +17,7 @@ from e2e.config import app_id, row
 from e2e.live_suite import (
     _dismiss_ios_alerts,
     _dismiss_overlay_or_back,
+    _dump_labels,
     _find_live_thread_card,
     _find_single_input,
     _is_tab_shell_visible,
@@ -33,20 +34,29 @@ def _now_ms() -> int:
     return int(time.time() * 1000)
 
 
+def _save_windows(windows: dict) -> Path:
+    work = Path(os.environ["ONVO_WORK"])
+    out = work / "perf_windows.json"
+    out.write_text(json.dumps(windows, indent=2), encoding="utf-8")
+    return out
+
+
 def _dismiss_profile_setup(ui) -> bool:
     nodes = ui.nodes()
     if not find_by_candidates(nodes, ("complete your profile", "أكمل ملفك الشخصي")):
         return False
+    # Omit `roles={"button"}` because Compose iOS semantics may expose clickable chips as text/other.
     btn = find_by_candidates(
         nodes,
-        ("not now", "skip", "later", "close", "ليس الآن", "تخطي", "لاحقًا"),
-        roles={"button"},
+        ("not now", "skip", "later", "close", "ليس الآن", "تخطي", "لاحقًا", "لاحقا"),
     )
     if btn:
         ui.click_node(btn)
         time.sleep(1.2)
         return True
-    return False
+    _dismiss_overlay_or_back(ui, "en", max_steps=3)
+    time.sleep(1.0)
+    return True
 
 
 def _ensure_signed_in(ui, screenshots: Path, evidence) -> None:
@@ -122,18 +132,39 @@ def _ensure_signed_in(ui, screenshots: Path, evidence) -> None:
         return _is_tab_shell_visible(ns, ui.viewport_height, "en") and {"shell": True}
 
     if not ui.wait_for_any(_signed_in_pred, timeout=45.0):
+        _dump_labels(ui, "perf-signin-fail", limit=40)
         ui.capture(evidence, screenshots, "00-perf-signin-failed")
         raise RuntimeError("Sign-in did not reach shell within 45s")
+    time.sleep(2.2)
+    _dismiss_ios_alerts(ui, max_rounds=3)
     _dismiss_profile_setup(ui)
+    later_btn = find_by_candidates(ui.nodes(), ("later", "لاحقًا", "لاحقا"))
+    if later_btn and (later_btn.get("bounds") or {}).get("y", 999) < _viewport(ui)[1] * 0.45:
+        ui.click_node(later_btn)
+        time.sleep(0.8)
     time.sleep(1.5)
 
 
 def _fast_fling(ui, x1: int, y1: int, x2: int, y2: int) -> None:
+    if row() == "ios":
+        # On x86sim, `pointer.swipe` invokes native `x86sim swipe` (true inertial fling),
+        # whereas `pointer.drag` holds 160ms first for drag-and-drop.
+        try:
+            ui.cmd("pointer.swipe", x=x1, y=y1, end_x=x2, end_y=y2, duration_ms=220)
+            time.sleep(0.65)
+            return
+        except Exception:
+            pass
     _swipe(ui, x1, y1, x2, y2, duration_ms=220)
 
 
 def exercise_perf_bench(ui, evidence, screenshots: Path) -> None:
-    """Run controlled S1-S5 resource & frame telemetry benchmark."""
+    """Run controlled S1-S5 resource & frame telemetry benchmark.
+
+    Executes S1 -> S2 -> S3 -> S5 -> S4 so that S1..S3 and the S5 retained-RAM
+    leak check complete uninterrupted before S4 launches 3D WebGL inside WKWebView
+    (which can push software-emulated x86sim near its memory ceiling).
+    """
     from e2e import x86sim
 
     windows: dict = {
@@ -152,23 +183,36 @@ def exercise_perf_bench(ui, evidence, screenshots: Path) -> None:
     # =========================================================================
     evidence.begin("S1-cold-start-idle")
     x86sim.terminate(app_id())
-    time.sleep(2.5)
+    time.sleep(2.0)
+    ui._ios_scope = None
     launch_start_ms = _now_ms()
     x86sim.launch(app_id(), demo=False)
+    time.sleep(2.5)
+    _dismiss_ios_alerts(ui, max_rounds=3)
 
-    def _shell_ready(ns: list[dict]):
-        if _dismiss_ios_alerts(ui, max_rounds=1):
-            return None
+    def _cold_landed(ns: list[dict]):
+        if _is_tab_shell_visible(ns, ui.viewport_height, "en"):
+            return {"shell": True}
         if find_by_candidates(ns, ("complete your profile", "أكمل ملفك الشخصي")):
-            _dismiss_profile_setup(ui)
-            return None
-        return _is_tab_shell_visible(ns, ui.viewport_height, "en") and {"shell": True}
+            return {"profile_prompt": True}
+        return None
 
-    if not ui.wait_for_any(_shell_ready, timeout=60.0):
+    cold_hit = ui.wait_for_any(_cold_landed, timeout=55.0)
+    if isinstance(cold_hit, dict) and cold_hit.get("profile_prompt"):
+        _dismiss_profile_setup(ui)
+        cold_hit = ui.wait_for_any(
+            lambda ns: _is_tab_shell_visible(ns, ui.viewport_height, "en") and {"shell": True},
+            timeout=20.0,
+        )
+    if not cold_hit:
+        _dump_labels(ui, "s1-cold-restart-fail", limit=40)
+        ui.capture(evidence, screenshots, "s1-cold-restart-failed")
         evidence.finish("fail", "Cold restart did not reach Home tab shell")
         raise RuntimeError("S1 cold restart timeout")
     ttid_ms = _now_ms() - launch_start_ms
-    time.sleep(2.5)  # Allow initial feed network + first frame render to settle
+    time.sleep(2.0)
+    _dismiss_profile_setup(ui)
+    time.sleep(1.5)  # Allow initial feed network + first frame render to settle
 
     s1_start = _now_ms()
     time.sleep(10.0)  # Pure zero-touch idle window
@@ -180,6 +224,7 @@ def exercise_perf_bench(ui, evidence, screenshots: Path) -> None:
         "start_ts_ms": s1_start,
         "end_ts_ms": s1_end,
     }
+    _save_windows(windows)
     evidence.finish("pass", f"ttid_ms={ttid_ms}")
 
     # =========================================================================
@@ -196,14 +241,14 @@ def exercise_perf_bench(ui, evidence, screenshots: Path) -> None:
         _fast_fling(ui, vw // 2, int(vh * 0.26), vw // 2, int(vh * 0.78))
     # Tap Games feed pill if visible + 2 flings + return to For you
     nodes = ui.nodes()
-    games_pill = find_by_candidates(nodes, ("games",), roles={"button"})
-    if games_pill and (games_pill.get("bounds") or {}).get("y", 999) < vh * 0.26:
+    games_pill = find_by_candidates(nodes, ("games",))
+    if games_pill and (games_pill.get("bounds") or {}).get("y", 999) < vh * 0.28:
         ui.click_node(games_pill)
         time.sleep(0.9)
         _fast_fling(ui, vw // 2, int(vh * 0.76), vw // 2, int(vh * 0.28))
         _fast_fling(ui, vw // 2, int(vh * 0.28), vw // 2, int(vh * 0.76))
-        fy = find_by_candidates(ui.nodes(), ("for you",), roles={"button"})
-        if fy and (fy.get("bounds") or {}).get("y", 999) < vh * 0.26:
+        fy = find_by_candidates(ui.nodes(), ("for you",))
+        if fy and (fy.get("bounds") or {}).get("y", 999) < vh * 0.28:
             ui.click_node(fy)
             time.sleep(0.7)
     # Open a peer Story ring & advance 1 frame & dismiss
@@ -222,6 +267,7 @@ def exercise_perf_bench(ui, evidence, screenshots: Path) -> None:
     s2_end = _now_ms()
     ui.capture(evidence, screenshots, "s2-after-feed")
     windows["scenarios"]["S2_feed_stories"] = {"start_ts_ms": s2_start, "end_ts_ms": s2_end}
+    _save_windows(windows)
     evidence.finish("pass")
 
     # =========================================================================
@@ -250,53 +296,11 @@ def exercise_perf_bench(ui, evidence, screenshots: Path) -> None:
     s3_end = _now_ms()
     ui.capture(evidence, screenshots, "s3-after-tabs")
     windows["scenarios"]["S3_store_glass_tabs"] = {"start_ts_ms": s3_start, "end_ts_ms": s3_end}
+    _save_windows(windows)
     evidence.finish("pass")
 
     # =========================================================================
-    # S4: Live Gameplay + Room Overlay (PlayStage.FullScreen, 15s active WebGL)
-    # =========================================================================
-    evidence.begin("S4-gameplay-overlay")
-    _tap_tab(ui, "tab_games", "en", settle=1.2)
-    nodes = ui.nodes()
-    play_now = find_by_candidates(nodes, ("play now", "play solo", "play"), roles={"button"})
-    if play_now:
-        ui.click_node(play_now)
-        time.sleep(4.0)
-    else:
-        game_hit = find_by_candidates(nodes, ("mosslight", "kaddab", "wave race"))
-        if game_hit:
-            ui.click_node(game_hit)
-        else:
-            ui.cmd("pointer.click", x=vw // 2, y=int(vh * 0.42))
-        time.sleep(1.8)
-        play_btn = find_by_candidates(ui.nodes(), ("play now", "play solo", "play", "start", "join"), roles={"button"})
-        if play_btn:
-            ui.click_node(play_btn)
-            time.sleep(4.0)
-        else:
-            time.sleep(2.0)
-
-    s4_start = _now_ms()
-    time.sleep(15.0)  # Active WebGL/Canvas rendering window
-    ui.capture(evidence, screenshots, "s4-gameplay")
-    # Try opening in-game Room Chat / Voice overlay for 4s
-    room_btn = find_by_candidates(ui.nodes(), ("chat", "room", "voice", "players"), roles={"button"})
-    if room_btn:
-        ui.click_node(room_btn)
-        time.sleep(4.0)
-        ui.capture(evidence, screenshots, "s4-overlay")
-    else:
-        time.sleep(4.0)
-    s4_end = _now_ms()
-    windows["scenarios"]["S4_gameplay_overlay"] = {"start_ts_ms": s4_start, "end_ts_ms": s4_end}
-
-    # Exit back to 5-tab shell cleanly
-    _dismiss_overlay_or_back(ui, "en", max_steps=6)
-    _tap_tab(ui, "tab_timeline", "en", settle=1.0)
-    evidence.finish("pass")
-
-    # =========================================================================
-    # S5: Theme + Language + RTL Switch & Memory Leak Check
+    # S5: Theme + Language + RTL Switch & Memory Leak Check (before WebGL S4)
     # =========================================================================
     evidence.begin("S5-theme-rtl-leak-check")
     s5_active_start = _now_ms()
@@ -317,8 +321,56 @@ def exercise_perf_bench(ui, evidence, screenshots: Path) -> None:
 
     windows["scenarios"]["S5_theme_rtl_active"] = {"start_ts_ms": s5_active_start, "end_ts_ms": s5_active_end}
     windows["scenarios"]["S5_settled_leak_check"] = {"start_ts_ms": s5_settled_start, "end_ts_ms": s5_settled_end}
+    _save_windows(windows)
     evidence.finish("pass")
 
-    work = Path(os.environ["ONVO_WORK"])
-    (work / "perf_windows.json").write_text(json.dumps(windows, indent=2), encoding="utf-8")
-    ui.diag.append(f"perf_windows_saved={work / 'perf_windows.json'}")
+    # =========================================================================
+    # S4: Live Gameplay + Room Overlay (PlayStage.FullScreen, 15s active WebGL)
+    # =========================================================================
+    evidence.begin("S4-gameplay-overlay")
+    _tap_tab(ui, "tab_games", "en", settle=1.2)
+    vw, vh = _viewport(ui)
+    nodes = ui.nodes()
+    play_now = find_by_candidates(nodes, ("play now", "play solo", "play"))
+    if play_now:
+        ui.click_node(play_now)
+        time.sleep(4.0)
+    else:
+        game_hit = find_by_candidates(nodes, ("mosslight", "kaddab", "wave race"))
+        if game_hit:
+            ui.click_node(game_hit)
+        else:
+            ui.cmd("pointer.click", x=vw // 2, y=int(vh * 0.42))
+        time.sleep(1.8)
+        play_btn = find_by_candidates(ui.nodes(), ("play now", "play solo", "play", "start", "join"))
+        if play_btn:
+            ui.click_node(play_btn)
+            time.sleep(4.0)
+        else:
+            time.sleep(2.0)
+
+    s4_start = _now_ms()
+    windows["scenarios"]["S4_gameplay_overlay"] = {"start_ts_ms": s4_start, "end_ts_ms": s4_start + 19000}
+    _save_windows(windows)
+    try:
+        time.sleep(15.0)  # Active WebGL/Canvas rendering window
+        ui.capture(evidence, screenshots, "s4-gameplay")
+        # Try opening in-game Room Chat / Voice overlay for 4s
+        try:
+            room_btn = find_by_candidates(ui.nodes(), ("chat", "room", "voice", "players"))
+            if room_btn:
+                ui.click_node(room_btn)
+                time.sleep(4.0)
+                ui.capture(evidence, screenshots, "s4-overlay")
+            else:
+                time.sleep(4.0)
+        except Exception as exc:
+            ui.diag.append(f"s4_overlay_note={type(exc).__name__}")
+            time.sleep(4.0)
+    finally:
+        s4_end = _now_ms()
+        windows["scenarios"]["S4_gameplay_overlay"] = {"start_ts_ms": s4_start, "end_ts_ms": s4_end}
+        out = _save_windows(windows)
+        ui.diag.append(f"perf_windows_saved={out}")
+
+    evidence.finish("pass")

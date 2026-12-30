@@ -40,8 +40,8 @@ PERF_CASES = (
     "S1-cold-start-idle",
     "S2-feed-stories-stress",
     "S3-store-glass-tabs",
-    "S4-gameplay-overlay",
     "S5-theme-rtl-leak-check",
+    "S4-gameplay-overlay",
 )
 
 # Default alias for backward-compatible unit tests
