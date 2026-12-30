@@ -83,20 +83,36 @@ def _ensure_signed_in(ui, screenshots: Path, evidence) -> None:
     ui.set_text(id_field, identifier)
     time.sleep(0.5)
 
-    next_btn = find_label_key(ui.nodes(), "continue_btn", "en", roles={"button"})
+    next_btn = find_label_key(ui.nodes(), "step_continue", "en")
     if next_btn:
         ui.click_node(next_btn)
-        time.sleep(1.4)
+        time.sleep(2.0)
 
-    pw_field = ui.wait_for_any(lambda ns: _find_single_input(ns, "password_field"), timeout=15.0)
+    def _is_password_step(ns: list[dict]) -> bool:
+        if find_by_candidates(ns, ("your username or email", "what’s your email?", "what's your email?", "ما بريدك الإلكتروني")):
+            return False
+        return bool(find_by_candidates(ns, ("enter your password", "signing in as", "forgot password?", "أدخل كلمة المرور")))
+
+    if not ui.wait_for_any(_is_password_step, timeout=15.0):
+        ui.capture(evidence, screenshots, "00-perf-password-step-missing")
+        raise RuntimeError("Did not advance from IdentifierStep to PasswordStep")
+
+    pw_field = _find_single_input(ui.nodes(), "password_field")
     if not pw_field:
         raise RuntimeError("Could not locate password field")
     ui.set_text(pw_field, password, is_password=True)
     time.sleep(0.5)
 
-    sign_in_btn = find_label_key(ui.nodes(), "sign_in_btn", "en", roles={"button"})
-    if sign_in_btn:
-        ui.click_node(sign_in_btn)
+    sign_in_btn = None
+    for n in ui.nodes():
+        if not is_visible(n) or n.get("enabled", True) is False:
+            continue
+        if any(t.lower().strip() in {"sign in", "log in", "تسجيل الدخول"} for t in node_texts(n)):
+            sign_in_btn = n
+            break
+    if not sign_in_btn:
+        raise RuntimeError("Could not locate Sign in button")
+    ui.click_node(sign_in_btn)
 
     def _signed_in_pred(ns: list[dict]):
         if _dismiss_ios_alerts(ui, max_rounds=1):
@@ -242,18 +258,23 @@ def exercise_perf_bench(ui, evidence, screenshots: Path) -> None:
     evidence.begin("S4-gameplay-overlay")
     _tap_tab(ui, "tab_games", "en", settle=1.2)
     nodes = ui.nodes()
-    game_hit = find_by_candidates(nodes, ("mosslight", "wave race", "neon", "play"))
-    if game_hit:
-        ui.click_node(game_hit)
+    play_now = find_by_candidates(nodes, ("play now", "play solo", "play"), roles={"button"})
+    if play_now:
+        ui.click_node(play_now)
+        time.sleep(4.0)
     else:
-        ui.cmd("pointer.click", x=vw // 2, y=int(vh * 0.42))
-    time.sleep(1.8)
-    play_btn = find_by_candidates(ui.nodes(), ("play solo", "play", "start", "join"), roles={"button"})
-    if play_btn:
-        ui.click_node(play_btn)
-        time.sleep(3.0)
-    else:
-        time.sleep(2.0)
+        game_hit = find_by_candidates(nodes, ("mosslight", "kaddab", "wave race"))
+        if game_hit:
+            ui.click_node(game_hit)
+        else:
+            ui.cmd("pointer.click", x=vw // 2, y=int(vh * 0.42))
+        time.sleep(1.8)
+        play_btn = find_by_candidates(ui.nodes(), ("play now", "play solo", "play", "start", "join"), roles={"button"})
+        if play_btn:
+            ui.click_node(play_btn)
+            time.sleep(4.0)
+        else:
+            time.sleep(2.0)
 
     s4_start = _now_ms()
     time.sleep(15.0)  # Active WebGL/Canvas rendering window
