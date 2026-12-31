@@ -175,7 +175,7 @@ private fun Headline(modifier: Modifier) {
             style = OnvoTheme.type.display,
             color = OnvoTheme.colors.text,
         )
-        Text(tr("build.how.body"), style = OnvoTheme.type.callout, color = OnvoTheme.colors.textSecondary)
+        Text(tr("studio.list.builder.body"), style = OnvoTheme.type.callout, color = OnvoTheme.colors.textSecondary)
     }
 }
 

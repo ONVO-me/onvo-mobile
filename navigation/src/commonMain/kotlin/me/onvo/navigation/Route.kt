@@ -204,7 +204,7 @@ sealed interface Route : NavKey {
 val Route.hidesTabBar: Boolean
     get() =
         when (this) {
-            is Route.Thread, is Route.Direct, is Route.Group, is Route.Question, is Route.GameReplies, is Route.Browser, is Route.BuildChat -> true
+            is Route.Thread, is Route.Direct, is Route.Group, is Route.Question, is Route.GameReplies, is Route.Browser, is Route.BuildChat, Route.Create, Route.Projects -> true
             else -> false
         }
 

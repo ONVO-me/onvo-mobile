@@ -80,7 +80,7 @@ fun <T, ID : Any> CardPages(
             pageSpacing = OnvoSpacing.md,
             beyondViewportPageCount = 1,
             modifier = Modifier.fillMaxSize(),
-            key = { index -> idOf(items[index]) },
+            key = { index -> idOf(items[index]).toString() },
         ) { page ->
             val item = items[page]
             val itemId = idOf(item)

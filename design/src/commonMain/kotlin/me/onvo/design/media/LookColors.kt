@@ -238,7 +238,7 @@ private fun GlowCanvas(
     alpha: Float,
 ) {
     Canvas(Modifier.fillMaxSize()) {
-        if (alpha <= 0f) return@Canvas
+        if (alpha <= 0f || size.maxDimension <= 0f) return@Canvas
         drawRect(
             brush =
                 Brush.verticalGradient(
