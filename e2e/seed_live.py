@@ -84,7 +84,10 @@ class OnvoClient:
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 raw = resp.read().decode("utf-8", errors="replace")
-                parsed = json.loads(raw) if raw.strip() else {}
+                try:
+                    parsed = json.loads(raw) if raw.strip() else {}
+                except ValueError:
+                    parsed = {"raw": raw[:200]}
                 return resp.status, parsed
         except urllib.error.HTTPError as e:
             raw = e.read().decode("utf-8", errors="replace")

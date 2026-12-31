@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
+import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.readValue
 import kotlinx.coroutines.flow.SharedFlow
 import me.onvo.core.net.OnvoHosts
@@ -19,6 +20,7 @@ import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSMutableURLRequest
 import platform.Foundation.NSNumber
 import platform.Foundation.NSURL
+import platform.Foundation.setValue
 import platform.UIKit.UIApplication
 import platform.WebKit.WKNavigation
 import platform.WebKit.WKNavigationAction
@@ -170,6 +172,7 @@ internal actual fun NoticeWebView(
                     latestEvent.value(PageBridgeEvent.Loaded)
                 }
 
+                @ObjCSignatureOverride
                 override fun webView(
                     webView: WKWebView,
                     didFailProvisionalNavigation: WKNavigation?,
@@ -178,6 +181,7 @@ internal actual fun NoticeWebView(
                     latestEvent.value(PageBridgeEvent.Failed)
                 }
 
+                @ObjCSignatureOverride
                 override fun webView(
                     webView: WKWebView,
                     didFailNavigation: WKNavigation?,

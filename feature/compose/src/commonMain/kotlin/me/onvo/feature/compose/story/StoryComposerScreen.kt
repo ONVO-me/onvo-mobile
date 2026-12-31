@@ -67,6 +67,7 @@ import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.games.GameShareKind
 import me.onvo.domain.stories.StoryProblem
+import me.onvo.navigation.Sheet
 
 /** What the composer asks the page around it for. */
 internal enum class StoryTool { Library, Camera, Replace, Game, Text, Stickers, Ink, Plans, ViewLive }
@@ -83,6 +84,7 @@ internal fun StoryComposerScreen(
     modifier: Modifier = Modifier,
     writing: String? = null,
     hasCamera: Boolean = true,
+    onPresent: (Sheet) -> Unit = {},
 ) {
     BoxWithConstraints(
         modifier
@@ -107,6 +109,7 @@ internal fun StoryComposerScreen(
                         onText = { onIntent(StoryIntent.ChooseKind(SavedStory.Kind.Text)) },
                         onGame = { onTool(StoryTool.Game) },
                         modifier = Modifier.weight(1f),
+                        onPresent = onPresent,
                     )
                 }
                 isBlank -> {

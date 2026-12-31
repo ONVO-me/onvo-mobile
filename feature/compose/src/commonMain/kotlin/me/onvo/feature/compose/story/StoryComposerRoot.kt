@@ -148,6 +148,7 @@ internal fun StoryComposerRoot(
             path = viewModel::path,
             writing = writing?.id,
             hasCamera = pictures.hasCamera,
+            onPresent = navigator::present,
         )
         writing?.let { sticker ->
             TextStickerEditor(

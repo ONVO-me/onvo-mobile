@@ -164,11 +164,11 @@ fun StoryRingCard(
     me: Author?,
     savedRing: RingStyle,
     hasPlus: Boolean,
-    preferences: PreferencesRepository,
+    preferences: PreferencesRepository?,
     isOffer: Boolean,
     modifier: Modifier = Modifier,
+    onPresent: (Sheet) -> Unit = {},
 ) {
-    val navigator = LocalNavigator.current
     val haptics = LocalHaptics.current
     val scope = rememberCoroutineScope()
     val colors = OnvoTheme.colors
@@ -190,7 +190,7 @@ fun StoryRingCard(
                 title = tr("rings.title"),
                 modifier = Modifier.padding(horizontal = OnvoSpacing.lg),
                 actionTitle = tr("build.seeAll"),
-                onAction = { navigator.present(Sheet.StoryRing()) },
+                onAction = { onPresent(Sheet.StoryRing()) },
             )
         } else {
             Column(
@@ -227,16 +227,16 @@ fun StoryRingCard(
                     onClick = {
                         haptics?.play(Haptic.Select)
                         if (!hasPlus) {
-                            navigator.present(Sheet.StoryRing(trying = ring.wireText ?: "${ring.pattern.wire}/${ring.paint.wire}"))
+                            onPresent(Sheet.StoryRing(trying = ring.wireText ?: "${ring.pattern.wire}/${ring.paint.wire}"))
                         } else {
                             chosen = ring
                             saveJob?.cancel()
                             saveJob =
                                 scope.launch {
                                     delay(500)
-                                    val result = preferences.setStoryRing(ring)
+                                    val result = preferences?.setStoryRing(ring)
                                     if (result is AppResult.Failure && result.error.status == 403) {
-                                        navigator.present(Sheet.Membership(AppLink.Plan.Plus, MembershipTopic.Stories))
+                                        onPresent(Sheet.Membership(AppLink.Plan.Plus, MembershipTopic.Stories))
                                     }
                                 }
                         }
@@ -248,7 +248,7 @@ fun StoryRingCard(
         if (isOffer && !hasPlus) {
             OnvoButton(
                 title = tr("membership.action.explorePlus"),
-                onClick = { navigator.present(Sheet.Membership(AppLink.Plan.Plus, MembershipTopic.Stories)) },
+                onClick = { onPresent(Sheet.Membership(AppLink.Plan.Plus, MembershipTopic.Stories)) },
                 kind = ButtonKind.Primary,
                 size = ButtonSize.Regular,
                 fullWidth = true,

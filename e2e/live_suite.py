@@ -74,8 +74,8 @@ def _dismiss_ios_alerts(ui, max_rounds: int = 5, initial_wait: float = 0.0) -> b
     return dismissed
 
 
-# ONVO 4.0 5-tab shell: Home | Games | Build | Inbox | You
-TAB_ORDER = ["tab_timeline", "tab_games", "tab_build", "tab_inbox", "tab_profile"]
+# ONVO 4.0.1 5-tab shell: Home | Games | Inbox | Link | You
+TAB_ORDER = ["tab_timeline", "tab_games", "tab_inbox", "tab_link", "tab_profile"]
 
 _WELCOME_MARKERS = (
     "continue with username",
@@ -90,15 +90,15 @@ _EXACT_TAB_LABELS = {
     "en": {
         "tab_timeline": {"home", "timeline"},
         "tab_games": {"games"},
-        "tab_build": {"build"},
         "tab_inbox": {"inbox"},
+        "tab_link": {"link"},
         "tab_profile": {"you", "profile"},
     },
     "ar": {
         "tab_timeline": {"الرئيسية", "الموجز"},
         "tab_games": {"الألعاب"},
-        "tab_build": {"ابنِ"},
         "tab_inbox": {"الرسائل", "الوارد"},
+        "tab_link": {"رابطي", "الرابط"},
         "tab_profile": {"أنت", "الملف الشخصي"},
     },
 }
@@ -873,17 +873,27 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
         ui.click_node(rooms_btn)
         time.sleep(1.6)
         ui.capture(evidence, screenshots, "20-games-rooms")
+        _step_back(ui, "en")
 
     lib_btn = find_label_key(ui.nodes(), "games_library", "en")
     if lib_btn:
         ui.click_node(lib_btn)
         time.sleep(1.6)
         ui.capture(evidence, screenshots, "21-games-library")
+        _step_back(ui, "en")
 
-    # Signature ONVO 4.0 Build tab (Lemon center pill)
-    _tap_tab(ui, "tab_build", "en", settle=1.8)
-    ui.capture(evidence, screenshots, "22-build-studio")
-    evidence.finish("pass", "Games Store + Rooms + Library + Build Studio captured")
+    # ONVO 4.0.1 Create / Build studio entry inside Games header (+ Create)
+    create_btn = find_label_key(ui.nodes(), "tab_build", "en")
+    if create_btn:
+        ui.click_node(create_btn)
+        time.sleep(1.8)
+        ui.capture(evidence, screenshots, "22-build-studio")
+        _step_back(ui, "en")
+
+    # ONVO 4.0.1 Link tab (Public Page Looks carousel)
+    _tap_tab(ui, "tab_link", "en", settle=1.8)
+    ui.capture(evidence, screenshots, "22b-link-looks")
+    evidence.finish("pass", "Games Store + Rooms + Library + Create Studio + Link Looks captured")
 
     # =========================================================================
     # DOMAIN 5: Unified Inbox (All, Anonymous, Chats & Live DM Thread)
@@ -1029,10 +1039,10 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
         ui.capture(evidence, screenshots, "38-light-home")
         _tap_tab(ui, "tab_games", "en", settle=2.6)
         ui.capture(evidence, screenshots, "39-light-games")
-        _tap_tab(ui, "tab_build", "en", settle=2.0)
-        ui.capture(evidence, screenshots, "40-light-build")
         _tap_tab(ui, "tab_inbox", "en", settle=1.3)
         ui.capture(evidence, screenshots, "41-light-inbox")
+        _tap_tab(ui, "tab_link", "en", settle=2.0)
+        ui.capture(evidence, screenshots, "40-light-link")
         _tap_tab(ui, "tab_profile", "en", settle=1.3)
         _scroll_to_top(ui, swipes=2)
         ui.capture(evidence, screenshots, "42-light-profile")
@@ -1055,10 +1065,10 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
 
         _tap_tab(ui, "tab_games", "ar", settle=1.3)
         ui.capture(evidence, screenshots, "45-rtl-games")
-        _tap_tab(ui, "tab_build", "ar", settle=1.3)
-        ui.capture(evidence, screenshots, "46-rtl-build")
         _tap_tab(ui, "tab_inbox", "ar", settle=1.3)
         ui.capture(evidence, screenshots, "47-rtl-inbox")
+        _tap_tab(ui, "tab_link", "ar", settle=1.5)
+        ui.capture(evidence, screenshots, "46-rtl-link")
         _tap_tab(ui, "tab_profile", "ar", settle=1.3)
         _scroll_to_top(ui, swipes=2)
         ui.capture(evidence, screenshots, "48-rtl-profile")

@@ -59,8 +59,9 @@ import me.onvo.domain.games.GamesRepository
 import me.onvo.domain.people.Author
 import me.onvo.domain.session.SessionStore
 import me.onvo.domain.session.member
+import me.onvo.navigation.Sheet
 import me.onvo.shared.people.story.StoryRingCard
-import org.koin.compose.koinInject
+import org.koin.mp.KoinPlatform
 
 /**
  * Redesigned ONVO 4.0.1 Story Start Page (`StoryStartPage.swift`):
@@ -77,28 +78,29 @@ internal fun StoryStart(
     onText: () -> Unit,
     onGame: () -> Unit,
     modifier: Modifier = Modifier,
-    session: SessionStore = koinInject(),
-    preferences: PreferencesRepository = koinInject(),
-    games: GamesRepository = koinInject(),
+    onPresent: (Sheet) -> Unit = {},
+    session: SessionStore? = remember { KoinPlatform.getKoinOrNull()?.getOrNull<SessionStore>() },
+    preferences: PreferencesRepository? = remember { KoinPlatform.getKoinOrNull()?.getOrNull<PreferencesRepository>() },
+    games: GamesRepository? = remember { KoinPlatform.getKoinOrNull()?.getOrNull<GamesRepository>() },
 ) {
-    val sessionState by session.state.collectAsStateWithLifecycle()
-    val prefState by preferences.preferences.collectAsStateWithLifecycle()
-    val storeState by games.store.collectAsStateWithLifecycle()
+    val sessionState = session?.state?.collectAsStateWithLifecycle()?.value
+    val prefState = preferences?.preferences?.collectAsStateWithLifecycle()?.value
+    val storeState = games?.store?.collectAsStateWithLifecycle()?.value
 
-    LaunchedEffect(Unit) {
-        if (storeState.featured.isEmpty() && storeState.popular.isEmpty()) {
+    LaunchedEffect(games) {
+        if (games != null && storeState != null && storeState.featured.isEmpty() && storeState.popular.isEmpty()) {
             games.loadStore()
         }
     }
 
     val sampleGame =
         remember(storeState) {
-            (storeState.featured + storeState.popular + storeState.topRated).firstOrNull { !it.cover.isNullOrBlank() }
+            storeState?.let { (it.featured + it.popular + it.topRated).firstOrNull { g -> !g.cover.isNullOrBlank() } }
         }
-    val member = sessionState.member
+    val member = sessionState?.member
     val activeAuthor = me ?: member?.author
     val hasPlus = member?.permissions?.isPlus == true
-    val savedRing = prefState.shown?.ring ?: RingStyle.parse(activeAuthor?.storyRing)
+    val savedRing = prefState?.shown?.ring ?: RingStyle.parse(activeAuthor?.storyRing)
 
     val tall = if (hasNotice) 196.dp else 248.dp
     val low = if (hasNotice) 132.dp else 146.dp
@@ -253,6 +255,7 @@ internal fun StoryStart(
                 hasPlus = hasPlus,
                 preferences = preferences,
                 isOffer = !hasNotice,
+                onPresent = onPresent,
             )
         }
     }
