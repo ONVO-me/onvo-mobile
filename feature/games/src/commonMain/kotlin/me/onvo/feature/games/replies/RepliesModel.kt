@@ -43,6 +43,7 @@ class RepliesModel(
             ),
         )
     val state: StateFlow<RepliesState> = shown.asStateFlow()
+    private var stashedDraft: CommentDraft? = null
 
     init {
         scope.launch {
@@ -69,7 +70,12 @@ class RepliesModel(
     fun onIntent(intent: RepliesIntent) {
         when (intent) {
             is RepliesIntent.Write -> write { it.copy(text = intent.text) }
-            is RepliesIntent.ReplyTo -> write { it.copy(parent = intent.comment) }
+            is RepliesIntent.ReplyTo -> {
+                if (state.value.isEditing) stopEdit()
+                write { it.copy(parent = intent.comment) }
+            }
+            is RepliesIntent.StartEdit -> startEdit(intent.comment)
+            RepliesIntent.StopEdit -> stopEdit()
             RepliesIntent.Send -> send()
             is RepliesIntent.Like -> like(intent.comment)
             is RepliesIntent.Delete -> delete(intent.comment)
@@ -89,7 +95,42 @@ class RepliesModel(
         comments.setDraft(game, change(comments.draft(game).value))
     }
 
+    private fun startEdit(comment: GameComment) {
+        if (!state.value.isEditing) stashedDraft = comments.draft(game).value
+        shown.update { it.copy(editing = comment, problem = null) }
+        comments.setDraft(game, CommentDraft(text = comment.body))
+    }
+
+    private fun stopEdit() {
+        val restore = stashedDraft ?: CommentDraft()
+        stashedDraft = null
+        shown.update { it.copy(editing = null, problem = null) }
+        comments.setDraft(game, restore)
+    }
+
     private fun send() {
+        val editing = state.value.editing
+        if (editing != null) {
+            val text = comments.draft(game).value.text.trim()
+            if (text.isEmpty() || text == editing.body.trim()) return
+            shown.update { it.copy(problem = null) }
+            comments.setDraft(game, comments.draft(game).value.copy(isSending = true))
+            scope.launch {
+                val result = comments.edit(game, editing.id, text)
+                comments.setDraft(game, comments.draft(game).value.copy(isSending = false))
+                when (result) {
+                    is AppResult.Success -> {
+                        stopEdit()
+                        say(RepliesNotice.Sent)
+                    }
+                    is AppResult.Failure -> {
+                        shown.update { it.copy(problem = ReplyProblem.Failed(result.error)) }
+                        say(RepliesNotice.NotSent)
+                    }
+                }
+            }
+            return
+        }
         if (!comments.draft(game).value.canSend) return
         shown.update { it.copy(problem = null) }
         scope.launch {

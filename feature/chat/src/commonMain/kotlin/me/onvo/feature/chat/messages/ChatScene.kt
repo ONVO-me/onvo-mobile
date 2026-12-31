@@ -16,6 +16,8 @@ data class ChatScene(
     val isGroup: Boolean = false,
     /** Replies and reactions are possible. */
     val isOpen: Boolean = false,
+    /** Direct message request from a stranger (photos are blurred until tapped). */
+    val isRequest: Boolean = false,
     /** Whose names are links. */
     val present: ImmutableSet<String> = persistentSetOf(),
     /** The web address of ONVO. */
@@ -25,7 +27,7 @@ data class ChatScene(
         fun of(
             thread: ChatThreadState,
             site: String,
-        ) = ChatScene(thread.viewer, thread.chat.isGroup, thread.isOpen, thread.present.toImmutableSet(), site)
+        ) = ChatScene(thread.viewer, thread.chat.isGroup, thread.isOpen, thread.isRequest, thread.present.toImmutableSet(), site)
     }
 }
 

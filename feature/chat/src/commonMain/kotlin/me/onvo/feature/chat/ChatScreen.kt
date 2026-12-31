@@ -65,10 +65,10 @@ import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.chats.ChatLine
 import me.onvo.domain.chats.ChatQuote
-import me.onvo.domain.chats.ChatSkin
 import me.onvo.domain.chats.ChatThreadState
 import me.onvo.domain.chats.GroupLeaving
 import me.onvo.domain.chats.MessageAction
+import me.onvo.feature.chat.composer.ChatRequestBar
 import me.onvo.feature.chat.composer.Composer
 import me.onvo.feature.chat.composer.ComposerBar
 import me.onvo.feature.chat.composer.ComposerState
@@ -93,9 +93,17 @@ internal interface ChatOutside :
     MessageLinks {
     fun attach()
 
+    fun attachPhoto()
+
     fun addPeople()
 
     fun share(row: ChatRow.Message)
+
+    fun openStory(storyId: String)
+
+    fun openImage(url: String)
+
+    suspend fun loadLocalPicture(file: String): ByteArray?
 }
 
 /** A conversation, from a state alone. */
@@ -112,11 +120,10 @@ internal fun ChatScreen(
     outside: ChatOutside,
     onIntent: (ChatIntent) -> Unit,
     modifier: Modifier = Modifier,
-    previewTheme: ChatSkin? = null,
-    isPreviewingTheme: Boolean = false,
 ) {
     val thread = state.thread
-    val activeTheme = if (isPreviewingTheme) previewTheme else thread?.theme
+    val activeSkin = remember(state.themes, thread?.theme) { state.themes.byId(thread?.theme) }
+    val activeBackground = thread?.background
     val scroll = rememberChatScroll()
     val lift = rememberLiftState()
     var held by remember { mutableStateOf<String?>(null) }
@@ -149,6 +156,12 @@ internal fun ChatScreen(
                     held = row.key
                 }
 
+                override fun openStory(storyId: String) = out.openStory(storyId)
+
+                override fun openImage(url: String) = out.openImage(url)
+
+                override suspend fun loadLocalPicture(file: String): ByteArray? = out.loadLocalPicture(file)
+
                 override fun openPerson(username: String) = out.openPerson(username)
 
                 override fun openAddress(url: String) = out.openAddress(url)
@@ -156,7 +169,7 @@ internal fun ChatScreen(
         }
     val scene = remember(thread, site) { thread?.let { ChatScene.of(it, site) } ?: ChatScene(site = site) }
     ReportReading(state, scroll, isInFront, onIntent)
-    ProvideChatLook(activeTheme) {
+    ProvideChatLook(activeSkin, activeBackground) {
         val look = LocalChatLook.current ?: ChatLook.of(null)
         OnvoPage(
             modifier = modifier,
@@ -310,8 +323,24 @@ private fun ChatFoot(
             }
             when {
                 thread == null -> Unit
+                thread.isRequest && thread.lock == null && (state.stage == ChatState.Stage.Ready || state.stage == ChatState.Stage.Empty) ->
+                    ChatRequestBar(
+                        person = thread.person,
+                        isAccepting = state.isAcceptingRequest,
+                        onDelete = { onIntent(ChatIntent.AskDeleteDirect) },
+                        onAccept = { onIntent(ChatIntent.AcceptRequest) },
+                    )
                 state.hasComposer && composer != null ->
-                    ComposerBar(composer, writing, thread, outside::attach, { onIntent(ChatIntent.Submit) })
+                    ComposerBar(
+                        composer = composer,
+                        state = writing,
+                        thread = thread,
+                        onAttach = outside::attach,
+                        onAttachPhoto = outside::attachPhoto,
+                        loadLocalBytes = outside::loadLocalPicture,
+                        onRemovePicture = { onIntent(ChatIntent.RemovePicture(it)) },
+                        onSubmit = { onIntent(ChatIntent.Submit) },
+                    )
                 thread.lock != null && (state.stage == ChatState.Stage.Ready || state.stage == ChatState.Stage.Empty) ->
                     ChatLockBar(thread.lock ?: return@Column, thread.person, outside::addPeople)
             }

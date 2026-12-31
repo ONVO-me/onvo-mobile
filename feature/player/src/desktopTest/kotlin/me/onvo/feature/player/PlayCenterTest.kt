@@ -290,7 +290,7 @@ class PlayCenterTest {
         val bench = CenterBench(clock)
         val link = bench.inRoom()
         bench.emit(bench.system.taskRemoved)
-        assertEquals(listOf<RoomNews>(RoomNews.HostAway("Treehouse")), bench.system.news)
+        assertEquals(emptyList<RoomNews>(), bench.system.news)
         assertNull(bench.center.session.value)
         clock.eventually("the free seat") { link.hasLeft }
     }

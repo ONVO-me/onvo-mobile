@@ -36,6 +36,8 @@ data class ChatQuote(
     val body: String?,
     /** The title of a shared game. */
     val title: String?,
+    /** Thumbnail URL when the quoted message carried a photo. */
+    val image: String? = null,
 )
 
 /** Why the viewer can not write to this person. */

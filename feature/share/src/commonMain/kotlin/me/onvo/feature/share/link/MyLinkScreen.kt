@@ -59,6 +59,7 @@ import me.onvo.feature.share.item.plainAddress
 import me.onvo.feature.share.sheet.CopyLinkButton
 import me.onvo.feature.share.sheet.show
 import me.onvo.navigation.AppLink
+import me.onvo.navigation.AppTab
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.Route
 import me.onvo.navigation.Sheet
@@ -86,6 +87,11 @@ internal fun MyLinkRoot() {
             navigator.dismiss()
             navigator.open(Route.Settings(AppLink.SettingsSection.Account))
         },
+        onOpenPage = { state.url?.let { navigator.present(Sheet.Page(it)) } },
+        onChangeLook = {
+            navigator.dismiss()
+            navigator.open(null, AppTab.Link)
+        },
         onCard = { state.profile?.let { navigator.present(Sheet.Share(it, showsCard = true)) } },
         onMessageLink = { state.messageLink?.let { navigator.present(Sheet.Share(it)) } },
     )
@@ -96,6 +102,8 @@ internal fun MyLinkScreen(
     state: MyLinkState,
     onIntent: (MyLinkIntent) -> Unit,
     onAccount: () -> Unit = {},
+    onOpenPage: () -> Unit = {},
+    onChangeLook: () -> Unit = {},
     onCard: () -> Unit = {},
     onMessageLink: () -> Unit = {},
 ) {
@@ -123,7 +131,7 @@ internal fun MyLinkScreen(
                     }
                 !state.hasUsername ->
                     EmptyState(tr("mylink.noUsername"), icon = OnvoIcon.Link) { OnvoButton(tr("mylink.chooseUsername"), onAccount) }
-                else -> Content(state, onIntent, onCard, onMessageLink)
+                else -> Content(state, onIntent, onOpenPage, onChangeLook, onCard, onMessageLink)
             }
         }
     }
@@ -133,6 +141,8 @@ internal fun MyLinkScreen(
 private fun Content(
     state: MyLinkState,
     onIntent: (MyLinkIntent) -> Unit,
+    onOpenPage: () -> Unit,
+    onChangeLook: () -> Unit,
     onCard: () -> Unit,
     onMessageLink: () -> Unit,
 ) {
@@ -161,6 +171,10 @@ private fun Content(
             )
         },
     )
+    GroupedSection(isRaised = true) {
+        ActionRow(tr("page.open"), onOpenPage, icon = OnvoIcon.Globe, accessory = RowAccessory.External)
+        ActionRow(tr("looks.change"), onChangeLook, icon = OnvoIcon.Palette, accessory = RowAccessory.Chevron)
+    }
     GroupedSection(isRaised = true) {
         ActionRow(
             tr("share.tryCardTitle"),

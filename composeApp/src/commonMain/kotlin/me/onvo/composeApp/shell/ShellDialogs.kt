@@ -12,6 +12,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.onvo.design.controls.ButtonKind
 import me.onvo.design.controls.ConfirmDialog
@@ -21,8 +23,10 @@ import me.onvo.design.text.tr
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.games.GamesRepository
+import me.onvo.domain.people.Author
 import me.onvo.domain.play.PlayCenter
 import me.onvo.domain.session.ServerNotice
+import me.onvo.feature.settings.account.ProfileSetup
 import me.onvo.navigation.LocalNavigator
 
 /** Opening a game while the player sits in a room of another one would end that room. */
@@ -45,24 +49,71 @@ internal fun GameSwitchDialog(
 }
 
 /**
- * An announcement of the server: a page of ours, or a message such as "an update is available".
- * The server decides who sees it and how often. Taking it away tells the server that it was seen.
+ * Orchestrates all server-driven modal interruptions in strict priority order:
+ * `webPage -> dialog -> profileSetup`, waiting until the app is foregrounded and free of sheets
+ * or fullscreen play, and re-arming cleanly on background/foreground cycles.
  */
 @Composable
-internal fun ServerNotices(
-    notice: ServerNotice?,
+internal fun ServerMessages(
+    webPage: ServerNotice.WebPage?,
+    dialog: ServerNotice.Dialog?,
+    profilePrompt: String?,
+    viewer: Author?,
+    isPlus: Boolean,
+    isFree: Boolean,
     onSeen: (String) -> Unit,
+    onSkipWebPage: (String) -> Unit,
+    onDismissProfilePrompt: (String) -> Unit,
 ) {
-    var shown by remember { mutableStateOf<ServerNotice?>(null) }
-    LaunchedEffect(notice, shown) {
-        if (shown != null || notice == null) return@LaunchedEffect
-        shown = notice
-        onSeen(notice.id)
+    var activePage by remember { mutableStateOf<ServerNotice.WebPage?>(null) }
+    var activeDialog by remember { mutableStateOf<ServerNotice.Dialog?>(null) }
+    var isForeground by remember { mutableStateOf(true) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { isForeground = true }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        isForeground = false
+        // Re-arm dismissed state on background so fresh server messages can appear upon return.
+        activePage = null
+        activeDialog = null
     }
-    when (val current = shown) {
-        is ServerNotice.Dialog -> MessageNotice(current) { shown = null }
-        is ServerNotice.WebPage -> PageNotice(current) { shown = null }
-        null -> Unit
+
+    LaunchedEffect(isForeground, isFree, webPage, dialog, activePage, activeDialog) {
+        if (!isForeground || !isFree || activePage != null || activeDialog != null) return@LaunchedEffect
+        when {
+            webPage != null -> activePage = webPage
+            dialog != null -> {
+                activeDialog = dialog
+                onSeen(dialog.id)
+            }
+        }
+    }
+
+    activePage?.let { page ->
+        PageNotice(
+            notice = page,
+            viewer = viewer,
+            isPlus = isPlus,
+            onShown = { onSeen(page.id) },
+            onSkip = {
+                activePage = null
+                onSkipWebPage(page.id)
+            },
+            onDismiss = { activePage = null },
+        )
+        return
+    }
+
+    activeDialog?.let { current ->
+        MessageNotice(current) { activeDialog = null }
+        return
+    }
+
+    if (isForeground && isFree && profilePrompt != null && viewer?.id == profilePrompt) {
+        ProfileSetup(
+            accountID = profilePrompt,
+            isPrompt = true,
+            onDismiss = { onDismissProfilePrompt(profilePrompt) },
+        )
     }
 }
 

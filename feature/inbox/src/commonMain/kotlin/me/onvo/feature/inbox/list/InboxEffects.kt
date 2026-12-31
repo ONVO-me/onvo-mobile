@@ -45,6 +45,11 @@ internal fun InboxRowEffects(
                 is InboxRowEffect.OpenGroup -> navigator.choose(Route.Group(effect.id))
                 is InboxRowEffect.OpenQuestion -> navigator.choose(Route.Question(effect.id))
                 InboxRowEffect.OpenPlans -> navigator.present(Sheet.Membership(topic = MembershipTopic.Messages))
+                InboxRowEffect.OpenRestorePlans -> navigator.present(Sheet.Membership(topic = MembershipTopic.Restore))
+                InboxRowEffect.Restored -> {
+                    haptics.play(Haptic.Success)
+                    toasts.success(text("inbox.restored"))
+                }
                 is InboxRowEffect.Archived -> {
                     haptics.play(Haptic.Success)
                     toasts.success(text("inbox.question.archived"), undo(InboxRowIntent.SetArchived(effect.question, archived = false)))
@@ -103,6 +108,11 @@ internal fun InboxConfirmationDialog(
             message = tr("inbox.row.deleteText", "name" to about.person.name)
             confirm = tr("confirm.delete")
         }
+        is InboxConfirmation.Restore -> {
+            title = tr("inbox.restoreTitle")
+            message = tr("inbox.restoreBody")
+            confirm = tr("inbox.restore")
+        }
     }
     ConfirmDialog(
         title = title,
@@ -110,7 +120,7 @@ internal fun InboxConfirmationDialog(
         confirmTitle = confirm,
         onConfirm = { onIntent(InboxRowIntent.Confirm) },
         onDismiss = { onIntent(InboxRowIntent.Cancel) },
-        isDestructive = true,
+        isDestructive = about !is InboxConfirmation.Restore,
     )
 }
 

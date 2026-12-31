@@ -172,6 +172,7 @@ object ChatTimeline {
                 createdAt = date,
                 body = message.body,
                 game = message.game,
+                image = message.picture?.let { ChatImage(width = it.width, height = it.height, localFile = it.file) },
                 reply = message.reply,
                 mentions = ChatText.tagged(message.body.orEmpty(), members).toImmutableList(),
                 reactions = listOfNotNull(reaction?.let { ChatReaction(it, count = 1, mine = true) }).toImmutableList(),

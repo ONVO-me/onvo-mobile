@@ -23,8 +23,8 @@ import org.koin.dsl.module
 val chatsModule =
     module {
         single { ChatPresence() }
-        // From the start of the app: messages that wait since the last time go out without a screen.
-        single(createdAtStart = true) {
+        // Warmed post-first-frame in startBackground so pending outbox messages flush without blocking startup.
+        single {
             ChatsRepositoryImpl(
                 api = get(),
                 session = get(),
@@ -35,10 +35,13 @@ val chatsModule =
                 folder = keptFolder("onvo-chats"),
                 io = get<DispatcherProvider>().io,
                 scope = mainScope(),
+                uploads = get(),
+                encoder = get(),
+                picturesFolder = keptFolder("onvo-chat-pictures"),
             )
         } bind ChatsRepository::class
         single<GroupsRepository> { GroupsRepositoryImpl(get()) }
-        single<QuestionsRepository>(createdAtStart = true) {
+        single<QuestionsRepository> {
             QuestionsRepositoryImpl(
                 api = get(),
                 session = get(),

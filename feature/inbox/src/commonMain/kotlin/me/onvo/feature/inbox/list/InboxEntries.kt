@@ -8,6 +8,7 @@ internal val InboxEntry.question: Question?
     get() =
         when (this) {
             is InboxEntry.Received -> question
+            is InboxEntry.Answered -> question
             is InboxEntry.Sent -> question
             is InboxEntry.Direct, is InboxEntry.Group -> null
         }
@@ -26,7 +27,7 @@ internal val InboxEntry.isMuted: Boolean
         when (this) {
             is InboxEntry.Direct -> row.muted
             is InboxEntry.Group -> row.muted
-            is InboxEntry.Received, is InboxEntry.Sent -> false
+            is InboxEntry.Received, is InboxEntry.Answered, is InboxEntry.Sent -> false
         }
 
 internal val InboxEntry.unread: Int
@@ -34,7 +35,7 @@ internal val InboxEntry.unread: Int
         when (this) {
             is InboxEntry.Direct -> row.unread
             is InboxEntry.Group -> row.unread
-            is InboxEntry.Received, is InboxEntry.Sent -> 0
+            is InboxEntry.Received, is InboxEntry.Answered, is InboxEntry.Sent -> 0
         }
 
 internal val InboxEntry.mentionsViewer: Boolean
@@ -46,5 +47,5 @@ internal val InboxEntry.isShare: Boolean
         when (this) {
             is InboxEntry.Direct -> isShare
             is InboxEntry.Group -> isShare
-            is InboxEntry.Received, is InboxEntry.Sent -> false
+            is InboxEntry.Received, is InboxEntry.Answered, is InboxEntry.Sent -> false
         }

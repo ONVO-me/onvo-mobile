@@ -21,7 +21,21 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import me.onvo.core.error.AppError
+import me.onvo.core.result.AppResult
+import me.onvo.core.result.EmptyResult
+import me.onvo.core.state.LoadState
+import me.onvo.domain.account.BlockedAccount
+import me.onvo.domain.account.ClockHours
+import me.onvo.domain.account.CountryRule
+import me.onvo.domain.account.DailySchedule
+import me.onvo.domain.account.DirectAudience
+import me.onvo.domain.account.LinkCardStyle
+import me.onvo.domain.account.PreferenceKey
+import me.onvo.domain.account.PreferencesRepository
+import me.onvo.domain.account.PreferencesState
 import me.onvo.domain.chats.ChatID
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import me.onvo.domain.chats.GroupLeaving
 import me.onvo.domain.chats.InboxFilter
 import me.onvo.domain.live.AccountTopics
@@ -51,6 +65,7 @@ class InboxViewModelTest {
     private val groups = FakeGroups()
     private val follows = FakeFollows()
     private val people = FakePeople()
+    private val preferences = StubPreferences()
     private val live = FakeLive()
 
     @BeforeTest
@@ -62,7 +77,7 @@ class InboxViewModelTest {
     private fun screen(
         saved: SavedStateHandle = SavedStateHandle(),
         isPlus: Boolean = false,
-    ) = InboxViewModel(saved, chats, groups, questions, follows, people, FakeSession(isPlus), FakeBadges(), live)
+    ) = InboxViewModel(saved, chats, groups, questions, follows, people, preferences, FakeSession(isPlus), FakeBadges(), live)
         .also { it.onIntent(InboxIntent.Visible(true)) }
 
     private val InboxViewModel.ids get() =
@@ -274,7 +289,7 @@ class InboxViewModelTest {
     fun `signing out leaves nothing held`() = test {
         fill()
         val session = FakeSession()
-        val screen = InboxViewModel(SavedStateHandle(), chats, groups, questions, follows, people, session, FakeBadges(), live)
+        val screen = InboxViewModel(SavedStateHandle(), chats, groups, questions, follows, people, preferences, session, FakeBadges(), live)
         screen.onIntent(InboxIntent.Visible(true))
         screen.onIntent(InboxIntent.AtTop(false))
         chats.directPages.rows = emptyList()
@@ -285,4 +300,50 @@ class InboxViewModelTest {
         assertEquals(persistentListOf(), screen.state.value.list.rows)
         assertNull(screen.state.value.viewer)
     }
+}
+
+private class StubPreferences : PreferencesRepository {
+    override val preferences: StateFlow<PreferencesState> = MutableStateFlow(PreferencesState())
+    override val schedules: StateFlow<LoadState<List<DailySchedule>>> = MutableStateFlow(LoadState.Idle)
+    override val blockedAccounts: StateFlow<LoadState<List<BlockedAccount>>> = MutableStateFlow(LoadState.Idle)
+    override val blockedWords: StateFlow<LoadState<List<String>>> = MutableStateFlow(LoadState.Idle)
+
+    override suspend fun loadPreferences(force: Boolean): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun set(
+        key: PreferenceKey,
+        value: Boolean,
+    ): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun setDirectAudience(audience: DirectAudience): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun setCountries(
+        channel: CountryRule.Channel,
+        rule: CountryRule,
+    ): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun setPrivate(isPrivate: Boolean): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun setLanguage(language: String) = Unit
+
+    override suspend fun setLinkCard(card: LinkCardStyle?): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun setCreatorBadge(badge: String): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun loadSchedules(): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun addSchedule(
+        kind: DailySchedule.Kind,
+        hours: ClockHours,
+    ): AppResult<DailySchedule, AppError> = error("unused")
+
+    override suspend fun removeSchedule(id: String): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun loadBlockedAccounts(): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun unblock(id: String): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun loadBlockedWords(): EmptyResult<AppError> = AppResult.Success(Unit)
+
+    override suspend fun setBlockedWords(words: List<String>): EmptyResult<AppError> = AppResult.Success(Unit)
 }

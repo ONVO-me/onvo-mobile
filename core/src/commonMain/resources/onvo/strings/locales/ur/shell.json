@@ -1,1 +1,19 @@
-{"shell.tab.home":"ہوم","shell.tab.games":"گیمز","shell.tab.build":"بنائیں","shell.tab.inbox":"ان باکس","shell.tab.you":"آپ","shell.split.build":"گیم چنیں","shell.switchGame.title":"{game} کھیلنے کے لیے روم چھوڑنا ہے؟","shell.switchGame.message":"ایک وقت میں صرف ایک گیم میں رہا جا سکتا ہے۔","shell.switchGame.confirm":"چھوڑیں اور کھیلیں","shell.region.still":"یہاں اب بھی دستیاب نہیں ہے۔","shell.guest.signIn":"سائن ان کریں یا اکاؤنٹ بنائیں","shell.guest.messages.title":"آپ کی چیٹس یہاں ہوں گی","shell.guest.messages.message":"مفت اکاؤنٹ سے دوستوں کو میسج کریں، گروپس بنائیں اور گیم کی دعوتیں بھیجیں۔","shell.guest.profile.title":"اسے اپنا بنائیں","shell.guest.profile.message":"مفت اکاؤنٹ میں آپ کی پروگریس، ریٹنگز اور دوست ایک جگہ رہتے ہیں۔","shell.compose":"نیا بنائیں"}
+{
+  "shell.tab.home": "ہوم",
+  "shell.tab.games": "گیمز",
+  "shell.tab.build": "بنائیں",
+  "shell.tab.link": "لنک",
+  "shell.tab.inbox": "ان باکس",
+  "shell.tab.you": "آپ",
+  "shell.split.build": "گیم چنیں",
+  "shell.switchGame.title": "{game} کھیلنے کے لیے روم چھوڑنا ہے؟",
+  "shell.switchGame.message": "ایک وقت میں صرف ایک گیم میں رہا جا سکتا ہے۔",
+  "shell.switchGame.confirm": "چھوڑیں اور کھیلیں",
+  "shell.region.still": "یہاں اب بھی دستیاب نہیں ہے۔",
+  "shell.guest.signIn": "سائن ان کریں یا اکاؤنٹ بنائیں",
+  "shell.guest.messages.title": "آپ کی چیٹس یہاں ہوں گی",
+  "shell.guest.messages.message": "مفت اکاؤنٹ سے دوستوں کو میسج کریں، گروپس بنائیں اور گیم کی دعوتیں بھیجیں۔",
+  "shell.guest.profile.title": "اسے اپنا بنائیں",
+  "shell.guest.profile.message": "مفت اکاؤنٹ میں آپ کی پروگریس، ریٹنگز اور دوست ایک جگہ رہتے ہیں۔",
+  "shell.compose": "نیا بنائیں"
+}

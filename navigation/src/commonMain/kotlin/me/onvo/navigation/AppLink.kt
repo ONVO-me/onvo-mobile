@@ -35,7 +35,7 @@ sealed interface AppLink {
 
     /** The places for questions beside the inbox. */
     @Serializable
-    enum class InboxShelf { Archive, Sent }
+    enum class InboxShelf { Archive, Answered, Sent }
 
     /** The words after /settings/. [slug] differs where the app has a better name. */
     @Serializable
@@ -190,6 +190,20 @@ sealed interface AppLink {
 
     @Serializable
     data object MyLink : AppLink
+
+    @Serializable
+    data class NewPost(
+        val words: String,
+    ) : AppLink
+
+    @Serializable
+    data object NewStory : AppLink
+
+    @Serializable
+    data object Looks : AppLink
+
+    @Serializable
+    data object Ring : AppLink
 
     @Serializable
     data class Settings(

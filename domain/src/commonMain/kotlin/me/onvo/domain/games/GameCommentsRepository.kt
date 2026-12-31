@@ -60,6 +60,13 @@ interface GameCommentsRepository {
         isLiked: Boolean,
     ): EmptyResult<AppError>
 
+    /** Edits the text of one of the viewer's own comments (`PATCH /v3/games/{game}/comments/{comment}`). */
+    suspend fun edit(
+        game: String,
+        comment: String,
+        body: String,
+    ): EmptyResult<AppError> = me.onvo.core.result.AppResult.Success(Unit)
+
     /** Also deletes the replies to it. A comment that is already gone counts as deleted. */
     suspend fun delete(
         game: String,

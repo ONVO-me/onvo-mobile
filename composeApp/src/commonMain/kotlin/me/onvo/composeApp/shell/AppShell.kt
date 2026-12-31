@@ -37,6 +37,7 @@ import me.onvo.design.media.ReclaimImageMemoryOnSettle
 import me.onvo.design.media.TrimImageMemoryOn
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.domain.play.PlayStage
+import me.onvo.navigation.AppTab
 import me.onvo.navigation.LocalPlayerOrigins
 import me.onvo.navigation.Slot
 import me.onvo.navigation.SlotContent
@@ -117,7 +118,7 @@ internal fun AppShell(
                         onBack = router::back,
                         bottomInset = inset,
                         bareInset = systemBar + if (isWide) capsule else 0.dp,
-                        modifier = Modifier.nestedScroll(barState.nestedScroll),
+                        modifier = if (place.tab == AppTab.Link) Modifier else Modifier.nestedScroll(barState.nestedScroll),
                     )
                 }
             }

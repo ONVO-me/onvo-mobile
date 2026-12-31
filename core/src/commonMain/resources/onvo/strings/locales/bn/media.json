@@ -1,1 +1,19 @@
-{"media.minutes":"{n} মিনিট","media.openHint":"পুরো স্ক্রিনে খোলে","media.openLink":"{site}-এর লিংক খুলুন","media.openSettings":"সেটিংস খুলুন","media.photo":"ছবি","media.photos.one":"{count}টি ছবি","media.photos.other":"{count}টি ছবি","media.photosDenied":"ONVO আপনার ফটোতে কিছু যোগ করতে পারছে না","media.photosDeniedHint":"ছবি আপনার লাইব্রেরিতে সেভ করতে সেটিংসে অনুমতি দিন।","media.pickFailed":"এই ছবিটি খোলা গেল না। অন্য একটি বেছে নিন।","media.position":"{total}টির মধ্যে {n}","media.rotate":"ঘোরান","media.save":"ফটোতে সেভ করুন","media.saveFailed":"এই ছবিটি সেভ করা গেল না। আবার চেষ্টা করুন।","media.saved":"ফটোতে সেভ হয়েছে","media.share":"ছবি শেয়ার করুন","media.unavailable":"এই ছবিটি লোড করা গেল না।"}
+{
+  "media.minutes": "{n} মিনিট",
+  "media.openHint": "পুরো স্ক্রিনে খোলে",
+  "media.openLink": "{site}-এর লিংক খুলুন",
+  "media.openSettings": "সেটিংস খুলুন",
+  "media.photo": "ছবি",
+  "media.photos.one": "{count}টি ছবি",
+  "media.photos.other": "{count}টি ছবি",
+  "media.photosDenied": "ONVO আপনার ফটোতে কিছু যোগ করতে পারছে না",
+  "media.photosDeniedHint": "ছবি আপনার লাইব্রেরিতে সেভ করতে সেটিংসে অনুমতি দিন।",
+  "media.pickFailed": "এই ছবিটি খোলা গেল না। অন্য একটি বেছে নিন।",
+  "media.position": "{total}টির মধ্যে {n}",
+  "media.rotate": "ঘোরান",
+  "media.save": "ফটোতে সেভ করুন",
+  "media.saveFailed": "এই ছবিটি সেভ করা গেল না। আবার চেষ্টা করুন।",
+  "media.saved": "ফটোতে সেভ হয়েছে",
+  "media.share": "ছবি শেয়ার করুন",
+  "media.unavailable": "এই ছবিটি লোড করা গেল না।"
+}

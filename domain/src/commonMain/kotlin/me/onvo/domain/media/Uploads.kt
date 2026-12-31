@@ -24,6 +24,7 @@ enum class UploadKind(
     MessageMedia("message_media", 3 shl 20, 1600),
     ReplyMedia("reply_media", 3 shl 20, 1600),
     GameImage("game_image", 6 shl 20, 1920),
+    DmImage("dm_image", 6 shl 20, 2048),
 }
 
 /** A file the CDN took. */

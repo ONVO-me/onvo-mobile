@@ -47,6 +47,7 @@ import me.onvo.domain.account.PreferencesRepository
 import me.onvo.domain.account.PreferencesState
 import me.onvo.domain.account.ProfileUpdate
 import me.onvo.domain.session.SessionScopedCache
+import me.onvo.domain.stories.RingStyle
 
 /**
  * `GET settings` and everything that changes it. One object, because the account and its
@@ -273,6 +274,19 @@ class SettingsStore(
             .onSuccess { commit { it.copy(preferences = it.preferences.copy(creatorBadge = badge)) } }
     }
 
+    override suspend fun setStoryRing(ring: RingStyle): EmptyResult<AppError> = await(PreferenceField.StoryRing) {
+        api
+            .put("settings/story-ring", jsonBody("shape" to ring.pattern.wire, "color" to ring.paint.wire))
+            .onSuccess {
+                commit {
+                    it.copy(
+                        account = it.account.copy(storyRing = ring.wireText),
+                        preferences = it.preferences.copy(ring = ring),
+                    )
+                }
+            }
+    }
+
     private suspend fun await(
         field: PreferenceField,
         send: suspend () -> EmptyResult<AppError>,
@@ -457,7 +471,6 @@ private fun AccountDetails.with(changes: ProfileUpdate) = copy(
     interests = changes.interests?.toImmutableList() ?: interests,
     skin = changes.skin ?: skin,
     header = changes.header ?: header,
-    smallAvatar = changes.smallAvatar ?: smallAvatar,
     showCountry = changes.showCountry ?: showCountry,
     showGender = changes.showGender ?: showGender,
     gender = changes.gender ?: gender,

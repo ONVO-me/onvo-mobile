@@ -67,6 +67,12 @@ internal interface MessageHandler : MessageLinks {
         row: ChatRow.Message,
         bounds: Rect,
     )
+
+    fun openStory(storyId: String)
+
+    fun openImage(url: String)
+
+    suspend fun loadLocalPicture(file: String): ByteArray?
 }
 
 /** One message with everything around it: the face beside, the reactions and the state below. */
@@ -152,10 +158,24 @@ private fun MessageBody(
                 contentDescription = spoken
                 customActions = spokenActions
             }
+        line.message.story?.let { story ->
+            StoryAnswerCard(story, line.isMine, handler::openStory)
+        }
+        line.message.image?.let { image ->
+            ChatPicture(
+                image = image,
+                isMine = line.isMine,
+                isStranger = scene.isRequest,
+                isSending = line.delivery == ChatLine.Delivery.Sending,
+                shape = line.bubbleShape(),
+                loadLocalBytes = handler::loadLocalPicture,
+                onOpen = handler::openImage,
+            )
+        }
         if (row.hasBubble) {
             MessageBubble(row, scene, handler, handler::showQuoted, words)
         } else {
-            // A message that is only a card still needs something that TalkBack can stop at.
+            // A message that is only a card or photo still needs something that TalkBack can stop at.
             Box(words.size(1.dp))
         }
         if (card != null) GameShareCard(card, source = null, size = ShareCardSize.Bubble)

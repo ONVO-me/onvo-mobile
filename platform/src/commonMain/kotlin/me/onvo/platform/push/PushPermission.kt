@@ -29,6 +29,23 @@ interface PushPermission {
 
     /** The page of this app in the settings of the system. */
     fun openSettings()
+
+    /**
+     * Unified prompt flow: asks if undecided, opens notification settings if denied, and returns
+     * whether notifications are granted afterwards.
+     */
+    suspend fun ask(): Boolean {
+        refresh()
+        return when (access.value) {
+            PushAccess.Granted -> true
+            PushAccess.Denied -> {
+                openSettings()
+                false
+            }
+            PushAccess.Askable, PushAccess.Unknown -> request() == PushAccess.Granted
+            PushAccess.Unavailable -> false
+        }
+    }
 }
 
 expect class PushPermissionFactory() {

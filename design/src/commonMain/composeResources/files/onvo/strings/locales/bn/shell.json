@@ -1,1 +1,19 @@
-{"shell.tab.home":"হোম","shell.tab.games":"গেম","shell.tab.build":"তৈরি করুন","shell.tab.inbox":"ইনবক্স","shell.tab.you":"আপনি","shell.split.build":"একটি গেম বেছে নিন","shell.switchGame.title":"{game} খেলতে আপনার রুম ছাড়বেন?","shell.switchGame.message":"একবারে শুধু একটি গেমেই থাকা যায়।","shell.switchGame.confirm":"ছেড়ে গিয়ে খেলুন","shell.region.still":"এখানে এখনও পাওয়া যায় না।","shell.guest.signIn":"সাইন ইন করুন বা অ্যাকাউন্ট খুলুন","shell.guest.messages.title":"আপনার চ্যাট এখানেই থাকে","shell.guest.messages.message":"ফ্রি অ্যাকাউন্ট দিয়ে বন্ধুদের মেসেজ করুন, গ্রুপ খুলুন আর গেমের ইনভাইট পাঠান।","shell.guest.profile.title":"নিজের করে নিন","shell.guest.profile.message":"ফ্রি অ্যাকাউন্টে আপনার সেভ, রেটিং আর বন্ধুরা এক জায়গায় থাকে।","shell.compose":"লিখুন"}
+{
+  "shell.tab.home": "হোম",
+  "shell.tab.games": "গেম",
+  "shell.tab.build": "তৈরি করুন",
+  "shell.tab.link": "লিংক",
+  "shell.tab.inbox": "ইনবক্স",
+  "shell.tab.you": "আপনি",
+  "shell.split.build": "একটি গেম বেছে নিন",
+  "shell.switchGame.title": "{game} খেলতে আপনার রুম ছাড়বেন?",
+  "shell.switchGame.message": "একবারে শুধু একটি গেমেই থাকা যায়।",
+  "shell.switchGame.confirm": "ছেড়ে গিয়ে খেলুন",
+  "shell.region.still": "এখানে এখনও পাওয়া যায় না।",
+  "shell.guest.signIn": "সাইন ইন করুন বা অ্যাকাউন্ট খুলুন",
+  "shell.guest.messages.title": "আপনার চ্যাট এখানেই থাকে",
+  "shell.guest.messages.message": "ফ্রি অ্যাকাউন্ট দিয়ে বন্ধুদের মেসেজ করুন, গ্রুপ খুলুন আর গেমের ইনভাইট পাঠান।",
+  "shell.guest.profile.title": "নিজের করে নিন",
+  "shell.guest.profile.message": "ফ্রি অ্যাকাউন্টে আপনার সেভ, রেটিং আর বন্ধুরা এক জায়গায় থাকে।",
+  "shell.compose": "লিখুন"
+}

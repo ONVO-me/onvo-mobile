@@ -1,1 +1,18 @@
-{"media.minutes":"{n} 分钟","media.openHint":"全屏打开","media.openLink":"打开 {site} 的链接","media.openSettings":"打开设置","media.photo":"照片","media.photos.other":"{count} 张照片","media.photosDenied":"ONVO 无法添加到你的照片图库","media.photosDeniedHint":"在“设置”中允许访问，就能把照片保存到图库。","media.pickFailed":"无法打开这张照片。换一张试试。","media.position":"第 {n} 张，共 {total} 张","media.rotate":"旋转","media.save":"保存到照片","media.saveFailed":"无法保存这张照片。再试一次。","media.saved":"已保存到照片","media.share":"分享照片","media.unavailable":"无法加载这张照片。"}
+{
+  "media.minutes": "{n} 分钟",
+  "media.openHint": "全屏打开",
+  "media.openLink": "打开 {site} 的链接",
+  "media.openSettings": "打开设置",
+  "media.photo": "照片",
+  "media.photos.other": "{count} 张照片",
+  "media.photosDenied": "ONVO 无法添加到你的照片图库",
+  "media.photosDeniedHint": "在“设置”中允许访问，就能把照片保存到图库。",
+  "media.pickFailed": "无法打开这张照片。换一张试试。",
+  "media.position": "第 {n} 张，共 {total} 张",
+  "media.rotate": "旋转",
+  "media.save": "保存到照片",
+  "media.saveFailed": "无法保存这张照片。再试一次。",
+  "media.saved": "已保存到照片",
+  "media.share": "分享照片",
+  "media.unavailable": "无法加载这张照片。"
+}

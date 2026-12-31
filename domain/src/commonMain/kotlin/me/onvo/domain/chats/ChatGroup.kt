@@ -11,7 +11,8 @@ data class ChatGroup(
     /** The only person who may add and remove others. */
     val ownerId: String,
     val members: ImmutableList<Author>,
-    val theme: ChatSkin? = null,
+    val theme: String? = null,
+    val background: ChatBackground? = null,
 ) {
     fun role(userId: String?): GroupRole? = when {
         members.none { it.id == userId } -> null

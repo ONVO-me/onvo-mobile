@@ -48,7 +48,7 @@ class StoryRowViewModelTest {
         mutes: FakeMutes = FakeMutes(),
         check: suspend TestScope.(StoryRowViewModel) -> Unit,
     ) = runTest(dispatcher) {
-        val model = StoryRowViewModel(stories, session, follows, mutes, calendar())
+        val model = StoryRowViewModel(stories, session, follows, mutes, calendar = calendar())
         backgroundScope.launch { model.effects.collect { effects += it } }
         runCurrent()
         check(model)

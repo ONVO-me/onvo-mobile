@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,6 +34,8 @@ import me.onvo.design.theme.OnvoShape
 import me.onvo.design.theme.OnvoSize
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
+import me.onvo.navigation.AppTab
+import me.onvo.navigation.LocalNavigator
 import me.onvo.shared.posts.list.readable
 
 /** The feed when nobody has posted anything yet. */
@@ -42,12 +45,19 @@ internal fun FirstPostInvitation(
     onGame: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val navigator = LocalNavigator.current
+    val isMember by navigator.isMember.collectAsState()
     Column(modifier.readable().padding(horizontal = OnvoSpacing.page), verticalArrangement = Arrangement.spacedBy(OnvoSpacing.lg)) {
         EmptyState(tr("feed.empty.first.title"), art = EmptyArt.Timeline, message = tr("feed.empty.first.text")) {
             Column(verticalArrangement = Arrangement.spacedBy(OnvoSpacing.sm), horizontalAlignment = Alignment.CenterHorizontally) {
-                OnvoButton(tr("feed.empty.first.write"), onWrite, icon = OnvoIcon.Compose)
-                if (onGame != null) {
-                    OnvoButton(tr("feed.empty.first.game"), onGame, icon = OnvoIcon.Games, kind = ButtonKind.Secondary)
+                if (isMember) {
+                    OnvoButton(tr("page.share"), { navigator.open(null, AppTab.Link) }, icon = OnvoIcon.Link)
+                    OnvoButton(tr("feed.empty.first.write"), onWrite, icon = OnvoIcon.Compose, kind = ButtonKind.Secondary)
+                } else {
+                    OnvoButton(tr("feed.empty.first.write"), onWrite, icon = OnvoIcon.Compose)
+                    if (onGame != null) {
+                        OnvoButton(tr("feed.empty.first.game"), onGame, icon = OnvoIcon.Games, kind = ButtonKind.Secondary)
+                    }
                 }
             }
         }

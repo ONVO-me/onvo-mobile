@@ -80,6 +80,12 @@ internal fun endActions(
                 },
             )
         }
+        is InboxEntry.Answered ->
+            persistentListOf(
+                SwipeAction(tr("inbox.restore"), if (context.hasPlus) OnvoIcon.Undo else OnvoIcon.Lock, SwipeTone.Action) {
+                    onIntent(InboxRowIntent.AskRestore(entry.question))
+                },
+            )
         is InboxEntry.Sent ->
             if (entry.question.isAnswered) {
                 persistentListOf()
@@ -133,6 +139,7 @@ internal fun rowMenu(
                 listOfNotNull(leave.takeUnless { row.isShare })
         }
         is InboxEntry.Received -> questionEntries(entry.question, context, onIntent)
+        is InboxEntry.Answered -> answeredEntries(entry.question, context, onIntent)
         is InboxEntry.Sent -> sentEntries(entry.question, context, onIntent)
     }
 }
@@ -204,6 +211,26 @@ private fun senderEntry(
             MenuEntry(tr("postMenu.block", "username" to author.username), OnvoIcon.Ban) {
                 onIntent(InboxRowIntent.Ask(InboxConfirmation.Block(author)))
             }
+    }
+}
+
+@Composable
+private fun answeredEntries(
+    question: Question,
+    context: InboxMenuContext,
+    onIntent: (InboxRowIntent) -> Unit,
+): List<MenuEntry> {
+    val navigator = LocalNavigator.current
+    return buildList {
+        question.postId?.let { post ->
+            add(MenuEntry(tr("sent.viewAnswer"), OnvoIcon.Reply) { navigator.open(Route.Thread(post)) })
+        }
+        add(
+            MenuEntry(
+                tr("inbox.restore"),
+                if (context.hasPlus) OnvoIcon.Undo else OnvoIcon.Lock,
+            ) { onIntent(InboxRowIntent.AskRestore(question)) },
+        )
     }
 }
 

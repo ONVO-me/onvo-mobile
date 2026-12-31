@@ -26,11 +26,20 @@ import me.onvo.feature.chat.themes.LocalChatLook
 
 /** Nothing but emoji needs no ground, so it is drawn large and bare. */
 internal val ChatRow.Message.isBare: Boolean
-    get() = line.message.reply == null && !line.message.isStoryReply && content.text?.let(ChatText::isOnlyEmoji) == true
+    get() =
+        line.message.reply == null &&
+            !line.message.isStoryReply &&
+            line.message.image == null &&
+            line.message.story == null &&
+            content.text?.let(ChatText::isOnlyEmoji) == true
 
-/** False for a message that is a card and nothing else. */
+/** False for a message that is only a card or photo without words or quote. */
 internal val ChatRow.Message.hasBubble: Boolean
-    get() = content.text != null || content.card == null || line.message.reply != null || line.message.isStoryReply
+    get() =
+        content.text != null ||
+            (content.card == null && line.message.image == null && line.message.story == null) ||
+            line.message.reply != null ||
+            (line.message.isStoryReply && line.message.story == null)
 
 /** The words of a message on their colored ground. */
 @Composable
@@ -63,7 +72,7 @@ internal fun MessageBubble(
         bubbleModifier.padding(horizontal = 14.dp, vertical = 9.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        if (message.isStoryReply) {
+        if (message.isStoryReply && message.story == null) {
             val label = message.storyLabel?.let { if (it == "photo") tr("inbox.message.photo") else it }
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(OnvoIcon.Reply, null, size = 14.dp, tint = quiet)
@@ -87,7 +96,7 @@ internal fun MessageBubble(
         when {
             text != null -> MessageText(text, message, scene, isMine, links)
             // Something this app does not open. Its address is any text the sender chose, so nothing loads it.
-            row.content.card == null ->
+            row.content.card == null && message.image == null ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(OnvoIcon.Attach, null, size = 18.dp, tint = quiet)
                     Text(tr("dm.attachment"), style = OnvoTheme.type.callout, color = quiet)

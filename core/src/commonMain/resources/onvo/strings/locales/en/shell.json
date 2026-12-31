@@ -1,1 +1,19 @@
-{"shell.tab.home":"Home","shell.tab.games":"Games","shell.tab.build":"Build","shell.tab.inbox":"Inbox","shell.tab.you":"You","shell.split.build":"Select a game","shell.switchGame.title":"Leave your room to play {game}?","shell.switchGame.message":"You can only be in one game at a time.","shell.switchGame.confirm":"Leave and play","shell.region.still":"Still not available here.","shell.guest.signIn":"Sign in or create an account","shell.guest.messages.title":"Your chats live here","shell.guest.messages.message":"Message friends, start groups and send game invites with a free account.","shell.guest.profile.title":"Make it yours","shell.guest.profile.message":"A free account keeps your saves, ratings and friends together.","shell.compose":"Compose"}
+{
+  "shell.tab.home": "Home",
+  "shell.tab.games": "Games",
+  "shell.tab.build": "Create",
+  "shell.tab.link": "Link",
+  "shell.tab.inbox": "Inbox",
+  "shell.tab.you": "You",
+  "shell.split.build": "Select a game",
+  "shell.switchGame.title": "Leave your room to play {game}?",
+  "shell.switchGame.message": "You can only be in one game at a time.",
+  "shell.switchGame.confirm": "Leave and play",
+  "shell.region.still": "Still not available here.",
+  "shell.guest.signIn": "Sign in or create an account",
+  "shell.guest.messages.title": "Your chats live here",
+  "shell.guest.messages.message": "Message friends, start groups and send game invites with a free account.",
+  "shell.guest.profile.title": "Make it yours",
+  "shell.guest.profile.message": "A free account keeps your saves, ratings and friends together.",
+  "shell.compose": "Compose"
+}

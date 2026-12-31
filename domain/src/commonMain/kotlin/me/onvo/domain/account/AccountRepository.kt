@@ -38,6 +38,9 @@ interface AccountRepository {
 
     suspend fun updateProfile(changes: ProfileUpdate): EmptyResult<AppError>
 
+    /** Saves the public page look (`POST /v3/settings/profile` with `profile_skin`). */
+    suspend fun setSkin(skin: String): EmptyResult<AppError> = updateProfile(ProfileUpdate(skin = skin))
+
     /** Replaces all links. */
     suspend fun setLinks(links: List<AccountLink>): EmptyResult<AppError>
 

@@ -219,9 +219,11 @@ class ParityWave2ProtocolTest {
         val store = SettingsStore(srv.api, KvStore(com.russhwolf.settings.MapSettings()), LoginTokens(srv.storage), backgroundScope)
         val loaded = (store.load(force = true) as AppResult.Success).value
         assertEquals("ar", loaded.profileLanguage)
-        assertEquals(1, loaded.looks.size)
+        // 4.0.1 ProfileSkin is open/server-driven so future skins are accepted without an app update.
+        assertEquals(2, loaded.looks.size)
         assertEquals("Classic", loaded.looks.first().name("en"))
         assertEquals("كلاسيكي", loaded.looks.first().name("ar"))
+        assertEquals("future_unknown_skin", loaded.looks.last().skin.wire)
         assertEquals(0.8f, loaded.looks.first().ratio)
 
         assertIs<AppResult.Success<*>>(store.updateProfile(ProfileUpdate(profileLanguage = "fr")))

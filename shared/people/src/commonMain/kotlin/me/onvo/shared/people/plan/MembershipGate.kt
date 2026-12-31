@@ -103,6 +103,9 @@ private val MembershipTopic.titleKey: String
         when (this) {
             MembershipTopic.Rooms, MembershipTopic.Voice -> "membership.plus.rooms"
             MembershipTopic.Messages, MembershipTopic.Themes -> "membership.plus.senders"
+            MembershipTopic.Photos -> "membership.plus.photos"
+            MembershipTopic.Restore -> "membership.plus.unsend"
+            MembershipTopic.Stories -> "membership.plus.stories"
             MembershipTopic.Badge, MembershipTopic.Profile, MembershipTopic.Crew -> "badge.plus"
             MembershipTopic.Links -> "membership.plus.link"
             MembershipTopic.Builder, MembershipTopic.Remix -> "membership.creator.badge"

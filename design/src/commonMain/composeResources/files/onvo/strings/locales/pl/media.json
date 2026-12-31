@@ -1,1 +1,21 @@
-{"media.minutes":"{n} min","media.openHint":"Otwiera na pełnym ekranie","media.openLink":"Otwórz link do {site}","media.openSettings":"Otwórz Ustawienia","media.photo":"Zdjęcie","media.photos.one":"{count} zdjęcie","media.photos.few":"{count} zdjęcia","media.photos.many":"{count} zdjęć","media.photos.other":"{count} zdjęcia","media.photosDenied":"ONVO nie może dodawać do twoich Zdjęć","media.photosDeniedHint":"Zezwól na to w Ustawieniach, żeby zapisywać zdjęcia w bibliotece.","media.pickFailed":"Nie udało się otworzyć tego zdjęcia. Wybierz inne.","media.position":"{n} z {total}","media.rotate":"Obróć","media.save":"Zapisz w Zdjęciach","media.saveFailed":"Nie udało się zapisać tego zdjęcia. Spróbuj ponownie.","media.saved":"Zapisano w Zdjęciach","media.share":"Udostępnij zdjęcie","media.unavailable":"Nie udało się wczytać tego zdjęcia."}
+{
+  "media.minutes": "{n} min",
+  "media.openHint": "Otwiera na pełnym ekranie",
+  "media.openLink": "Otwórz link do {site}",
+  "media.openSettings": "Otwórz Ustawienia",
+  "media.photo": "Zdjęcie",
+  "media.photos.one": "{count} zdjęcie",
+  "media.photos.few": "{count} zdjęcia",
+  "media.photos.many": "{count} zdjęć",
+  "media.photos.other": "{count} zdjęcia",
+  "media.photosDenied": "ONVO nie może dodawać do twoich Zdjęć",
+  "media.photosDeniedHint": "Zezwól na to w Ustawieniach, żeby zapisywać zdjęcia w bibliotece.",
+  "media.pickFailed": "Nie udało się otworzyć tego zdjęcia. Wybierz inne.",
+  "media.position": "{n} z {total}",
+  "media.rotate": "Obróć",
+  "media.save": "Zapisz w Zdjęciach",
+  "media.saveFailed": "Nie udało się zapisać tego zdjęcia. Spróbuj ponownie.",
+  "media.saved": "Zapisano w Zdjęciach",
+  "media.share": "Udostępnij zdjęcie",
+  "media.unavailable": "Nie udało się wczytać tego zdjęcia."
+}

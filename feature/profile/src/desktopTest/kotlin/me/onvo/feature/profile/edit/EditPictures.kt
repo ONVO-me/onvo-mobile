@@ -110,7 +110,6 @@ class EditPictures {
                 verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
                 EditorBadge(draft, state.account?.avatarUrl) {}
-                EditorSkins(ProfileSkin.Gamer, canPreview = true, {}) {}
                 EditorInterests(draft) {}
             }
         }

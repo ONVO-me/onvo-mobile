@@ -1,1 +1,19 @@
-{"shell.tab.home":"Główna","shell.tab.games":"Gry","shell.tab.build":"Twórz","shell.tab.inbox":"Wiadomości","shell.tab.you":"Ty","shell.split.build":"Wybierz grę","shell.switchGame.title":"Wyjść z pokoju, żeby zagrać w grę {game}?","shell.switchGame.message":"Możesz być tylko w jednej grze naraz.","shell.switchGame.confirm":"Wyjdź i graj","shell.region.still":"Tu nadal niedostępne.","shell.guest.signIn":"Zaloguj się lub utwórz konto","shell.guest.messages.title":"Tu mieszkają twoje czaty","shell.guest.messages.message":"Załóż darmowe konto, żeby pisać do znajomych, tworzyć grupy i wysyłać zaproszenia do gry.","shell.guest.profile.title":"Urządź się po swojemu","shell.guest.profile.message":"Darmowe konto trzyma w jednym miejscu twoje zapisy, oceny i znajomych.","shell.compose":"Utwórz"}
+{
+  "shell.tab.home": "Główna",
+  "shell.tab.games": "Gry",
+  "shell.tab.build": "Twórz",
+  "shell.tab.link": "Link",
+  "shell.tab.inbox": "Wiadomości",
+  "shell.tab.you": "Ty",
+  "shell.split.build": "Wybierz grę",
+  "shell.switchGame.title": "Wyjść z pokoju, żeby zagrać w grę {game}?",
+  "shell.switchGame.message": "Możesz być tylko w jednej grze naraz.",
+  "shell.switchGame.confirm": "Wyjdź i graj",
+  "shell.region.still": "Tu nadal niedostępne.",
+  "shell.guest.signIn": "Zaloguj się lub utwórz konto",
+  "shell.guest.messages.title": "Tu mieszkają twoje czaty",
+  "shell.guest.messages.message": "Załóż darmowe konto, żeby pisać do znajomych, tworzyć grupy i wysyłać zaproszenia do gry.",
+  "shell.guest.profile.title": "Urządź się po swojemu",
+  "shell.guest.profile.message": "Darmowe konto trzyma w jednym miejscu twoje zapisy, oceny i znajomych.",
+  "shell.compose": "Utwórz"
+}

@@ -1,1 +1,19 @@
-{"media.minutes":"{n} मिनट","media.openHint":"इसे पूरी स्क्रीन पर खोलता है","media.openLink":"{site} का लिंक खोलें","media.openSettings":"सेटिंग खोलें","media.photo":"फ़ोटो","media.photos.one":"{count} फ़ोटो","media.photos.other":"{count} फ़ोटो","media.photosDenied":"ONVO आपकी फ़ोटो में कुछ नहीं जोड़ सकता","media.photosDeniedHint":"फ़ोटो अपनी लाइब्रेरी में सेव करने के लिए सेटिंग में इसकी अनुमति दें।","media.pickFailed":"यह फ़ोटो नहीं खुल पाई। कोई और चुनें।","media.position":"{total} में से {n}","media.rotate":"घुमाएँ","media.save":"फ़ोटो में सेव करें","media.saveFailed":"यह फ़ोटो सेव नहीं हो पाई। फिर से कोशिश करें।","media.saved":"फ़ोटो में सेव हो गई","media.share":"फ़ोटो शेयर करें","media.unavailable":"यह फ़ोटो लोड नहीं हो पाई।"}
+{
+  "media.minutes": "{n} मिनट",
+  "media.openHint": "इसे पूरी स्क्रीन पर खोलता है",
+  "media.openLink": "{site} का लिंक खोलें",
+  "media.openSettings": "सेटिंग खोलें",
+  "media.photo": "फ़ोटो",
+  "media.photos.one": "{count} फ़ोटो",
+  "media.photos.other": "{count} फ़ोटो",
+  "media.photosDenied": "ONVO आपकी फ़ोटो में कुछ नहीं जोड़ सकता",
+  "media.photosDeniedHint": "फ़ोटो अपनी लाइब्रेरी में सेव करने के लिए सेटिंग में इसकी अनुमति दें।",
+  "media.pickFailed": "यह फ़ोटो नहीं खुल पाई। कोई और चुनें।",
+  "media.position": "{total} में से {n}",
+  "media.rotate": "घुमाएँ",
+  "media.save": "फ़ोटो में सेव करें",
+  "media.saveFailed": "यह फ़ोटो सेव नहीं हो पाई। फिर से कोशिश करें।",
+  "media.saved": "फ़ोटो में सेव हो गई",
+  "media.share": "फ़ोटो शेयर करें",
+  "media.unavailable": "यह फ़ोटो लोड नहीं हो पाई।"
+}

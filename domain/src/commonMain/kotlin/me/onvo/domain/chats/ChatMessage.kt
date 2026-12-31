@@ -17,6 +17,10 @@ data class ChatMessage(
     val recipientId: String? = null,
     /** A shared game, an invitation or a room. */
     val game: GameRef? = null,
+    /** Photo attached to this message (CDN or local queued file). */
+    val image: ChatImage? = null,
+    /** Live preview of the story this message answered, while still active. */
+    val story: ChatStoryCard? = null,
     /** An attachment this app must not load: its address is any text the sender chose. */
     val hasOtherAttachment: Boolean = false,
     /** Answers a story in private. */
@@ -62,6 +66,8 @@ data class ChatMessage(
     fun unsent(): ChatMessage = copy(
         body = "",
         game = null,
+        image = null,
+        story = null,
         hasOtherAttachment = false,
         isStoryReply = false,
         storyLabel = null,
@@ -73,7 +79,8 @@ data class ChatMessage(
     )
 
     /** The words that a reply to this message shows above itself. */
-    fun quote(author: Author?): ChatQuote = ChatQuote(id = id, senderId = senderId, author = author?.name, body = body, title = game?.title)
+    fun quote(author: Author?): ChatQuote =
+        ChatQuote(id = id, senderId = senderId, author = author?.name, body = body, title = game?.title, image = image?.url?.ifEmpty { null })
 
     companion object {
         /** Longest text, in UTF-16 units as the server counts them. */

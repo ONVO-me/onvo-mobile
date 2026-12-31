@@ -8,6 +8,7 @@ import me.onvo.domain.media.MusicPlayer
 import me.onvo.domain.posts.EngagementRepository
 import me.onvo.domain.posts.PostsRepository
 import me.onvo.domain.posts.RepliesRepository
+import me.onvo.domain.questions.QuestionsRepository
 import me.onvo.domain.session.SessionStore
 import me.onvo.navigation.PublicAddress
 import org.koin.mp.KoinPlatform
@@ -23,6 +24,7 @@ class PostServices(
     val address: PublicAddress,
     /** Lives as long as the app: a post is deleted also when its screen closes at once. */
     internal val scope: CoroutineScope,
+    val questions: QuestionsRepository? = null,
 )
 
 /** Replaces the services of the app, for tests. */

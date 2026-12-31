@@ -69,6 +69,7 @@ internal fun StoryRowRoot() {
                     navigator.present(Sheet.Story(first.id, now.order(person), person.user.username))
                 },
                 onAdd = { navigator.present(Sheet.ComposeStory(StoryDraft())) },
+                onRing = { navigator.present(Sheet.StoryRing()) },
                 onProfile = { navigator.open(Route.Profile(it.handle)) },
                 onShare = { navigator.present(Sheet.Share(it.toShareItem(address, it.game?.image, audience))) },
                 onEdit = { editing = it },

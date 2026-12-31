@@ -73,6 +73,7 @@ import me.onvo.shared.people.PersonRow
 /** What the bar of the inbox opens. */
 data class InboxBarDoors(
     val onNotifications: () -> Unit = {},
+    val onAnswered: () -> Unit = {},
     val onArchive: () -> Unit = {},
     val onSent: () -> Unit = {},
     val onSettings: () -> Unit = {},
@@ -115,9 +116,19 @@ internal fun InboxScreen(
                     )
                 }
                 item("chips", contentType = "chips") {
+                    val filters =
+                        InboxFilter.entries.filter { it != InboxFilter.Requests || state.showsRequests }
                     ChipBar(
                         selection = state.filter,
-                        choices = InboxFilter.entries.map { Choice(it, it.title()) }.toImmutableList(),
+                        choices =
+                            filters
+                                .map { filter ->
+                                    Choice(
+                                        filter,
+                                        filter.title(),
+                                        count = if (filter == InboxFilter.Requests) state.requestCount else 0,
+                                    )
+                                }.toImmutableList(),
                         onSelect = { onIntent(InboxIntent.Choose(it)) },
                         modifier = Modifier.column().padding(vertical = OnvoSpacing.xs),
                         label = tr("inbox.title"),
@@ -321,9 +332,14 @@ private fun InboxBar(
                     listOf(
                         MenuEntry(tr("inbox.list.newGroup"), OnvoIcon.People, onClick = doors.onNewGroup),
                         MenuEntry(
+                            tr("inbox.tab.answered"),
+                            OnvoIcon.CheckCircle,
+                            startsSection = true,
+                            onClick = bar.onAnswered,
+                        ),
+                        MenuEntry(
                             counted("inbox.tab.archive", state.archivedCount),
                             OnvoIcon.Archive,
-                            startsSection = true,
                             onClick = bar.onArchive,
                         ),
                         MenuEntry(counted("inbox.tab.sent", state.sentCount), OnvoIcon.Send, onClick = bar.onSent),
@@ -346,6 +362,7 @@ private fun InboxFilter.title(): String = tr(
     when (this) {
         InboxFilter.All -> "inbox.filter.all"
         InboxFilter.Chats -> "inbox.filter.chats"
+        InboxFilter.Requests -> "inbox.filter.requests"
         InboxFilter.Anonymous -> "inbox.filter.anonymous"
         InboxFilter.Groups -> "inbox.filter.groups"
         InboxFilter.Games -> "inbox.filter.games"

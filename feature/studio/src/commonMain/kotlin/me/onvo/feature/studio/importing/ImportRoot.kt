@@ -24,7 +24,6 @@ import me.onvo.domain.play.PlayCenter
 import me.onvo.domain.play.PlayRequest
 import me.onvo.feature.studio.plan.PlanPicture
 import me.onvo.navigation.AppTab
-import me.onvo.navigation.BuildSection
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.Route
 import me.onvo.navigation.SignInReason
@@ -68,8 +67,7 @@ internal fun ColumnScope.ImportRoot(gameId: String?) {
                     close?.invoke()
                     // The page of the project lies below already.
                     if (gameId == null) {
-                        navigator.show(BuildSection.Projects)
-                        navigator.open(Route.Project(effect.game), AppTab.Build)
+                        navigator.open(Route.Project(effect.game), AppTab.Games)
                     }
                 }
                 ImportEffect.Refused, ImportEffect.Failed -> haptics.play(Haptic.Failure)

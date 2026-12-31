@@ -161,8 +161,9 @@ internal fun SeatFace(
     size: Dp,
 ) {
     val isSpeaking = seat.id in state.voice.speaking && seat.id !in state.voice.silenced
+    val isBusiness = person?.accountType == "business"
     Box(contentAlignment = Alignment.Center) {
-        VoiceAura(VoiceAuraSource.Talking(isSpeaking), Modifier.size(size), hasRim = true)
+        VoiceAura(VoiceAuraSource.Talking(isSpeaking), Modifier.size(size), hasRim = true, isSquare = isBusiness)
         if (person == null && seat.guest && seat.anonymous != true) {
             Box(Modifier.size(size).background(OnvoTheme.colors.fill, CircleShape).clearAndSetSemantics {}, Alignment.Center) {
                 val flag = PlayerText.country(seat.country)?.flag

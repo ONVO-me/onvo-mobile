@@ -1,1 +1,18 @@
-{"media.minutes":"{n} 分鐘","media.openHint":"以全螢幕打開","media.openLink":"打開 {site} 的連結","media.openSettings":"打開設定","media.photo":"照片","media.photos.other":"{count} 張照片","media.photosDenied":"ONVO 無法加入你的照片圖庫","media.photosDeniedHint":"在「設定」裡允許取用，就能把照片存到圖庫。","media.pickFailed":"無法打開這張照片。換一張試試。","media.position":"第 {n} 張，共 {total} 張","media.rotate":"旋轉","media.save":"儲存到照片","media.saveFailed":"無法儲存這張照片。再試一次。","media.saved":"已儲存到照片","media.share":"分享照片","media.unavailable":"無法載入這張照片。"}
+{
+  "media.minutes": "{n} 分鐘",
+  "media.openHint": "以全螢幕打開",
+  "media.openLink": "打開 {site} 的連結",
+  "media.openSettings": "打開設定",
+  "media.photo": "照片",
+  "media.photos.other": "{count} 張照片",
+  "media.photosDenied": "ONVO 無法加入你的照片圖庫",
+  "media.photosDeniedHint": "在「設定」裡允許取用，就能把照片存到圖庫。",
+  "media.pickFailed": "無法打開這張照片。換一張試試。",
+  "media.position": "第 {n} 張，共 {total} 張",
+  "media.rotate": "旋轉",
+  "media.save": "儲存到照片",
+  "media.saveFailed": "無法儲存這張照片。再試一次。",
+  "media.saved": "已儲存到照片",
+  "media.share": "分享照片",
+  "media.unavailable": "無法載入這張照片。"
+}

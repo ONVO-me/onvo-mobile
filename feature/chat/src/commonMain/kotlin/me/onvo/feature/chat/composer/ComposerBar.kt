@@ -31,7 +31,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +62,8 @@ import kotlinx.collections.immutable.toImmutableList
 import me.onvo.core.text.cutTo
 import me.onvo.design.controls.IconButton
 import me.onvo.design.controls.IconButtonSurface
+import me.onvo.design.controls.MenuEntry
+import me.onvo.design.controls.OnvoMenu
 import me.onvo.design.controls.pressable
 import me.onvo.design.glass.glass
 import me.onvo.design.icons.Icon
@@ -75,8 +79,10 @@ import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.chats.ChatMessage
 import me.onvo.domain.chats.ChatThreadState
+import me.onvo.domain.chats.ImageAccess
 import me.onvo.domain.games.GameRef
 import me.onvo.domain.people.Author
+import me.onvo.feature.chat.messages.AttachedPictures
 import me.onvo.feature.chat.messages.authorName
 import me.onvo.feature.chat.messages.label
 import me.onvo.feature.chat.messages.preview
@@ -91,6 +97,9 @@ internal fun ComposerBar(
     state: ComposerState,
     thread: ChatThreadState,
     onAttach: () -> Unit,
+    onAttachPhoto: () -> Unit,
+    loadLocalBytes: suspend (String) -> ByteArray?,
+    onRemovePicture: (String) -> Unit,
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -98,6 +107,7 @@ internal fun ComposerBar(
     val others = remember(thread.group, thread.person, thread.viewer) { thread.others.toImmutableList() }
     val mentions = rememberMentionState(others, thread.viewer)
     val pick = { person: Author -> composer.set(mentions.complete(composer.value(), person)) }
+    var attachMenuOpen by remember { mutableStateOf(false) }
     LaunchedEffect(composer) {
         snapshotFlow { composer.field.text to composer.field.selection }.collect {
             composer.changed()
@@ -107,6 +117,13 @@ internal fun ComposerBar(
     LaunchedEffect(state.focusRequests) { if (state.focusRequests > 0) focus.requestFocus() }
     // While the chat is still loading nobody knows whether it can take a message.
     val canSend = state.canSend && (thread.isOpen || state.isEditing)
+    val canShowPhoto = thread.images != ImageAccess.Closed && state.pictures.size < Composer.MAX_PICTURES
+    val quota = thread.quota
+    val photoLabel =
+        when {
+            quota != null -> "${tr("inbox.composer.photo")} (${quota.left})"
+            else -> tr("inbox.composer.photo")
+        }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(OnvoSpacing.sm)) {
         MentionSuggestions(mentions, pick)
@@ -116,14 +133,32 @@ internal fun ComposerBar(
                 enter = fadeIn(OnvoMotion.fade()) + scaleIn(OnvoMotion.control()) + expandHorizontally(OnvoMotion.control()),
                 exit = fadeOut(OnvoMotion.fade()) + scaleOut(OnvoMotion.control()) + shrinkHorizontally(OnvoMotion.control()),
             ) {
-                IconButton(
-                    OnvoIcon.Plus,
-                    tr("inbox.composer.attach"),
-                    onAttach,
-                    Modifier.padding(end = OnvoSpacing.sm),
-                    surface = IconButtonSurface.Glass,
-                    size = OnvoSize.touch,
-                )
+                Box(Modifier.padding(end = OnvoSpacing.sm)) {
+                    IconButton(
+                        OnvoIcon.Plus,
+                        tr("inbox.composer.attach"),
+                        { if (canShowPhoto) attachMenuOpen = true else onAttach() },
+                        surface = IconButtonSurface.Glass,
+                        size = OnvoSize.touch,
+                    )
+                    OnvoMenu(
+                        isOpen = attachMenuOpen,
+                        onDismiss = { attachMenuOpen = false },
+                        items =
+                            listOfNotNull(
+                                MenuEntry(
+                                    title = photoLabel,
+                                    icon = OnvoIcon.Image,
+                                    onClick = onAttachPhoto,
+                                ).takeIf { canShowPhoto },
+                                MenuEntry(
+                                    title = tr("chat.idea.game"),
+                                    icon = OnvoIcon.Games,
+                                    onClick = onAttach,
+                                ),
+                            ),
+                    )
+                }
             }
             Column(
                 Modifier
@@ -131,7 +166,7 @@ internal fun ComposerBar(
                     .glass(shape = OnvoShape.card)
                     .animateContentSize(OnvoMotion.control()),
             ) {
-                Attached(composer, state, thread)
+                Attached(composer, state, thread, loadLocalBytes, onRemovePicture)
                 Row(verticalAlignment = Alignment.Bottom) {
                     MessageField(
                         composer = composer,
@@ -177,12 +212,14 @@ internal fun ComposerBar(
 
 private fun Composer.value() = TextFieldValue(field.text.toString(), field.selection)
 
-/** What stands above the words: the edit or the answer, and the game that goes along. */
+/** What stands above the words: the edit or the answer, attached pictures, and any game. */
 @Composable
 private fun Attached(
     composer: Composer,
     state: ComposerState,
     thread: ChatThreadState,
+    loadLocalBytes: suspend (String) -> ByteArray?,
+    onRemovePicture: (String) -> Unit,
 ) {
     val editing = state.editing
     val reply = state.reply
@@ -192,6 +229,7 @@ private fun Attached(
         val known = reply.author ?: thread.others.firstOrNull { it.id == reply.senderId }?.name
         Note(reply.copy(author = known).authorName(thread.viewer), reply.preview(), composer::dropReply)
     }
+    AttachedPictures(state.pictures, state.loadingPictures, loadLocalBytes, onRemovePicture)
     state.game?.let { AttachedGame(it) { composer.attach(null) } }
 }
 

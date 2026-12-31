@@ -1,42 +1,107 @@
 package me.onvo.domain.people
 
+import kotlin.jvm.JvmInline
 import kotlin.time.Instant
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
 
-/** How the page of an account is drawn. */
-enum class ProfileSkin(
+/** Open identifier for a server-defined public page look (`"classic"`, `"gamer"`, or any newer server skin). */
+@JvmInline
+value class ProfileSkin(
     val wire: String,
 ) {
-    Classic("classic"),
-    Gamer("gamer"),
-    ;
-
     companion object {
-        fun of(wire: String?): ProfileSkin? = entries.firstOrNull { it.wire == wire }
+        val Classic = ProfileSkin("classic")
+        val Gamer = ProfileSkin("gamer")
+
+        fun of(wire: String?): ProfileSkin? = wire?.trim()?.takeIf { it.isNotEmpty() }?.let(::ProfileSkin)
     }
 }
 
+/** Multilingual text map returned by the server for looks, categories, and chat themes. */
+data class LocalizedWords(
+    val texts: ImmutableMap<String, String> = persistentMapOf(),
+) {
+    fun own(language: String): String? {
+        texts[language]?.takeIf { it.isNotBlank() }?.let { return it }
+        val base = language.substringBefore('-').lowercase()
+        return texts[base]?.takeIf { it.isNotBlank() }
+    }
+
+    fun shown(language: String): String =
+        own(language)
+            ?: texts["en"]?.takeIf { it.isNotBlank() }
+            ?: texts.entries.minByOrNull { it.key }?.value.orEmpty()
+
+    val all: Collection<String> get() = texts.values
+}
+
 /**
- * One way the public page can look: a preview picture of this account's public page rendered by
- * the server (`GET /v3/settings` → `profile_looks`). Unknown skins are skipped gracefully.
+ * One way the public page can look: preview pictures of this account's public page rendered by
+ * the server (`GET /v3/settings` -> `profile_looks` or `GET /v3/users/:id` -> `profile_look`).
  */
 data class ProfileLook(
     val skin: ProfileSkin,
-    val nameEn: String,
-    val nameAr: String,
-    val aboutEn: String,
-    val aboutAr: String,
-    val imageUrl: String,
-    val imageWidth: Double = 0.0,
-    val imageHeight: Double = 0.0,
+    val name: LocalizedWords = LocalizedWords(),
+    val about: LocalizedWords = LocalizedWords(),
+    val image: Picture,
+    val linkImage: Picture? = null,
+    val storyImage: Picture? = null,
+    val previewUrl: String? = null,
+    val moods: ImmutableList<String> = persistentListOf(),
+    val isPlus: Boolean = false,
 ) {
-    val ratio: Float get() = if (imageWidth > 0.0 && imageHeight > 0.0) (imageWidth / imageHeight).toFloat() else 0.8f
+    data class Picture(
+        val url: String,
+        val width: Double = 0.0,
+        val height: Double = 0.0,
+    ) {
+        val ratio: Float get() = if (width > 0.0 && height > 0.0) (width / height).toFloat() else 0.8f
+    }
 
-    fun name(language: String): String = if (language.startsWith("ar", ignoreCase = true) && nameAr.isNotBlank()) nameAr else nameEn
+    enum class Place(
+        val wire: String,
+    ) {
+        Page("page"),
+        Link("link"),
+        Story("story"),
+    }
 
-    fun about(language: String): String = if (language.startsWith("ar", ignoreCase = true) && aboutAr.isNotBlank()) aboutAr else aboutEn
+    val imageUrl: String get() = image.url
+    val ratio: Float get() = image.ratio
+
+    fun picture(place: Place): Picture? = when (place) {
+        Place.Page -> image
+        Place.Link -> linkImage
+        Place.Story -> storyImage
+    }
+
+    val places: List<Place>
+        get() = buildList {
+            add(Place.Page)
+            if (linkImage != null) add(Place.Link)
+            if (storyImage != null) add(Place.Story)
+        }
+
+    fun name(language: String): String = name.shown(language)
+
+    fun about(language: String): String = about.shown(language)
+
+    /** A member keeps using their currently saved look even if Plus expires. */
+    fun isLocked(
+        hasPlus: Boolean,
+        current: ProfileSkin?,
+    ): Boolean = isPlus && !hasPlus && skin != current
 }
+
+/** Server-curated category grouping looks in `AllLooks` (`GET /v3/settings` -> `look_categories`). */
+data class LookCategory(
+    val id: String,
+    val name: LocalizedWords = LocalizedWords(),
+    val looks: ImmutableList<ProfileSkin> = persistentListOf(),
+)
 
 /** What stands at the top of a profile. */
 enum class ProfileHeader(
@@ -61,9 +126,10 @@ data class Profile(
     /** Public profile display language resolved by the server (`profile_language` override or owner's account language). */
     val profileLanguage: String? = null,
     val skin: ProfileSkin = ProfileSkin.Classic,
+    /** Preview card for this member's active public page look (`profile_look`). */
+    val look: ProfileLook? = null,
     val header: ProfileHeader = ProfileHeader.Game,
     val headerUrl: String? = null,
-    val smallAvatar: Boolean = false,
     /** A story the viewer can open. */
     val storyId: String? = null,
     val createdAt: Instant? = null,

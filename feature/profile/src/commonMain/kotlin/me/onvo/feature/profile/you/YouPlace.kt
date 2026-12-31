@@ -3,7 +3,6 @@ package me.onvo.feature.profile.you
 import me.onvo.design.icons.OnvoIcon
 import me.onvo.navigation.AppLink
 import me.onvo.navigation.AppTab
-import me.onvo.navigation.BuildSection
 import me.onvo.navigation.Navigator
 import me.onvo.navigation.Route
 import me.onvo.navigation.Sheet
@@ -35,10 +34,7 @@ enum class YouPlace(
             Notifications -> navigator.open(Route.Notifications)
             SavedPosts -> navigator.open(Route.Bookmarks)
             Comments -> navigator.open(Route.MyComments)
-            Projects -> {
-                navigator.show(BuildSection.Projects)
-                navigator.open(null, AppTab.Build)
-            }
+            Projects -> navigator.open(Route.Projects, AppTab.Games)
             Library -> navigator.open(Route.Library())
             Music -> navigator.open(Route.Music())
             Settings -> navigator.open(Route.Settings())

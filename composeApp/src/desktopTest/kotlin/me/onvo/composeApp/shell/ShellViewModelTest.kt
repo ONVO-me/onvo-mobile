@@ -133,7 +133,8 @@ class ShellViewModelTest {
     fun aGameFileGoesToBuild() {
         val shell = shell(FakeSession())
         shell.receiveFile("content://files/1")
-        assertEquals(AppTab.Build, shell.router.tab.value)
+        assertEquals(AppTab.Games, shell.router.tab.value)
+        assertEquals(listOf<Route>(Route.Create), shell.routes())
         assertEquals("content://files/1", shell.router.importFile.take())
         assertNull(shell.router.importFile.take())
     }

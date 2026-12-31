@@ -74,6 +74,7 @@ fun GiftSheetRoot(
     username: String,
     displayName: String?,
     avatarUrl: String?,
+    isForRoom: Boolean = false,
     onDismiss: () -> Unit,
     gifts: GiftsRepository = koinInject(),
     billing: BillingManager = koinInject(),
@@ -196,6 +197,7 @@ fun GiftSheetRoot(
                     text = text,
                     isSealed = answer == GiftAnswer.Sent,
                     person = person,
+                    isAboutPage = !isForRoom,
                 )
                 if (answer == null) {
                     if (prices.isEmpty()) {
@@ -306,10 +308,10 @@ private fun GiftLengthCard(
                 Text(
                     tr("membership.period.off", "percent" to saving),
                     style = OnvoTheme.type.caption.copy(fontWeight = FontWeight.SemiBold),
-                    color = colors.accent,
+                    color = colors.onAction,
                     modifier =
                         Modifier
-                            .background(colors.fill, OnvoShape.pill)
+                            .background(colors.action, OnvoShape.pill)
                             .padding(horizontal = 8.dp, vertical = 3.dp),
                 )
             }

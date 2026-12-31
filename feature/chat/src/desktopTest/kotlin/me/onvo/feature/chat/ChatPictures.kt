@@ -134,9 +134,17 @@ private fun Picture(
 internal object NoOutside : ChatOutside {
     override fun attach() = Unit
 
+    override fun attachPhoto() = Unit
+
     override fun addPeople() = Unit
 
     override fun share(row: ChatRow.Message) = Unit
+
+    override fun openStory(storyId: String) = Unit
+
+    override fun openImage(url: String) = Unit
+
+    override suspend fun loadLocalPicture(file: String): ByteArray? = null
 
     override fun back() = Unit
 

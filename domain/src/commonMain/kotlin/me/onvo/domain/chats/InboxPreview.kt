@@ -19,6 +19,9 @@ data class InboxPreview(
             val title: String?,
         ) : Line
 
+        /** A photo message without caption text. */
+        data object Photo : Line
+
         /** Something this app does not open. */
         data object Attachment : Line
 
@@ -59,6 +62,7 @@ data class InboxPreview(
 
             is InboxEntry.Group -> group(entry, me)
             is InboxEntry.Received -> InboxPreview(Voice.None, if (entry.question.isFlagged) Line.Hidden else line(entry.question.body))
+            is InboxEntry.Answered -> InboxPreview(Voice.None, line(entry.question.body))
             is InboxEntry.Sent -> InboxPreview(Voice.None, line(entry.question.body))
         }
 
@@ -87,6 +91,7 @@ data class InboxPreview(
             val game = message.game
             return when {
                 game != null && (isShare || text.isEmpty() || text in standardCaptions) -> Line.Game(game.kind, game.title)
+                text.isEmpty() && message.image != null -> Line.Photo
                 text.isEmpty() -> Line.Attachment
                 else -> Line.Text(text)
             }
@@ -147,6 +152,11 @@ object InboxSearch {
             // A hidden question can not be found by the words it hides.
             name + if (question.isFlagged) emptyList() else listOfNotNull(question.body)
         }
+
+        is InboxEntry.Answered ->
+            entry.question.person
+                ?.let(::names)
+                .orEmpty() + listOfNotNull(entry.question.body)
 
         is InboxEntry.Sent ->
             entry.question.person

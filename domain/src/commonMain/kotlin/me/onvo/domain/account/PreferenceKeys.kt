@@ -11,6 +11,8 @@ sealed interface PreferenceField {
     data object LinkCard : PreferenceField
 
     data object CreatorBadge : PreferenceField
+
+    data object StoryRing : PreferenceField
 }
 
 /** A switch in one section of the preferences. [wire] is its name in the API. */
@@ -56,9 +58,10 @@ enum class InboxPreference(
     StopAnonymous("stop_anonymous"),
     PlusOnly("allow_only_plus"),
     Paused("stop_all"),
-    NoDrawings("stop_drawing"),
+    NoImages("stop_images"),
     NoMusic("stop_music"),
     NoMovies("stop_movie"),
+    FilterRequests("filter_requests"),
     ;
 
     override val default: Boolean get() = false

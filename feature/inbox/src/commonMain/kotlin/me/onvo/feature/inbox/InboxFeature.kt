@@ -35,7 +35,15 @@ object InboxFeature : Feature {
     override val tabs = mapOf<AppTab, @Composable () -> Unit>(AppTab.Inbox to { InboxRoot() })
 
     override fun EntryProviderScope<Route>.screens() {
-        entry<Route.InboxShelf> { ShelfRoot(if (it.shelf == AppLink.InboxShelf.Archive) QuestionShelf.Archive else QuestionShelf.Sent) }
+        entry<Route.InboxShelf> {
+            val shelf =
+                when (it.shelf) {
+                    AppLink.InboxShelf.Archive -> QuestionShelf.Archive
+                    AppLink.InboxShelf.Sent -> QuestionShelf.Sent
+                    AppLink.InboxShelf.Answered -> QuestionShelf.Answered
+                }
+            ShelfRoot(shelf)
+        }
         entry<Route.GroupInfo> { GroupInfoRoot(it.id) }
     }
 }

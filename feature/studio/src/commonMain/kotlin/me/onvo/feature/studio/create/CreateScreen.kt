@@ -5,6 +5,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,16 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import me.onvo.design.components.ActionRow
 import me.onvo.design.components.Chip
 import me.onvo.design.components.ChipRow
 import me.onvo.design.components.GroupedSection
 import me.onvo.design.components.PullToRefresh
-import me.onvo.design.components.RowAccessory
 import me.onvo.design.controls.ButtonKind
 import me.onvo.design.controls.ButtonSize
 import me.onvo.design.controls.OnvoButton
-import me.onvo.design.icons.OnvoIcon
 import me.onvo.design.text.tr
 import me.onvo.design.theme.OnvoSize
 import me.onvo.design.theme.OnvoSpacing
@@ -47,9 +45,6 @@ internal class CreateActions(
     val onGame: () -> Unit = {},
     val onPicture: () -> Unit = {},
     val onStartOver: () -> Unit = {},
-    val onUpload: () -> Unit = {},
-    val onAgents: () -> Unit = {},
-    val onConnectBuilder: () -> Unit = {},
     val onOpenChat: (String) -> Unit = {},
     val onOpenAllChats: () -> Unit = {},
     val onStartBuild: () -> Unit = {},
@@ -57,7 +52,7 @@ internal class CreateActions(
     val onPicked: () -> Unit = {},
 )
 
-/** The first page of Build: an idea becomes a MindWire build chat here, and finished files become a game. */
+/** The Create page: an idea becomes a MindWire build chat, alongside recent builds and remixable games. */
 @Composable
 internal fun CreateScreen(
     state: CreateState,
@@ -113,7 +108,6 @@ internal fun CreateScreen(
                     modifier = Modifier.readable(),
                 )
             }
-            Entrances(state, canBuild, actions, Modifier.readable())
             RemixRail(
                 state.shelf,
                 plan.plan.reference?.id,
@@ -137,7 +131,7 @@ private fun RecentBuildsSection(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(OnvoSpacing.sm)) {
-        androidx.compose.foundation.layout.Row(
+        Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -181,7 +175,7 @@ private fun Headline(modifier: Modifier) {
             style = OnvoTheme.type.display,
             color = OnvoTheme.colors.text,
         )
-        Text(tr("studio.create.agent.how"), style = OnvoTheme.type.callout, color = OnvoTheme.colors.textSecondary)
+        Text(tr("build.how.body"), style = OnvoTheme.type.callout, color = OnvoTheme.colors.textSecondary)
     }
 }
 
@@ -198,46 +192,5 @@ private fun Ideas(
             color = OnvoTheme.colors.textSecondary,
         )
         ChipRow { IdeaPreset.entries.forEach { idea -> Chip(tr(idea.titleKey), { onChoose(idea) }, isOn = chosen == idea) } }
-    }
-}
-
-@Composable
-private fun Entrances(
-    state: CreateState,
-    canBuild: Boolean,
-    actions: CreateActions,
-    modifier: Modifier,
-) {
-    GroupedSection(modifier) {
-        ActionRow(
-            tr("studio.create.upload"),
-            actions.onUpload,
-            detail = tr("studio.upload.kinds"),
-            icon = OnvoIcon.Upload,
-            accessory = RowAccessory.Chevron,
-        )
-        val machine = state.machine
-        if (canBuild && machine != null) {
-            ActionRow(
-                title = tr("build.connect.row"),
-                onClick = actions.onConnectBuilder,
-                detail =
-                    if (machine.connected) {
-                        tr("build.connect.with", "name" to machine.name)
-                    } else {
-                        tr("build.connect.none")
-                    },
-                icon = OnvoIcon.Computer,
-                accessory = RowAccessory.Chevron,
-            )
-        }
-        val (title, detail) =
-            when (val agent = state.agent) {
-                AgentStatus.None -> "agents.entry.connect" to "studio.new.agent.body"
-                AgentStatus.Waiting -> "agents.entry.waiting" to "agents.entry.waitingText"
-                is AgentStatus.Connected ->
-                    (if (agent.count == 1) "agents.entry.connected" else "agents.entry.connectedMany") to "agents.entry.connectedText"
-            }
-        ActionRow(tr(title), actions.onAgents, detail = tr(detail), icon = OnvoIcon.Bot, accessory = RowAccessory.Chevron)
     }
 }

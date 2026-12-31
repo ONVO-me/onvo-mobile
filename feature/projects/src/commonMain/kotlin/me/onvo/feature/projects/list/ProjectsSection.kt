@@ -14,15 +14,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.onvo.core.text.Strings
+import me.onvo.design.controls.IconButton
 import me.onvo.design.controls.LocalToasts
-import me.onvo.design.theme.LocalBottomInset
-import me.onvo.design.theme.LocalTopInset
+import me.onvo.design.controls.OnvoPage
+import me.onvo.design.controls.OnvoTopBar
+import me.onvo.design.icons.OnvoIcon
+import me.onvo.design.text.tr
 import me.onvo.domain.build.Project
-import me.onvo.domain.build.ProjectBoardState
 import me.onvo.domain.play.PlayCenter
 import me.onvo.domain.play.PlayRequest
-import me.onvo.navigation.AppTab
-import me.onvo.navigation.BuildSection
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.LocalSlotScroll
 import me.onvo.navigation.Navigator
@@ -34,22 +34,44 @@ import me.onvo.platform.system.Clipboard
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-/** The projects inside the Build tab. The tab draws the bars and says how much they cover. */
+/** The creator's projects page pushed from Build / Games. */
 @Composable
 fun ProjectsSection() {
     val navigator = LocalNavigator.current
     val isMember by navigator.isMember.collectAsStateWithLifecycle()
-    if (isMember) {
-        MemberProjects(navigator)
-    } else {
-        Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bars()), Alignment.Center) {
-            ProjectsSignedOut({ navigator.asMember(SignInReason.Build) {} })
+    OnvoPage(
+        topBar = {
+            OnvoTopBar(
+                title = tr("studio.list.title"),
+                onBack = navigator::back,
+                isLarge = false,
+                actions = {
+                    if (isMember) {
+                        IconButton(
+                            icon = OnvoIcon.Plus,
+                            label = tr("studio.list.new"),
+                            onClick = { navigator.present(Sheet.NewGame) },
+                        )
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        if (isMember) {
+            MemberProjects(navigator, padding)
+        } else {
+            Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding), Alignment.Center) {
+                ProjectsSignedOut({ navigator.asMember(SignInReason.Build) {} })
+            }
         }
     }
 }
 
 @Composable
-private fun MemberProjects(navigator: Navigator) {
+private fun MemberProjects(
+    navigator: Navigator,
+    padding: PaddingValues,
+) {
     val model = koinViewModel<ProjectsViewModel>()
     val state by model.state.collectAsStateWithLifecycle()
     val chosen by navigator.chosen.collectAsStateWithLifecycle()
@@ -62,17 +84,8 @@ private fun MemberProjects(navigator: Navigator) {
     val grid = rememberLazyGridState()
 
     LaunchedEffect(model) { model.onIntent(ProjectsIntent.Load) }
-    val isEmpty = state.board.phase == ProjectBoardState.Phase.Loaded && state.board.projects.isEmpty()
-    LaunchedEffect(navigator, isEmpty) { navigator.tellEmpty(AppTab.Build, isEmpty) }
     LaunchedEffect(model) {
         model.effects.collect { if (it == ProjectsEffect.RefreshFailed) toasts.error(Strings.text("studio.list.failed")) }
-    }
-    LaunchedEffect(navigator) {
-        navigator.retaps(AppTab.Build).collect {
-            val isAtTop = !grid.canScrollBackward
-            grid.animateScrollToItem(0)
-            if (isAtTop) model.onIntent(ProjectsIntent.Refresh)
-        }
     }
 
     fun take(intent: ProjectsIntent) {
@@ -88,7 +101,7 @@ private fun MemberProjects(navigator: Navigator) {
             is ProjectsIntent.ShareGame -> intent.project.sharedId?.let { navigator.present(Sheet.ShareGame(it)) }
             is ProjectsIntent.OpenStore -> navigator.open(Route.Game(intent.project.id))
             ProjectsIntent.NewGame -> navigator.present(Sheet.NewGame)
-            ProjectsIntent.OpenBuilder -> navigator.show(BuildSection.Create)
+            ProjectsIntent.OpenBuilder -> navigator.open(Route.Create)
             ProjectsIntent.SignIn -> navigator.asMember(SignInReason.Build) {}
             else -> model.onIntent(intent)
         }
@@ -96,15 +109,11 @@ private fun MemberProjects(navigator: Navigator) {
     ProjectsScreen(
         state = state.copy(filter = filter, chosen = (chosen as? Route.Project)?.id),
         onIntent = ::take,
-        padding = bars(),
+        padding = padding,
         grid = grid,
         onAnalytics = { navigator.open(Route.Analytics(null)) },
     ) { scroll.offset = it }
 }
-
-/** What the bars of the tab cover. */
-@Composable
-private fun bars() = PaddingValues(top = LocalTopInset.current, bottom = LocalBottomInset.current)
 
 /** What everybody can play opens on its public page. A private version runs alone. */
 private fun playNewest(

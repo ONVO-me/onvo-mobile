@@ -71,6 +71,7 @@ import me.onvo.design.theme.OnvoShape
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.people.Author
+import me.onvo.feature.membership.gift.PagesStage
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
@@ -88,6 +89,7 @@ internal fun PlanHero(
     note: String? = null,
     isSealed: Boolean = true,
     person: Author? = null,
+    isAboutPage: Boolean = false,
 ) {
     val colors = OnvoTheme.colors
     val isCreator = art != BadgeArtwork.Plus && art != BadgeArtwork.Onvo && art != BadgeArtwork.Business
@@ -122,10 +124,10 @@ internal fun PlanHero(
                 Text(note, style = OnvoTheme.type.meta, color = colors.textTertiary)
             }
         }
-        if (isCreator) {
-            IdeaStage()
-        } else {
-            RoomStage(person)
+        when {
+            isCreator -> IdeaStage()
+            isAboutPage -> PagesStage(person)
+            else -> RoomStage(person)
         }
     }
 }

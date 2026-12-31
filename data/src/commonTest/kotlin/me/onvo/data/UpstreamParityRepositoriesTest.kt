@@ -5,6 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import me.onvo.core.result.AppResult
@@ -14,6 +15,7 @@ import me.onvo.data.crew.CrewRepositoryImpl
 import me.onvo.data.membership.GiftsRepositoryImpl
 import me.onvo.domain.build.CreatorReport
 import me.onvo.domain.chats.ChatSkin
+import me.onvo.domain.chats.ChatSkinList
 
 class UpstreamParityRepositoriesTest {
     @Test
@@ -120,13 +122,15 @@ class UpstreamParityRepositoriesTest {
     }
 
     @Test
-    fun `chat skin parses all 12 themes and maps free vs plus correctly`() {
-        assertEquals(12, ChatSkin.entries.size)
-        assertEquals(ChatSkin.Mono, ChatSkin.of("mono"))
-        assertEquals(ChatSkin.Aurora, ChatSkin.of("aurora"))
-        assertNull(ChatSkin.of("unknown"))
-        assertTrue(ChatSkin.Mono.isFree)
-        assertTrue(ChatSkin.Lemon.isFree)
-        assertTrue(!ChatSkin.Aurora.isFree)
+    fun `chat skin list resolves server themes by id and tracks plus requirement`() {
+        val mono = ChatSkin(id = "mono", isPlus = false)
+        val aurora = ChatSkin(id = "aurora", isPlus = true)
+        val catalog = ChatSkinList(items = persistentListOf(mono, aurora), photoNeedsPlus = true)
+        assertEquals(mono, catalog.byId("mono"))
+        assertEquals(aurora, catalog.byId("aurora"))
+        assertNull(catalog.byId("unknown"))
+        assertTrue(!mono.isPlus)
+        assertTrue(aurora.isPlus)
+        assertTrue(catalog.photoNeedsPlus)
     }
 }

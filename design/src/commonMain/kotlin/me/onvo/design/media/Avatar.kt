@@ -69,7 +69,7 @@ fun Avatar(
             AvatarArt(face, name, faceSize)
             Box(Modifier.fillMaxSize().artEdge(shape))
         }
-        StoryRing(ring, size, isSquare = isSquare)
+        StoryRing(ring, size, isSquare = isSquare, address = fallbackUrl ?: cleanUrl)
         if (ring == StoryRingState.Own) {
             AddStoryMark((size * 0.34f).coerceAtLeast(16.dp), Modifier.align(Alignment.BottomEnd))
         } else if (isLive) {

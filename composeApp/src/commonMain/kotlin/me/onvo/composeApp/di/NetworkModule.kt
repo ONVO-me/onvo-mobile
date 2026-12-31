@@ -102,8 +102,8 @@ val networkModule =
         single { Api(http = get(), saved = get(), work = get<DispatcherProvider>().default) }
         single { get<BaseUrlProvider>().get().hosts(isDebug = get<PlatformInfo>().isDebug) }
         single { PublicAddress(site = get<OnvoHosts>().site) }
-        // The login, the badges and the live connection of this device.
-        single(createdAtStart = true) {
+        // The login, the badges and the live connection of this device (warmed in startBackground).
+        single {
             AccountServices(
                 http = get(),
                 api = get(),

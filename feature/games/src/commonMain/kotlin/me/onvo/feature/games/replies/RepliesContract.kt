@@ -20,8 +20,11 @@ data class RepliesState(
     val vote: Int? = null,
     /** Why the text is still in the field. */
     val problem: ReplyProblem? = null,
+    /** Non-null while editing an existing comment by the signed-in member. */
+    val editing: GameComment? = null,
 ) {
     val isMember: Boolean get() = me != null
+    val isEditing: Boolean get() = editing != null
 
     /** The server answered, or will not for now. */
     val hasAnswered: Boolean get() = discussion.comments.run { !isLoading && (isLoaded || error != null) }
@@ -50,6 +53,12 @@ sealed interface RepliesIntent {
     data class ReplyTo(
         val comment: GameComment?,
     ) : RepliesIntent
+
+    data class StartEdit(
+        val comment: GameComment,
+    ) : RepliesIntent
+
+    data object StopEdit : RepliesIntent
 
     data object Send : RepliesIntent
 

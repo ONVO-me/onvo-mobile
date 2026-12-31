@@ -86,7 +86,7 @@ private fun Split(
             Box(Modifier.width(0.5.dp).fillMaxHeight().background(OnvoTheme.colors.hairline))
             AnimatedContent(page, Modifier.weight(1f).fillMaxHeight(), { swap() }, contentKey = { it?.contentKey }) { shown ->
                 CompositionLocalProvider(LocalFirstBesideList provides firstPage?.contentKey?.toString()) {
-                    if (shown == null) NothingChosen(tab) else shown.Content()
+                    if (shown == null) NothingChosen(tab, list.contentKey.toString()) else shown.Content()
                 }
             }
         }
@@ -102,7 +102,17 @@ internal fun listWidth(
 ): Dp = min((window.value * 0.36f).dp.coerceAtLeast(320.dp), if (fontScale > 1.4f) 460.dp else 400.dp)
 
 @Composable
-private fun NothingChosen(tab: AppTab) {
+private fun NothingChosen(
+    tab: AppTab,
+    listKey: String,
+) {
     val isInbox = tab == AppTab.Inbox
-    Message(tr(if (isInbox) "inbox.list.select" else "shell.split.build"), "", icon = if (isInbox) OnvoIcon.Chats else OnvoIcon.Games)
+    val isChats = !isInbox && listKey.contains("BuildChats", ignoreCase = true)
+    val title =
+        when {
+            isInbox -> tr("inbox.list.select")
+            isChats -> tr("build.chats.select")
+            else -> tr("shell.split.build")
+        }
+    Message(title, "", icon = if (isInbox || isChats) OnvoIcon.Chats else OnvoIcon.Games)
 }

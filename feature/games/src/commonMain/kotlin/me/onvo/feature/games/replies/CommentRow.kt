@@ -59,6 +59,7 @@ import me.onvo.shared.people.toBadge
 internal class CommentTaps(
     val onIntent: (RepliesIntent) -> Unit,
     val reply: (GameComment) -> Unit,
+    val edit: (GameComment) -> Unit = {},
     val copy: (GameComment) -> Unit,
     val delete: (GameComment) -> Unit,
     val report: (GameComment) -> Unit,
@@ -155,6 +156,14 @@ private fun Heading(
             }
         }
         comment.createdAt?.let { RelativeTimeText(it, Modifier.align(Alignment.CenterVertically), color = colors.textTertiary) }
+        if (comment.isEdited) {
+            Label(
+                "· ${tr("inbox.message.edited")}",
+                Modifier.align(Alignment.CenterVertically),
+                OnvoTheme.type.caption,
+                colors.textTertiary,
+            )
+        }
     }
 }
 
@@ -244,7 +253,8 @@ private fun commentMenu(
 ): List<MenuEntry> = buildList {
     add(MenuEntry(tr("games.replies.copy"), OnvoIcon.Copy) { taps.copy(comment) })
     if (comment.mine) {
-        add(MenuEntry(tr("games.replies.delete"), OnvoIcon.Trash, isDestructive = true, startsSection = true) { taps.delete(comment) })
+        add(MenuEntry(tr("games.replies.edit"), OnvoIcon.Pencil, startsSection = true) { taps.edit(comment) })
+        add(MenuEntry(tr("games.replies.delete"), OnvoIcon.Trash, isDestructive = true) { taps.delete(comment) })
     } else {
         add(MenuEntry(tr("games.report.reply"), OnvoIcon.Flag, isDestructive = true, startsSection = true) { taps.report(comment) })
     }

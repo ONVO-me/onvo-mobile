@@ -42,6 +42,8 @@ import kotlinx.coroutines.delay
 import me.onvo.core.format.OnvoFormat
 import me.onvo.design.brand.SocialMark
 import me.onvo.design.components.FlowLayout
+import me.onvo.design.components.SkeletonLine
+import me.onvo.design.components.skeleton
 import me.onvo.design.controls.MenuEntry
 import me.onvo.design.controls.contextMenu
 import me.onvo.design.controls.pressable
@@ -160,6 +162,7 @@ internal fun ProfileCountSide(
     count: Int?,
     label: String,
     onOpen: (() -> Unit)?,
+    isLoading: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier.heightIn(min = OnvoSize.touch), contentAlignment = Alignment.Center) {
@@ -190,6 +193,15 @@ internal fun ProfileCountSide(
                     text = { OnvoFormat.compact(it) },
                 )
                 Text(label, color = OnvoTheme.colors.textSecondary, style = OnvoTheme.type.caption, maxLines = 1)
+            }
+        } else if (isLoading) {
+            Column(
+                Modifier.padding(horizontal = 6.dp, vertical = 4.dp).skeleton(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                SkeletonLine(width = 36.dp, height = 16.dp)
+                SkeletonLine(width = 56.dp, height = 11.dp)
             }
         }
     }

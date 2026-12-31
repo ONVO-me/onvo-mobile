@@ -215,6 +215,7 @@ fun InboxPicture(
         is InboxEntry.Direct -> Face(entry.row.peer, size)
         is InboxEntry.Group -> GroupAvatar(entry.row.avatarUrls, size = size)
         is InboxEntry.Received -> SenderFace(entry.question, size)
+        is InboxEntry.Answered -> SenderFace(entry.question, size)
         is InboxEntry.Sent -> entry.question.author?.let { Face(it, size) } ?: Avatar(null, "", size = size)
     }
 }

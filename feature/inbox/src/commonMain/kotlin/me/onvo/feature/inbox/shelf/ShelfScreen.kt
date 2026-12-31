@@ -55,11 +55,31 @@ internal fun ShelfScreen(
     list: LazyListState = rememberLazyListState(),
     chosen: Route? = null,
 ) {
-    val isArchive = state.shelf == QuestionShelf.Archive
+    val titleKey =
+        when (state.shelf) {
+            QuestionShelf.Received -> "inbox.title"
+            QuestionShelf.Archive -> "inbox.tab.archive"
+            QuestionShelf.Sent -> "inbox.tab.sent"
+            QuestionShelf.Answered -> "inbox.tab.answered"
+        }
+    val emptyArt =
+        when (state.shelf) {
+            QuestionShelf.Received -> EmptyArt.Inbox
+            QuestionShelf.Archive -> EmptyArt.Archive
+            QuestionShelf.Sent -> EmptyArt.Sent
+            QuestionShelf.Answered -> EmptyArt.Inbox
+        }
+    val emptyKey =
+        when (state.shelf) {
+            QuestionShelf.Received -> "inbox.empty"
+            QuestionShelf.Archive -> "inbox.archiveEmpty"
+            QuestionShelf.Sent -> "inbox.sentEmpty"
+            QuestionShelf.Answered -> "inbox.answeredEmpty"
+        }
     OnvoPage(
         topBar = {
             OnvoTopBar(
-                tr(if (isArchive) "inbox.tab.archive" else "inbox.tab.sent"),
+                tr(titleKey),
                 onBack = onBack,
                 state = rememberTopBarState(list),
             )
@@ -82,8 +102,8 @@ internal fun ShelfScreen(
                     chosen = chosen,
                 ) {
                     EmptyState(
-                        art = if (isArchive) EmptyArt.Archive else EmptyArt.Sent,
-                        title = tr(if (isArchive) "inbox.archiveEmpty" else "inbox.sentEmpty"),
+                        art = emptyArt,
+                        title = tr(emptyKey),
                         modifier = Modifier.padding(top = OnvoSpacing.xxl),
                     )
                 }

@@ -1,1 +1,18 @@
-{"media.minutes":"{n} นาที","media.openHint":"เปิดแบบเต็มหน้าจอ","media.openLink":"เปิดลิงก์ไปที่ {site}","media.openSettings":"เปิดการตั้งค่า","media.photo":"รูป","media.photos.other":"{count} รูป","media.photosDenied":"ONVO เพิ่มรูปลงในแอปรูปภาพไม่ได้","media.photosDeniedHint":"อนุญาตในการตั้งค่าเพื่อบันทึกรูปลงคลังของคุณ","media.pickFailed":"เปิดรูปนี้ไม่ได้ เลือกรูปอื่นดู","media.position":"{n} จาก {total}","media.rotate":"หมุน","media.save":"บันทึกลงแอปรูปภาพ","media.saveFailed":"บันทึกรูปนี้ไม่ได้ ลองอีกครั้ง","media.saved":"บันทึกลงแอปรูปภาพแล้ว","media.share":"แชร์รูป","media.unavailable":"โหลดรูปนี้ไม่ได้"}
+{
+  "media.minutes": "{n} นาที",
+  "media.openHint": "เปิดแบบเต็มหน้าจอ",
+  "media.openLink": "เปิดลิงก์ไปที่ {site}",
+  "media.openSettings": "เปิดการตั้งค่า",
+  "media.photo": "รูป",
+  "media.photos.other": "{count} รูป",
+  "media.photosDenied": "ONVO เพิ่มรูปลงในแอปรูปภาพไม่ได้",
+  "media.photosDeniedHint": "อนุญาตในการตั้งค่าเพื่อบันทึกรูปลงคลังของคุณ",
+  "media.pickFailed": "เปิดรูปนี้ไม่ได้ เลือกรูปอื่นดู",
+  "media.position": "{n} จาก {total}",
+  "media.rotate": "หมุน",
+  "media.save": "บันทึกลงแอปรูปภาพ",
+  "media.saveFailed": "บันทึกรูปนี้ไม่ได้ ลองอีกครั้ง",
+  "media.saved": "บันทึกลงแอปรูปภาพแล้ว",
+  "media.share": "แชร์รูป",
+  "media.unavailable": "โหลดรูปนี้ไม่ได้"
+}

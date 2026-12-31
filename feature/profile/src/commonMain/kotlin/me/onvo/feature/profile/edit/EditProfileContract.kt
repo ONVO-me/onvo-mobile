@@ -10,7 +10,6 @@ import me.onvo.domain.account.AuthRules
 import me.onvo.domain.games.Game
 import me.onvo.domain.people.LinkType
 import me.onvo.domain.people.ProfileHeader
-import me.onvo.domain.people.ProfileSkin
 
 object EditProfileContract {
     /** The two pictures of a profile. */
@@ -124,20 +123,12 @@ object EditProfileContract {
             val text: String,
         ) : Intent
 
-        data class GivenName(
-            val text: String,
-        ) : Intent
-
         data class Bio(
             val text: String,
         ) : Intent
 
         data class Interest(
             val topic: String,
-        ) : Intent
-
-        data class Skin(
-            val skin: ProfileSkin,
         ) : Intent
 
         data class Header(
@@ -156,15 +147,7 @@ object EditProfileContract {
             val isOn: Boolean,
         ) : Intent
 
-        data class ShowGender(
-            val isOn: Boolean,
-        ) : Intent
-
         data class ShowRoom(
-            val isOn: Boolean,
-        ) : Intent
-
-        data class SmallPhoto(
             val isOn: Boolean,
         ) : Intent
 

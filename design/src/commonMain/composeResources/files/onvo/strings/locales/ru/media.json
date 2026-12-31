@@ -1,1 +1,21 @@
-{"media.minutes":"{n} мин","media.openHint":"Открывает на весь экран","media.openLink":"Открыть ссылку на {site}","media.openSettings":"Открыть Настройки","media.photo":"Фото","media.photos.one":"{count} фото","media.photos.few":"{count} фото","media.photos.many":"{count} фото","media.photos.other":"{count} фото","media.photosDenied":"ONVO не может добавлять фото в медиатеку","media.photosDeniedHint":"Разреши это в Настройках, чтобы сохранять фото в медиатеку.","media.pickFailed":"Это фото не открывается. Выбери другое.","media.position":"{n} из {total}","media.rotate":"Повернуть","media.save":"Сохранить в «Фото»","media.saveFailed":"Не удалось сохранить фото. Попробуй ещё раз.","media.saved":"Сохранено в «Фото»","media.share":"Поделиться фото","media.unavailable":"Не удалось загрузить это фото."}
+{
+  "media.minutes": "{n} мин",
+  "media.openHint": "Открывает на весь экран",
+  "media.openLink": "Открыть ссылку на {site}",
+  "media.openSettings": "Открыть Настройки",
+  "media.photo": "Фото",
+  "media.photos.one": "{count} фото",
+  "media.photos.few": "{count} фото",
+  "media.photos.many": "{count} фото",
+  "media.photos.other": "{count} фото",
+  "media.photosDenied": "ONVO не может добавлять фото в медиатеку",
+  "media.photosDeniedHint": "Разреши это в Настройках, чтобы сохранять фото в медиатеку.",
+  "media.pickFailed": "Это фото не открывается. Выбери другое.",
+  "media.position": "{n} из {total}",
+  "media.rotate": "Повернуть",
+  "media.save": "Сохранить в «Фото»",
+  "media.saveFailed": "Не удалось сохранить фото. Попробуй ещё раз.",
+  "media.saved": "Сохранено в «Фото»",
+  "media.share": "Поделиться фото",
+  "media.unavailable": "Не удалось загрузить это фото."
+}

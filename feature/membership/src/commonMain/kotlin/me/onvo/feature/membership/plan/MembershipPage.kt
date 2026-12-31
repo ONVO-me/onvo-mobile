@@ -213,6 +213,7 @@ private fun Plans(
         title = tr(state.headingKey),
         text = tr(if (isCreator) "membership.android.purposeCreator" else "membership.purpose.plus"),
         person = state.me,
+        isAboutPage = state.focus.topic == MembershipTopic.Links || state.focus.topic == MembershipTopic.Profile,
     )
     if (state.showsCreatorTab) {
         SegmentedPills(

@@ -1,1 +1,19 @@
-{"shell.tab.home":"Utama","shell.tab.games":"Game","shell.tab.build":"Bina","shell.tab.inbox":"Peti masuk","shell.tab.you":"Anda","shell.split.build":"Pilih game","shell.switchGame.title":"Keluar dari bilik anda untuk main {game}?","shell.switchGame.message":"Anda hanya boleh berada dalam satu game pada satu masa.","shell.switchGame.confirm":"Keluar dan main","shell.region.still":"Masih belum tersedia di sini.","shell.guest.signIn":"Daftar masuk atau cipta akaun","shell.guest.messages.title":"Sembang anda ada di sini","shell.guest.messages.message":"Hantar mesej kepada kawan, buat kumpulan dan hantar jemputan game dengan akaun percuma.","shell.guest.profile.title":"Jadikan milik anda","shell.guest.profile.message":"Akaun percuma menghimpunkan simpanan, penilaian dan kawan anda.","shell.compose":"Tulis"}
+{
+  "shell.tab.home": "Utama",
+  "shell.tab.games": "Game",
+  "shell.tab.build": "Bina",
+  "shell.tab.link": "Pautan",
+  "shell.tab.inbox": "Peti masuk",
+  "shell.tab.you": "Anda",
+  "shell.split.build": "Pilih game",
+  "shell.switchGame.title": "Keluar dari bilik anda untuk main {game}?",
+  "shell.switchGame.message": "Anda hanya boleh berada dalam satu game pada satu masa.",
+  "shell.switchGame.confirm": "Keluar dan main",
+  "shell.region.still": "Masih belum tersedia di sini.",
+  "shell.guest.signIn": "Daftar masuk atau cipta akaun",
+  "shell.guest.messages.title": "Sembang anda ada di sini",
+  "shell.guest.messages.message": "Hantar mesej kepada kawan, buat kumpulan dan hantar jemputan game dengan akaun percuma.",
+  "shell.guest.profile.title": "Jadikan milik anda",
+  "shell.guest.profile.message": "Akaun percuma menghimpunkan simpanan, penilaian dan kawan anda.",
+  "shell.compose": "Tulis"
+}

@@ -1,1 +1,19 @@
-{"shell.tab.home":"Beranda","shell.tab.games":"Game","shell.tab.build":"Bikin","shell.tab.inbox":"Kotak masuk","shell.tab.you":"Kamu","shell.split.build":"Pilih game","shell.switchGame.title":"Keluar dari ruangmu untuk main {game}?","shell.switchGame.message":"Kamu hanya bisa berada di satu game dalam satu waktu.","shell.switchGame.confirm":"Keluar dan main","shell.region.still":"Masih belum tersedia di sini.","shell.guest.signIn":"Masuk atau buat akun","shell.guest.messages.title":"Chat-mu ada di sini","shell.guest.messages.message":"Kirim pesan ke teman, buat grup, dan kirim undangan game dengan akun gratis.","shell.guest.profile.title":"Jadikan milikmu","shell.guest.profile.message":"Akun gratis menyatukan simpanan, rating, dan temanmu.","shell.compose":"Tulis"}
+{
+  "shell.tab.home": "Beranda",
+  "shell.tab.games": "Game",
+  "shell.tab.build": "Bikin",
+  "shell.tab.link": "Tautan",
+  "shell.tab.inbox": "Kotak masuk",
+  "shell.tab.you": "Kamu",
+  "shell.split.build": "Pilih game",
+  "shell.switchGame.title": "Keluar dari ruangmu untuk main {game}?",
+  "shell.switchGame.message": "Kamu hanya bisa berada di satu game dalam satu waktu.",
+  "shell.switchGame.confirm": "Keluar dan main",
+  "shell.region.still": "Masih belum tersedia di sini.",
+  "shell.guest.signIn": "Masuk atau buat akun",
+  "shell.guest.messages.title": "Chat-mu ada di sini",
+  "shell.guest.messages.message": "Kirim pesan ke teman, buat grup, dan kirim undangan game dengan akun gratis.",
+  "shell.guest.profile.title": "Jadikan milikmu",
+  "shell.guest.profile.message": "Akun gratis menyatukan simpanan, rating, dan temanmu.",
+  "shell.compose": "Tulis"
+}

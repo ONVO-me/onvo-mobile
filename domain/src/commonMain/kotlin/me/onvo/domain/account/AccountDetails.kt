@@ -3,7 +3,10 @@ package me.onvo.domain.account
 import kotlin.time.Instant
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import me.onvo.domain.people.Affiliation
+import me.onvo.domain.people.LookCategory
 import me.onvo.domain.people.ProfileLook
+import me.onvo.domain.people.ProfileSkin
 
 /** The own account as the settings show it. */
 data class AccountDetails(
@@ -29,22 +32,31 @@ data class AccountDetails(
     val interests: ImmutableList<String> = persistentListOf(),
     val isVerified: Boolean = false,
     val plusActive: Boolean = false,
+    val membershipBadge: String? = null,
+    val creatorBadge: String? = null,
+    val storyRing: String? = null,
+    val badges: ImmutableList<String> = persistentListOf(),
+    val isBusiness: Boolean = false,
+    val affiliation: Affiliation? = null,
     /** Optional public profile language override; null follows the account language. */
     val profileLanguage: String? = null,
-    /** "classic" or "gamer". */
+    /** Active server-defined public page skin wire name (`"classic"`, `"gamer"`, ...). */
     val skin: String = "classic",
     /** "game", "none" or "image". */
     val header: String = "game",
     val headerUrl: String? = null,
-    val smallAvatar: Boolean = false,
     val showCountry: Boolean = false,
     /** Shows the public room this person is in on their profile. */
     val showRoom: Boolean = false,
     val createdAt: Instant? = null,
     val links: ImmutableList<AccountLink> = persistentListOf(),
-    /** Server-rendered previews of public page looks (`GET /v3/settings` → `profile_looks`). */
+    /** Server-rendered previews of public page looks (`GET /v3/settings` -> `profile_looks`). */
     val looks: ImmutableList<ProfileLook> = persistentListOf(),
-)
+    /** Server-curated categories ordering looks (`GET /v3/settings` -> `look_categories`). */
+    val lookCategories: ImmutableList<LookCategory> = persistentListOf(),
+) {
+    val profileSkin: ProfileSkin get() = ProfileSkin(skin)
+}
 
 /** A link of the own profile. [type] is the short name of the service, such as "ig". */
 data class AccountLink(

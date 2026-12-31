@@ -1,1 +1,19 @@
-{"shell.tab.home":"หน้าแรก","shell.tab.games":"เกม","shell.tab.build":"สร้าง","shell.tab.inbox":"กล่องข้อความ","shell.tab.you":"คุณ","shell.split.build":"เลือกเกม","shell.switchGame.title":"ออกจากห้องไปเล่น {game} ไหม","shell.switchGame.message":"เล่นได้ครั้งละเกมเดียว","shell.switchGame.confirm":"ออกแล้วไปเล่น","shell.region.still":"ที่นี่ยังใช้ไม่ได้","shell.guest.signIn":"ลงชื่อเข้าใช้หรือสร้างบัญชี","shell.guest.messages.title":"แชทของคุณอยู่ที่นี่","shell.guest.messages.message":"คุยกับเพื่อน สร้างกลุ่ม และส่งคำเชิญเล่นเกมได้ด้วยบัญชีฟรี","shell.guest.profile.title":"ทำให้เป็นที่ของคุณ","shell.guest.profile.message":"บัญชีฟรีเก็บเกมที่บันทึกไว้ คะแนน และเพื่อนของคุณไว้ที่เดียวกัน","shell.compose":"เขียนโพสต์"}
+{
+  "shell.tab.home": "หน้าแรก",
+  "shell.tab.games": "เกม",
+  "shell.tab.build": "สร้าง",
+  "shell.tab.link": "ลิงก์",
+  "shell.tab.inbox": "กล่องข้อความ",
+  "shell.tab.you": "คุณ",
+  "shell.split.build": "เลือกเกม",
+  "shell.switchGame.title": "ออกจากห้องไปเล่น {game} ไหม",
+  "shell.switchGame.message": "เล่นได้ครั้งละเกมเดียว",
+  "shell.switchGame.confirm": "ออกแล้วไปเล่น",
+  "shell.region.still": "ที่นี่ยังใช้ไม่ได้",
+  "shell.guest.signIn": "ลงชื่อเข้าใช้หรือสร้างบัญชี",
+  "shell.guest.messages.title": "แชทของคุณอยู่ที่นี่",
+  "shell.guest.messages.message": "คุยกับเพื่อน สร้างกลุ่ม และส่งคำเชิญเล่นเกมได้ด้วยบัญชีฟรี",
+  "shell.guest.profile.title": "ทำให้เป็นที่ของคุณ",
+  "shell.guest.profile.message": "บัญชีฟรีเก็บเกมที่บันทึกไว้ คะแนน และเพื่อนของคุณไว้ที่เดียวกัน",
+  "shell.compose": "เขียนโพสต์"
+}

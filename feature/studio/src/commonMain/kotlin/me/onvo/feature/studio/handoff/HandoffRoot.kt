@@ -17,7 +17,6 @@ import me.onvo.domain.play.PlayCenter
 import me.onvo.domain.play.PlayRequest
 import me.onvo.domain.session.SessionGeneration
 import me.onvo.navigation.AppTab
-import me.onvo.navigation.BuildSection
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.Route
 import me.onvo.platform.share.ShareLauncher
@@ -90,8 +89,7 @@ internal fun ColumnScope.HandoffRoot(gameId: String) {
         onOpen =
             {
                 navigator.dismiss()
-                navigator.show(BuildSection.Projects)
-                navigator.open(Route.Project(gameId), AppTab.Build)
+                navigator.open(Route.Project(gameId), AppTab.Games)
             },
     )
 }

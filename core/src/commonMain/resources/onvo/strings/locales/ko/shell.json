@@ -1,1 +1,19 @@
-{"shell.tab.home":"홈","shell.tab.games":"게임","shell.tab.build":"만들기","shell.tab.inbox":"메시지함","shell.tab.you":"마이","shell.split.build":"게임을 선택하세요","shell.switchGame.title":"방에서 나가고 {game} 게임을 플레이할까요?","shell.switchGame.message":"게임은 한 번에 하나만 참여할 수 있어요.","shell.switchGame.confirm":"나가고 플레이","shell.region.still":"아직 이곳에서는 이용할 수 없어요.","shell.guest.signIn":"로그인 또는 계정 만들기","shell.guest.messages.title":"채팅이 여기에 모여요","shell.guest.messages.message":"무료 계정으로 친구에게 메시지를 보내고, 그룹을 만들고, 게임 초대를 보내세요.","shell.guest.profile.title":"나만의 공간으로 만드세요","shell.guest.profile.message":"무료 계정이 있으면 저장 데이터, 평가, 친구를 한곳에 모아 둘 수 있어요.","shell.compose":"만들기"}
+{
+  "shell.tab.home": "홈",
+  "shell.tab.games": "게임",
+  "shell.tab.build": "만들기",
+  "shell.tab.link": "링크",
+  "shell.tab.inbox": "메시지함",
+  "shell.tab.you": "마이",
+  "shell.split.build": "게임을 선택하세요",
+  "shell.switchGame.title": "방에서 나가고 {game} 게임을 플레이할까요?",
+  "shell.switchGame.message": "게임은 한 번에 하나만 참여할 수 있어요.",
+  "shell.switchGame.confirm": "나가고 플레이",
+  "shell.region.still": "아직 이곳에서는 이용할 수 없어요.",
+  "shell.guest.signIn": "로그인 또는 계정 만들기",
+  "shell.guest.messages.title": "채팅이 여기에 모여요",
+  "shell.guest.messages.message": "무료 계정으로 친구에게 메시지를 보내고, 그룹을 만들고, 게임 초대를 보내세요.",
+  "shell.guest.profile.title": "나만의 공간으로 만드세요",
+  "shell.guest.profile.message": "무료 계정이 있으면 저장 데이터, 평가, 친구를 한곳에 모아 둘 수 있어요.",
+  "shell.compose": "만들기"
+}

@@ -17,14 +17,18 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import me.onvo.core.result.getOrNull
 import me.onvo.core.text.Strings
 import me.onvo.design.controls.LocalToasts
 import me.onvo.design.haptics.rememberHaptics
+import me.onvo.design.media.MediaItem
+import me.onvo.design.media.rememberMediaViewer
+import me.onvo.design.media.rememberPhotoPicker
 import me.onvo.design.text.tr
 import me.onvo.design.theme.LocalLanguage
 import me.onvo.domain.chats.ChatID
 import me.onvo.domain.chats.ChatNotice
-import me.onvo.domain.chats.ChatSkin
+import me.onvo.domain.chats.ImageAccess
 import me.onvo.domain.games.GameAddress
 import me.onvo.domain.games.GameRef
 import me.onvo.domain.games.GameShareKind
@@ -33,6 +37,7 @@ import me.onvo.domain.play.PlayCenter
 import me.onvo.domain.play.PlayStage
 import me.onvo.domain.session.SessionStore
 import me.onvo.domain.session.member
+import me.onvo.feature.chat.composer.Composer
 import me.onvo.feature.chat.composer.ComposerState
 import me.onvo.feature.chat.messages.ChatRow
 import me.onvo.feature.chat.themes.ChatThemeSheet
@@ -44,6 +49,8 @@ import me.onvo.navigation.ReportKind
 import me.onvo.navigation.Route
 import me.onvo.navigation.ShareRoom
 import me.onvo.navigation.Sheet
+import me.onvo.platform.media.MediaFiles
+import me.onvo.platform.media.PhotoSpec
 import me.onvo.platform.system.Clipboard
 import me.onvo.platform.system.ShareSheet
 import me.onvo.shared.cards.invite.RoomErrand
@@ -62,7 +69,10 @@ internal fun ChatRoot(target: ChatTarget) {
     val model = koinViewModel<ChatViewModel> { parametersOf(target) }
     val play = koinInject<PlayCenter>()
     val session = koinInject<SessionStore>()
+    val media = koinInject<MediaFiles>()
     val navigator = LocalNavigator.current
+    val viewer = rememberMediaViewer()
+    val scope = rememberCoroutineScope()
     val state by model.state.collectAsStateWithLifecycle()
     val composer by model.composer.collectAsStateWithLifecycle()
     val writing by remember(composer) { composer?.state ?: MutableStateFlow(ComposerState()) }.collectAsStateWithLifecycle()
@@ -72,15 +82,34 @@ internal fun ChatRoot(target: ChatTarget) {
     var isResumed by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf<Picking?>(null) }
     var isThemeSheetOpen by remember { mutableStateOf(false) }
-    var previewTheme by remember { mutableStateOf<ChatSkin?>(null) }
+    val remaining = (Composer.MAX_PICTURES - writing.pictures.size).coerceAtLeast(1)
+    val photoPicker =
+        rememberPhotoPicker(max = remaining) { chosen ->
+            if (chosen.isEmpty()) return@rememberPhotoPicker
+            scope.launch {
+                val prepared =
+                    chosen.mapNotNull { item ->
+                        media.preparePhoto(item, PhotoSpec.Message).getOrNull()?.let { Triple(it.bytes, it.width, it.height) }
+                    }
+                if (prepared.isNotEmpty()) model.onIntent(ChatIntent.PickPictures(prepared))
+            }
+        }
+    val onPickPhoto = {
+        val thread = state.thread
+        val quota = thread?.quota
+        when {
+            thread?.images == ImageAccess.Plus -> navigator.present(Sheet.Membership(topic = MembershipTopic.Photos))
+            quota != null && quota.left <= 0 -> navigator.present(Sheet.Membership(topic = MembershipTopic.Photos))
+            else -> photoPicker.pick()
+        }
+    }
     val outside =
         rememberOutside(
             model = model,
             onPick = { picking = it },
-            onOpenThemes = {
-                previewTheme = state.thread?.theme
-                isThemeSheetOpen = true
-            },
+            onPickPhoto = onPickPhoto,
+            onOpenImage = { url -> viewer.open(listOf(MediaItem(url))) },
+            onOpenThemes = { isThemeSheetOpen = true },
         )
     val openRoom = rememberOpenRoom()
     LifecycleResumeEffect(model) {
@@ -91,7 +120,7 @@ internal fun ChatRoot(target: ChatTarget) {
             model.onIntent(ChatIntent.Showing(false))
         }
     }
-    Effects(model, openRoom)
+    Effects(model, openRoom, onLookApplied = { isThemeSheetOpen = false })
     FollowPush(state.chat, model::onIntent)
     ChatScreen(
         state = state,
@@ -103,15 +132,17 @@ internal fun ChatRoot(target: ChatTarget) {
         canPlay = rememberPlayable(state.rows),
         outside = outside,
         onIntent = model::onIntent,
-        previewTheme = previewTheme,
-        isPreviewingTheme = isThemeSheetOpen,
     )
     if (isThemeSheetOpen) {
         ChatThemeSheet(
-            saved = state.thread?.theme,
+            savedThemeId = state.thread?.theme,
+            savedBackground = state.thread?.background,
+            catalog = state.themes,
+            recentLines = state.thread?.lines.orEmpty(),
             hasPlus = sessionState.member?.permissions?.isPlus == true,
-            onPreview = { previewTheme = it },
-            onApply = { model.onIntent(ChatIntent.SetTheme(it)) },
+            isApplying = state.isApplyingLook,
+            onApplyTheme = { model.onIntent(ChatIntent.SetTheme(it)) },
+            onApplyPhoto = { bytes, w, h -> model.onIntent(ChatIntent.SetPhotoLook(bytes, w, h)) },
             onUpgrade = {
                 isThemeSheetOpen = false
                 navigator.present(Sheet.Membership(topic = MembershipTopic.Themes))
@@ -215,6 +246,7 @@ internal enum class Picking {
 private fun Effects(
     model: ChatViewModel,
     onOpenRoom: (ChatID, String, String) -> Unit,
+    onLookApplied: () -> Unit,
 ) {
     val navigator = LocalNavigator.current
     val toasts = LocalToasts.current
@@ -223,6 +255,7 @@ private fun Effects(
     val people = rememberPeopleActions()
     val clipboard = koinInject<Clipboard>()
     val openRoom by rememberUpdatedState(onOpenRoom)
+    val lookApplied by rememberUpdatedState(onLookApplied)
     LaunchedEffect(model) {
         model.effects.collect { effect ->
             when (effect) {
@@ -245,6 +278,10 @@ private fun Effects(
                 is ChatEffect.Left -> navigator.back()
                 ChatEffect.Deleted -> navigator.back()
                 is ChatEffect.OpenRoom -> openRoom(effect.chat, effect.name, effect.game.id)
+                ChatEffect.LookApplied -> {
+                    haptics.success()
+                    lookApplied()
+                }
             }
         }
     }
@@ -254,6 +291,8 @@ private fun Effects(
 private fun rememberOutside(
     model: ChatViewModel,
     onPick: (Picking) -> Unit,
+    onPickPhoto: () -> Unit,
+    onOpenImage: (String) -> Unit,
     onOpenThemes: () -> Unit,
 ): ChatOutside {
     val navigator = LocalNavigator.current
@@ -263,6 +302,8 @@ private fun rememberOutside(
     val sharing = koinInject<ShareSheet>()
     val scope = rememberCoroutineScope()
     val pick by rememberUpdatedState(onPick)
+    val pickPhoto by rememberUpdatedState(onPickPhoto)
+    val openImageAction by rememberUpdatedState(onOpenImage)
     val openThemesAction by rememberUpdatedState(onOpenThemes)
     return remember(model, navigator, focus, people, play, sharing, scope) {
         object : ChatOutside {
@@ -314,6 +355,11 @@ private fun rememberOutside(
 
             override fun attach() = choose(Picking.Card)
 
+            override fun attachPhoto() {
+                focus.clearFocus()
+                pickPhoto()
+            }
+
             /** The sheet needs the room of the keyboard. */
             private fun choose(what: Picking) {
                 focus.clearFocus()
@@ -321,6 +367,12 @@ private fun rememberOutside(
             }
 
             override fun addPeople() = openInfo()
+
+            override fun openStory(storyId: String) = navigator.present(Sheet.Story(storyId))
+
+            override fun openImage(url: String) = openImageAction(url)
+
+            override suspend fun loadLocalPicture(file: String): ByteArray? = model.loadLocalPicture(file)
 
             override fun share(row: ChatRow.Message) {
                 val card = row.content.card

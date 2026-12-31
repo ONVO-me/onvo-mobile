@@ -1,6 +1,7 @@
 package me.onvo.feature.notifications.list
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,8 +35,10 @@ import me.onvo.design.components.LoadMoreFooter
 import me.onvo.design.components.LocalIsOnline
 import me.onvo.design.components.OfflineBanner
 import me.onvo.design.components.SectionHeader
+import me.onvo.design.components.SkeletonLine
 import me.onvo.design.components.SkeletonList
 import me.onvo.design.components.SkeletonRow
+import me.onvo.design.components.skeleton
 import me.onvo.design.components.failureOf
 import me.onvo.design.controls.ButtonKind
 import me.onvo.design.controls.OnvoButton
@@ -170,12 +173,15 @@ private fun Modifier.moves(scope: LazyItemScope): Modifier =
 
 @Composable
 private fun Loading(side: Modifier) {
-    RowCard(isFirst = true, isLast = true, side.padding(top = OnvoSpacing.md)) {
-        SkeletonList(
-            6,
-            Modifier.padding(vertical = OnvoSpacing.lg),
-            spacing = OnvoSpacing.xl,
-        ) { SkeletonRow(avatar = FaceSize, margin = 14.dp) }
+    Column(side.padding(top = OnvoSpacing.md)) {
+        SkeletonLine(width = 76.dp, height = 14.dp, modifier = Modifier.padding(bottom = OnvoSpacing.sm).skeleton())
+        RowCard(isFirst = true, isLast = true) {
+            SkeletonList(
+                6,
+                Modifier.padding(vertical = OnvoSpacing.lg),
+                spacing = OnvoSpacing.xl,
+            ) { SkeletonRow(avatar = FaceSize, margin = 14.dp) }
+        }
     }
 }
 

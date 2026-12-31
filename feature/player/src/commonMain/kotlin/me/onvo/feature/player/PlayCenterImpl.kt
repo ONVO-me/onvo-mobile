@@ -363,10 +363,9 @@ class PlayCenterImpl(
         scope.launch { accountChanged() }
     }
 
-    /** Swiped away, maybe by mistake. The room waits a minute for its host. */
+    /** Explicit swipe-away from recents closes cleanly without posting a false HostAway alert. */
     private fun swipedAway() {
-        val session = currentSession.value ?: return
-        session.room?.takeIf { it.isHost }?.let { tell(RoomNews.HostAway(it.name), session) }
+        currentSession.value ?: return
         close()
     }
 

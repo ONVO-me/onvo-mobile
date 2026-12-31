@@ -61,6 +61,7 @@ class QuestionsRepositoryImpl(
     ) {
         val received = list("posts/inbox")
         val archived = list("posts/inbox", "archived" to 1)
+        val answered = list("posts/inbox", "answered" to 1)
         val sent = list("posts/sent")
         val drafts = AnswerDraftsImpl(login, file)
 
@@ -78,9 +79,9 @@ class QuestionsRepositoryImpl(
             },
         ) { it.id }
 
-        fun each(change: (PagedList<Question>) -> Unit) = listOf(received, archived, sent).forEach(change)
+        fun each(change: (PagedList<Question>) -> Unit) = listOf(received, archived, answered, sent).forEach(change)
 
-        fun peek(id: String) = received.find(id) ?: archived.find(id) ?: sent.find(id)
+        fun peek(id: String) = received.find(id) ?: archived.find(id) ?: answered.find(id) ?: sent.find(id)
 
         /** The question was answered or is gone. */
         suspend fun forget(id: String) {
@@ -96,6 +97,7 @@ class QuestionsRepositoryImpl(
 
     override val received: PagedList<Question> get() = lists.received
     override val archived: PagedList<Question> get() = lists.archived
+    override val answered: PagedList<Question> get() = lists.answered
     override val sent: PagedList<Question> get() = lists.sent
     override val drafts: AnswerDrafts get() = lists.drafts
 
@@ -103,7 +105,9 @@ class QuestionsRepositoryImpl(
 
     override fun observe(id: String): Flow<Question?> {
         val lists = lists
-        return combine(lists.received.state, lists.archived.state, lists.sent.state) { _, _, _ -> lists.peek(id) }.distinctUntilChanged()
+        return combine(lists.received.state, lists.archived.state, lists.answered.state, lists.sent.state) { _, _, _, _ ->
+            lists.peek(id)
+        }.distinctUntilChanged()
     }
 
     override suspend fun load(id: String): AppResult<Question?, AppError> {
@@ -162,6 +166,15 @@ class QuestionsRepositoryImpl(
             .remove(id) { api.post("messages/$id/unsend") }
             // It has just been answered, so its row says something else now.
             .onFailure { if (it.status == 409) sent.refresh() }
+    }
+
+    override suspend fun restore(id: String): EmptyResult<AppError> {
+        val lists = lists
+        return api.post("messages/$id/restore").onSuccess {
+            lists.answered.remove(id)
+            lists.received.refresh()
+            if (lists.answered.state.value.phase == PagedPhase.Loaded) lists.answered.refresh()
+        }
     }
 
     override suspend fun setSenderBlocked(

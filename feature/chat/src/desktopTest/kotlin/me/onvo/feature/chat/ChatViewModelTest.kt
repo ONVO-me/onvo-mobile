@@ -11,6 +11,8 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -27,6 +29,11 @@ import me.onvo.domain.chats.ChatNotice
 import me.onvo.domain.chats.ChatPresence
 import me.onvo.domain.chats.MessageAction
 import me.onvo.domain.chats.OutboxMessage
+import me.onvo.domain.media.Upload
+import me.onvo.domain.media.UploadKind
+import me.onvo.domain.media.UploadState
+import me.onvo.domain.media.UploadedFile
+import me.onvo.domain.media.UploadsRepository
 import me.onvo.domain.people.Author
 import me.onvo.domain.people.FollowState
 import me.onvo.domain.people.Profile
@@ -39,6 +46,29 @@ class ChatViewModelTest {
     private val people = FakePeople(listOf(Profile(kaito)))
     private val chats = FakeChats()
     private val groups = FakeGroups()
+    private val uploads =
+        object : UploadsRepository {
+            override suspend fun upload(
+                picture: ByteArray,
+                kind: UploadKind,
+                onProgress: (Float) -> Unit,
+            ): AppResult<UploadedFile, AppError> = AppResult.Success(UploadedFile("u1", "https://onvo.test/u1.jpg", "image/jpeg"))
+
+            override fun start(
+                picture: ByteArray,
+                kind: UploadKind,
+            ): Upload =
+                object : Upload {
+                    private val done = UploadedFile("u1", "https://onvo.test/u1.jpg", "image/jpeg")
+                    override val state: StateFlow<UploadState> = MutableStateFlow(UploadState.Done(done))
+
+                    override suspend fun await(): AppResult<UploadedFile, AppError> = AppResult.Success(done)
+
+                    override fun retry() = Unit
+
+                    override fun cancel() = Unit
+                }
+        }
     private val presence = ChatPresence()
 
     @BeforeTest
@@ -48,7 +78,7 @@ class ChatViewModelTest {
     fun stop() = Dispatchers.resetMain()
 
     private fun model(target: ChatTarget = ChatTarget.Person("kaito")) =
-        ChatViewModel(target, chats, groups, people, presence, "https://onvo.test") { null }
+        ChatViewModel(target, chats, groups, people, uploads, presence, "https://onvo.test") { null }
 
     private val thread get() = chats.opened.single()
 

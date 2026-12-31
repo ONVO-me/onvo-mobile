@@ -69,9 +69,9 @@ private fun tabItems(status: ShellStatus): List<TabItem> = AppTab.entries.map { 
     val title = tr(tab.title)
     when (tab) {
         AppTab.Home -> TabItem(title, OnvoIcon.Home)
-        AppTab.Games -> TabItem(title, OnvoIcon.Games)
-        AppTab.Build -> TabItem(title, OnvoIcon.Hammer)
-        AppTab.Inbox -> TabItem(title, OnvoIcon.Inbox, badge = status.counts.inboxBadge)
+        AppTab.Games -> TabItem(title, OnvoIcon.Games, badge = status.buildBadge)
+        AppTab.Inbox -> TabItem(title, OnvoIcon.Mail, badge = status.counts.inboxBadge)
+        AppTab.Link -> TabItem(title, OnvoIcon.Link)
         AppTab.You ->
             TabItem(
                 title = title,

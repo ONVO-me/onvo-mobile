@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -187,7 +188,7 @@ internal fun GenreCard(
     )
 }
 
-/** The poster and a rail before anything is known. */
+/** The poster, ranked list and genre shelves before anything is known. */
 @Composable
 internal fun StoreSkeleton(
     layout: StoreLayout,
@@ -208,9 +209,28 @@ internal fun StoreSkeleton(
             SkeletonBox(Modifier.size(148.dp, 52.dp), 26.dp)
         }
     }
-    Column(Modifier.padding(horizontal = layout.margin), Arrangement.spacedBy(OnvoSpacing.lg)) {
+    Column(Modifier.padding(horizontal = layout.margin), Arrangement.spacedBy(OnvoSpacing.md)) {
         SkeletonLine(width = 140.dp, height = 18.dp)
-        SkeletonBox(Modifier.fillMaxWidth().height(layout.railCard * 0.6f))
+        Row(horizontalArrangement = Arrangement.spacedBy(StoreLayout.Gutter)) {
+            repeat(2) {
+                Column(Modifier.width(layout.railCard), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SkeletonBox(Modifier.fillMaxWidth().height(layout.railCard * 0.56f), OnvoRadius.lg)
+                    SkeletonLine(width = 130.dp, height = 14.dp)
+                }
+            }
+        }
+    }
+    Column(Modifier.padding(horizontal = layout.margin), Arrangement.spacedBy(OnvoSpacing.md)) {
+        SkeletonLine(width = 120.dp, height = 18.dp)
+        repeat(3) {
+            Row(horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.md), verticalAlignment = Alignment.CenterVertically) {
+                SkeletonBox(Modifier.size(72.dp, 54.dp), OnvoRadius.md)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SkeletonLine(width = 150.dp, height = 14.dp)
+                    SkeletonLine(width = 96.dp, height = 12.dp)
+                }
+            }
+        }
     }
 }
 

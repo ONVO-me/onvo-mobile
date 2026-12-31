@@ -22,7 +22,6 @@ import me.onvo.domain.build.GamePlan
 import me.onvo.domain.build.Project
 import me.onvo.domain.games.GameCategory
 import me.onvo.domain.games.GameManifest
-import me.onvo.feature.studio.create.AgentStatus
 import me.onvo.feature.studio.create.CreateActions
 import me.onvo.feature.studio.create.CreateScreen
 import me.onvo.feature.studio.create.CreateState
@@ -39,7 +38,6 @@ import me.onvo.feature.studio.plan.PlanPicture
 import me.onvo.feature.studio.plan.PlanSheet
 import me.onvo.feature.studio.plan.PlanState
 import me.onvo.feature.studio.plan.PlanStep
-import me.onvo.navigation.BuildSection
 import me.onvo.testkit.ShotSpec
 import me.onvo.testkit.shoot
 import me.onvo.testkit.standardShots
@@ -95,16 +93,16 @@ internal class Pictures {
         state: CreateState,
         plan: PlanState,
         notice: @Composable () -> Unit = {},
-    ) = BuildFrame(BuildSection.Create, {}) { CreateScreen(state, plan, {}, {}, CreateActions(), it, notice = notice) }
+    ) = CreateScreen(state, plan, {}, {}, CreateActions(), notice = notice)
 
     @Test
     fun create() {
-        val state = CreateState(shelf, AgentStatus.None, isMember = true)
+        val state = CreateState(shelf, isMember = true)
         picture("create-empty") { Create(state, PlanState(isLoaded = true)) }
         picture("create-tall", listOf(ShotSpec(height = 1900), ShotSpec(height = 1900, language = "ar", isDark = false))) {
             Create(state, PlanState(isLoaded = true))
         }
-        picture("create-idea") { Create(state.copy(agent = AgentStatus.Waiting), PlanState(plan, art(), isLoaded = true)) }
+        picture("create-idea") { Create(state, PlanState(plan, art(), isLoaded = true)) }
         picture("create-font", large) { Create(state, PlanState(plan, isLoaded = true)) }
         picture("create-tablet", tablet) { Create(state, PlanState(plan, isLoaded = true)) }
         picture("create-loading", listOf(ShotSpec(height = 1500))) { Create(CreateState(), PlanState(isLoaded = true)) }

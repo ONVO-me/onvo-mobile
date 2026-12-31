@@ -41,7 +41,7 @@ import me.onvo.domain.play.PlayCenter
 import me.onvo.domain.play.PlayStage
 import me.onvo.domain.session.SessionStore
 import me.onvo.domain.session.member
-import me.onvo.feature.settings.account.ProfileSetup
+import me.onvo.feature.studio.chat.BuildDesk
 import me.onvo.navigation.Feature
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.LocalSlots
@@ -65,6 +65,7 @@ internal fun OnvoApp(
     toasts: ToastCenter = koinInject(),
     games: GamesRepository = koinInject(),
     gifts: GiftsRepository = koinInject(),
+    buildDesk: BuildDesk = koinInject(),
 ) {
     val router = shell.router
     val screens = remember(offered) { Screens(offered) }
@@ -94,7 +95,8 @@ internal fun OnvoApp(
                                 remember(music) { music.state.map { it.current != null }.distinctUntilChanged() }
                                     .collectAsStateWithLifecycle(false)
                             val isOnline by network.isOnline.collectAsStateWithLifecycle()
-                            val notice by session.notice.collectAsStateWithLifecycle()
+                            val webPage by session.webPage.collectAsStateWithLifecycle()
+                            val dialog by session.dialog.collectAsStateWithLifecycle()
                             val hasSheets by
                                 remember(router) { router.place.map { it.sheets.isNotEmpty() }.distinctUntilChanged() }
                                     .collectAsStateWithLifecycle(false)
@@ -115,18 +117,33 @@ internal fun OnvoApp(
                                     router.present(Sheet.GiftArrival(order))
                                 }
                             }
+                            val deskState by buildDesk.state.collectAsStateWithLifecycle()
                             AppShell(
                                 router = router,
                                 screens = screens,
-                                status = ShellStatus(state.member?.author, counts, playStage, hasMusic, isOnline),
+                                status =
+                                    ShellStatus(
+                                        me = state.member?.author,
+                                        counts = counts,
+                                        buildBadge = if (deskState.sessions.isEmpty()) 0 else buildDesk.badge,
+                                        stage = playStage,
+                                        hasMusic = hasMusic,
+                                        isOnline = isOnline,
+                                    ),
                             )
-                            ServerNotices(notice, session::dismissNotice)
+                            ServerMessages(
+                                webPage = webPage,
+                                dialog = dialog,
+                                profilePrompt = prompt,
+                                viewer = state.member?.author,
+                                isPlus = state.member?.permissions?.isPlus == true,
+                                isFree = playStage != PlayStage.FullScreen && !hasSheets,
+                                onSeen = session::dismissNotice,
+                                onSkipWebPage = session::skipWebPage,
+                                onDismissProfilePrompt = shell::dismissProfilePrompt,
+                            )
                             GameSwitchDialog(play, games)
                             SlotContent(Slot.RoomNews)
-                            val account = prompt
-                            if (account != null && state.member?.id == account && playStage != PlayStage.FullScreen && notice == null) {
-                                ProfileSetup(account, isPrompt = true, onDismiss = { shell.dismissProfilePrompt(account) })
-                            }
                         }
                     }
                 }

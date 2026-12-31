@@ -1,1 +1,19 @@
-{"shell.tab.home":"Home","shell.tab.games":"Games","shell.tab.build":"Bouwen","shell.tab.inbox":"Inbox","shell.tab.you":"Jij","shell.split.build":"Kies een game","shell.switchGame.title":"Je lobby verlaten om {game} te spelen?","shell.switchGame.message":"Je kunt maar in één game tegelijk zitten.","shell.switchGame.confirm":"Verlaat en speel","shell.region.still":"Hier nog steeds niet beschikbaar.","shell.guest.signIn":"Log in of maak een account","shell.guest.messages.title":"Hier staan je chats","shell.guest.messages.message":"Met een gratis account stuur je vrienden berichten, maak je groepen en nodig je mensen uit om te spelen.","shell.guest.profile.title":"Maak het van jou","shell.guest.profile.message":"Met een gratis account houd je je voortgang, beoordelingen en vrienden bij elkaar.","shell.compose":"Maak"}
+{
+  "shell.tab.home": "Home",
+  "shell.tab.games": "Games",
+  "shell.tab.build": "Maken",
+  "shell.tab.link": "Link",
+  "shell.tab.inbox": "Inbox",
+  "shell.tab.you": "Jij",
+  "shell.split.build": "Kies een game",
+  "shell.switchGame.title": "Je lobby verlaten om {game} te spelen?",
+  "shell.switchGame.message": "Je kunt maar in één game tegelijk zitten.",
+  "shell.switchGame.confirm": "Verlaat en speel",
+  "shell.region.still": "Hier nog steeds niet beschikbaar.",
+  "shell.guest.signIn": "Log in of maak een account",
+  "shell.guest.messages.title": "Hier staan je chats",
+  "shell.guest.messages.message": "Met een gratis account stuur je vrienden berichten, maak je groepen en nodig je mensen uit om te spelen.",
+  "shell.guest.profile.title": "Maak het van jou",
+  "shell.guest.profile.message": "Met een gratis account houd je je voortgang, beoordelingen en vrienden bij elkaar.",
+  "shell.compose": "Maak"
+}

@@ -1,8 +1,10 @@
 package me.onvo.data.session
 
 import io.ktor.http.HttpMethod
+import kotlin.math.abs
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -57,6 +59,12 @@ internal class AccountSession(
 
     override val ended: StateFlow<LoginEnding?> = signals.ended
     override val isRegionBlocked: StateFlow<Boolean> = signals.isRegionBlocked
+
+    private val _webPage = MutableStateFlow<ServerNotice.WebPage?>(null)
+    override val webPage: StateFlow<ServerNotice.WebPage?> = _webPage.asStateFlow()
+
+    private val _dialog = MutableStateFlow<ServerNotice.Dialog?>(null)
+    override val dialog: StateFlow<ServerNotice.Dialog?> = _dialog.asStateFlow()
 
     private val _notice = MutableStateFlow<ServerNotice?>(null)
     override val notice: StateFlow<ServerNotice?> = _notice.asStateFlow()
@@ -126,6 +134,8 @@ internal class AccountSession(
     private suspend fun forget() = lock.withLock {
         clock.changed()
         _counts.value = AccountCounts()
+        _webPage.value = null
+        _dialog.value = null
         _notice.value = null
         dismissed.value = persistentSetOf()
     }
@@ -185,7 +195,11 @@ internal class AccountSession(
             if (generation != generations.value || account != account() || status.author.id != account) return@withLock
             _state.value = SessionState.Member(status.author, status.permissions)
             if (clock.accepts(asked)) _counts.value = status.counts
-            _notice.value = status.notice?.takeIf { it.id !in dismissed.value }
+            val page = status.webPage?.takeIf { it.id !in dismissed.value }
+            val dlg = status.dialog?.takeIf { it.id !in dismissed.value }
+            _webPage.value = page
+            _dialog.value = dlg
+            _notice.value = page ?: dlg
             if (status.guestAvatarUrl != _guestAvatarUrl.value) {
                 _guestAvatarUrl.value = status.guestAvatarUrl
                 status.guestAvatarUrl?.let { settings.putString(GUEST_AVATAR, it) } ?: settings.remove(GUEST_AVATAR)
@@ -207,36 +221,73 @@ internal class AccountSession(
     }
 
     override fun dismissNotice(id: String) {
-        val notice = _notice.value?.takeIf { it.id == id } ?: return
+        val page = _webPage.value?.takeIf { it.id == id }
+        val dlg = _dialog.value?.takeIf { it.id == id }
+        val notice: ServerNotice = page ?: dlg ?: _notice.value?.takeIf { it.id == id } ?: return
         dismissed.update { it.add(id) }
-        _notice.compareAndSet(notice, null)
+        if (page != null) _webPage.compareAndSet(page, null)
+        if (dlg != null) _dialog.compareAndSet(dlg, null)
+        _notice.value = _webPage.value ?: _dialog.value
         if (_state.value !is SessionState.Member) {
-            val seen = guestSeenIds() + id
-            settings.putString(GUEST_SEEN_WEBVIEWS, seen.joinToString(","))
+            if (notice is ServerNotice.WebPage) recordGuestImpression(notice)
             return
         }
+        val presentingGeneration = generations.value
         scope.launch {
+            if (generations.value != presentingGeneration) return@launch
             val route = if (notice is ServerNotice.WebPage) "webviews" else "dialogs"
             api.send(ApiRequest(HttpMethod.Post, "$route/$id/seen", isRepeatable = true))
         }
     }
 
+    override fun skipWebPage(id: String) {
+        val page = _webPage.value?.takeIf { it.id == id } ?: return
+        _webPage.compareAndSet(page, null)
+        _notice.value = _webPage.value ?: _dialog.value
+    }
+
     override suspend fun checkGuestNotice() {
-        if (_state.value is SessionState.Member || _notice.value != null) return
-        val done = guestSeenIds()
+        if (_state.value is SessionState.Member || _webPage.value != null) return
+        val done = guestDoneIds()
         val query = if (done.isEmpty()) emptyArray() else arrayOf("done" to done.joinToString(","))
         val result = api.get("webviews/next", *query, auth = Auth.None) { it.row("web_modal")?.webPage() }
         val page = (result as? AppResult.Success)?.value ?: return
         if (page.id !in dismissed.value && page.id !in done && _state.value !is SessionState.Member) {
-            _notice.compareAndSet(null, page)
+            if (_webPage.compareAndSet(null, page)) {
+                _notice.value = page
+            }
         }
     }
 
-    private fun guestSeenIds(): List<String> = settings
-        .getString(GUEST_SEEN_WEBVIEWS)
-        ?.split(',')
-        ?.filter(String::isNotBlank)
-        .orEmpty()
+    private fun readGuestCounts(): MutableMap<String, Int> {
+        val rawV2 = settings.getString(GUEST_SEEN_WEBVIEWS_V2)
+        if (!rawV2.isNullOrBlank()) {
+            return runCatching { Json.decodeFromString<Map<String, Int>>(rawV2).toMutableMap() }
+                .getOrElse { linkedMapOf() }
+        }
+        // Migrate legacy flat CSV into completed (-1) impression entries.
+        val legacy =
+            settings
+                .getString(GUEST_SEEN_WEBVIEWS)
+                ?.split(',')
+                ?.filter(String::isNotBlank)
+                .orEmpty()
+        return legacy.associateWith { -1 }.toMutableMap()
+    }
+
+    private fun recordGuestImpression(page: ServerNotice.WebPage) {
+        val counts = readGuestCounts()
+        val times = abs(counts[page.id] ?: 0) + 1
+        counts[page.id] = if (times >= page.maxImpressions.coerceAtLeast(1)) -times else times
+        settings.putString(GUEST_SEEN_WEBVIEWS_V2, Json.encodeToString(counts))
+    }
+
+    private fun guestDoneIds(): List<String> = readGuestCounts()
+        .entries
+        .filter { it.value < 0 }
+        .sortedByDescending { it.key.toLongOrNull() ?: 0L }
+        .take(MAX_GUEST_DONE_IDS)
+        .map { it.key }
 
     // The badges
 
@@ -270,6 +321,8 @@ internal class AccountSession(
         const val GUEST = "looksAround"
         const val GUEST_AVATAR = "guestAvatarUrl"
         const val GUEST_SEEN_WEBVIEWS = "guestSeenWebviews"
+        const val GUEST_SEEN_WEBVIEWS_V2 = "guestSeenWebviewsV2"
+        const val MAX_GUEST_DONE_IDS = 50
         val statusRequest = ApiRequest.get("auth/status", cached = true)
     }
 }

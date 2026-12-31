@@ -62,6 +62,9 @@ fun PostCommands.menu(
             if (may.canEdit) {
                 add(entry(if (post.isComment) "feed.menu.editReply" else "postMenu.edit", OnvoIcon.Pencil) { edit(post) })
             }
+            if (may.canRestore) {
+                add(entry("inbox.restore", OnvoIcon.Undo) { askToRestore(post) })
+            }
             if (may.canHide) add(entry("postMenu.hide", OnvoIcon.EyeOff) { hide(post) })
             if (may.canReport) {
                 add(entry(if (post.isComment) "feed.menu.reportReply" else "postMenu.report", OnvoIcon.Flag) { report(post) })

@@ -1,1 +1,18 @@
-{"media.minutes":"{n}分","media.openHint":"全画面で開きます","media.openLink":"{site}へのリンクを開く","media.openSettings":"設定を開く","media.photo":"写真","media.photos.other":"写真{count}枚","media.photosDenied":"ONVOから「写真」に追加できません","media.photosDeniedHint":"写真をライブラリに保存するには、「設定」で許可してください。","media.pickFailed":"この写真を開けませんでした。別の写真を選んでください。","media.position":"{total}枚中{n}枚目","media.rotate":"回転","media.save":"「写真」に保存","media.saveFailed":"この写真を保存できませんでした。もう一度お試しください。","media.saved":"「写真」に保存しました","media.share":"写真をシェア","media.unavailable":"この写真を読み込めませんでした。"}
+{
+  "media.minutes": "{n}分",
+  "media.openHint": "全画面で開きます",
+  "media.openLink": "{site}へのリンクを開く",
+  "media.openSettings": "設定を開く",
+  "media.photo": "写真",
+  "media.photos.other": "写真{count}枚",
+  "media.photosDenied": "ONVOから「写真」に追加できません",
+  "media.photosDeniedHint": "写真をライブラリに保存するには、「設定」で許可してください。",
+  "media.pickFailed": "この写真を開けませんでした。別の写真を選んでください。",
+  "media.position": "{total}枚中{n}枚目",
+  "media.rotate": "回転",
+  "media.save": "「写真」に保存",
+  "media.saveFailed": "この写真を保存できませんでした。もう一度お試しください。",
+  "media.saved": "「写真」に保存しました",
+  "media.share": "写真をシェア",
+  "media.unavailable": "この写真を読み込めませんでした。"
+}

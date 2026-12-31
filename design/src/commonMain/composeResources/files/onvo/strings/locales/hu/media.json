@@ -1,1 +1,19 @@
-{"media.minutes":"{n} perc","media.openHint":"Teljes képernyőn nyílik meg","media.openLink":"Link megnyitása: {site}","media.openSettings":"Beállítások megnyitása","media.photo":"Fotó","media.photos.one":"{count} fotó","media.photos.other":"{count} fotó","media.photosDenied":"Az ONVO nem tud a Fotókhoz adni","media.photosDeniedHint":"Engedélyezd a Beállításokban, hogy fotókat menthess a könyvtáradba.","media.pickFailed":"Ezt a fotót nem sikerült megnyitni. Válassz másikat.","media.position":"{n} / {total}","media.rotate":"Forgatás","media.save":"Mentés a Fotókba","media.saveFailed":"Nem sikerült menteni a fotót. Próbáld újra.","media.saved":"Mentve a Fotókba","media.share":"Fotó megosztása","media.unavailable":"Ezt a fotót nem sikerült betölteni."}
+{
+  "media.minutes": "{n} perc",
+  "media.openHint": "Teljes képernyőn nyílik meg",
+  "media.openLink": "Link megnyitása: {site}",
+  "media.openSettings": "Beállítások megnyitása",
+  "media.photo": "Fotó",
+  "media.photos.one": "{count} fotó",
+  "media.photos.other": "{count} fotó",
+  "media.photosDenied": "Az ONVO nem tud a Fotókhoz adni",
+  "media.photosDeniedHint": "Engedélyezd a Beállításokban, hogy fotókat menthess a könyvtáradba.",
+  "media.pickFailed": "Ezt a fotót nem sikerült megnyitni. Válassz másikat.",
+  "media.position": "{n} / {total}",
+  "media.rotate": "Forgatás",
+  "media.save": "Mentés a Fotókba",
+  "media.saveFailed": "Nem sikerült menteni a fotót. Próbáld újra.",
+  "media.saved": "Mentve a Fotókba",
+  "media.share": "Fotó megosztása",
+  "media.unavailable": "Ezt a fotót nem sikerült betölteni."
+}

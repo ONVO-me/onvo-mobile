@@ -3,6 +3,7 @@ package me.onvo.feature.stories.row
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import me.onvo.core.stories.RingStyle
 import me.onvo.domain.people.Author
 import me.onvo.domain.stories.Story
 import me.onvo.domain.stories.StoryPerson
@@ -12,6 +13,8 @@ import me.onvo.domain.stories.StoryPublishing
 data class StoryRowState(
     /** Null for a guest. */
     val me: Author? = null,
+    val isPlus: Boolean = false,
+    val ownRingStyle: RingStyle? = null,
     val own: StoryPerson? = null,
     val others: ImmutableList<StoryPerson> = persistentListOf(),
     /** People at the end of the row, whose stories do not play by themselves. */

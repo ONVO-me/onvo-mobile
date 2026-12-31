@@ -21,6 +21,7 @@ import me.onvo.domain.chats.ChatMessage
 import me.onvo.domain.chats.ChatOutbox
 import me.onvo.domain.chats.ChatQuote
 import me.onvo.domain.chats.OutboxMessage
+import me.onvo.domain.chats.QueuedPicture
 import me.onvo.domain.games.GameRef
 import me.onvo.domain.games.PastedGame
 
@@ -28,6 +29,8 @@ import me.onvo.domain.games.PastedGame
 data class ComposerState(
     val reply: ChatQuote? = null,
     val game: GameRef? = null,
+    val pictures: List<QueuedPicture> = emptyList(),
+    val loadingPictures: Boolean = false,
     val editing: ChatLine? = null,
     val hasText: Boolean = false,
     /** Characters left, once it gets close. */
@@ -36,7 +39,7 @@ data class ComposerState(
     val focusRequests: Int = 0,
 ) {
     val isEditing: Boolean get() = editing != null
-    val canSend: Boolean get() = hasText || (game != null && !isEditing)
+    val canSend: Boolean get() = hasText || (!isEditing && (game != null || pictures.isNotEmpty()))
 }
 
 /**
@@ -81,7 +84,13 @@ class Composer(
         if (draft == null || text.isNotEmpty() || current.value.isEditing) return
         // Somebody may have been quicker and chosen a message to answer, or a game.
         val chosen = current.value
-        use(draft.copy(reply = chosen.reply ?: draft.reply, game = chosen.game ?: draft.game))
+        use(
+            draft.copy(
+                reply = chosen.reply ?: draft.reply,
+                game = chosen.game ?: draft.game,
+                pictures = chosen.pictures.ifEmpty { draft.pictures },
+            ),
+        )
     }
 
     // Writing
@@ -114,8 +123,26 @@ class Composer(
 
     fun attach(game: GameRef?) {
         lookup?.cancel()
-        current.update { it.copy(game = game) }
+        current.update { it.copy(game = game, pictures = if (game != null) emptyList() else it.pictures) }
         save()
+    }
+
+    fun addPictures(items: List<QueuedPicture>) {
+        if (items.isEmpty()) return
+        current.update {
+            val merged = (it.pictures + items).distinctBy(QueuedPicture::file).take(MAX_PICTURES)
+            it.copy(pictures = merged, game = null, loadingPictures = false)
+        }
+        save()
+    }
+
+    fun removePicture(file: String) {
+        current.update { it.copy(pictures = it.pictures.filterNot { pic -> pic.file == file }) }
+        save()
+    }
+
+    fun setLoadingPictures(isLoading: Boolean) {
+        current.update { it.copy(loadingPictures = isLoading) }
     }
 
     fun answer(quote: ChatQuote) {
@@ -161,7 +188,14 @@ class Composer(
         val before = draft()
         val rest = before.text.takeIf { it.isNotBlank() }
         val words = listOfNotNull(message.body, rest).joinToString("\n")
-        use(ChatDraft(words.cutTo(ChatMessage.MAX_LENGTH), message.reply ?: before.reply, message.game ?: before.game))
+        use(
+            ChatDraft(
+                words.cutTo(ChatMessage.MAX_LENGTH),
+                message.reply ?: before.reply,
+                message.game ?: before.game,
+                pictures = message.picture?.let(::listOf) ?: before.pictures,
+            ),
+        )
         focus()
         save()
     }
@@ -223,10 +257,10 @@ class Composer(
             }
     }
 
-    private fun draft() = ChatDraft(text, current.value.reply, current.value.game)
+    private fun draft() = ChatDraft(text, current.value.reply, current.value.game, current.value.pictures)
 
     private fun use(draft: ChatDraft) {
-        current.update { it.copy(reply = draft.reply, game = draft.game) }
+        current.update { it.copy(reply = draft.reply, game = draft.game, pictures = draft.pictures) }
         put(draft.text)
     }
 
@@ -268,12 +302,14 @@ class Composer(
             }
     }
 
-    private companion object {
+    companion object {
+        const val MAX_PICTURES = 10
+
         /** From here on the field says how much is left. */
-        const val WARNING = 200
+        private const val WARNING = 200
 
         /** More new characters at once than somebody types. */
-        const val PASTE = 8
-        const val SAVE_AFTER = 500L
+        private const val PASTE = 8
+        private const val SAVE_AFTER = 500L
     }
 }

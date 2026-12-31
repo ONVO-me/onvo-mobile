@@ -62,7 +62,7 @@ object SettingsFeature : Feature {
                 viewModel { AccountViewModel(get(), get()) }
                 viewModel { ContactEditorViewModel(get(), get(), get(), get()) }
                 viewModel { PasswordViewModel(get(), get(), get(), get(), Clock.System) }
-                viewModel { PreferencesViewModel(get(), get()) }
+                viewModel { PreferencesViewModel(get(), get(), get()) }
                 viewModel { NotificationAccessViewModel(get(), get()) }
                 viewModel { (kind: DailySchedule.Kind) -> SchedulesViewModel(kind, get(), get<SettingsSystem>()::utcOffsetMinutes) }
                 viewModel { (channel: CountryRule.Channel) -> CountryRuleViewModel(channel, get(), get(), get<AppCoroutineScope>().scope) }

@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import me.onvo.navigation.AppLink
 import me.onvo.navigation.AppTab
-import me.onvo.navigation.BuildSection
 import me.onvo.navigation.ComposeDraft
 import me.onvo.navigation.GameFocus
 import me.onvo.navigation.GamesSection
@@ -20,6 +19,7 @@ import me.onvo.navigation.PushTarget
 import me.onvo.navigation.Route
 import me.onvo.navigation.Sheet
 import me.onvo.navigation.SignInReason
+import me.onvo.navigation.StoryDraft
 
 /**
  * Where the app is, and the only way to go somewhere else. Links, pushes and other tabs go
@@ -43,7 +43,6 @@ class OnvoRouter(
     override val homeFeed = current.view { it.homeFeed }
     override val gamesSection = current.view { it.gamesSection }
     override val libraryShelf = current.view { it.libraryShelf }
-    override val buildSection = current.view { it.buildSection }
     override val projectFilter = current.view { it.projectFilter }
 
     override val roomGames = Handover<List<String>>()
@@ -130,6 +129,11 @@ class OnvoRouter(
     ) {
         makeRoom()
         move { now ->
+            if (route.isOverPage && now.tab == AppTab.Games && now.isWide && !now.splits(AppTab.Games)) {
+                return@move now
+                    .withStack(AppTab.Games, listOf(PushedPage(now.nextId, route)))
+                    .copy(sheets = emptyList(), nextId = now.nextId + 1)
+            }
             if (route.isList && now.splits(now.tab)) {
                 val list = now.listOf(now.tab).filterNot { it.route == route } + PushedPage(now.nextId, route)
                 return@move now.withStack(now.tab, list + now.detailOf(now.tab)).copy(sheets = emptyList(), nextId = now.nextId + 1)
@@ -207,16 +211,6 @@ class OnvoRouter(
     override fun show(section: GamesSection) = move { it.copy(gamesSection = section) }
 
     override fun show(shelf: AppLink.LibraryShelf) = move { it.copy(libraryShelf = shelf) }
-
-    /** Beside a list, Create needs the whole page. The project comes back together with the list. */
-    override fun show(section: BuildSection) = move { now ->
-        val next = now.copy(buildSection = section)
-        when {
-            !now.isWide || section == now.buildSection -> next
-            section == BuildSection.Create -> next.withStack(AppTab.Build, emptyList()).copy(lastProject = now.stackOf(AppTab.Build))
-            else -> next.withStack(AppTab.Build, now.stackOf(AppTab.Build).ifEmpty { now.lastProject }).copy(lastProject = emptyList())
-        }
-    }
 
     override fun show(filter: AppLink.ProjectFilter) = move { it.copy(projectFilter = filter) }
 
@@ -336,26 +330,22 @@ class OnvoRouter(
             is AppLink.Rooms -> {
                 show(GamesSection.Rooms)
                 roomGames.put(link.games.takeIf { it.size > 1 })
-                open(link.games.singleOrNull()?.let { Route.Rooms(it) }, AppTab.Games)
+                open(Route.Rooms(link.games.singleOrNull()), AppTab.Games)
             }
             is AppLink.CreateRoom -> asMember(SignInReason.Host) { presentAlone(Sheet.CreateRoom(link.game)) }
             is AppLink.Library ->
                 asMember(SignInReason.Library) {
                     show(GamesSection.Library)
                     show(link.shelf)
-                    open(null, AppTab.Games)
+                    open(Route.Library(link.shelf), AppTab.Games)
                 }
 
-            AppLink.Build -> openBuild()
-            is AppLink.Remix -> {
-                openBuild()
-                remix.put(link.game)
-            }
+            AppLink.Build -> open(Route.Create, AppTab.Games)
+            is AppLink.Remix -> asMember(SignInReason.Build) { presentAlone(Sheet.Remix(link.game)) }
             is AppLink.Projects ->
                 asMember(SignInReason.Build) {
-                    show(BuildSection.Projects)
                     show(link.filter)
-                    open(null, AppTab.Build)
+                    open(Route.Projects, AppTab.Games)
                 }
             is AppLink.Project -> openProject(Route.Project(link.id, link.section))
 
@@ -366,6 +356,10 @@ class OnvoRouter(
             is AppLink.Question -> inbox(Route.Question(link.id))
 
             AppLink.MyLink -> asMember(SignInReason.Profile) { presentAlone(Sheet.MyLink) }
+            is AppLink.NewPost -> asMember(SignInReason.Post) { presentAlone(Sheet.Compose(ComposeDraft(text = link.words))) }
+            AppLink.NewStory -> asMember(SignInReason.Post) { presentAlone(Sheet.ComposeStory(StoryDraft())) }
+            AppLink.Looks -> asMember(SignInReason.Profile) { open(null, AppTab.Link) }
+            AppLink.Ring -> asMember(SignInReason.Profile) { presentAlone(Sheet.StoryRing()) }
             is AppLink.Settings -> asMember(SignInReason.Settings) { open(Route.Settings(link.section), AppTab.You) }
             is AppLink.Membership -> asMember(SignInReason.Plans) { presentAlone(Sheet.Membership(link.plan)) }
             AppLink.SignIn -> asMember(SignInReason.General) {}
@@ -383,14 +377,8 @@ class OnvoRouter(
         present(sheet)
     }
 
-    private fun openBuild() {
-        show(BuildSection.Create)
-        open(null, AppTab.Build)
-    }
-
     private fun openProject(project: Route.Project) = asMember(SignInReason.Build) {
-        show(BuildSection.Projects)
-        open(project, AppTab.Build)
+        replaceStack(AppTab.Games, listOf(Route.Projects, project))
     }
 
     private fun inbox(route: Route?) = asMember(SignInReason.Messages) { open(route, AppTab.Inbox) }

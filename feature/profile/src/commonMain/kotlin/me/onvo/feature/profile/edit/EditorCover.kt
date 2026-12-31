@@ -1,7 +1,6 @@
 package me.onvo.feature.profile.edit
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -221,7 +220,7 @@ private fun Face(
     onIntent: (Intent) -> Unit,
     doors: EditDoors,
 ) {
-    val size by animateDpAsState(if (draft.smallAvatar) 62.dp else 86.dp, OnvoTheme.motion.control())
+    val size = 86.dp
     var isOpen by remember { mutableStateOf(false) }
     val label = tr("settings.profileForm.changePhoto")
     val entries =

@@ -1,1 +1,19 @@
-{"shell.tab.home":"Головна","shell.tab.games":"Ігри","shell.tab.build":"Створити","shell.tab.inbox":"Вхідні","shell.tab.you":"Профіль","shell.split.build":"Вибери гру","shell.switchGame.title":"Вийти з кімнати, щоб зіграти в «{game}»?","shell.switchGame.message":"Грати можна лише в одну гру за раз.","shell.switchGame.confirm":"Вийти й грати","shell.region.still":"Тут досі недоступно.","shell.guest.signIn":"Увійти або створити обліковий запис","shell.guest.messages.title":"Тут живуть твої чати","shell.guest.messages.message":"Пиши друзям, створюй групи й клич грати з безкоштовним обліковим записом.","shell.guest.profile.title":"Зроби ONVO своїм","shell.guest.profile.message":"Безкоштовний обліковий запис береже твій прогрес, оцінки й друзів.","shell.compose":"Новий допис"}
+{
+  "shell.tab.home": "Головна",
+  "shell.tab.games": "Ігри",
+  "shell.tab.build": "Створити",
+  "shell.tab.link": "Посилання",
+  "shell.tab.inbox": "Вхідні",
+  "shell.tab.you": "Профіль",
+  "shell.split.build": "Вибери гру",
+  "shell.switchGame.title": "Вийти з кімнати, щоб зіграти в «{game}»?",
+  "shell.switchGame.message": "Грати можна лише в одну гру за раз.",
+  "shell.switchGame.confirm": "Вийти й грати",
+  "shell.region.still": "Тут досі недоступно.",
+  "shell.guest.signIn": "Увійти або створити обліковий запис",
+  "shell.guest.messages.title": "Тут живуть твої чати",
+  "shell.guest.messages.message": "Пиши друзям, створюй групи й клич грати з безкоштовним обліковим записом.",
+  "shell.guest.profile.title": "Зроби ONVO своїм",
+  "shell.guest.profile.message": "Безкоштовний обліковий запис береже твій прогрес, оцінки й друзів.",
+  "shell.compose": "Новий допис"
+}

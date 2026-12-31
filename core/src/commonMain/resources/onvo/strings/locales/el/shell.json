@@ -1,1 +1,19 @@
-{"shell.tab.home":"Αρχική","shell.tab.games":"Παιχνίδια","shell.tab.build":"Φτιάξε","shell.tab.inbox":"Μηνύματα","shell.tab.you":"Εσύ","shell.split.build":"Διάλεξε παιχνίδι","shell.switchGame.title":"Έξοδος από το δωμάτιο για να παίξεις {game};","shell.switchGame.message":"Μπορείς να είσαι σε ένα παιχνίδι κάθε φορά.","shell.switchGame.confirm":"Έξοδος και παιχνίδι","shell.region.still":"Δεν είναι ακόμα διαθέσιμο εδώ.","shell.guest.signIn":"Συνδέσου ή φτιάξε λογαριασμό","shell.guest.messages.title":"Εδώ ζουν τα chat σου","shell.guest.messages.message":"Γράψε σε φίλους, φτιάξε ομάδες και στείλε προσκλήσεις για παιχνίδι με έναν δωρεάν λογαριασμό.","shell.guest.profile.title":"Κάν’ το δικό σου","shell.guest.profile.message":"Ένας δωρεάν λογαριασμός κρατά μαζί τα αποθηκευμένα, τις βαθμολογίες και τους φίλους σου.","shell.compose":"Νέο"}
+{
+  "shell.tab.home": "Αρχική",
+  "shell.tab.games": "Παιχνίδια",
+  "shell.tab.build": "Φτιάξε",
+  "shell.tab.link": "Link",
+  "shell.tab.inbox": "Μηνύματα",
+  "shell.tab.you": "Εσύ",
+  "shell.split.build": "Διάλεξε παιχνίδι",
+  "shell.switchGame.title": "Έξοδος από το δωμάτιο για να παίξεις {game};",
+  "shell.switchGame.message": "Μπορείς να είσαι σε ένα παιχνίδι κάθε φορά.",
+  "shell.switchGame.confirm": "Έξοδος και παιχνίδι",
+  "shell.region.still": "Δεν είναι ακόμα διαθέσιμο εδώ.",
+  "shell.guest.signIn": "Συνδέσου ή φτιάξε λογαριασμό",
+  "shell.guest.messages.title": "Εδώ ζουν τα chat σου",
+  "shell.guest.messages.message": "Γράψε σε φίλους, φτιάξε ομάδες και στείλε προσκλήσεις για παιχνίδι με έναν δωρεάν λογαριασμό.",
+  "shell.guest.profile.title": "Κάν’ το δικό σου",
+  "shell.guest.profile.message": "Ένας δωρεάν λογαριασμός κρατά μαζί τα αποθηκευμένα, τις βαθμολογίες και τους φίλους σου.",
+  "shell.compose": "Νέο"
+}

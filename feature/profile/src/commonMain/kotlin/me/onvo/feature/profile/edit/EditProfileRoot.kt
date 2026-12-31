@@ -102,7 +102,6 @@ fun EditProfileRoot(onClose: () -> Unit) {
                 onPickPhoto = photo::pick,
                 onTakePhoto = if (photo.hasCamera) photo::takePhoto else null,
                 onPickCover = cover::pick,
-                onPreview = { state.original?.let { navigator.present(Sheet.Page(address.profile(it.username))) } },
                 onCountry = { picksCountry = true },
                 onProfileLanguage = { picksLanguage = true },
                 publicUrl = address::profile,

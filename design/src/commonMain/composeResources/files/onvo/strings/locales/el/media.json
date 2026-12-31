@@ -1,1 +1,19 @@
-{"media.minutes":"{n} λ.","media.openHint":"Ανοίγει σε πλήρη οθόνη","media.openLink":"Άνοιγμα link: {site}","media.openSettings":"Άνοιγμα Ρυθμίσεων","media.photo":"Φωτογραφία","media.photos.one":"{count} φωτογραφία","media.photos.other":"{count} φωτογραφίες","media.photosDenied":"Το ONVO δεν μπορεί να προσθέσει στις Φωτογραφίες","media.photosDeniedHint":"Επίτρεψέ το στις Ρυθμίσεις για να αποθηκεύεις φωτογραφίες στη βιβλιοθήκη σου.","media.pickFailed":"Αυτή η φωτογραφία δεν ανοίγει. Διάλεξε άλλη.","media.position":"{n} από {total}","media.rotate":"Περιστροφή","media.save":"Αποθήκευση στις Φωτογραφίες","media.saveFailed":"Η φωτογραφία δεν αποθηκεύτηκε. Δοκίμασε ξανά.","media.saved":"Αποθηκεύτηκε στις Φωτογραφίες","media.share":"Κοινοποίηση φωτογραφίας","media.unavailable":"Αυτή η φωτογραφία δεν φορτώθηκε."}
+{
+  "media.minutes": "{n} λ.",
+  "media.openHint": "Ανοίγει σε πλήρη οθόνη",
+  "media.openLink": "Άνοιγμα link: {site}",
+  "media.openSettings": "Άνοιγμα Ρυθμίσεων",
+  "media.photo": "Φωτογραφία",
+  "media.photos.one": "{count} φωτογραφία",
+  "media.photos.other": "{count} φωτογραφίες",
+  "media.photosDenied": "Το ONVO δεν μπορεί να προσθέσει στις Φωτογραφίες",
+  "media.photosDeniedHint": "Επίτρεψέ το στις Ρυθμίσεις για να αποθηκεύεις φωτογραφίες στη βιβλιοθήκη σου.",
+  "media.pickFailed": "Αυτή η φωτογραφία δεν ανοίγει. Διάλεξε άλλη.",
+  "media.position": "{n} από {total}",
+  "media.rotate": "Περιστροφή",
+  "media.save": "Αποθήκευση στις Φωτογραφίες",
+  "media.saveFailed": "Η φωτογραφία δεν αποθηκεύτηκε. Δοκίμασε ξανά.",
+  "media.saved": "Αποθηκεύτηκε στις Φωτογραφίες",
+  "media.share": "Κοινοποίηση φωτογραφίας",
+  "media.unavailable": "Αυτή η φωτογραφία δεν φορτώθηκε."
+}

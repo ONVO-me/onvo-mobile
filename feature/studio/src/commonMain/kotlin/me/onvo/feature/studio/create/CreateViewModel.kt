@@ -2,20 +2,11 @@ package me.onvo.feature.studio.create
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
-import kotlin.time.Clock
-import kotlin.time.Instant
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import me.onvo.core.result.AppResult
-import me.onvo.core.state.value
-import me.onvo.domain.agents.AgentAccess
-import me.onvo.domain.agents.AgentsRepository
-import me.onvo.domain.build.BuildMachine
-import me.onvo.domain.build.BuilderRepository
 import me.onvo.domain.games.Game
 import me.onvo.domain.games.GameID
 import me.onvo.domain.games.GameQuery
@@ -23,31 +14,6 @@ import me.onvo.domain.games.GamesRepository
 import me.onvo.domain.session.SessionState
 import me.onvo.domain.session.SessionStore
 import me.onvo.mvi.MviViewModel
-
-/** Whether an AI agent works for this account. */
-sealed interface AgentStatus {
-    data object None : AgentStatus
-
-    data object Waiting : AgentStatus
-
-    data class Connected(
-        val count: Int,
-    ) : AgentStatus
-
-    companion object {
-        fun of(
-            connections: List<AgentAccess>,
-            now: Instant,
-        ): AgentStatus {
-            val count = connections.count { it.isConnected(now) }
-            return when {
-                count > 0 -> Connected(count)
-                connections.any { it.isPending(now) } -> Waiting
-                else -> None
-            }
-        }
-    }
-}
 
 /** Popular games of the Store to start an idea from. */
 sealed interface RemixShelf {
@@ -64,8 +30,6 @@ sealed interface RemixShelf {
 @Immutable
 data class CreateState(
     val shelf: RemixShelf = RemixShelf.Loading,
-    val agent: AgentStatus = AgentStatus.None,
-    val machine: BuildMachine? = null,
     val isMember: Boolean = false,
     val isRefreshing: Boolean = false,
 )
@@ -80,60 +44,29 @@ sealed interface CreateIntent {
 /** What stands around the idea on the Create page. */
 class CreateViewModel(
     private val games: GamesRepository,
-    private val agents: AgentsRepository,
-    private val builder: BuilderRepository,
     private val session: SessionStore,
-    private val clock: Clock = Clock.System,
 ) : MviViewModel<CreateState, CreateIntent, Nothing>(CreateState()) {
     private var shelf: Job? = null
 
     init {
         viewModelScope.launch {
-            combine(session.state, agents.connections, ::Pair).collect { (session, connections) ->
-                val isMember = session is SessionState.Member
-                // Without an answer the row offers what it said before. The settings tell more.
-                val status = connections.value?.let { AgentStatus.of(it, clock.now()) }
-                update {
-                    copy(
-                        isMember = isMember,
-                        agent = if (isMember) status ?: agent else AgentStatus.None,
-                        machine = if (isMember) machine else null,
-                    )
-                }
+            session.state.collect { sessionState ->
+                update { copy(isMember = sessionState is SessionState.Member) }
             }
         }
     }
 
     override fun onIntent(intent: CreateIntent) {
         when (intent) {
-            CreateIntent.Appear -> {
-                if (state.value.shelf !is RemixShelf.Loaded) loadShelf()
-                if (session.state.value is SessionState.Member) {
-                    viewModelScope.launch { agents.load() }
-                    loadMachine()
-                }
-            }
+            CreateIntent.Appear -> if (state.value.shelf !is RemixShelf.Loaded) loadShelf()
             CreateIntent.Refresh -> {
                 if (state.value.isRefreshing) return
                 update { copy(isRefreshing = true) }
                 viewModelScope.launch {
-                    val rows = launch { if (session.state.value is SessionState.Member) agents.load() }
-                    val machineJob = launch { if (session.state.value is SessionState.Member) fetchMachine() }
-                    joinAll(loadShelf(), rows, machineJob)
+                    loadShelf().join()
                     update { copy(isRefreshing = false) }
                 }
             }
-        }
-    }
-
-    private fun loadMachine() {
-        viewModelScope.launch { fetchMachine() }
-    }
-
-    private suspend fun fetchMachine() {
-        val result = builder.machine()
-        if (result is AppResult.Success) {
-            update { copy(machine = result.value) }
         }
     }
 

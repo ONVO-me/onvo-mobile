@@ -75,15 +75,6 @@ internal fun EditorFields(
             maxLines = 8,
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),
         )
-        OnvoTextField(
-            label = tr("settings.profileForm.firstName"),
-            text = draft.givenName,
-            onTextChange = { onIntent(Intent.GivenName(it)) },
-            limit = ProfileDraft.Limit.GIVEN_NAME,
-            enabled = isEnabled,
-            keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-            contentType = ContentType.PersonFirstName,
-        )
     }
 }
 

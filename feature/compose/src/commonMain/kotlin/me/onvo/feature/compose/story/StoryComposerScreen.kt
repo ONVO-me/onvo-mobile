@@ -100,7 +100,8 @@ internal fun StoryComposerScreen(
                     // Somebody whose story still runs should know before choosing a photo.
                     Notice(state, onIntent, onTool)
                     StoryStart(
-                        room = state.room,
+                        hasNotice = state.isFull || state.problem != null,
+                        me = state.me,
                         onLibrary = { onTool(StoryTool.Library) },
                         onCamera = if (hasCamera) ({ onTool(StoryTool.Camera) }) else null,
                         onText = { onIntent(StoryIntent.ChooseKind(SavedStory.Kind.Text)) },

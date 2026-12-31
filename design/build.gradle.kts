@@ -15,8 +15,6 @@ kotlin {
             api(compose.ui)
             api(compose.components.resources)
             api(compose.components.uiToolingPreview)
-            api(libs.nativra.ui)
-            api(libs.nativra.cupertino.icons)
             api(libs.kotlinx.collections.immutable)
             implementation(projects.core)
             implementation(projects.platform)

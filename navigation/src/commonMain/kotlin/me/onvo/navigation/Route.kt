@@ -136,7 +136,13 @@ sealed interface Route : NavKey {
         val shelf: AppLink.InboxShelf,
     ) : Route
 
-    // Build
+    // Build (pushed inside Games tab in ONVO 4.0.1)
+
+    @Serializable
+    data object Create : Route
+
+    @Serializable
+    data object Projects : Route
 
     @Serializable
     data object BuildChats : Route

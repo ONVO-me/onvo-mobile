@@ -1,1 +1,20 @@
-{"media.minutes":"{n} min","media.openHint":"Se deschide pe tot ecranul","media.openLink":"Deschide linkul către {site}","media.openSettings":"Deschide Configurări","media.photo":"Poză","media.photos.one":"{count} poză","media.photos.few":"{count} poze","media.photos.other":"{count} de poze","media.photosDenied":"ONVO nu poate adăuga în Poze","media.photosDeniedHint":"Permite accesul din Configurări ca să salvezi poze în galerie.","media.pickFailed":"Poza aceasta nu a putut fi deschisă. Alege alta.","media.position":"{n} din {total}","media.rotate":"Rotește","media.save":"Salvează în Poze","media.saveFailed":"Nu am putut salva poza. Încearcă din nou.","media.saved":"Salvată în Poze","media.share":"Distribuie poza","media.unavailable":"Poza nu a putut fi încărcată."}
+{
+  "media.minutes": "{n} min",
+  "media.openHint": "Se deschide pe tot ecranul",
+  "media.openLink": "Deschide linkul către {site}",
+  "media.openSettings": "Deschide Configurări",
+  "media.photo": "Poză",
+  "media.photos.one": "{count} poză",
+  "media.photos.few": "{count} poze",
+  "media.photos.other": "{count} de poze",
+  "media.photosDenied": "ONVO nu poate adăuga în Poze",
+  "media.photosDeniedHint": "Permite accesul din Configurări ca să salvezi poze în galerie.",
+  "media.pickFailed": "Poza aceasta nu a putut fi deschisă. Alege alta.",
+  "media.position": "{n} din {total}",
+  "media.rotate": "Rotește",
+  "media.save": "Salvează în Poze",
+  "media.saveFailed": "Nu am putut salva poza. Încearcă din nou.",
+  "media.saved": "Salvată în Poze",
+  "media.share": "Distribuie poza",
+  "media.unavailable": "Poza nu a putut fi încărcată."
+}

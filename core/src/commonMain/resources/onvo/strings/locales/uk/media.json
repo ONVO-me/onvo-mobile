@@ -1,1 +1,21 @@
-{"media.minutes":"{n} хв","media.openHint":"Відкриває на весь екран","media.openLink":"Відкрити посилання на {site}","media.openSettings":"Відкрити Параметри","media.photo":"Фото","media.photos.one":"{count} фото","media.photos.few":"{count} фото","media.photos.many":"{count} фото","media.photos.other":"{count} фото","media.photosDenied":"ONVO не може додавати фото у фототеку","media.photosDeniedHint":"Дозволь це в Параметрах, щоб зберігати фото у фототеку.","media.pickFailed":"Це фото не відкривається. Вибери інше.","media.position":"{n} з {total}","media.rotate":"Повернути","media.save":"Зберегти у «Фото»","media.saveFailed":"Не вдалося зберегти фото. Спробуй ще раз.","media.saved":"Збережено у «Фото»","media.share":"Поділитися фото","media.unavailable":"Не вдалося завантажити це фото."}
+{
+  "media.minutes": "{n} хв",
+  "media.openHint": "Відкриває на весь екран",
+  "media.openLink": "Відкрити посилання на {site}",
+  "media.openSettings": "Відкрити Параметри",
+  "media.photo": "Фото",
+  "media.photos.one": "{count} фото",
+  "media.photos.few": "{count} фото",
+  "media.photos.many": "{count} фото",
+  "media.photos.other": "{count} фото",
+  "media.photosDenied": "ONVO не може додавати фото у фототеку",
+  "media.photosDeniedHint": "Дозволь це в Параметрах, щоб зберігати фото у фототеку.",
+  "media.pickFailed": "Це фото не відкривається. Вибери інше.",
+  "media.position": "{n} з {total}",
+  "media.rotate": "Повернути",
+  "media.save": "Зберегти у «Фото»",
+  "media.saveFailed": "Не вдалося зберегти фото. Спробуй ще раз.",
+  "media.saved": "Збережено у «Фото»",
+  "media.share": "Поділитися фото",
+  "media.unavailable": "Не вдалося завантажити це фото."
+}

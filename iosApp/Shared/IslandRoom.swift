@@ -21,7 +21,9 @@ struct IslandRoom: ActivityAttributes {
         var room: String
         var seats: String
         var cover: String?
+        var art: String? = nil
         var faces: [String] = []
+        var talker: String? = nil
         var mic: Mic?
         var isTalking = false
         var deadline: Date?
@@ -43,7 +45,9 @@ enum SharedPictures {
     }
 
     static func isSquare(_ name: String) -> Bool { name.hasSuffix(square) }
+    static func wide(_ url: URL) -> String { name(url) + wideSuffix }
     private static let square = "-square"
+    private static let wideSuffix = "-wide"
 }
 
 @available(iOS 16.2, *)

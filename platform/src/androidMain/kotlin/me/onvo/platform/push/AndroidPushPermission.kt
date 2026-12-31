@@ -37,12 +37,12 @@ private class AndroidPushPermission(
     }
 
     override suspend fun request(): PushAccess {
-        if (read() == PushAccess.Askable) ask()
+        if (read() == PushAccess.Askable) promptSystemPermission()
         refresh()
         return current.value
     }
 
-    private suspend fun ask() = withContext(Dispatchers.Main.immediate) {
+    private suspend fun promptSystemPermission() = withContext(Dispatchers.Main.immediate) {
         val activity = AndroidActivityHolder.current() as? ComponentActivity ?: return@withContext
         suspendCancellableCoroutine { waiting ->
             val launcher =

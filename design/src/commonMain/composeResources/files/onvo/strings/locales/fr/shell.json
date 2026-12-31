@@ -1,1 +1,19 @@
-{"shell.tab.home":"Accueil","shell.tab.games":"Jeux","shell.tab.build":"Créer","shell.tab.inbox":"Messages","shell.tab.you":"Profil","shell.split.build":"Choisis un jeu","shell.switchGame.title":"Quitter ton salon pour jouer à {game} ?","shell.switchGame.message":"Tu ne peux être que dans un seul jeu à la fois.","shell.switchGame.confirm":"Quitter et jouer","shell.region.still":"Toujours pas disponible ici.","shell.guest.signIn":"Se connecter ou créer un compte","shell.guest.messages.title":"Tes conversations sont ici","shell.guest.messages.message":"Écris à tes amis, crée des groupes et envoie des invitations à jouer avec un compte gratuit.","shell.guest.profile.title":"Un profil rien qu’à toi","shell.guest.profile.message":"Un compte gratuit réunit tes sauvegardes, tes notes et tes amis.","shell.compose":"Publier"}
+{
+  "shell.tab.home": "Accueil",
+  "shell.tab.games": "Jeux",
+  "shell.tab.build": "Créer",
+  "shell.tab.link": "Lien",
+  "shell.tab.inbox": "Messages",
+  "shell.tab.you": "Profil",
+  "shell.split.build": "Choisis un jeu",
+  "shell.switchGame.title": "Quitter ton salon pour jouer à {game} ?",
+  "shell.switchGame.message": "Tu ne peux être que dans un seul jeu à la fois.",
+  "shell.switchGame.confirm": "Quitter et jouer",
+  "shell.region.still": "Toujours pas disponible ici.",
+  "shell.guest.signIn": "Se connecter ou créer un compte",
+  "shell.guest.messages.title": "Tes conversations sont ici",
+  "shell.guest.messages.message": "Écris à tes amis, crée des groupes et envoie des invitations à jouer avec un compte gratuit.",
+  "shell.guest.profile.title": "Un profil rien qu’à toi",
+  "shell.guest.profile.message": "Un compte gratuit réunit tes sauvegardes, tes notes et tes amis.",
+  "shell.compose": "Publier"
+}

@@ -1,1 +1,18 @@
-{"media.minutes":"{n} min","media.openHint":"Membukanya pada skrin penuh","media.openLink":"Buka pautan ke {site}","media.openSettings":"Buka Seting","media.photo":"Foto","media.photos.other":"{count} foto","media.photosDenied":"ONVO tidak boleh menambah pada Foto anda","media.photosDeniedHint":"Benarkan dalam Seting untuk menyimpan foto ke pustaka anda.","media.pickFailed":"Foto ini tidak dapat dibuka. Pilih yang lain.","media.position":"{n} daripada {total}","media.rotate":"Putar","media.save":"Simpan ke Foto","media.saveFailed":"Foto ini tidak dapat disimpan. Cuba lagi.","media.saved":"Disimpan ke Foto","media.share":"Kongsi foto","media.unavailable":"Foto ini tidak dapat dimuatkan."}
+{
+  "media.minutes": "{n} min",
+  "media.openHint": "Membukanya pada skrin penuh",
+  "media.openLink": "Buka pautan ke {site}",
+  "media.openSettings": "Buka Seting",
+  "media.photo": "Foto",
+  "media.photos.other": "{count} foto",
+  "media.photosDenied": "ONVO tidak boleh menambah pada Foto anda",
+  "media.photosDeniedHint": "Benarkan dalam Seting untuk menyimpan foto ke pustaka anda.",
+  "media.pickFailed": "Foto ini tidak dapat dibuka. Pilih yang lain.",
+  "media.position": "{n} daripada {total}",
+  "media.rotate": "Putar",
+  "media.save": "Simpan ke Foto",
+  "media.saveFailed": "Foto ini tidak dapat disimpan. Cuba lagi.",
+  "media.saved": "Disimpan ke Foto",
+  "media.share": "Kongsi foto",
+  "media.unavailable": "Foto ini tidak dapat dimuatkan."
+}

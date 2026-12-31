@@ -1,1 +1,19 @@
-{"media.minutes":"{n} min","media.openHint":"Öffnet es im Vollbild","media.openLink":"Link zu {site} öffnen","media.openSettings":"Einstellungen öffnen","media.photo":"Foto","media.photos.one":"{count} Foto","media.photos.other":"{count} Fotos","media.photosDenied":"ONVO darf nichts in deinen Fotos speichern","media.photosDeniedHint":"Erlaube es in den Einstellungen, um Fotos in deiner Mediathek zu speichern.","media.pickFailed":"Dieses Foto ließ sich nicht öffnen. Nimm ein anderes.","media.position":"{n} von {total}","media.rotate":"Drehen","media.save":"In Fotos speichern","media.saveFailed":"Dieses Foto konnte nicht gespeichert werden. Versuch es noch mal.","media.saved":"In Fotos gespeichert","media.share":"Foto teilen","media.unavailable":"Dieses Foto konnte nicht geladen werden."}
+{
+  "media.minutes": "{n} min",
+  "media.openHint": "Öffnet es im Vollbild",
+  "media.openLink": "Link zu {site} öffnen",
+  "media.openSettings": "Einstellungen öffnen",
+  "media.photo": "Foto",
+  "media.photos.one": "{count} Foto",
+  "media.photos.other": "{count} Fotos",
+  "media.photosDenied": "ONVO darf nichts in deinen Fotos speichern",
+  "media.photosDeniedHint": "Erlaube es in den Einstellungen, um Fotos in deiner Mediathek zu speichern.",
+  "media.pickFailed": "Dieses Foto ließ sich nicht öffnen. Nimm ein anderes.",
+  "media.position": "{n} von {total}",
+  "media.rotate": "Drehen",
+  "media.save": "In Fotos speichern",
+  "media.saveFailed": "Dieses Foto konnte nicht gespeichert werden. Versuch es noch mal.",
+  "media.saved": "In Fotos gespeichert",
+  "media.share": "Foto teilen",
+  "media.unavailable": "Dieses Foto konnte nicht geladen werden."
+}

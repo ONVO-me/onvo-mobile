@@ -102,6 +102,15 @@ fun InboxScreen(
                     }
                     Failure(state.failures[PreferenceField.DirectMessages])
                 }
+                PreferenceToggle(
+                    InboxPreference.FilterRequests,
+                    "settings.inbox.filterRequests",
+                    OnvoIcon.Filter,
+                    state,
+                    onIntent,
+                    detail = tr("settings.inbox.filterRequestsText"),
+                    enabled = isOpen,
+                )
             }
             GroupedSection(title = tr("settings.inbox.questions")) {
                 PreferenceToggle(
@@ -123,9 +132,9 @@ fun InboxScreen(
             }
             GroupedSection(title = tr("settings.inbox.content"), footer = tr("settings.inbox.contentText")) {
                 PreferenceToggle(
-                    InboxPreference.NoDrawings,
-                    "settings.inboxPrefs.stop_drawing",
-                    OnvoIcon.Pencil,
+                    InboxPreference.NoImages,
+                    "settings.inboxPrefs.stop_images",
+                    OnvoIcon.Image,
                     state,
                     onIntent,
                     enabled = isOpen,

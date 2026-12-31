@@ -4,7 +4,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import me.onvo.navigation.AppLink
 import me.onvo.navigation.AppTab
-import me.onvo.navigation.BuildSection
 import me.onvo.navigation.GamesSection
 import me.onvo.navigation.Route
 import me.onvo.navigation.Sheet
@@ -36,14 +35,11 @@ data class ShellPlace(
     val homeFeed: AppLink.HomeFeed = AppLink.HomeFeed.ForYou,
     val gamesSection: GamesSection = GamesSection.Store,
     val libraryShelf: AppLink.LibraryShelf = AppLink.LibraryShelf.Saved,
-    val buildSection: BuildSection = BuildSection.Create,
     val projectFilter: AppLink.ProjectFilter = AppLink.ProjectFilter.All,
     /** Counts the accounts that were here, so that the first screens of the tabs start fresh as well. */
     val visit: Int = 0,
     /** There is room for a list and what was chosen from it. */
     val isWide: Boolean = false,
-    /** The project that was open beside the list when Create took the whole page. */
-    val lastProject: List<PushedPage> = emptyList(),
     /** Tabs whose list is known to be empty. It explains itself better with the whole page. */
     val emptyLists: Set<AppTab> = emptySet(),
     val nextId: Int = 1,
@@ -53,10 +49,17 @@ data class ShellPlace(
     fun stackOf(tab: AppTab): List<PushedPage> = stacks[tab].orEmpty()
 
     /** Whether a tab shows its list and the chosen page beside each other. The stack is the same either way. */
-    fun splits(tab: AppTab): Boolean = isWide &&
-        account != null &&
-        !(tab in emptyLists && stackOf(tab).isEmpty()) &&
-        (tab == AppTab.Inbox || tab == AppTab.Build && buildSection == BuildSection.Projects)
+    fun splits(tab: AppTab): Boolean {
+        if (!isWide || account == null) return false
+        return when (tab) {
+            AppTab.Inbox -> !(AppTab.Inbox in emptyLists && stackOf(AppTab.Inbox).isEmpty())
+            AppTab.Games -> {
+                val first = stackOf(AppTab.Games).firstOrNull()?.route ?: return false
+                first.isOverPage && !(first is Route.Projects && detailOf(AppTab.Games).isEmpty() && AppTab.Games in emptyLists)
+            }
+            else -> false
+        }
+    }
 
     /** The page beside the list and everything on top of it. */
     fun detailOf(tab: AppTab): List<PushedPage> = stackOf(tab).dropWhile { it.route.isList }
@@ -78,8 +81,11 @@ data class ShellPlace(
     }
 }
 
+/** A list pushed inside the Games tab (Projects or BuildChats) that can split on wide screens. */
+internal val Route.isOverPage: Boolean get() = this is Route.Projects || this is Route.BuildChats
+
 /** Another list of the same tab. It takes the place of the list, and not of the page beside it. */
-internal val Route.isList: Boolean get() = this is Route.InboxShelf
+internal val Route.isList: Boolean get() = this is Route.InboxShelf || isOverPage
 
 /** Carries a token or asks for consent. The system must not keep it for later. */
 private val Sheet.isSecret: Boolean

@@ -14,7 +14,7 @@ class YouPlaceTest {
         for (place in YouPlace.entries) {
             val navigator = FakeNavigator()
             place.open(navigator)
-            val moved = navigator.opened.isNotEmpty() || navigator.presented.isNotEmpty() || navigator.tab.value == AppTab.Build
+            val moved = navigator.opened.isNotEmpty() || navigator.presented.isNotEmpty() || navigator.tab.value != AppTab.Home
             assertTrue(moved, "$place opens nothing")
             assertNotEquals(place.title, Strings.text(place.title), "$place has no title")
         }

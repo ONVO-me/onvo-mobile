@@ -1,33 +1,54 @@
 package me.onvo.domain.chats
 
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import me.onvo.domain.people.LocalizedWords
+
 /**
- * The 12 conversation themes synced across participants (`PUT dms|groups/{id}/theme`).
- * Names match the server wire values in `apps/api/src/modules/dms/themes.ts`.
+ * Server-driven chat theme (`GET /v3/chat-themes`). Replaces the legacy 12-case enum so new
+ * server themes and custom photo wallpapers work without an app update.
  */
-enum class ChatSkin(
-    val wire: String,
+data class ChatSkin(
+    val id: String,
+    val name: LocalizedWords = LocalizedWords(),
+    val isPlus: Boolean = false,
+    val light: Side = Side(),
+    val dark: Side = Side(),
 ) {
-    Mono("mono"),
-    Lemon("lemon"),
-    Tide("tide"),
-    Ember("ember"),
-    Orchid("orchid"),
-    Moss("moss"),
-    Dune("dune"),
-    Midnight("midnight"),
-    Frost("frost"),
-    Cherry("cherry"),
-    Arcade("arcade"),
-    Aurora("aurora"),
-    ;
+    data class Picture(
+        val url: String,
+        val smallUrl: String? = null,
+    )
 
-    val isFree: Boolean get() = this == Mono || this == Lemon
+    data class Side(
+        val ground: String = "",
+        val image: Picture? = null,
+        val mine: ImmutableList<String> = persistentListOf(),
+        val onMine: String = "",
+        val theirs: String = "",
+        val onTheirs: String = "",
+        val accent: String = "",
+        val quiet: String = "",
+    )
 
-    val titleKey: String get() = "inbox.theme.$wire"
+    fun side(isDark: Boolean): Side = if (isDark) dark else light
+}
 
-    companion object {
-        fun of(wire: String?): ChatSkin? = entries.firstOrNull { it.wire.equals(wire, ignoreCase = true) }
-    }
+/** Catalog returned by `GET /v3/chat-themes`. */
+data class ChatSkinList(
+    val items: ImmutableList<ChatSkin> = persistentListOf(),
+    val photoNeedsPlus: Boolean = true,
+) {
+    fun byId(id: String?): ChatSkin? = id?.let { key -> items.firstOrNull { it.id == key } }
+}
+
+/** Custom photo wallpaper set for a conversation (`background` on DM state, group, or `PUT .../theme`). */
+data class ChatBackground(
+    val by: String? = null,
+    val light: ChatSkin.Side = ChatSkin.Side(),
+    val dark: ChatSkin.Side = ChatSkin.Side(),
+) {
+    fun side(isDark: Boolean): ChatSkin.Side = if (isDark) dark else light
 }
 
 /** Counts of tagged inbox messages from `GET dms/tags`. */

@@ -13,6 +13,10 @@ data class ChatPage(
     val direct: DirectChatState? = null,
     /** Groups only. */
     val group: ChatGroup? = null,
+    /** Photo attachment permission on the newest page (`open`, `plus`, `closed`, or null on older servers). */
+    val images: ImageAccess? = null,
+    /** Remaining rolling 24h free photo quota (`null` for Plus or older servers). */
+    val quota: ImageQuota? = null,
 )
 
 /** What the server says about a direct chat beside its messages. */
@@ -22,5 +26,8 @@ data class DirectChatState(
     val restriction: ChatRestriction?,
     /** The account is gone or suspended. */
     val peerUnavailable: Boolean,
-    val theme: ChatSkin? = null,
+    val theme: String? = null,
+    val background: ChatBackground? = null,
+    /** True when a non-followed account wrote and the viewer hasn't accepted the request yet. */
+    val isRequest: Boolean = false,
 )

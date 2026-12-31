@@ -55,6 +55,15 @@ class InboxRowActions(
                 } else {
                     send(InboxRowEffect.OpenPlans)
                 }
+            is InboxRowIntent.AskRestore ->
+                if (session.state.value.member
+                        ?.permissions
+                        ?.isPlus == true
+                ) {
+                    asked.value = InboxConfirmation.Restore(intent.question)
+                } else {
+                    send(InboxRowEffect.OpenRestorePlans)
+                }
             is InboxRowIntent.AskLeave -> askLeave(intent.group)
             is InboxRowIntent.Ask -> asked.value = intent.about
             InboxRowIntent.Confirm -> confirm()
@@ -70,7 +79,7 @@ class InboxRowActions(
                 when (entry) {
                     is InboxEntry.Direct -> entry.row.lastMessage
                     is InboxEntry.Group -> entry.row.lastMessage
-                    is InboxEntry.Received, is InboxEntry.Sent -> null
+                    is InboxEntry.Received, is InboxEntry.Answered, is InboxEntry.Sent -> null
                 }
             val chat = entry.chat
             if (chat != null && message != null) chats.openAt(chat, message.id)
@@ -80,6 +89,7 @@ class InboxRowActions(
                 is InboxEntry.Direct -> InboxRowEffect.OpenDirect(entry.row.peer.handle)
                 is InboxEntry.Group -> InboxRowEffect.OpenGroup(entry.row.groupId)
                 is InboxEntry.Received -> InboxRowEffect.OpenQuestion(entry.question.id)
+                is InboxEntry.Answered -> InboxRowEffect.OpenQuestion(entry.question.id)
                 is InboxEntry.Sent -> InboxRowEffect.OpenQuestion(entry.question.id)
             },
         )
@@ -116,6 +126,7 @@ class InboxRowActions(
             is InboxConfirmation.Leave -> attempt { groups.leave(confirmed.group.groupId) }
             is InboxConfirmation.Block -> block(confirmed.person)
             is InboxConfirmation.DeleteDirect -> attempt { chats.deleteDirect(confirmed.person.id) }
+            is InboxConfirmation.Restore -> attempt({ send(InboxRowEffect.Restored) }) { questions.restore(confirmed.question.id) }
         }
     }
 

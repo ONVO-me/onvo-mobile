@@ -1,1 +1,19 @@
-{"media.minutes":"{n} min","media.openHint":"Opent op volledig scherm","media.openLink":"Open link naar {site}","media.openSettings":"Open Instellingen","media.photo":"Foto","media.photos.one":"{count} foto","media.photos.other":"{count} foto’s","media.photosDenied":"ONVO mag niets aan je foto’s toevoegen","media.photosDeniedHint":"Sta dit toe in Instellingen om foto’s in je bibliotheek te bewaren.","media.pickFailed":"Deze foto kon niet worden geopend. Kies een andere.","media.position":"{n} van {total}","media.rotate":"Draai","media.save":"Bewaar in Foto’s","media.saveFailed":"Deze foto kon niet worden bewaard. Probeer het opnieuw.","media.saved":"Bewaard in Foto’s","media.share":"Deel foto","media.unavailable":"Deze foto kon niet worden geladen."}
+{
+  "media.minutes": "{n} min",
+  "media.openHint": "Opent op volledig scherm",
+  "media.openLink": "Open link naar {site}",
+  "media.openSettings": "Open Instellingen",
+  "media.photo": "Foto",
+  "media.photos.one": "{count} foto",
+  "media.photos.other": "{count} foto’s",
+  "media.photosDenied": "ONVO mag niets aan je foto’s toevoegen",
+  "media.photosDeniedHint": "Sta dit toe in Instellingen om foto’s in je bibliotheek te bewaren.",
+  "media.pickFailed": "Deze foto kon niet worden geopend. Kies een andere.",
+  "media.position": "{n} van {total}",
+  "media.rotate": "Draai",
+  "media.save": "Bewaar in Foto’s",
+  "media.saveFailed": "Deze foto kon niet worden bewaard. Probeer het opnieuw.",
+  "media.saved": "Bewaard in Foto’s",
+  "media.share": "Deel foto",
+  "media.unavailable": "Deze foto kon niet worden geladen."
+}

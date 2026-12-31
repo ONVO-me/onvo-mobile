@@ -37,8 +37,8 @@ class ProfileDraftTest {
 
     @Test
     fun profileVisibilityChangesIndependently() {
-        val old = ProfileDraft.of(AccountDetails(id = "1", showCountry = false, showGender = true))
-        assertEquals(ProfileUpdate(showGender = false), old.copy(showGender = false).update(old))
+        val old = ProfileDraft.of(AccountDetails(id = "1", showCountry = false, showRoom = false))
+        assertEquals(ProfileUpdate(showRoom = true), old.copy(showRoom = true).update(old))
         assertEquals(ProfileUpdate(showCountry = true), old.copy(showCountry = true).update(old))
     }
 
@@ -51,10 +51,10 @@ class ProfileDraftTest {
     @Test
     fun theLimitsCountLikeTheServer() {
         assertEquals(60, draft().withDisplayName("a".repeat(61)).displayName.length)
-        assertEquals(30, draft().withGivenName("🎮".repeat(20)).givenName.length)
-        assertEquals("a".repeat(29), draft().withGivenName("a".repeat(29) + "🎮").givenName, "an emoji is never cut in half")
+        assertEquals(60, draft().withDisplayName("🎮".repeat(40)).displayName.length)
+        assertEquals("a".repeat(59), draft().withDisplayName("a".repeat(59) + "🎮").displayName, "an emoji is never cut in half")
         val family = "👨‍👩‍👧"
-        assertEquals("a".repeat(25), draft().withGivenName("a".repeat(25) + family).givenName, "nor a joined one")
+        assertEquals("a".repeat(55), draft().withDisplayName("a".repeat(55) + family).displayName, "nor a joined one")
     }
 
     @Test

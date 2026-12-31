@@ -21,6 +21,8 @@ import me.onvo.core.error.text
 import me.onvo.core.text.Strings
 import me.onvo.design.components.ActionRow
 import me.onvo.design.components.GroupedSection
+import me.onvo.design.components.InfoNote
+import me.onvo.design.components.NoteTone
 import me.onvo.design.components.OnvoTextField
 import me.onvo.design.components.RowAccessory
 import me.onvo.design.components.ToggleRow
@@ -31,6 +33,7 @@ import me.onvo.design.controls.LocalToasts
 import me.onvo.design.controls.OnvoButton
 import me.onvo.design.controls.SheetHeader
 import me.onvo.design.haptics.rememberHaptics
+import me.onvo.design.icons.OnvoIcon
 import me.onvo.design.text.tr
 import me.onvo.design.theme.OnvoSize
 import me.onvo.design.theme.OnvoSpacing
@@ -110,10 +113,21 @@ fun ColumnScope.ReportForm(
         verticalArrangement = Arrangement.spacedBy(OnvoSpacing.lg),
     ) {
         Text(tr("report.subtitle"), color = OnvoTheme.colors.textSecondary, style = OnvoTheme.type.callout)
+        if (state.actionsFailed) {
+            InfoNote(
+                tr("error.hint"),
+                icon = OnvoIcon.Alert,
+                tone = NoteTone.Warning,
+                actionTitle = tr("timeline.retry"),
+                onAction = { onIntent(ReportIntent.RetryActions) },
+            )
+        }
         GroupedSection(title = tr("report.reason.label"), isRaised = true) {
             for (reason in ReportReason.entries) {
+                val action = state.actions[reason.wire]
                 ActionRow(
                     title = tr("report.reason.${reason.wire}"),
+                    detail = action?.let { actionLabel(it) },
                     onClick = { onIntent(ReportIntent.Choose(reason)) },
                     accessory = if (reason == state.reason) RowAccessory.Check else RowAccessory.None,
                     enabled = isEnabled,
@@ -142,8 +156,9 @@ fun ColumnScope.ReportForm(
             }
         }
     }
+    val confirmLabel = state.selectedAction?.let { actionLabel(it) } ?: tr("report.submit")
     OnvoButton(
-        title = tr(if (state.isSending) "report.submitting" else "report.submit"),
+        title = if (state.isSending) tr("report.submitting") else confirmLabel,
         onClick = { onIntent(ReportIntent.Submit) },
         modifier =
             Modifier
@@ -154,19 +169,28 @@ fun ColumnScope.ReportForm(
         size = ButtonSize.Large,
         fullWidth = true,
         isLoading = state.isSending,
-        enabled = state.reason != null,
+        enabled = state.canSend,
     )
     if (state.isAsking) {
         ConfirmDialog(
             title = tr("report.person.title"),
             message = tr("report.person.text"),
-            confirmTitle = tr("report.submit"),
+            confirmTitle = confirmLabel,
             onConfirm = { onIntent(ReportIntent.Confirm) },
             onDismiss = { onIntent(ReportIntent.StopAsking) },
             isDestructive = true,
         )
     }
 }
+
+@Composable
+private fun actionLabel(action: String): String =
+    when (action.lowercase()) {
+        "limit" -> tr("report.action.limit")
+        "suspend" -> tr("report.action.suspend")
+        "review" -> tr("report.action.review")
+        else -> tr("report.submit")
+    }
 
 /** [ReportContent] for a sheet that the shell shows. */
 @Composable

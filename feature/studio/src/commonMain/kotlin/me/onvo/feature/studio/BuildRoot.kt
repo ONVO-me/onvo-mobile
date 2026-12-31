@@ -4,35 +4,30 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import me.onvo.core.result.AppResult
 import me.onvo.core.result.getOrNull
 import me.onvo.core.text.Strings
-import me.onvo.design.components.Choice
 import me.onvo.design.components.InfoNote
 import me.onvo.design.components.NoteTone
-import me.onvo.design.components.PillsSize
-import me.onvo.design.components.SegmentedPills
 import me.onvo.design.controls.ConfirmDialog
 import me.onvo.design.controls.IconButton
 import me.onvo.design.controls.LocalToasts
+import me.onvo.design.controls.MenuEntry
+import me.onvo.design.controls.OnvoMenu
 import me.onvo.design.controls.OnvoPage
 import me.onvo.design.controls.OnvoSheet
 import me.onvo.design.controls.OnvoTopBar
@@ -43,7 +38,6 @@ import me.onvo.design.icons.OnvoIcon
 import me.onvo.design.media.rememberPhotoPicker
 import me.onvo.design.text.tr
 import me.onvo.design.theme.LocalReduceMotion
-import me.onvo.design.theme.LocalTopInset
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.domain.build.GamePlan
 import me.onvo.domain.build.needsBuilder
@@ -65,16 +59,12 @@ import me.onvo.feature.studio.plan.PlanPicture
 import me.onvo.feature.studio.plan.PlanSheet
 import me.onvo.feature.studio.plan.PlanViewModel
 import me.onvo.navigation.AppLink
-import me.onvo.navigation.AppTab
-import me.onvo.navigation.BuildSection
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.MembershipTopic
 import me.onvo.navigation.Navigator
 import me.onvo.navigation.Route
 import me.onvo.navigation.Sheet
 import me.onvo.navigation.SignInReason
-import me.onvo.navigation.Slot
-import me.onvo.navigation.SlotContent
 import me.onvo.platform.media.MediaFiles
 import me.onvo.platform.media.PhotoSpec
 import me.onvo.platform.share.ShareLauncher
@@ -84,72 +74,73 @@ import me.onvo.upload.GameUploads
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-/** The Build tab: make a game, or go on with one of the own ones. */
+/** Where a new game begins, one step behind Games: a new idea first, with Chats and Build menu in the bar. */
 @Composable
 internal fun BuildRoot() {
     val navigator = LocalNavigator.current
-    val section by navigator.buildSection.collectAsStateWithLifecycle()
+    val isMember by navigator.isMember.collectAsStateWithLifecycle()
     val desk = koinInject<BuildDesk>()
     val deskState by desk.state.collectAsStateWithLifecycle()
-    val places = rememberSaveableStateHolder()
-    BuildFrame(
-        section = section,
-        onSection = { navigator.show(it) },
-        showsChats = deskState.isOn,
-        onOpenChats = { navigator.open(Route.BuildChats) },
-    ) { padding ->
-        places.SaveableStateProvider(section.name) {
-            when (section) {
-                BuildSection.Create -> CreateRoot(padding)
-                BuildSection.Projects ->
-                    CompositionLocalProvider(LocalTopInset provides padding.calculateTopPadding()) {
-                        Box(Modifier.fillMaxSize()) { SlotContent(Slot.BuildProjects) }
-                    }
+    var menuOpen by remember { mutableStateOf(false) }
+
+    val asMember = { action: () -> Unit -> navigator.asMember(SignInReason.Build, action) }
+    val menuItems =
+        buildList {
+            if (isMember) {
+                add(MenuEntry(tr("studio.list.title"), OnvoIcon.Games) { navigator.open(Route.Projects) })
+                add(MenuEntry(tr("studio.tab.analytics"), OnvoIcon.Chart) { navigator.open(Route.Analytics(null)) })
+            }
+            add(
+                MenuEntry(
+                    tr("build.own.file"),
+                    OnvoIcon.Upload,
+                    startsSection = isMember,
+                ) { asMember { navigator.present(Sheet.ImportGame()) } },
+            )
+            add(
+                MenuEntry(
+                    tr("build.own.agent"),
+                    OnvoIcon.Sparkles,
+                ) { asMember { navigator.open(Route.Settings(AppLink.SettingsSection.Agents)) } },
+            )
+            if (deskState.isOn) {
+                add(
+                    MenuEntry(
+                        tr("build.own.machine"),
+                        OnvoIcon.CloudCheck,
+                    ) { asMember { navigator.present(Sheet.BuilderConnect()) } },
+                )
             }
         }
-    }
-}
 
-@Composable
-internal fun BuildFrame(
-    section: BuildSection,
-    onSection: (BuildSection) -> Unit,
-    showsChats: Boolean = false,
-    onOpenChats: () -> Unit = {},
-    content: @Composable (PaddingValues) -> Unit,
-) {
-    val title = tr("studio.list.title")
     OnvoPage(
         topBar = {
             OnvoTopBar(
-                title,
+                title = tr("shell.tab.build"),
+                onBack = navigator::back,
                 isLarge = false,
-                titleContent = {
-                    SegmentedPills(
-                        selection = section,
-                        choices =
-                            persistentListOf(
-                                Choice(BuildSection.Create, tr("studio.list.section.create")),
-                                Choice(BuildSection.Projects, title),
-                            ),
-                        onSelect = onSection,
-                        size = PillsSize.Compact,
-                        label = title,
-                    )
-                },
                 actions = {
-                    if (showsChats) {
+                    if (deskState.isOn) {
                         IconButton(
-                            icon = OnvoIcon.Chats,
+                            icon = OnvoIcon.Clock,
                             label = tr("build.chats.title"),
-                            onClick = onOpenChats,
+                            onClick = { navigator.open(Route.BuildChats) },
                         )
+                    }
+                    Box {
+                        IconButton(
+                            icon = OnvoIcon.More,
+                            label = tr("inbox.more"),
+                            onClick = { menuOpen = true },
+                        )
+                        OnvoMenu(menuOpen, { menuOpen = false }, menuItems)
                     }
                 },
             )
         },
-        content = content,
-    )
+    ) { padding ->
+        CreateRoot(padding)
+    }
 }
 
 @Composable
@@ -186,9 +177,6 @@ private fun CreateRoot(padding: PaddingValues) {
         onPauseOrDispose { plan.onIntent(PlanIntent.KeepNow) }
     }
     PlanEffects(plan)
-    LaunchedEffect(navigator) {
-        navigator.retaps(AppTab.Build).collect { if (reduceMotion) scroll.scrollTo(0) else scroll.animateScrollTo(0) }
-    }
     LaunchedEffect(navigator, planState.isLoaded) {
         if (!planState.isLoaded) return@LaunchedEffect
         navigator.remix.value.collect { game ->
@@ -251,9 +239,6 @@ private fun CreateRoot(padding: PaddingValues) {
                 onGame = { isPickingGame = true },
                 onPicture = photos::pick,
                 onStartOver = { isAskingToStartOver = true },
-                onUpload = { asMember { navigator.present(Sheet.ImportGame()) } },
-                onAgents = { asMember { navigator.open(Route.Settings(AppLink.SettingsSection.Agents)) } },
-                onConnectBuilder = { asMember { navigator.present(Sheet.BuilderConnect()) } },
                 onOpenChat = { id -> navigator.open(Route.BuildChat(id)) },
                 onOpenAllChats = { navigator.open(Route.BuildChats) },
                 onStartBuild = startBuildChat,
@@ -325,8 +310,7 @@ private fun Notices(
                 onOpen = {
                     if (shown.phase is GameUpload.Phase.Done) {
                         uploads.forget()
-                        navigator.show(BuildSection.Projects)
-                        navigator.open(Route.Project(shown.project), AppTab.Build)
+                        navigator.open(Route.Project(shown.project))
                     } else {
                         navigator.present(Sheet.ImportGame())
                     }
@@ -360,8 +344,7 @@ private fun PlanEffects(plan: PlanViewModel) {
                 }
                 is PlanEffect.OpenProject -> {
                     haptics.play(Haptic.Success)
-                    navigator.show(BuildSection.Projects)
-                    navigator.open(Route.Project(effect.game), AppTab.Build)
+                    navigator.open(Route.Project(effect.game))
                 }
                 PlanEffect.Failed -> haptics.play(Haptic.Failure)
             }

@@ -37,6 +37,8 @@ import me.onvo.domain.chats.ChatOutbox
 import me.onvo.domain.chats.OutboxEntry
 import me.onvo.domain.chats.OutboxMessage
 import me.onvo.domain.chats.OutboxState
+import me.onvo.domain.media.UploadKind
+import me.onvo.domain.media.UploadsRepository
 
 /** The outbox of one login. It ends with the scope of the login, and then nothing goes out any more. */
 internal class ChatOutboxImpl(
@@ -44,6 +46,8 @@ internal class ChatOutboxImpl(
     private val api: ChatsApi,
     private val file: AccountFile,
     private val now: () -> Instant = Clock.System::now,
+    private val pictures: ChatPictures? = null,
+    private val uploads: UploadsRepository? = null,
 ) : ChatOutbox {
     private class Pause(
         /** Completed to go on earlier. */
@@ -77,12 +81,23 @@ internal class ChatOutboxImpl(
         login.scope.launch {
             val account = login.account
             if (account == null) {
-                if (login.hasSignedOut) file.clear()
+                if (login.hasSignedOut) {
+                    file.clear()
+                    pictures?.removeAll()
+                }
                 return@launch
             }
-            val left = file.open(account)?.let(OutboxArchive::read)?.state ?: return@launch
-            // Somebody may have written something new in the meantime.
-            shown.update { new -> OutboxState(left.entries + new.entries, left.drafts.putAll(new.drafts)) }
+            val left = file.open(account)?.let(OutboxArchive::read)?.state
+            if (left != null) {
+                // Somebody may have written something new in the meantime.
+                shown.update { new -> OutboxState(left.entries + new.entries, left.drafts.putAll(new.drafts)) }
+            }
+            val kept =
+                buildSet {
+                    shown.value.entries.mapNotNullTo(this) { it.message.picture?.file }
+                    shown.value.drafts.values.forEach { d -> d.pictures.mapTo(this) { it.file } }
+                }
+            pictures?.removeAll(keep = kept)
         }
 
     init {
@@ -111,7 +126,7 @@ internal class ChatOutboxImpl(
             OutboxMessage.State.Sent -> return
 
             OutboxMessage.State.Failed(OutboxMessage.Failure.ReplyGone) ->
-                update(id) { OutboxEntry(OutboxMessage.to(old.chat, old.body, old.game, createdAt = now()), it.after) }
+                update(id) { OutboxEntry(OutboxMessage.to(old.chat, old.body, old.game, picture = old.picture, createdAt = now()), it.after) }
 
             else -> {
                 update(id) { it.copy(message = old.copy(state = OutboxMessage.State.Sending), retriedAt = now()) }
@@ -122,7 +137,9 @@ internal class ChatOutboxImpl(
     }
 
     override fun discard(id: String) {
+        val removed = entries.firstOrNull { it.id == id }?.message?.picture?.file
         shown.update { state -> state.copy(entries = state.entries.filterNot { it.id == id }) }
+        if (removed != null) login.scope.launch { pictures?.remove(removed) }
         persist()
     }
 
@@ -146,7 +163,13 @@ internal class ChatOutboxImpl(
         lanes.remove(chat)?.cancel()
         pauses.remove(chat)
         shares.remove(chat)
+        val removedFiles =
+            buildList {
+                entries.filter { it.chat == chat }.mapNotNullTo(this) { it.message.picture?.file }
+                shown.value.drafts[chat]?.pictures?.mapTo(this) { it.file }
+            }
         shown.update { state -> OutboxState(state.entries.filterNot { it.chat == chat }, state.drafts.remove(chat)) }
+        if (removedFiles.isNotEmpty()) login.scope.launch { removedFiles.forEach { pictures?.remove(it) } }
         startLanes()
     }
 
@@ -165,7 +188,11 @@ internal class ChatOutboxImpl(
                 val id = entry.serverId
                 entry.chat == chat && id != null && !entry.isOnlyHere && (id in ids || newest > (id.toLongOrNull() ?: Long.MAX_VALUE))
             }
-        if (settled.isNotEmpty()) shown.update { it.copy(entries = it.entries - settled.toSet()) }
+        if (settled.isNotEmpty()) {
+            shown.update { it.copy(entries = it.entries - settled.toSet()) }
+            val files = settled.mapNotNull { it.message.picture?.file }
+            if (files.isNotEmpty()) login.scope.launch { files.forEach { pictures?.remove(it) } }
+        }
     }
 
     override fun setDraft(
@@ -222,15 +249,44 @@ internal class ChatOutboxImpl(
             fail(entry.id, OutboxMessage.Failure.Other)
             return true
         }
-        val message = entry.message.copy(state = OutboxMessage.State.Sending, attempts = entry.message.attempts + 1)
+        var message = entry.message.copy(state = OutboxMessage.State.Sending, attempts = entry.message.attempts + 1)
         update(entry.id) { it.copy(message = message) }
         // On disk before the first request, or the end of the process could lose the message.
         persist().join()
         // It would be sent in the name of the next account.
         if (!login.isCurrent()) return false
+        val pendingPicture = message.picture
+        if (pendingPicture != null && pendingPicture.uploadId == null) {
+            val bytes = pictures?.read(pendingPicture.file)
+            val uploader = uploads
+            if (bytes == null || uploader == null) {
+                fail(entry.id, OutboxMessage.Failure.Other)
+                return true
+            }
+            when (val uploaded = uploader.upload(bytes, UploadKind.DmImage)) {
+                is AppResult.Failure -> {
+                    failed(entry.id, message, uploaded.error)
+                    return true
+                }
+                is AppResult.Success -> {
+                    message = message.copy(picture = pendingPicture.copy(uploadId = uploaded.value.id))
+                    update(entry.id) { it.copy(message = message) }
+                    persist().join()
+                }
+            }
+            if (!login.isCurrent()) return false
+        }
         when (val answer = api.send(message)) {
             is AppResult.Success -> accepted(entry.id, answer.value)
-            is AppResult.Failure -> failed(entry.id, message, answer.error)
+            is AppResult.Failure -> {
+                // If the server rejected the upload reference (400), clear uploadId so Retry re-uploads.
+                val currentPic = message.picture
+                if (answer.error.status == 400 && currentPic?.uploadId != null) {
+                    message = message.copy(picture = currentPic.copy(uploadId = null))
+                    update(entry.id) { it.copy(message = message) }
+                }
+                failed(entry.id, message, answer.error)
+            }
         }
         return true
     }

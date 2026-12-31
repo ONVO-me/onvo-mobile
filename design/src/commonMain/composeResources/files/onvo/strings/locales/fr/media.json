@@ -1,1 +1,19 @@
-{"media.minutes":"{n} min","media.openHint":"S’ouvre en plein écran","media.openLink":"Ouvrir le lien vers {site}","media.openSettings":"Ouvrir Réglages","media.photo":"Photo","media.photos.one":"{count} photo","media.photos.other":"{count} photos","media.photosDenied":"ONVO ne peut rien ajouter à tes photos","media.photosDeniedHint":"Autorise-le dans Réglages pour enregistrer des photos dans ta photothèque.","media.pickFailed":"Impossible d’ouvrir cette photo. Choisis-en une autre.","media.position":"{n} sur {total}","media.rotate":"Faire pivoter","media.save":"Enregistrer dans Photos","media.saveFailed":"Impossible d’enregistrer cette photo. Réessaie.","media.saved":"Enregistrée dans Photos","media.share":"Partager la photo","media.unavailable":"Impossible de charger cette photo."}
+{
+  "media.minutes": "{n} min",
+  "media.openHint": "S’ouvre en plein écran",
+  "media.openLink": "Ouvrir le lien vers {site}",
+  "media.openSettings": "Ouvrir Réglages",
+  "media.photo": "Photo",
+  "media.photos.one": "{count} photo",
+  "media.photos.other": "{count} photos",
+  "media.photosDenied": "ONVO ne peut rien ajouter à tes photos",
+  "media.photosDeniedHint": "Autorise-le dans Réglages pour enregistrer des photos dans ta photothèque.",
+  "media.pickFailed": "Impossible d’ouvrir cette photo. Choisis-en une autre.",
+  "media.position": "{n} sur {total}",
+  "media.rotate": "Faire pivoter",
+  "media.save": "Enregistrer dans Photos",
+  "media.saveFailed": "Impossible d’enregistrer cette photo. Réessaie.",
+  "media.saved": "Enregistrée dans Photos",
+  "media.share": "Partager la photo",
+  "media.unavailable": "Impossible de charger cette photo."
+}

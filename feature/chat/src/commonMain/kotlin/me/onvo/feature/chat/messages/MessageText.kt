@@ -68,7 +68,7 @@ internal fun MessageText(
     SnugText(
         text = words,
         style = OnvoTheme.type.callout.copy(textDirection = TextDirection.Content),
-        color = if (isMine) onMine else colors.text,
+        color = if (isMine) onMine else look?.onTheirs ?: colors.text,
         modifier = modifier,
     )
 }

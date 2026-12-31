@@ -4,8 +4,8 @@ package me.onvo.navigation
 enum class AppTab {
     Home,
     Games,
-    Build,
     Inbox,
+    Link,
     You,
     ;
 
@@ -15,5 +15,3 @@ enum class AppTab {
 
 /** Sections that share one tab. */
 enum class GamesSection { Store, Rooms, Library }
-
-enum class BuildSection { Create, Projects }

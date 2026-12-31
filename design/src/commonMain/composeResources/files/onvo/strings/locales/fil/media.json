@@ -1,1 +1,19 @@
-{"media.minutes":"{n} min","media.openHint":"Binubuksan ito sa full screen","media.openLink":"Buksan ang link sa {site}","media.openSettings":"Buksan ang Settings","media.photo":"Photo","media.photos.one":"{count} photo","media.photos.other":"{count} na photo","media.photosDenied":"Hindi makapagdagdag ang ONVO sa Photos mo","media.photosDeniedHint":"Payagan ito sa Settings para makapag-save ng mga photo sa library mo.","media.pickFailed":"Hindi mabuksan ang photo na ito. Pumili ng iba.","media.position":"{n} sa {total}","media.rotate":"I-rotate","media.save":"I-save sa Photos","media.saveFailed":"Hindi ma-save ang photo na ito. Subukan ulit.","media.saved":"Na-save sa Photos","media.share":"I-share ang photo","media.unavailable":"Hindi ma-load ang photo na ito."}
+{
+  "media.minutes": "{n} min",
+  "media.openHint": "Binubuksan ito sa full screen",
+  "media.openLink": "Buksan ang link sa {site}",
+  "media.openSettings": "Buksan ang Settings",
+  "media.photo": "Photo",
+  "media.photos.one": "{count} photo",
+  "media.photos.other": "{count} na photo",
+  "media.photosDenied": "Hindi makapagdagdag ang ONVO sa Photos mo",
+  "media.photosDeniedHint": "Payagan ito sa Settings para makapag-save ng mga photo sa library mo.",
+  "media.pickFailed": "Hindi mabuksan ang photo na ito. Pumili ng iba.",
+  "media.position": "{n} sa {total}",
+  "media.rotate": "I-rotate",
+  "media.save": "I-save sa Photos",
+  "media.saveFailed": "Hindi ma-save ang photo na ito. Subukan ulit.",
+  "media.saved": "Na-save sa Photos",
+  "media.share": "I-share ang photo",
+  "media.unavailable": "Hindi ma-load ang photo na ito."
+}

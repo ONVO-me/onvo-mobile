@@ -27,11 +27,12 @@ import me.onvo.shared.posts.sheets.ReactionsSheet
 class PostDeskState {
     internal var editing by mutableStateOf<Post?>(null)
     internal var deleting by mutableStateOf<Post?>(null)
+    internal var restoring by mutableStateOf<Post?>(null)
     internal var reactions by mutableStateOf<Post?>(null)
     internal var blocking by mutableStateOf<Author?>(null)
 
     /** Something covers the posts, so nobody is reading them. */
-    val isBusy: Boolean get() = editing != null || deleting != null || reactions != null || blocking != null
+    val isBusy: Boolean get() = editing != null || deleting != null || restoring != null || reactions != null || blocking != null
 }
 
 private val LocalPostDesk = staticCompositionLocalOf<PostDeskState?> { null }
@@ -89,6 +90,16 @@ private fun Questions(
             onConfirm = { commands.delete(post) },
             onDismiss = { state.deleting = null },
             isDestructive = true,
+        )
+    }
+    state.restoring?.let { post ->
+        ConfirmDialog(
+            title = tr("inbox.restoreTitle"),
+            message = tr("inbox.restoreBody"),
+            confirmTitle = tr("inbox.restore"),
+            onConfirm = { commands.restore(post) },
+            onDismiss = { state.restoring = null },
+            isDestructive = false,
         )
     }
     state.blocking?.let { person ->

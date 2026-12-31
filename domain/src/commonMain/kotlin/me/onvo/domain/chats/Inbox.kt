@@ -82,13 +82,18 @@ class Inbox(
         is InboxPlace.Folder ->
             listOf(
                 Source(questions.list(place.shelf), AccountTopics.Questions) {
-                    if (place.shelf == QuestionShelf.Sent) InboxEntry.Sent(it) else InboxEntry.Received(it)
+                    when (place.shelf) {
+                        QuestionShelf.Sent -> InboxEntry.Sent(it)
+                        QuestionShelf.Answered -> InboxEntry.Answered(it)
+                        else -> InboxEntry.Received(it)
+                    }
                 },
             )
 
         is InboxPlace.Filtered ->
             when (place.filter) {
                 InboxFilter.All -> listOf(direct(), groups(), received())
+                InboxFilter.Requests -> listOf(Source(chats.requests, AccountTopics.DirectMessages) { InboxEntry.Direct(it) })
                 InboxFilter.Chats -> listOf(direct(), groups())
                 InboxFilter.Groups -> listOf(groups())
                 InboxFilter.Anonymous -> listOf(received(onlyAnonymous = true))

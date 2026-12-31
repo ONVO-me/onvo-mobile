@@ -1,1 +1,19 @@
-{"media.minutes":"{n} دقیقه","media.openHint":"تمام‌صفحه باز می‌شود","media.openLink":"باز کردن لینک {site}","media.openSettings":"باز کردن تنظیمات","media.photo":"عکس","media.photos.one":"{count} عکس","media.photos.other":"{count} عکس","media.photosDenied":"ONVO اجازهٔ اضافه کردن به عکس‌هایتان را ندارد","media.photosDeniedHint":"برای ذخیرهٔ عکس در گالری، در تنظیمات اجازه بدهید.","media.pickFailed":"این عکس باز نشد. عکس دیگری انتخاب کنید.","media.position":"{n} از {total}","media.rotate":"چرخاندن","media.save":"ذخیره در عکس‌ها","media.saveFailed":"این عکس ذخیره نشد. دوباره امتحان کنید.","media.saved":"در عکس‌ها ذخیره شد","media.share":"اشتراک‌گذاری عکس","media.unavailable":"این عکس بارگذاری نشد."}
+{
+  "media.minutes": "{n} دقیقه",
+  "media.openHint": "تمام‌صفحه باز می‌شود",
+  "media.openLink": "باز کردن لینک {site}",
+  "media.openSettings": "باز کردن تنظیمات",
+  "media.photo": "عکس",
+  "media.photos.one": "{count} عکس",
+  "media.photos.other": "{count} عکس",
+  "media.photosDenied": "ONVO اجازهٔ اضافه کردن به عکس‌هایتان را ندارد",
+  "media.photosDeniedHint": "برای ذخیرهٔ عکس در گالری، در تنظیمات اجازه بدهید.",
+  "media.pickFailed": "این عکس باز نشد. عکس دیگری انتخاب کنید.",
+  "media.position": "{n} از {total}",
+  "media.rotate": "چرخاندن",
+  "media.save": "ذخیره در عکس‌ها",
+  "media.saveFailed": "این عکس ذخیره نشد. دوباره امتحان کنید.",
+  "media.saved": "در عکس‌ها ذخیره شد",
+  "media.share": "اشتراک‌گذاری عکس",
+  "media.unavailable": "این عکس بارگذاری نشد."
+}

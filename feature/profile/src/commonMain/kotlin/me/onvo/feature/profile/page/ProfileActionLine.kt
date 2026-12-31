@@ -70,6 +70,7 @@ internal class ProfileMenu(
     val onAsk: () -> Unit,
     val onShare: () -> Unit,
     val onCopyLink: () -> Unit,
+    val onOpenPublic: (() -> Unit)? = null,
     /** Null without people like this one. */
     val suggestedTitle: String?,
     val onSuggested: () -> Unit,
@@ -160,6 +161,7 @@ private fun entries(
     val gift = MenuEntry(tr("crew.gift"), OnvoIcon.Gift, onClick = onGift)
     val share = MenuEntry(tr("profile.share"), OnvoIcon.Share, onClick = menu.onShare)
     val copy = MenuEntry(tr("profile.copyLink"), OnvoIcon.Link, onClick = menu.onCopyLink)
+    val openPublic = menu.onOpenPublic?.let { MenuEntry(tr("profile.openPublic"), OnvoIcon.Globe, onClick = it) }
     val suggested = menu.suggestedTitle?.let { MenuEntry(tr(it), OnvoIcon.People, onClick = menu.onSuggested) }
     val photo = menu.onPhoto?.let { MenuEntry(tr("profile.viewAvatar"), OnvoIcon.PersonCircle, onClick = it) }
     val block =
@@ -176,6 +178,7 @@ private fun entries(
         gift.takeIf { isMember && !isBlocked },
         share,
         copy,
+        openPublic,
         suggested.takeUnless { isBlocked },
         photo,
     ) + if (isMember) listOf(block, report) else listOf(report)

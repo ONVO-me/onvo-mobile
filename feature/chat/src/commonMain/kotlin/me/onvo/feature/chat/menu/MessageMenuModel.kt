@@ -10,6 +10,7 @@ import me.onvo.domain.people.Author
 /** @param author whoever wrote the message. */
 @Composable
 internal fun MessageAction.title(author: Author?): String = when (this) {
+    MessageAction.View -> tr("page.open")
     MessageAction.Reply -> tr("inbox.reply")
     MessageAction.CreateRoom -> tr("invite.chat.createRoom")
     MessageAction.Copy -> tr("inbox.message.copy")
@@ -23,6 +24,7 @@ internal fun MessageAction.title(author: Author?): String = when (this) {
 internal val MessageAction.icon: OnvoIcon
     get() =
         when (this) {
+            MessageAction.View -> OnvoIcon.Eye
             MessageAction.Reply -> OnvoIcon.Reply
             MessageAction.CreateRoom -> OnvoIcon.Door
             MessageAction.Copy -> OnvoIcon.Copy

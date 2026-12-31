@@ -31,11 +31,22 @@ class ReportViewModel(
     private val session: SessionStore,
 ) : MviViewModel<ReportState, ReportIntent, ReportEffect>(ReportState(subject)) {
     init {
-        if (known != null) {
-            show(known)
-        } else if (subject is ReportSubject.Person) {
-            people.peek(subject.id)?.let { show(it.author) }
-                ?: viewModelScope.launch { people.load(subject.id).getOrNull()?.let { show(it.author) } }
+        if (subject is ReportSubject.Person) {
+            if (known == null) {
+                people.peek(subject.id)?.let { show(it.author) }
+                    ?: viewModelScope.launch { people.load(subject.id).getOrNull()?.let { show(it.author) } }
+            }
+            loadActions(subject.id)
+        }
+    }
+
+    private fun loadActions(accountId: String) {
+        update { copy(isLoadingActions = true, actionsFailed = false) }
+        viewModelScope.launch {
+            when (val res = reports.actions(accountId)) {
+                is AppResult.Success -> update { copy(actions = res.value, isLoadingActions = false, actionsFailed = false) }
+                is AppResult.Failure -> update { copy(isLoadingActions = false, actionsFailed = true) }
+            }
         }
     }
 
@@ -52,6 +63,7 @@ class ReportViewModel(
             is ReportIntent.Choose -> update { copy(reason = intent.reason) }
             is ReportIntent.Write -> update { copy(note = intent.note.take(ReportsRepository.MAX_NOTE)) }
             is ReportIntent.Block -> update { copy(blocks = intent.isOn && author != null) }
+            ReportIntent.RetryActions -> (subject as? ReportSubject.Person)?.let { loadActions(it.id) }
             ReportIntent.Submit ->
                 when {
                     !now.canSend -> Unit

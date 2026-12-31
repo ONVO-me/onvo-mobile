@@ -5,6 +5,8 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import me.onvo.core.error.AppError
+import me.onvo.core.result.AppResult
+import me.onvo.core.result.EmptyResult
 import me.onvo.domain.people.Author
 
 /**
@@ -66,7 +68,13 @@ interface ChatThread {
 
     suspend fun setMuted(muted: Boolean)
 
-    suspend fun setTheme(theme: ChatSkin?) = Unit
+    suspend fun setLook(
+        theme: String?,
+        photo: ChatPhotoUpload? = null,
+    ): AppResult<ChatDress, AppError> = AppResult.failure(AppError.Unknown())
+
+    /** Accepts a DM request (`POST dms/{user}/accept`) so it becomes a regular chat. */
+    suspend fun accept(): EmptyResult<AppError> = AppResult.failure(AppError.Unknown())
 
     /** What a profile says about the other person of a direct chat. */
     fun know(
@@ -115,7 +123,11 @@ data class ChatThreadState(
     val person: Author? = null,
     val group: ChatGroup? = null,
     val isMuted: Boolean = false,
-    val theme: ChatSkin? = null,
+    val theme: String? = null,
+    val background: ChatBackground? = null,
+    val isRequest: Boolean = false,
+    val images: ImageAccess? = null,
+    val quota: ImageQuota? = null,
     /** The viewer blocked the other person. */
     val isBlocked: Boolean = false,
     /** Null also while nothing is known yet. Then the composer stays, and sending waits. */

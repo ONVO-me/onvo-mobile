@@ -47,8 +47,6 @@ import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.games.GameLimits
 import me.onvo.feature.studio.brandGlow
 import me.onvo.feature.studio.readable
-import me.onvo.navigation.AppTab
-import me.onvo.navigation.BuildSection
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.Route
 import me.onvo.navigation.Sheet
@@ -66,8 +64,7 @@ internal fun ColumnScope.NewGameRoot() {
                 is NewGameEffect.Open -> {
                     haptics.play(Haptic.Success)
                     navigator.dismiss()
-                    navigator.show(BuildSection.Projects)
-                    navigator.open(Route.Project(effect.game), AppTab.Build)
+                    navigator.open(Route.Project(effect.game))
                 }
                 NewGameEffect.Failed -> haptics.play(Haptic.Failure)
             }
@@ -76,25 +73,24 @@ internal fun ColumnScope.NewGameRoot() {
     NewGameSheet(
         state,
         model::onIntent,
+        onIdea = {
+            navigator.dismiss()
+            navigator.open(Route.Create)
+        },
         onFiles = {
             navigator.dismiss()
             navigator.present(Sheet.ImportGame())
         },
-        onAgent = {
-            navigator.dismiss()
-            navigator.show(BuildSection.Create)
-            navigator.open(null, AppTab.Build)
-        },
     )
 }
 
-/** The three ways to begin: with files, with an agent, or with an empty page. */
+/** The three ways to begin: with an idea, with files, or with an empty page. */
 @Composable
 internal fun ColumnScope.NewGameSheet(
     state: NewGameState,
     onIntent: (NewGameIntent) -> Unit,
+    onIdea: () -> Unit,
     onFiles: () -> Unit,
-    onAgent: () -> Unit,
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(state.isNaming) { if (state.isNaming) focus.requestFocus() }
@@ -104,13 +100,13 @@ internal fun ColumnScope.NewGameSheet(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.readable().padding(bottom = OnvoSpacing.xl), Arrangement.spacedBy(OnvoSpacing.md)) {
-            Files(enabled = !state.isCreating, onFiles)
+            IdeaHero(enabled = !state.isCreating, onIdea)
             GroupedSection(isRaised = true) {
                 ActionRow(
-                    tr("studio.new.agent"),
-                    onAgent,
-                    detail = tr("studio.new.agent.body"),
-                    icon = OnvoIcon.Bot,
+                    tr("studio.new.files"),
+                    onFiles,
+                    detail = tr("studio.new.files.body"),
+                    icon = OnvoIcon.Upload,
                     accessory = RowAccessory.Chevron,
                     enabled = !state.isCreating,
                 )
@@ -129,9 +125,9 @@ internal fun ColumnScope.NewGameSheet(
     }
 }
 
-/** The fastest way to something that can be played, so it is the largest. */
+/** Starting from an idea in Build is the primary hero card in ONVO 4.0.1. */
 @Composable
-private fun Files(
+private fun IdeaHero(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
@@ -147,11 +143,11 @@ private fun Files(
         Arrangement.spacedBy(OnvoSpacing.xl),
     ) {
         Box(Modifier.size(60.dp).background(OnvoTheme.colors.action, OnvoShape.xl), Alignment.Center) {
-            Icon(OnvoIcon.Upload, null, size = 28.dp, tint = OnvoTheme.colors.onAction)
+            Icon(OnvoIcon.Sparkles, null, size = 28.dp, tint = OnvoTheme.colors.onAction)
         }
         Column(verticalArrangement = Arrangement.spacedBy(OnvoSpacing.xs)) {
-            Text(tr("studio.new.files"), style = OnvoTheme.type.title2, color = OnvoTheme.colors.text)
-            Text(tr("studio.new.files.body"), style = OnvoTheme.type.callout, color = OnvoTheme.colors.textSecondary)
+            Text(tr("studio.new.agent"), style = OnvoTheme.type.title2, color = OnvoTheme.colors.text)
+            Text(tr("studio.new.agent.body"), style = OnvoTheme.type.callout, color = OnvoTheme.colors.textSecondary)
         }
     }
 }

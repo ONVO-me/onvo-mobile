@@ -1,1 +1,19 @@
-{"shell.tab.home":"الرئيسية","shell.tab.games":"الألعاب","shell.tab.build":"اصنع","shell.tab.inbox":"الرسائل","shell.tab.you":"أنت","shell.split.build":"اختر لعبة","shell.switchGame.title":"هل تغادر غرفتك لتلعب {game}؟","shell.switchGame.message":"يمكنك أن تكون في لعبة واحدة فقط في كل مرة.","shell.switchGame.confirm":"غادر والعب","shell.region.still":"ما زال غير متاح هنا.","shell.guest.signIn":"سجّل الدخول أو أنشئ حسابًا","shell.guest.messages.title":"محادثاتك هنا","shell.guest.messages.message":"راسل أصدقاءك وأنشئ مجموعات وأرسل دعوات اللعب بحساب مجاني.","shell.guest.profile.title":"اجعله ملكك","shell.guest.profile.message":"الحساب المجاني يجمع تقدّمك وتقييماتك وأصدقاءك في مكان واحد.","shell.compose":"إنشاء"}
+{
+  "shell.tab.home": "الرئيسية",
+  "shell.tab.games": "الألعاب",
+  "shell.tab.build": "اصنع",
+  "shell.tab.link": "رابطي",
+  "shell.tab.inbox": "الرسائل",
+  "shell.tab.you": "أنت",
+  "shell.split.build": "اختر لعبة",
+  "shell.switchGame.title": "هل تغادر غرفتك لتلعب {game}؟",
+  "shell.switchGame.message": "يمكنك أن تكون في لعبة واحدة فقط في كل مرة.",
+  "shell.switchGame.confirm": "غادر والعب",
+  "shell.region.still": "ما زال غير متاح هنا.",
+  "shell.guest.signIn": "سجّل الدخول أو أنشئ حسابًا",
+  "shell.guest.messages.title": "محادثاتك هنا",
+  "shell.guest.messages.message": "راسل أصدقاءك وأنشئ مجموعات وأرسل دعوات اللعب بحساب مجاني.",
+  "shell.guest.profile.title": "اجعله ملكك",
+  "shell.guest.profile.message": "الحساب المجاني يجمع تقدّمك وتقييماتك وأصدقاءك في مكان واحد.",
+  "shell.compose": "إنشاء"
+}

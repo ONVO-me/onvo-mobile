@@ -19,6 +19,7 @@ enum class PlanFeature(
     Badge("badge.plus", "membership.android.badgeText", seal = BadgeArtwork.Plus),
     Rooms("membership.plus.rooms", icon = OnvoIcon.Waveform),
     Stories("membership.plus.stories", icon = OnvoIcon.StoryAdd),
+    Photos("membership.plus.photos", icon = OnvoIcon.Image),
     Senders("membership.plus.senders", "premium.feature.senderHintDesc", OnvoIcon.Eye),
     Receipts("membership.plus.receipts", "premium.feature.readReceiptsDesc", OnvoIcon.CheckDouble),
     Unsend("membership.plus.unsend", "premium.feature.unsendDesc", OnvoIcon.Undo),
@@ -45,6 +46,9 @@ enum class PlanFeature(
         fun of(topic: MembershipTopic?): PlanFeature? = when (topic) {
             MembershipTopic.Rooms, MembershipTopic.Voice -> Rooms
             MembershipTopic.Messages, MembershipTopic.Themes -> Senders
+            MembershipTopic.Photos -> Photos
+            MembershipTopic.Restore -> Unsend
+            MembershipTopic.Stories -> Stories
             MembershipTopic.Badge, MembershipTopic.Profile, MembershipTopic.Crew -> Badge
             MembershipTopic.Links -> Link
             MembershipTopic.Builder, MembershipTopic.Remix, null -> null

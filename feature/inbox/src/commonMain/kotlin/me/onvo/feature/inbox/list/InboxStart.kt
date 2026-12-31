@@ -61,6 +61,13 @@ internal fun InboxStart(
             EmptyState(art = EmptyArt.Inbox, title = tr("inbox.start.title"), modifier = modifier) {
                 OnvoButton(tr("inbox.list.new"), doors.onWrite, icon = OnvoIcon.Compose)
             }
+        InboxFilter.Requests ->
+            EmptyState(
+                art = EmptyArt.Inbox,
+                title = tr("inbox.filter.requests"),
+                message = tr("inbox.start.requests"),
+                modifier = modifier,
+            )
         InboxFilter.Groups ->
             EmptyState(art = EmptyArt.People, title = tr("inbox.filter.groups"), message = tr("inbox.start.groups"), modifier = modifier) {
                 OnvoButton(tr("inbox.list.newGroup"), doors.onNewGroup, icon = OnvoIcon.PersonPlus)

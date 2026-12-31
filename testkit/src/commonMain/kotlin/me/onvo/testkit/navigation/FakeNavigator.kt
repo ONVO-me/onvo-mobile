@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import me.onvo.navigation.AppLink
 import me.onvo.navigation.AppTab
-import me.onvo.navigation.BuildSection
 import me.onvo.navigation.GamesSection
 import me.onvo.navigation.Handover
 import me.onvo.navigation.Navigator
@@ -28,7 +27,6 @@ class FakeNavigator(
     override val homeFeed = MutableStateFlow(AppLink.HomeFeed.entries.first())
     override val gamesSection = MutableStateFlow(GamesSection.entries.first())
     override val libraryShelf = MutableStateFlow(AppLink.LibraryShelf.entries.first())
-    override val buildSection = MutableStateFlow(BuildSection.entries.first())
     override val projectFilter = MutableStateFlow(AppLink.ProjectFilter.entries.first())
     override val roomGames = Handover<List<String>>()
     override val remix = Handover<String>()
@@ -87,10 +85,6 @@ class FakeNavigator(
 
     override fun show(shelf: AppLink.LibraryShelf) {
         libraryShelf.value = shelf
-    }
-
-    override fun show(section: BuildSection) {
-        buildSection.value = section
     }
 
     override fun show(filter: AppLink.ProjectFilter) {

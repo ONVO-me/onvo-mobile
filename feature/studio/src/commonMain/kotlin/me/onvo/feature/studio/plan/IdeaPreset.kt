@@ -10,10 +10,12 @@ enum class IdeaPreset(
     val category: GameCategory,
     val players: Int,
 ) {
+    Dragons("dragons", GameCategory.Adventure, 1),
+    Quiz("quiz", GameCategory.Party, 4),
     Wave("wave", GameCategory.Racing, 4),
     Rally("rally", GameCategory.Racing, 2),
-    Skate("skate", GameCategory.Sports, 4),
     Hide("hide", GameCategory.Party, 8),
+    Skate("skate", GameCategory.Sports, 4),
     ;
 
     val titleKey: String get() = "agents.idea.$wire.title"

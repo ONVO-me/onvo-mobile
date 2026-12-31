@@ -1,6 +1,5 @@
 package me.onvo.feature.projects
 
-import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -27,20 +26,18 @@ import me.onvo.feature.projects.project.ProjectViewModel
 import me.onvo.navigation.Feature
 import me.onvo.navigation.PublicAddress
 import me.onvo.navigation.Route
-import me.onvo.navigation.Slot
 import me.onvo.platform.network.NetworkStatus
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.scope.Scope
 import org.koin.dsl.binds
 import org.koin.dsl.module
 
-/** The games of a creator: the list in the Build tab, and the page of each with its editors, versions and releases. */
+/** The games of a creator: the projects list under Games/Build, and the page of each with its editors, versions and releases. */
 object ProjectsFeature : Feature {
     override val modules = listOf(projectsModule)
 
-    override val slots = mapOf<Slot, @Composable () -> Unit>(Slot.BuildProjects to { ProjectsSection() })
-
     override fun EntryProviderScope<Route>.screens() {
+        entry<Route.Projects> { ProjectsSection() }
         entry<Route.Project> { ProjectRoot(it) }
         entry<Route.Analytics> { AnalyticsRoot(it.gameId) }
     }

@@ -1,6 +1,5 @@
 package me.onvo.feature.studio
 
-import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import me.onvo.feature.studio.chat.BuildChatRoot
 import me.onvo.feature.studio.chat.BuildSessionsRoot
@@ -9,20 +8,18 @@ import me.onvo.feature.studio.create.RemixSheetRoot
 import me.onvo.feature.studio.fresh.NewGameRoot
 import me.onvo.feature.studio.handoff.HandoffRoot
 import me.onvo.feature.studio.importing.ImportRoot
-import me.onvo.navigation.AppTab
 import me.onvo.navigation.Feature
 import me.onvo.navigation.Route
 import me.onvo.navigation.Sheet
 import me.onvo.navigation.SheetScope
 import me.onvo.navigation.SheetStyle
 
-/** Making games: the Build tab, MindWire AI Builder chats, new games, their files and connected agents. */
+/** Making games: the Build screen under Games, MindWire AI Builder chats, new games, their files and connected agents. */
 object StudioFeature : Feature {
     override val modules = listOf(studioModule, studioPlatformModule)
 
-    override val tabs = mapOf<AppTab, @Composable () -> Unit>(AppTab.Build to { BuildRoot() })
-
     override fun EntryProviderScope<Route>.screens() {
+        entry<Route.Create> { BuildRoot() }
         entry<Route.BuildChats> { BuildSessionsRoot() }
         entry<Route.BuildChat> { BuildChatRoot(it.id) }
     }

@@ -107,6 +107,7 @@ private fun InboxHome() {
         bar =
             InboxBarDoors(
                 onNotifications = { navigator.open(Route.Notifications) },
+                onAnswered = { navigator.open(Route.InboxShelf(AppLink.InboxShelf.Answered)) },
                 onArchive = { navigator.open(Route.InboxShelf(AppLink.InboxShelf.Archive)) },
                 onSent = { navigator.open(Route.InboxShelf(AppLink.InboxShelf.Sent)) },
                 onSettings = { navigator.open(Route.Settings(AppLink.SettingsSection.Inbox)) },

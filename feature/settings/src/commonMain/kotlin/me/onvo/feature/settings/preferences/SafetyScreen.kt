@@ -144,6 +144,16 @@ private fun Profile(
         icon = OnvoIcon.Lock,
         enabled = !state.isSavingPrivacy,
     )
+    state.showGender?.let { showGender ->
+        ToggleRow(
+            title = tr("privacy.gender"),
+            isOn = showGender,
+            onChange = { onIntent(PreferencesIntent.SetShowGender(it)) },
+            modifier = Modifier.setting("privacy.gender"),
+            icon = OnvoIcon.Gender,
+            enabled = !state.isSavingGender,
+        )
+    }
     PreferenceToggle(
         SafetyPreference.HideStoryViews,
         "settings.safety.hide_stories_view",

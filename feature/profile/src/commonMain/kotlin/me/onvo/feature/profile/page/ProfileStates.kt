@@ -30,6 +30,7 @@ import me.onvo.design.icons.OnvoIcon
 import me.onvo.design.text.tr
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.domain.people.Profile
+import me.onvo.domain.people.ProfileLook
 import me.onvo.feature.profile.page.ProfileContract.Problem
 import me.onvo.navigation.AppTab
 import me.onvo.navigation.ComposeDraft
@@ -98,6 +99,7 @@ internal fun ProfileEmpty(
     tab: ProfileTab,
     username: String,
     isSelf: Boolean,
+    look: ProfileLook? = null,
 ) {
     val navigator = LocalNavigator.current
     when {
@@ -116,8 +118,19 @@ internal fun ProfileEmpty(
                 OnvoButton(tr("profile.empty.saved.action"), { navigator.open(null, AppTab.Home) }, kind = ButtonKind.Secondary)
             }
         isSelf ->
-            EmptyState(tr("profile.empty.own.title"), art = EmptyArt.Timeline, message = tr("profile.empty.own.text")) {
-                OwnStart()
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = OnvoSpacing.page, vertical = OnvoSpacing.md),
+                verticalArrangement = Arrangement.spacedBy(OnvoSpacing.lg),
+            ) {
+                FirstMessageCard(username = username, look = look)
+                OnvoButton(
+                    title = tr("profile.empty.own.write"),
+                    onClick = { navigator.present(Sheet.Compose(ComposeDraft())) },
+                    icon = OnvoIcon.Compose,
+                    kind = ButtonKind.Secondary,
+                    fullWidth = true,
+                )
+                LinkSteps()
             }
         else ->
             EmptyState(

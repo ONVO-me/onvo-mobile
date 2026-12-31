@@ -47,6 +47,7 @@ internal fun StoryRingFace(
             url = user.avatarUrlLarge ?: user.avatarUrl,
             name = user.name,
             size = size,
+            isBusiness = user.isBusiness,
             ring = if (progress == null) ring else StoryRingState.Seen,
             fallbackUrl = user.avatarUrl,
         )

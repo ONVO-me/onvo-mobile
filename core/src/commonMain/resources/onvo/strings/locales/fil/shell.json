@@ -1,1 +1,19 @@
-{"shell.tab.home":"Home","shell.tab.games":"Games","shell.tab.build":"Gumawa","shell.tab.inbox":"Inbox","shell.tab.you":"Ikaw","shell.split.build":"Pumili ng game","shell.switchGame.title":"Umalis sa room para laruin ang {game}?","shell.switchGame.message":"Isang game lang ang puwede mong salihan sa isang pagkakataon.","shell.switchGame.confirm":"Umalis at maglaro","shell.region.still":"Hindi pa rin available dito.","shell.guest.signIn":"Mag-log in o gumawa ng account","shell.guest.messages.title":"Dito makikita ang mga chat mo","shell.guest.messages.message":"Mag-message sa mga kaibigan, gumawa ng group, at mag-send ng game invite gamit ang libreng account.","shell.guest.profile.title":"Gawin itong sa iyo","shell.guest.profile.message":"Sa libreng account, magkakasama ang mga save, rating, at kaibigan mo.","shell.compose":"Mag-post"}
+{
+  "shell.tab.home": "Home",
+  "shell.tab.games": "Games",
+  "shell.tab.build": "Gumawa",
+  "shell.tab.link": "Link",
+  "shell.tab.inbox": "Inbox",
+  "shell.tab.you": "Ikaw",
+  "shell.split.build": "Pumili ng game",
+  "shell.switchGame.title": "Umalis sa room para laruin ang {game}?",
+  "shell.switchGame.message": "Isang game lang ang puwede mong salihan sa isang pagkakataon.",
+  "shell.switchGame.confirm": "Umalis at maglaro",
+  "shell.region.still": "Hindi pa rin available dito.",
+  "shell.guest.signIn": "Mag-log in o gumawa ng account",
+  "shell.guest.messages.title": "Dito makikita ang mga chat mo",
+  "shell.guest.messages.message": "Mag-message sa mga kaibigan, gumawa ng group, at mag-send ng game invite gamit ang libreng account.",
+  "shell.guest.profile.title": "Gawin itong sa iyo",
+  "shell.guest.profile.message": "Sa libreng account, magkakasama ang mga save, rating, at kaibigan mo.",
+  "shell.compose": "Mag-post"
+}

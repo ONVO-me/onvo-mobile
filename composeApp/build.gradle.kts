@@ -234,10 +234,22 @@ compose.resources {
 }
 
 // Which types of other modules count as stable.
+val isReleaseOnlyComposeBuild =
+    gradle.startParameter.taskNames.any {
+        it.contains("Release", ignoreCase = true) || it.contains("Performance", ignoreCase = true)
+    } &&
+        gradle.startParameter.taskNames.none {
+            it.contains("Debug", ignoreCase = true) || it.contains("Test", ignoreCase = true)
+        }
+
 composeCompiler {
     stabilityConfigurationFiles.add(
         rootProject.layout.projectDirectory.file("compose_compiler_config.conf"),
     )
+    if (isReleaseOnlyComposeBuild) {
+        includeSourceInformation.set(false)
+        includeTraceMarkers.set(false)
+    }
 }
 
 // Conditionally apply Google Services + Crashlytics plugins only if config files exist

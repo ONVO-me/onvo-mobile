@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import me.onvo.core.dispatcher.DispatcherProvider
 import me.onvo.domain.chats.ChatsRepository
 import me.onvo.feature.stories.platform.platformContext
+import me.onvo.feature.stories.ring.RingSheetRoot
 import me.onvo.feature.stories.row.StoryRowRoot
 import me.onvo.feature.stories.row.StoryRowViewModel
 import me.onvo.feature.stories.sheets.ActivityViewModel
@@ -15,6 +16,7 @@ import me.onvo.feature.stories.viewer.StoryDrafts
 import me.onvo.feature.stories.viewer.StoryViewerRoot
 import me.onvo.feature.stories.viewer.StoryViewerViewModel
 import me.onvo.navigation.Feature
+import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.Sheet
 import me.onvo.navigation.SheetScope
 import me.onvo.navigation.SheetStyle
@@ -30,6 +32,10 @@ object StoriesFeature : Feature {
 
     override fun SheetScope.sheets() {
         sheet<Sheet.Story>(SheetStyle.Stage) { StoryViewerRoot(it) }
+        sheet<Sheet.StoryRing>(SheetStyle.Tall) { sheet ->
+            val navigator = LocalNavigator.current
+            RingSheetRoot(trying = sheet.trying, onClose = navigator::dismiss)
+        }
     }
 }
 
@@ -39,7 +45,7 @@ private val storiesModule =
         single<StoryDesk> {
             LiveStoryDesk(get<ChatsRepository>().outbox, get(), get(), get(), platformContext(), get<DispatcherProvider>().default)
         }
-        viewModel { StoryRowViewModel(get(), get(), get(), get()) }
+        viewModel { StoryRowViewModel(get(), get(), get(), get(), get()) }
         viewModel { target -> StoryViewerViewModel(target.get(), get(), get(), get(), get(), get()) }
         viewModel { of -> CommentsViewModel(of.get(), of.get(), get(), get(), get()) }
         viewModel { of -> ActivityViewModel(of.get(), get()) }

@@ -48,10 +48,13 @@ class OnvoFormatTest {
         assertEquals("59m", ago(3599))
         assertEquals("23h", ago(86_399))
         assertEquals("6d", ago(604_799))
-        assertEquals("Dec 17", ago(604_800))
+        assertEquals("7d", ago(604_800))
+        assertEquals("29d", ago(29 * 86_400))
+        assertEquals("1mo", ago(30 * 86_400))
+        assertEquals("1y", ago(365 * 86_400))
         assertEquals("2 د", ago(120, "ar"))
         assertEquals("2 س", ago(7200, "ar"))
-        assertEquals("17 ديسمبر", ago(604_800, "ar"))
+        assertEquals("7 ي", ago(604_800, "ar"))
     }
 
     @Test
@@ -63,7 +66,7 @@ class OnvoFormatTest {
             assertEquals(now, OnvoFormat.relative(time, date + change - 1.seconds, "en", "UTC"))
             assertTrue(now != OnvoFormat.relative(time, date + change, "en", "UTC"), "$age")
         }
-        assertNull(OnvoFormat.relativeChangesIn(date - 604_800.seconds, date))
+        assertNull(OnvoFormat.relativeChangesIn(date - (30 * 86_400).seconds, date))
         // The clock of the server may be ahead.
         assertEquals(6.seconds, OnvoFormat.relativeChangesIn(date + 5.seconds, date))
     }

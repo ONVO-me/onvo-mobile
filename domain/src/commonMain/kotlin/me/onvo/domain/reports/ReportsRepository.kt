@@ -1,6 +1,7 @@
 package me.onvo.domain.reports
 
 import me.onvo.core.error.AppError
+import me.onvo.core.result.AppResult
 import me.onvo.core.result.EmptyResult
 
 enum class ReportTarget(
@@ -28,6 +29,9 @@ enum class ReportReason(
 
 /** Games, their comments and rooms are reported at the games. */
 interface ReportsRepository {
+    /** Immediate moderation actions available to verified team members for [accountId] (`GET /v3/reports/options/{id}`). */
+    suspend fun actions(accountId: String): AppResult<Map<String, String>, AppError> = AppResult.Success(emptyMap())
+
     suspend fun submit(
         target: ReportTarget,
         targetId: String,

@@ -2,6 +2,7 @@ package me.onvo.domain.chats
 
 /** What can be done with a message, in the order of its menu. Reactions are a row of their own. */
 enum class MessageAction {
+    View,
     Reply,
 
     /** Opens a room of the game this message shares. */

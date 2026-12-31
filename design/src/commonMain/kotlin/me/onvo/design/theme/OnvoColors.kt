@@ -1,7 +1,32 @@
 package me.onvo.design.theme
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+
+/** True when surfaces sit over blurred cover/look colors (e.g. Link tab, ChatThemeView). */
+val LocalIsOnGlow = compositionLocalOf { false }
+
+/** Parses `#rrggbb` or `#rrggbbaa` hex colors (invalid strings return [Color.Transparent]). */
+fun parseHexColor(text: String?): Color {
+    val clean = text?.trim()?.removePrefix("#").orEmpty()
+    if (clean.length != 6 && clean.length != 8) return Color.Transparent
+    val value = clean.toLongOrNull(16) ?: return Color.Transparent
+    return if (clean.length == 6) {
+        Color(
+            red = ((value shr 16) and 0xFF).toInt(),
+            green = ((value shr 8) and 0xFF).toInt(),
+            blue = (value and 0xFF).toInt(),
+        )
+    } else {
+        Color(
+            red = ((value shr 24) and 0xFF).toInt(),
+            green = ((value shr 16) and 0xFF).toInt(),
+            blue = ((value shr 8) and 0xFF).toInt(),
+            alpha = (value and 0xFF).toInt(),
+        )
+    }
+}
 
 /**
  * The ONVO palette. Ink on lemon is the brand pair and is the same in both themes.

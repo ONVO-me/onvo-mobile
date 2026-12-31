@@ -287,6 +287,31 @@ internal class GameConversation(
     private fun find(id: String): GameComment? =
         discussion.value.run { comments.items + threads.values.flatMap { it.items } }.firstOrNull { it.id == id }
 
+    // Editing
+
+    suspend fun editComment(
+        comment: String,
+        body: String,
+    ): EmptyResult<AppError> {
+        val clean = body.trimmedTo(GameLimits.comment)
+        val answer =
+            scope
+                .async {
+                    unlessAccountChanged { api.patch("games/$game/comments/$comment", jsonBody("body" to clean)) }
+                }.await()
+        if (answer is AppResult.Failure) {
+            if (answer.error.isNotFound) drop(comment)
+            return answer
+        }
+        discussion.update { now ->
+            now.copy(
+                comments = now.comments.change(comment) { it.copy(body = clean, isEdited = true) },
+                threads = now.threads.mapValues { (_, list) -> list.change(comment) { it.copy(body = clean, isEdited = true) } }.toImmutableMap(),
+            )
+        }
+        return AppResult.success(Unit)
+    }
+
     // Deleting
 
     suspend fun delete(comment: String): EmptyResult<AppError> {

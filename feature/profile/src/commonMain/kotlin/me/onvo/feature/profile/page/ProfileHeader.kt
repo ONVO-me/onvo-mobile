@@ -154,12 +154,12 @@ private fun Identity(
                 count = if (profile != null && !isBlocked) profile.counts.followers else null,
                 label = tr("profile.followersLabel"),
                 onOpen = if (profile != null && !isBlocked && state.isOpen) ({ parts.doors.followers(profile.username) }) else null,
+                isLoading = profile == null,
                 modifier = Modifier.weight(1f).offset(y = 14.dp),
             )
             Box(contentAlignment = Alignment.Center) {
                 ProfileFace(
                     person = person,
-                    isSmall = state.profile?.smallAvatar == true,
                     stories = state.stories,
                     isOnArt = hasArt,
                     onStory = { state.stories?.let { parts.doors.story(it, person) } },
@@ -191,6 +191,7 @@ private fun Identity(
                 count = if (profile != null && !isBlocked) profile.counts.following else null,
                 label = tr("profile.followingLabel"),
                 onOpen = if (profile != null && !isBlocked && state.isOpen) ({ parts.doors.following(profile.username) }) else null,
+                isLoading = profile == null,
                 modifier = Modifier.weight(1f).offset(y = 14.dp),
             )
         }
@@ -276,6 +277,7 @@ private fun Others(
                 onAsk = doors.ask,
                 onShare = { doors.share(profile) },
                 onCopyLink = { doors.copyLink(profile.username, true) },
+                onOpenPublic = { doors.web(profile.username) },
                 suggestedTitle = suggested?.titleKey,
                 onSuggested = { showsSuggested = true },
                 onPhoto = onPhoto.takeIf { state.stories != null && profile.author.photo != null },

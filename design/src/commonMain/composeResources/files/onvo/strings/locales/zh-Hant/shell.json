@@ -1,1 +1,19 @@
-{"shell.tab.home":"首頁","shell.tab.games":"遊戲","shell.tab.build":"製作","shell.tab.inbox":"訊息","shell.tab.you":"我","shell.split.build":"選擇一個遊戲","shell.switchGame.title":"要離開房間去玩 {game} 嗎？","shell.switchGame.message":"你一次只能玩一個遊戲。","shell.switchGame.confirm":"離開去玩","shell.region.still":"這裡還是無法使用。","shell.guest.signIn":"登入或建立帳號","shell.guest.messages.title":"你的聊天都在這裡","shell.guest.messages.message":"註冊免費帳號，傳訊息給朋友、建立群組、發送遊戲邀請。","shell.guest.profile.title":"打造你的頁面","shell.guest.profile.message":"有了免費帳號，存檔、評分和朋友都會保留在一起。","shell.compose":"發布"}
+{
+  "shell.tab.home": "首頁",
+  "shell.tab.games": "遊戲",
+  "shell.tab.build": "製作",
+  "shell.tab.link": "連結",
+  "shell.tab.inbox": "訊息",
+  "shell.tab.you": "我",
+  "shell.split.build": "選擇一個遊戲",
+  "shell.switchGame.title": "要離開房間去玩 {game} 嗎？",
+  "shell.switchGame.message": "你一次只能玩一個遊戲。",
+  "shell.switchGame.confirm": "離開去玩",
+  "shell.region.still": "這裡還是無法使用。",
+  "shell.guest.signIn": "登入或建立帳號",
+  "shell.guest.messages.title": "你的聊天都在這裡",
+  "shell.guest.messages.message": "註冊免費帳號，傳訊息給朋友、建立群組、發送遊戲邀請。",
+  "shell.guest.profile.title": "打造你的頁面",
+  "shell.guest.profile.message": "有了免費帳號，存檔、評分和朋友都會保留在一起。",
+  "shell.compose": "發布"
+}

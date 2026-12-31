@@ -172,7 +172,7 @@ private fun ProfileList(
                         )
                     }
                 }
-                postItems(feed.posts, feed.events) { ProfileEmpty(state.tab, profile.username, state.isSelf) }
+                postItems(feed.posts, feed.events) { ProfileEmpty(state.tab, profile.username, state.isSelf, look = profile.look) }
             }
         }
     }

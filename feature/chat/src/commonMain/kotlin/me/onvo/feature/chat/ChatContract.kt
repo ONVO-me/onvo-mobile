@@ -8,7 +8,7 @@ import me.onvo.domain.chats.ChatID
 import me.onvo.domain.chats.ChatLine
 import me.onvo.domain.chats.ChatNotice
 import me.onvo.domain.chats.ChatQuote
-import me.onvo.domain.chats.ChatSkin
+import me.onvo.domain.chats.ChatSkinList
 import me.onvo.domain.chats.ChatThreadState
 import me.onvo.domain.chats.GroupLeaving
 import me.onvo.domain.chats.MessageAction
@@ -38,6 +38,9 @@ data class ChatState(
     /** The line that has "New messages" above itself. */
     val unread: String? = null,
     val question: ChatQuestion? = null,
+    val themes: ChatSkinList = ChatSkinList(),
+    val isApplyingLook: Boolean = false,
+    val isAcceptingRequest: Boolean = false,
 ) {
     enum class Stage {
         /** Looks for the account behind a name. */
@@ -61,8 +64,8 @@ data class ChatState(
     val group: ChatGroup? get() = thread?.group
     val person: Author? get() = thread?.person
 
-    /** Somebody can write here, or may once the chat is loaded. */
-    val hasComposer: Boolean get() = thread != null && thread.lock == null && stage in writable
+    /** Somebody can write here, or may once the chat is loaded (unless it's a pending request). */
+    val hasComposer: Boolean get() = thread != null && thread.lock == null && !thread.isRequest && stage in writable
 
     /** Only the owner adds people, up to the limit. */
     val canAdd: Boolean get() = thread?.isOwner == true && (group?.members?.size ?: 0) < ChatGroup.MAX_MEMBERS
@@ -145,7 +148,23 @@ sealed interface ChatIntent {
     ) : ChatIntent
 
     data class SetTheme(
-        val theme: ChatSkin?,
+        val themeId: String?,
+    ) : ChatIntent
+
+    class SetPhotoLook(
+        val bytes: ByteArray,
+        val width: Int,
+        val height: Int,
+    ) : ChatIntent
+
+    data object AcceptRequest : ChatIntent
+
+    class PickPictures(
+        val items: List<Triple<ByteArray, Int, Int>>,
+    ) : ChatIntent
+
+    data class RemovePicture(
+        val file: String,
     ) : ChatIntent
 
     data object AskBlock : ChatIntent
@@ -198,4 +217,7 @@ sealed interface ChatEffect {
 
     /** The direct conversation was deleted, so it leaves the stack. */
     data object Deleted : ChatEffect
+
+    /** Theme or custom wallpaper applied cleanly. */
+    data object LookApplied : ChatEffect
 }

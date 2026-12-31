@@ -1,1 +1,19 @@
-{"shell.tab.home":"Inicio","shell.tab.games":"Juegos","shell.tab.build":"Crear","shell.tab.inbox":"Mensajes","shell.tab.you":"Tú","shell.split.build":"Elige un juego","shell.switchGame.title":"¿Salir de tu sala para jugar a {game}?","shell.switchGame.message":"Solo puedes estar en un juego a la vez.","shell.switchGame.confirm":"Salir y jugar","shell.region.still":"Sigue sin estar disponible aquí.","shell.guest.signIn":"Inicia sesión o crea una cuenta","shell.guest.messages.title":"Aquí viven tus chats","shell.guest.messages.message":"Escribe a tus amigos, crea grupos e invita a jugar con una cuenta gratis.","shell.guest.profile.title":"Hazlo tuyo","shell.guest.profile.message":"Una cuenta gratis reúne tu progreso, tus valoraciones y tus amigos.","shell.compose":"Nueva publicación"}
+{
+  "shell.tab.home": "Inicio",
+  "shell.tab.games": "Juegos",
+  "shell.tab.build": "Crear",
+  "shell.tab.link": "Enlace",
+  "shell.tab.inbox": "Mensajes",
+  "shell.tab.you": "Tú",
+  "shell.split.build": "Elige un juego",
+  "shell.switchGame.title": "¿Salir de tu sala para jugar a {game}?",
+  "shell.switchGame.message": "Solo puedes estar en un juego a la vez.",
+  "shell.switchGame.confirm": "Salir y jugar",
+  "shell.region.still": "Sigue sin estar disponible aquí.",
+  "shell.guest.signIn": "Inicia sesión o crea una cuenta",
+  "shell.guest.messages.title": "Aquí viven tus chats",
+  "shell.guest.messages.message": "Escribe a tus amigos, crea grupos e invita a jugar con una cuenta gratis.",
+  "shell.guest.profile.title": "Hazlo tuyo",
+  "shell.guest.profile.message": "Una cuenta gratis reúne tu progreso, tus valoraciones y tus amigos.",
+  "shell.compose": "Nueva publicación"
+}

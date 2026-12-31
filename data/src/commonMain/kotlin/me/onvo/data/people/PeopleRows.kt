@@ -1,6 +1,7 @@
 package me.onvo.data.people
 
 import kotlinx.collections.immutable.toImmutableList
+import me.onvo.data.account.profileLook
 import me.onvo.data.api.JsonRow
 import me.onvo.domain.people.Affiliation
 import me.onvo.domain.people.Author
@@ -31,6 +32,7 @@ fun JsonRow.author(): Author = Author(
     country = text("country"),
     membershipBadge = text("membership_badge"),
     creatorBadge = text("creator_badge"),
+    storyRing = text("story_ring"),
     badges = texts("badges").toImmutableList(),
     isBusiness = text("account_type") == "business",
     affiliation = row("affiliation")?.let { try { it.affiliation() } catch (_: IllegalArgumentException) { null } },
@@ -56,10 +58,10 @@ fun JsonRow.profile(): Profile {
         tagline = text("tagline"),
         plusActive = flag("plus_active", or = false),
         profileLanguage = text("profile_language"),
-        skin = enum<ProfileSkin>("profile_skin") ?: ProfileSkin.Classic,
+        skin = ProfileSkin.of(text("profile_skin")) ?: ProfileSkin.Classic,
+        look = row("profile_look")?.profileLook(),
         header = enum<ProfileHeader>("profile_header") ?: ProfileHeader.Game,
         headerUrl = text("header_url"),
-        smallAvatar = flag("small_avatar", or = false),
         storyId = id("story_id"),
         createdAt = date("created_at"),
         links = list("links") { it.profileLink() }.toImmutableList(),

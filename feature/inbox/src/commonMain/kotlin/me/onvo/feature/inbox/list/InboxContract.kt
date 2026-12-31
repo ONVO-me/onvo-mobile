@@ -52,6 +52,10 @@ sealed interface InboxConfirmation {
     data class DeleteDirect(
         val person: Author,
     ) : InboxConfirmation
+
+    data class Restore(
+        val question: Question,
+    ) : InboxConfirmation
 }
 
 /** What can be done to a row, by a swipe, in its menu or with TalkBack. */
@@ -88,6 +92,11 @@ sealed interface InboxRowIntent {
         val question: Question,
     ) : InboxRowIntent
 
+    /** Restoring an answered question back to the inbox belongs to ONVO Plus. */
+    data class AskRestore(
+        val question: Question,
+    ) : InboxRowIntent
+
     /** Asks the server who owns the group first, because the words of the question depend on it. */
     data class AskLeave(
         val group: GroupChat,
@@ -117,6 +126,10 @@ sealed interface InboxRowEffect {
     ) : InboxRowEffect
 
     data object OpenPlans : InboxRowEffect
+
+    data object OpenRestorePlans : InboxRowEffect
+
+    data object Restored : InboxRowEffect
 
     /** Can be undone from the toast. */
     data class Archived(
@@ -156,6 +169,8 @@ data class InboxState(
     val archivedCount: Int = 0,
     val sentCount: Int = 0,
     val notificationCount: Int = 0,
+    val requestCount: Int = 0,
+    val filterRequests: Boolean = false,
     /** Blocked accounts, for the words of the menus. */
     val blocked: Set<String> = emptySet(),
     val hasPlus: Boolean = false,
@@ -166,6 +181,7 @@ data class InboxState(
     val isLoadingFeedback: Boolean = false,
 ) {
     val isSearching: Boolean get() = query.isNotBlank()
+    val showsRequests: Boolean get() = requestCount > 0 || filterRequests || filter == InboxFilter.Requests
 }
 
 sealed interface InboxIntent {

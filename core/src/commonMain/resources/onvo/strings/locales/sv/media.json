@@ -1,1 +1,19 @@
-{"media.minutes":"{n} min","media.openHint":"Öppnas i helskärm","media.openLink":"Öppna länken till {site}","media.openSettings":"Öppna Inställningar","media.photo":"Bild","media.photos.one":"{count} bild","media.photos.other":"{count} bilder","media.photosDenied":"ONVO kan inte spara i Bilder","media.photosDeniedHint":"Tillåt det i Inställningar för att spara bilder i ditt bibliotek.","media.pickFailed":"Bilden gick inte att öppna. Välj en annan.","media.position":"{n} av {total}","media.rotate":"Rotera","media.save":"Spara i Bilder","media.saveFailed":"Kunde inte spara bilden. Försök igen.","media.saved":"Sparad i Bilder","media.share":"Dela bild","media.unavailable":"Bilden kunde inte laddas."}
+{
+  "media.minutes": "{n} min",
+  "media.openHint": "Öppnas i helskärm",
+  "media.openLink": "Öppna länken till {site}",
+  "media.openSettings": "Öppna Inställningar",
+  "media.photo": "Bild",
+  "media.photos.one": "{count} bild",
+  "media.photos.other": "{count} bilder",
+  "media.photosDenied": "ONVO kan inte spara i Bilder",
+  "media.photosDeniedHint": "Tillåt det i Inställningar för att spara bilder i ditt bibliotek.",
+  "media.pickFailed": "Bilden gick inte att öppna. Välj en annan.",
+  "media.position": "{n} av {total}",
+  "media.rotate": "Rotera",
+  "media.save": "Spara i Bilder",
+  "media.saveFailed": "Kunde inte spara bilden. Försök igen.",
+  "media.saved": "Sparad i Bilder",
+  "media.share": "Dela bild",
+  "media.unavailable": "Bilden kunde inte laddas."
+}

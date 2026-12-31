@@ -77,6 +77,7 @@ internal fun VoiceAura(
     modifier: Modifier = Modifier,
     reach: Float = 0.62f,
     hasRim: Boolean = false,
+    isSquare: Boolean = false,
 ) {
     val isStill = LocalReduceMotion.current
     val glide = remember { VoiceGlide() }
@@ -149,18 +150,39 @@ internal fun VoiceAura(
                     )
                 }
                 val discAlpha = min(1f, v * 2.4f) * 0.42f
-                drawCircle(
-                    color = lemon.copy(alpha = discAlpha),
-                    radius = baseRadius * (1f + 0.2f * scale),
-                    center = glowCenter,
-                )
-                if (hasRim) {
-                    drawCircle(
-                        color = lemon.copy(alpha = min(1f, v * 4f)),
-                        radius = rimRadius,
-                        center = glowCenter,
-                        style = rimStroke,
+                if (isSquare) {
+                    val pad = baseRadius * 0.2f * scale
+                    val corner = CornerRadius(size.minDimension * 0.28f + pad * 0.3f)
+                    drawRoundRect(
+                        color = lemon.copy(alpha = discAlpha),
+                        topLeft = Offset(-pad, -pad),
+                        size = Size(size.width + pad * 2f, size.height + pad * 2f),
+                        cornerRadius = corner,
                     )
+                    if (hasRim) {
+                        val rimCorner = CornerRadius(size.minDimension * 0.28f + rimStrokeWidth * 0.5f)
+                        drawRoundRect(
+                            color = lemon.copy(alpha = min(1f, v * 4f)),
+                            topLeft = Offset(-rimStrokeWidth, -rimStrokeWidth),
+                            size = Size(size.width + rimStrokeWidth * 2f, size.height + rimStrokeWidth * 2f),
+                            cornerRadius = rimCorner,
+                            style = rimStroke,
+                        )
+                    }
+                } else {
+                    drawCircle(
+                        color = lemon.copy(alpha = discAlpha),
+                        radius = baseRadius * (1f + 0.2f * scale),
+                        center = glowCenter,
+                    )
+                    if (hasRim) {
+                        drawCircle(
+                            color = lemon.copy(alpha = min(1f, v * 4f)),
+                            radius = rimRadius,
+                            center = glowCenter,
+                            style = rimStroke,
+                        )
+                    }
                 }
             }
         },

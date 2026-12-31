@@ -26,6 +26,7 @@ data class OutboxMessage(
     val body: String?,
     val game: GameRef?,
     val reply: ChatQuote?,
+    val picture: QueuedPicture? = null,
     val createdAt: Instant,
     val state: State = State.Sending,
     val attempts: Int = 0,
@@ -89,6 +90,7 @@ data class OutboxMessage(
             body: String? = null,
             game: GameRef? = null,
             reply: ChatQuote? = null,
+            picture: QueuedPicture? = null,
             id: String = Uuid.random().toString(),
             createdAt: Instant = Clock.System.now(),
         ): OutboxMessage = OutboxMessage(
@@ -97,6 +99,7 @@ data class OutboxMessage(
             body = body.orEmpty().trimmedTo(ChatMessage.MAX_LENGTH).ifEmpty { null },
             game = game,
             reply = reply,
+            picture = picture,
             createdAt = createdAt,
         )
     }
@@ -136,6 +139,7 @@ data class OutboxEntry(
         val theirs = other.game
         val ours = message.game
         if (theirs?.id != ours?.id || theirs?.kind != ours?.kind || theirs?.room != ours?.room) return false
+        if ((other.image == null) != (message.picture == null)) return false
         // The quote disappears when its original is unsent.
         val quoted = other.reply?.id
         if (quoted != null && quoted != message.reply?.id) return false
@@ -153,6 +157,7 @@ data class ChatDraft(
     val text: String = "",
     val reply: ChatQuote? = null,
     val game: GameRef? = null,
+    val pictures: List<QueuedPicture> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = reply == null && game == null && text.isBlank()
+    val isEmpty: Boolean get() = reply == null && game == null && pictures.isEmpty() && text.isBlank()
 }

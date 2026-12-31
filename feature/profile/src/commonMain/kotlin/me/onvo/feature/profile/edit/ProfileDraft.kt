@@ -12,7 +12,6 @@ import me.onvo.domain.account.ProfileUpdate
 import me.onvo.domain.people.LinkType
 import me.onvo.domain.people.ProfileHeader
 import me.onvo.domain.people.ProfileLink
-import me.onvo.domain.people.ProfileSkin
 import me.onvo.domain.posts.Category
 
 /** The own profile while it is edited. Only what differs from the loaded one is ever sent. */
@@ -20,21 +19,17 @@ import me.onvo.domain.posts.Category
 data class ProfileDraft(
     val username: String = "",
     val displayName: String = "",
-    val givenName: String = "",
     val bio: String = "",
     val interests: ImmutableList<String> = persistentListOf(),
-    val skin: ProfileSkin = ProfileSkin.Classic,
     val header: ProfileHeader = ProfileHeader.Game,
     /** The file of a cover that was uploaded here. */
     val headerUpload: String? = null,
     val photo: Photo = Photo.Kept,
-    val smallAvatar: Boolean = false,
     /** ISO code of two letters. */
     val country: String? = null,
     /** Optional public profile language override; null follows the account language. */
     val profileLanguage: String? = null,
     val showCountry: Boolean = false,
-    val showGender: Boolean = true,
     val showRoom: Boolean = false,
     val links: ImmutableList<Link> = persistentListOf(),
     /** New followers need an approval. Null while the preferences are not known. */
@@ -85,8 +80,6 @@ data class ProfileDraft(
     // The server cuts longer texts without a word, so they are never typed.
 
     fun withDisplayName(text: String) = copy(displayName = text.clippedTo(Limit.DISPLAY_NAME))
-
-    fun withGivenName(text: String) = copy(givenName = text.clippedTo(Limit.GIVEN_NAME))
 
     fun withBio(text: String) = copy(bio = text.clippedTo(Limit.BIO))
 
@@ -147,18 +140,14 @@ data class ProfileDraft(
     /** What belongs to the profile itself. The name, the links and the preferences are saved on their own. */
     fun update(from: ProfileDraft): ProfileUpdate = ProfileUpdate(
         displayName = changed(from) { displayName.trim() },
-        givenName = changed(from) { givenName.trim() },
         bio = changed(from) { bio.trim() },
         avatarUploadId = (photo as? Photo.Uploaded)?.id.takeIf { photo != from.photo },
         clearAvatar = true.takeIf { photo == Photo.Removed && photo != from.photo },
         interests = interests.takeIf { it.toSet() != from.interests.toSet() },
-        skin = changed(from) { skin.wire },
         header = changed(from) { header.wire },
         headerUploadId = headerUpload.takeIf { it != from.headerUpload },
-        smallAvatar = changed(from) { smallAvatar },
         country = changed(from) { country },
         showCountry = changed(from) { showCountry },
-        showGender = changed(from) { showGender },
         showRoom = changed(from) { showRoom },
         profileLanguage = profileLanguage.takeIf { it != from.profileLanguage && it != null },
         clearProfileLanguage = profileLanguage == null && from.profileLanguage != null,
@@ -180,7 +169,6 @@ data class ProfileDraft(
 
     object Limit {
         const val DISPLAY_NAME = 60
-        const val GIVEN_NAME = 30
         const val BIO = 280
     }
 
@@ -191,16 +179,12 @@ data class ProfileDraft(
         ): ProfileDraft = ProfileDraft(
             username = account.username.orEmpty(),
             displayName = account.displayName.orEmpty(),
-            givenName = account.givenName.orEmpty(),
             bio = account.bio.orEmpty(),
             interests = account.interests,
-            skin = ProfileSkin.entries.firstOrNull { it.wire == account.skin } ?: ProfileSkin.Classic,
             header = ProfileHeader.entries.firstOrNull { it.wire == account.header } ?: ProfileHeader.Game,
-            smallAvatar = account.smallAvatar,
             country = account.country?.uppercase(),
             profileLanguage = account.profileLanguage,
             showCountry = account.showCountry,
-            showGender = account.showGender,
             showRoom = account.showRoom,
             links =
                 account.links

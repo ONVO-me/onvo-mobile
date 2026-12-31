@@ -1,11 +1,15 @@
 package me.onvo.design.badges
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
@@ -15,6 +19,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import me.onvo.design.icons.Icon
+import me.onvo.design.icons.OnvoIcon
 import me.onvo.design.media.Avatar
 import me.onvo.design.text.tr
 import me.onvo.design.theme.OnvoColors
@@ -113,7 +119,24 @@ fun BadgeRow(
     }
 }
 
-internal fun BadgeArtwork.sealColor(colors: OnvoColors): Color = when (this) {
+/** Shared Plus lock badge rendered on locked looks, chat themes, and cards. */
+@Composable
+fun LockMark(
+    modifier: Modifier = Modifier,
+    size: Dp = 18.dp,
+    isQuiet: Boolean = false,
+) {
+    val bg = if (isQuiet) Color.Black.copy(alpha = 0.50f) else OnvoColors.Lemon
+    val fg = if (isQuiet) Color.White else OnvoTheme.colors.onAction
+    Box(
+        modifier.size(size).background(bg, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(OnvoIcon.Lock, null, isSolid = true, size = size * 0.56f, tint = fg)
+    }
+}
+
+fun BadgeArtwork.sealColor(colors: OnvoColors): Color = when (this) {
     BadgeArtwork.Plus -> colors.verified
     BadgeArtwork.Creator, BadgeArtwork.Onvo, BadgeArtwork.Play -> colors.action
     BadgeArtwork.Arcade, BadgeArtwork.Crown -> if (colors.isDark) Color(0xFFFFD167) else Color(0xFFA05900)

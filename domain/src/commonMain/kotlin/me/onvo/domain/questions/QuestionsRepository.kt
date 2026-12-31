@@ -15,6 +15,9 @@ enum class QuestionShelf {
     Received,
     Archive,
 
+    /** Questions the viewer answered, while the answer post is still up. */
+    Answered,
+
     /** Questions the viewer asked. */
     Sent,
 }
@@ -31,6 +34,7 @@ enum class QuestionShelf {
 interface QuestionsRepository {
     val received: PagedList<Question>
     val archived: PagedList<Question>
+    val answered: PagedList<Question> get() = archived
     val sent: PagedList<Question>
 
     /** Answers that are not published yet. */
@@ -39,6 +43,7 @@ interface QuestionsRepository {
     fun list(shelf: QuestionShelf): PagedList<Question> = when (shelf) {
         QuestionShelf.Received -> received
         QuestionShelf.Archive -> archived
+        QuestionShelf.Answered -> answered
         QuestionShelf.Sent -> sent
     }
 
@@ -62,6 +67,9 @@ interface QuestionsRepository {
 
     /** Takes a question back before it is answered, with ONVO Plus. A conflict means that it has just been answered. */
     suspend fun unsend(id: String): EmptyResult<AppError>
+
+    /** Takes an answer back with ONVO Plus (`POST /v3/messages/{id}/restore`), returning the question to the inbox. */
+    suspend fun restore(id: String): EmptyResult<AppError> = AppResult.Success(Unit)
 
     /** Blocks the sender of an anonymous question, who stays unknown. Only when [Question.canBlockSender]. */
     suspend fun setSenderBlocked(

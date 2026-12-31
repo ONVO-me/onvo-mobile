@@ -11,6 +11,7 @@ import me.onvo.domain.chats.ChatQuote
 import me.onvo.domain.chats.OutboxEntry
 import me.onvo.domain.chats.OutboxMessage
 import me.onvo.domain.chats.OutboxState
+import me.onvo.domain.chats.QueuedPicture
 import me.onvo.domain.games.GameRef
 import me.onvo.domain.games.GameShareKind
 
@@ -27,6 +28,7 @@ internal class OutboxArchive(
         val body: String? = null,
         val game: Game? = null,
         val reply: Quote? = null,
+        val picture: Picture? = null,
         val createdAt: Instant,
         val state: String = "",
         val attempts: Int = 0,
@@ -43,6 +45,15 @@ internal class OutboxArchive(
         val text: String = "",
         val reply: Quote? = null,
         val game: Game? = null,
+        val pictures: List<Picture> = emptyList(),
+    )
+
+    @Serializable
+    class Picture(
+        val file: String,
+        val width: Int,
+        val height: Int,
+        val uploadId: String? = null,
     )
 
     @Serializable
@@ -52,6 +63,7 @@ internal class OutboxArchive(
         val author: String? = null,
         val body: String? = null,
         val title: String? = null,
+        val image: String? = null,
     )
 
     @Serializable
@@ -107,6 +119,7 @@ internal class OutboxArchive(
             body = entry.message.body,
             game = entry.message.game?.let(::game),
             reply = entry.message.reply?.let(::quote),
+            picture = entry.message.picture?.let(::picture),
             createdAt = entry.message.createdAt,
             state =
                 when (val state = entry.message.state) {
@@ -131,6 +144,7 @@ internal class OutboxArchive(
                     body = body,
                     game = game?.ref(),
                     reply = reply?.quote(),
+                    picture = picture?.queued(),
                     createdAt = createdAt,
                     state =
                         when {
@@ -153,13 +167,18 @@ internal class OutboxArchive(
             isRemoved = isRemoved,
         )
 
-        private fun draft(draft: ChatDraft) = Draft(draft.text, draft.reply?.let(::quote), draft.game?.let(::game))
+        private fun draft(draft: ChatDraft) =
+            Draft(draft.text, draft.reply?.let(::quote), draft.game?.let(::game), draft.pictures.map(::picture))
 
-        private fun Draft.draft() = ChatDraft(text, reply?.quote(), game?.ref())
+        private fun Draft.draft() = ChatDraft(text, reply?.quote(), game?.ref(), pictures.map { it.queued() })
 
-        private fun quote(quote: ChatQuote) = Quote(quote.id, quote.senderId, quote.author, quote.body, quote.title)
+        private fun picture(p: QueuedPicture) = Picture(p.file, p.width, p.height, p.uploadId)
 
-        private fun Quote.quote() = ChatQuote(id, senderId, author, body, title)
+        private fun Picture.queued() = QueuedPicture(file, width, height, uploadId)
+
+        private fun quote(quote: ChatQuote) = Quote(quote.id, quote.senderId, quote.author, quote.body, quote.title, quote.image)
+
+        private fun Quote.quote() = ChatQuote(id, senderId, author, body, title, image)
 
         private fun game(game: GameRef) =
             Game(game.id, game.kind.wire, game.version, game.room, game.shot, game.title, game.image, game.creator)

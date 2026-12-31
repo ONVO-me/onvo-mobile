@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +12,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -28,17 +32,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.toImmutableList
-import me.onvo.design.components.CappedText
-import me.onvo.design.components.Choice
-import me.onvo.design.components.PillsSize
-import me.onvo.design.components.SegmentedPills
 import me.onvo.design.controls.IconButton
 import me.onvo.design.controls.IconButtonSurface
+import me.onvo.design.controls.pressable
+import me.onvo.design.glass.GlassVariant
 import me.onvo.design.glass.ScreenEdge
+import me.onvo.design.glass.glass
 import me.onvo.design.glass.softEdge
+import me.onvo.design.icons.Icon
 import me.onvo.design.icons.OnvoIcon
 import me.onvo.design.text.tr
 import me.onvo.design.theme.LocalLanguage
@@ -46,7 +50,6 @@ import me.onvo.design.theme.LocalReduceMotion
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.design.theme.SystemBars
-import me.onvo.navigation.GamesSection
 
 /** What the section below the header tells it. */
 @Stable
@@ -81,13 +84,13 @@ internal class ScrollWatch : NestedScrollConnection {
     }
 }
 
-/** Store, Rooms and Library, and the way to the search or to a room of one's own. */
+/** Leading + Build pill and trailing Rooms, Library, and Search actions matching ONVO 4.0.1. */
 @Composable
 internal fun GamesHeader(
-    section: GamesSection,
-    onSection: (GamesSection) -> Unit,
+    onCreate: () -> Unit,
+    onRooms: () -> Unit,
+    onLibrary: () -> Unit,
     onSearch: () -> Unit,
-    onHost: () -> Unit,
     state: GamesHeaderState,
     modifier: Modifier = Modifier,
 ) {
@@ -100,7 +103,7 @@ internal fun GamesHeader(
     Layout(
         content = {
             Box(Modifier.softEdge(ScreenEdge.Top) { shade.value })
-            OnArt(isOnArt) { SectionBar(section, onSection, onSearch, onHost, isOnArt) }
+            OnArt(isOnArt) { GamesActionBar(onCreate, onRooms, onLibrary, onSearch, isOnArt) }
             Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) { below?.invoke() }
         },
         modifier = modifier.fillMaxWidth(),
@@ -119,41 +122,50 @@ internal fun GamesHeader(
 }
 
 @Composable
-private fun SectionBar(
-    section: GamesSection,
-    onSection: (GamesSection) -> Unit,
+private fun GamesActionBar(
+    onCreate: () -> Unit,
+    onRooms: () -> Unit,
+    onLibrary: () -> Unit,
     onSearch: () -> Unit,
-    onHost: () -> Unit,
     isOnArt: Boolean,
 ) {
-    val language = LocalLanguage.current
-    val names = GamesSection.entries.map { tr("games.section.${it.name.lowercase()}") }
-    val choices =
-        remember(language) { GamesSection.entries.mapIndexed { index, value -> Choice(value, names[index]) }.toImmutableList() }
+    val surface = if (isOnArt) IconButtonSurface.GlassClear else IconButtonSurface.Glass
+    val glassVariant = if (isOnArt) GlassVariant.Clear else GlassVariant.Regular
+    val createLabel = tr("shell.tab.build")
     Row(
         Modifier
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .padding(horizontal = OnvoSpacing.page),
-        Arrangement.spacedBy(OnvoSpacing.md),
-        Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.weight(1f)) {
-            // Three words beside a button leave no room to grow. The names must stay whole.
-            CappedText(max = 1.1f) {
-                SegmentedPills(section, choices, onSection, size = PillsSize.Compact, label = tr("games.section.label"))
-            }
-        }
-        if (section == GamesSection.Rooms) {
-            IconButton(OnvoIcon.Plus, tr("rooms.create"), onHost, surface = IconButtonSurface.GlassAction)
-        } else {
-            IconButton(
-                OnvoIcon.Search,
-                tr("games.search.open"),
-                onSearch,
-                surface = if (isOnArt) IconButtonSurface.GlassClear else IconButtonSurface.Glass,
+        Row(
+            Modifier
+                .heightIn(min = 40.dp)
+                .glass(variant = glassVariant, shape = CircleShape, isInteractive = true)
+                .pressable(onClick = onCreate, label = createLabel, shape = CircleShape)
+                .padding(horizontal = 14.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(OnvoIcon.Plus, null, size = 16.dp, tint = OnvoTheme.colors.text)
+            Text(
+                createLabel,
+                style = OnvoTheme.type.callout.copy(fontWeight = FontWeight.SemiBold),
+                color = OnvoTheme.colors.text,
+                maxLines = 1,
             )
+        }
+        Spacer(Modifier.weight(1f))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(OnvoIcon.Door, tr("games.section.rooms"), onRooms, surface = surface)
+            IconButton(OnvoIcon.Bookmark, tr("games.section.library"), onLibrary, surface = surface)
+            Spacer(Modifier.width(4.dp))
+            IconButton(OnvoIcon.Search, tr("games.search.open"), onSearch, surface = surface)
         }
     }
 }

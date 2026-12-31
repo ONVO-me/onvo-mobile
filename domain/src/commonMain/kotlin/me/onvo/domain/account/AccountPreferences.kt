@@ -1,5 +1,7 @@
 package me.onvo.domain.account
 
+import me.onvo.domain.stories.RingStyle
+
 /**
  * One section of switches as the server has it. It keeps every switch the server sent, also those
  * this app does not know, because the notifications are saved as a whole.
@@ -42,6 +44,8 @@ data class AccountPreferences(
     val card: LinkCardStyle? = null,
     /** The artwork a Creator chose for the badge. Null shows the standard one. */
     val creatorBadge: String? = null,
+    /** Custom story ring for ONVO Plus (`preferences.story_ring`). */
+    val ring: RingStyle = RingStyle.Standard,
     val directAudience: DirectAudience = DirectAudience.Everyone,
 ) {
     fun countries(channel: CountryRule.Channel): CountryRule = when (channel) {

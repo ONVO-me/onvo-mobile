@@ -1,1 +1,19 @@
-{"shell.tab.home":"Acasă","shell.tab.games":"Jocuri","shell.tab.build":"Creează","shell.tab.inbox":"Inbox","shell.tab.you":"Tu","shell.split.build":"Alege un joc","shell.switchGame.title":"Ieși din cameră ca să joci {game}?","shell.switchGame.message":"Poți fi într-un singur joc o dată.","shell.switchGame.confirm":"Ieși și joacă","shell.region.still":"Încă nu e disponibil aici.","shell.guest.signIn":"Intră în cont sau creează unul","shell.guest.messages.title":"Aici stau conversațiile tale","shell.guest.messages.message":"Cu un cont gratuit le scrii prietenilor, faci grupuri și trimiți invitații la joc.","shell.guest.profile.title":"Fă-l al tău","shell.guest.profile.message":"Un cont gratuit îți ține la un loc salvările, notele și prietenii.","shell.compose":"Scrie o postare"}
+{
+  "shell.tab.home": "Acasă",
+  "shell.tab.games": "Jocuri",
+  "shell.tab.build": "Creează",
+  "shell.tab.link": "Link",
+  "shell.tab.inbox": "Inbox",
+  "shell.tab.you": "Tu",
+  "shell.split.build": "Alege un joc",
+  "shell.switchGame.title": "Ieși din cameră ca să joci {game}?",
+  "shell.switchGame.message": "Poți fi într-un singur joc o dată.",
+  "shell.switchGame.confirm": "Ieși și joacă",
+  "shell.region.still": "Încă nu e disponibil aici.",
+  "shell.guest.signIn": "Intră în cont sau creează unul",
+  "shell.guest.messages.title": "Aici stau conversațiile tale",
+  "shell.guest.messages.message": "Cu un cont gratuit le scrii prietenilor, faci grupuri și trimiți invitații la joc.",
+  "shell.guest.profile.title": "Fă-l al tău",
+  "shell.guest.profile.message": "Un cont gratuit îți ține la un loc salvările, notele și prietenii.",
+  "shell.compose": "Scrie o postare"
+}

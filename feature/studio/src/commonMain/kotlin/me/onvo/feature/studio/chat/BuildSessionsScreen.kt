@@ -52,8 +52,6 @@ import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.build.BuildSession
 import me.onvo.domain.build.ProjectBoard
-import me.onvo.navigation.AppTab
-import me.onvo.navigation.BuildSection
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.Route
 import org.koin.compose.koinInject
@@ -97,10 +95,7 @@ internal fun BuildSessionsRoot(
                     IconButton(
                         icon = OnvoIcon.Compose,
                         label = tr("build.chats.new"),
-                        onClick = {
-                            navigator.show(BuildSection.Create)
-                            navigator.open(null, AppTab.Build)
-                        },
+                        onClick = { navigator.open(Route.Create) },
                     )
                 },
             )
@@ -139,10 +134,7 @@ internal fun BuildSessionsRoot(
                             ) {
                                 OnvoButton(
                                     title = tr("build.chats.new"),
-                                    onClick = {
-                                        navigator.show(BuildSection.Create)
-                                        navigator.open(null, AppTab.Build)
-                                    },
+                                    onClick = { navigator.open(Route.Create) },
                                     icon = OnvoIcon.Compose,
                                 )
                             }

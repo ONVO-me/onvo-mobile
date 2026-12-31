@@ -50,6 +50,7 @@ import me.onvo.feature.settings.common.SettingsSystem
 import me.onvo.feature.settings.common.rememberProductMail
 import me.onvo.feature.settings.common.rememberSay
 import me.onvo.navigation.AppLink.SettingsSection
+import me.onvo.navigation.AppTab
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.PublicAddress
 import me.onvo.navigation.Route
@@ -65,6 +66,8 @@ class SettingsHomeActions(
     val onOpen: (Route) -> Unit = {},
     val onBack: () -> Unit = {},
     val onOpenLink: () -> Unit = {},
+    val onOpenLooks: () -> Unit = {},
+    val onOpenRing: () -> Unit = {},
     val onCopyLink: () -> Unit = {},
     val onOpenPage: (name: String) -> Unit = {},
     val onAskForData: () -> Unit = {},
@@ -105,6 +108,8 @@ fun SettingsHomeRoot(
                 onOpen = navigator::open,
                 onBack = navigator::back,
                 onOpenLink = { navigator.present(Sheet.MyLink) },
+                onOpenLooks = { navigator.open(null, AppTab.Link) },
+                onOpenRing = { navigator.present(Sheet.StoryRing()) },
                 onCopyLink = { clipboard.copy(address) },
                 onOpenPage = { navigator.present(Sheet.Page(public.page(it))) },
                 onAskForData = mail::askForData,
@@ -290,8 +295,18 @@ private fun Preferences(
     actions: SettingsHomeActions,
 ) = GroupedSection(title = tr("settings.home.preferences")) {
     SectionRow(
+        title = "looks.title",
+        icon = OnvoIcon.Sparkles,
+        onOpen = actions.onOpenLooks,
+    )
+    SectionRow(
+        title = "stories.ring.title",
+        icon = OnvoIcon.Circle,
+        onOpen = actions.onOpenRing,
+    )
+    SectionRow(
         title = "settingsNav.inbox",
-        icon = OnvoIcon.Inbox,
+        icon = OnvoIcon.Mail,
         onOpen = { actions.open(SettingsSection.Inbox) },
         value = if (state.isInboxPaused) tr("settings.value.paused") else null,
     )

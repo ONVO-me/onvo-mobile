@@ -1,1 +1,19 @@
-{"shell.tab.home":"Главная","shell.tab.games":"Игры","shell.tab.build":"Создать","shell.tab.inbox":"Входящие","shell.tab.you":"Профиль","shell.split.build":"Выбери игру","shell.switchGame.title":"Выйти из комнаты, чтобы сыграть в «{game}»?","shell.switchGame.message":"Играть можно только в одну игру за раз.","shell.switchGame.confirm":"Выйти и играть","shell.region.still":"Здесь по-прежнему недоступно.","shell.guest.signIn":"Войти или создать аккаунт","shell.guest.messages.title":"Здесь живут твои чаты","shell.guest.messages.message":"Пиши друзьям, создавай группы и зови играть с бесплатным аккаунтом.","shell.guest.profile.title":"Сделай ONVO своим","shell.guest.profile.message":"Бесплатный аккаунт бережёт твой прогресс, оценки и друзей.","shell.compose":"Новый пост"}
+{
+  "shell.tab.home": "Главная",
+  "shell.tab.games": "Игры",
+  "shell.tab.build": "Создать",
+  "shell.tab.link": "Ссылка",
+  "shell.tab.inbox": "Входящие",
+  "shell.tab.you": "Профиль",
+  "shell.split.build": "Выбери игру",
+  "shell.switchGame.title": "Выйти из комнаты, чтобы сыграть в «{game}»?",
+  "shell.switchGame.message": "Играть можно только в одну игру за раз.",
+  "shell.switchGame.confirm": "Выйти и играть",
+  "shell.region.still": "Здесь по-прежнему недоступно.",
+  "shell.guest.signIn": "Войти или создать аккаунт",
+  "shell.guest.messages.title": "Здесь живут твои чаты",
+  "shell.guest.messages.message": "Пиши друзьям, создавай группы и зови играть с бесплатным аккаунтом.",
+  "shell.guest.profile.title": "Сделай ONVO своим",
+  "shell.guest.profile.message": "Бесплатный аккаунт бережёт твой прогресс, оценки и друзей.",
+  "shell.compose": "Новый пост"
+}

@@ -16,13 +16,16 @@ import me.onvo.data.session.withNumber
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import me.onvo.domain.chats.ChatChange
+import me.onvo.domain.chats.ChatDress
 import me.onvo.domain.chats.ChatID
 import me.onvo.domain.chats.ChatPage
-import me.onvo.domain.chats.ChatSkin
+import me.onvo.domain.chats.ChatPhotoUpload
+import me.onvo.domain.chats.ChatSkinList
 import me.onvo.domain.chats.DirectChat
 import me.onvo.domain.chats.GroupChat
 import me.onvo.domain.chats.MessageTagCount
 import me.onvo.domain.chats.OutboxMessage
+import me.onvo.domain.chats.RequestCount
 
 /** The routes below `dms` and `groups`. Most work the same in both, and nothing above this has to know which one it is. */
 internal class ChatsApi(
@@ -38,6 +41,17 @@ internal class ChatsApi(
     // Lists
 
     fun direct(onlyGames: Boolean = false): PageSource<DirectChat> = api.page({ list("dms", onlyGames, it) }) { it.directChat() }
+
+    fun requests(): PageSource<DirectChat> = api.page({ cursor ->
+        ApiRequest.get("dms", "cursor" to cursor, "limit" to LIST_PAGE, "filter" to "requests")
+    }) { it.directChat() }
+
+    suspend fun requestCount(): AppResult<RequestCount, AppError> =
+        api.get("dms", "limit" to 1) { it.row("requests")?.requestCount() ?: RequestCount() }
+
+    suspend fun acceptDirect(userId: String): EmptyResult<AppError> = api.post("dms/$userId/accept")
+
+    suspend fun chatThemes(): AppResult<ChatSkinList, AppError> = api.get("chat-themes") { it.chatSkinList() }
 
     fun groups(onlyGames: Boolean = false): PageSource<GroupChat> = api.page({ list("groups", onlyGames, it) }) { it.groupChat() }
 
@@ -110,6 +124,15 @@ internal class ChatsApi(
         message: OutboxMessage,
         storyId: String? = null,
     ): AppResult<String, AppError> {
+        val pic = message.picture
+        val imageBody =
+            pic?.uploadId?.let { uploadId ->
+                jsonBody(
+                    "upload_id" to uploadId,
+                    "width" to pic.width.coerceIn(1, 20_000),
+                    "height" to pic.height.coerceIn(1, 20_000),
+                )
+            }
         val content =
             arrayOf(
                 "client_id" to message.id,
@@ -117,6 +140,7 @@ internal class ChatsApi(
                 // A quoted message that only exists here has no number, and means nothing to the server.
                 "reply_to" to message.reply?.id?.toLongOrNull(),
                 "media" to message.game?.share?.body(),
+                "image" to imageBody,
             )
         return when (val chat = message.chat) {
             is ChatID.Direct ->
@@ -161,10 +185,28 @@ internal class ChatsApi(
         muted: Boolean,
     ): EmptyResult<AppError> = api.put(chat.path + "/mute", jsonBody("muted" to muted))
 
-    suspend fun setTheme(
+    suspend fun setLook(
         chat: ChatID,
-        theme: ChatSkin?,
-    ): EmptyResult<AppError> = api.put(chat.path + "/theme", jsonBody("theme" to (theme?.wire?.let(::JsonPrimitive) ?: JsonNull)))
+        theme: String?,
+        photo: ChatPhotoUpload? = null,
+    ): AppResult<ChatDress, AppError> {
+        val photoBody =
+            photo?.let {
+                jsonBody(
+                    "upload_id" to it.uploadId,
+                    "width" to it.width.coerceIn(1, 20_000),
+                    "height" to it.height.coerceIn(1, 20_000),
+                )
+            }
+        val themeValue = if (photo != null || theme == null) JsonNull else JsonPrimitive(theme)
+        val body =
+            if (photoBody != null) {
+                jsonBody("theme" to themeValue, "photo" to photoBody)
+            } else {
+                jsonBody("theme" to themeValue)
+            }
+        return api.put(chat.path + "/theme", body) { it.chatDress() }
+    }
 
     // Groups
 

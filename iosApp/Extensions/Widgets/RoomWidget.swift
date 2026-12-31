@@ -21,7 +21,7 @@ struct RoomWidget: Widget {
                     RoomTitle(state: state).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    RoomFaces(names: state.faces, side: 28, most: 3).frame(height: 54).padding(.trailing, 4)
+                    RoomFaces(names: state.faces, talker: state.talker, side: 28, most: 3).frame(height: 54).padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     RoomActions(state: state, isStale: context.isStale).padding(.top, 10)
@@ -34,6 +34,7 @@ struct RoomWidget: Widget {
                 if state.mic == .live { RoomSignal(state: state, side: 18) } else { RoomCover(name: state.cover, side: 24) }
             }
             .widgetURL(context.attributes.address)
+            .keylineTint(Color.lemon)
         }
     }
 }
@@ -44,16 +45,30 @@ private struct RoomCard: View {
     let isStale: Bool
 
     var body: some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 12) {
-                RoomCover(name: state.cover, side: 54)
-                RoomTitle(state: state)
-                Spacer(minLength: 8)
-                RoomFaces(names: state.faces, side: 32, most: 3)
+        ZStack {
+            if let art = SharedPictures.image(state.art ?? state.cover) {
+                art.resizable()
+                    .scaledToFill()
+                    .overlay(
+                        LinearGradient(
+                            colors: [.black.opacity(0.62), .black.opacity(0.84)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
             }
-            RoomActions(state: state, isStale: isStale)
+            VStack(spacing: 14) {
+                HStack(spacing: 12) {
+                    RoomCover(name: state.cover, side: 54)
+                    RoomTitle(state: state)
+                    Spacer(minLength: 8)
+                    RoomFaces(names: state.faces, talker: state.talker, side: 32, most: 3)
+                }
+                RoomActions(state: state, isStale: isStale)
+            }
+            .padding(16)
         }
-        .padding(16)
+        .clipped()
         .environment(\.layoutDirection, state.isRTL ? .rightToLeft : .leftToRight)
     }
 }
@@ -167,6 +182,7 @@ private struct RoomCover: View {
 
 private struct RoomFaces: View {
     let names: [String]
+    var talker: String? = nil
     let side: CGFloat
     let most: Int
 
@@ -174,11 +190,12 @@ private struct RoomFaces: View {
         HStack(spacing: -side * 0.3) {
             ForEach(Array(names.prefix(most).enumerated()), id: \.offset) { _, name in
                 if let picture = SharedPictures.image(name) {
+                    let isTalking = talker != nil && talker == name
                     let shape = RoundedRectangle(cornerRadius: side * (SharedPictures.isSquare(name) ? 0.26 : 0.5), style: .continuous)
                     picture.resizable().scaledToFill()
                         .frame(width: side, height: side)
                         .clipShape(shape)
-                        .overlay(shape.strokeBorder(.black, lineWidth: 2))
+                        .overlay(shape.strokeBorder(isTalking ? Color.lemon : .black, lineWidth: isTalking ? 2.5 : 2))
                 }
             }
         }

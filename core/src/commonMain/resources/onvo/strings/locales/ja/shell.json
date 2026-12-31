@@ -1,1 +1,19 @@
-{"shell.tab.home":"ホーム","shell.tab.games":"ゲーム","shell.tab.build":"作る","shell.tab.inbox":"受信箱","shell.tab.you":"マイページ","shell.split.build":"ゲームを選択","shell.switchGame.title":"ルームを退出して{game}をプレイしますか？","shell.switchGame.message":"一度に参加できるゲームは1つだけです。","shell.switchGame.confirm":"退出してプレイ","shell.region.still":"ここではまだ利用できません。","shell.guest.signIn":"サインインまたはアカウント作成","shell.guest.messages.title":"チャットはここに表示されます","shell.guest.messages.message":"無料アカウントで、友だちとのメッセージ、グループ作成、ゲームの招待ができます。","shell.guest.profile.title":"自分だけの場所にしよう","shell.guest.profile.message":"無料アカウントなら、セーブデータ、評価、友だちをまとめて残せます。","shell.compose":"作成"}
+{
+  "shell.tab.home": "ホーム",
+  "shell.tab.games": "ゲーム",
+  "shell.tab.build": "作る",
+  "shell.tab.link": "リンク",
+  "shell.tab.inbox": "受信箱",
+  "shell.tab.you": "マイページ",
+  "shell.split.build": "ゲームを選択",
+  "shell.switchGame.title": "ルームを退出して{game}をプレイしますか？",
+  "shell.switchGame.message": "一度に参加できるゲームは1つだけです。",
+  "shell.switchGame.confirm": "退出してプレイ",
+  "shell.region.still": "ここではまだ利用できません。",
+  "shell.guest.signIn": "サインインまたはアカウント作成",
+  "shell.guest.messages.title": "チャットはここに表示されます",
+  "shell.guest.messages.message": "無料アカウントで、友だちとのメッセージ、グループ作成、ゲームの招待ができます。",
+  "shell.guest.profile.title": "自分だけの場所にしよう",
+  "shell.guest.profile.message": "無料アカウントなら、セーブデータ、評価、友だちをまとめて残せます。",
+  "shell.compose": "作成"
+}

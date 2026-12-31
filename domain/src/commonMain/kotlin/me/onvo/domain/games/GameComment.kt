@@ -19,6 +19,7 @@ data class GameComment(
     val avatarUrl: String? = null,
     val createdAt: Instant? = null,
     val mine: Boolean = false,
+    val isEdited: Boolean = false,
     val replyCount: Int = 0,
     /** The author's rating of the game, not a rating of the comment. */
     val stars: Int? = null,

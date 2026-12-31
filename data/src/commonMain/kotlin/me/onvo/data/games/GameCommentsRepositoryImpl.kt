@@ -59,6 +59,12 @@ class GameCommentsRepositoryImpl(
         isLiked: Boolean,
     ): EmptyResult<AppError> = conversations[game].setLiked(comment, isLiked)
 
+    override suspend fun edit(
+        game: String,
+        comment: String,
+        body: String,
+    ): EmptyResult<AppError> = conversations[game].editComment(comment, body)
+
     override suspend fun delete(
         game: String,
         comment: String,

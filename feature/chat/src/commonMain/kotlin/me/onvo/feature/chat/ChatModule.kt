@@ -20,6 +20,7 @@ internal val chatModule =
                 chats = get(),
                 groups = get(),
                 people = get(),
+                uploads = get(),
                 presence = get(),
                 site = GameAddress.SITE,
                 card = { pastedCard(it, games, rooms) },

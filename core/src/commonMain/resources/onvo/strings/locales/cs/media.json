@@ -1,1 +1,20 @@
-{"media.minutes":"{n} min","media.openHint":"Otevře se na celou obrazovku","media.openLink":"Otevřít odkaz na {site}","media.openSettings":"Otevřít Nastavení","media.photo":"Fotka","media.photos.one":"{count} fotka","media.photos.few":"{count} fotky","media.photos.other":"{count} fotek","media.photosDenied":"ONVO nemůže přidávat do tvých Fotek","media.photosDeniedHint":"Povol to v Nastavení a můžeš ukládat fotky do knihovny.","media.pickFailed":"Tuhle fotku se nepodařilo otevřít. Vyber jinou.","media.position":"{n} z {total}","media.rotate":"Otočit","media.save":"Uložit do Fotek","media.saveFailed":"Fotku se nepodařilo uložit. Zkus to znovu.","media.saved":"Uloženo do Fotek","media.share":"Sdílet fotku","media.unavailable":"Fotku se nepodařilo načíst."}
+{
+  "media.minutes": "{n} min",
+  "media.openHint": "Otevře se na celou obrazovku",
+  "media.openLink": "Otevřít odkaz na {site}",
+  "media.openSettings": "Otevřít Nastavení",
+  "media.photo": "Fotka",
+  "media.photos.one": "{count} fotka",
+  "media.photos.few": "{count} fotky",
+  "media.photos.other": "{count} fotek",
+  "media.photosDenied": "ONVO nemůže přidávat do tvých Fotek",
+  "media.photosDeniedHint": "Povol to v Nastavení a můžeš ukládat fotky do knihovny.",
+  "media.pickFailed": "Tuhle fotku se nepodařilo otevřít. Vyber jinou.",
+  "media.position": "{n} z {total}",
+  "media.rotate": "Otočit",
+  "media.save": "Uložit do Fotek",
+  "media.saveFailed": "Fotku se nepodařilo uložit. Zkus to znovu.",
+  "media.saved": "Uloženo do Fotek",
+  "media.share": "Sdílet fotku",
+  "media.unavailable": "Fotku se nepodařilo načíst."
+}

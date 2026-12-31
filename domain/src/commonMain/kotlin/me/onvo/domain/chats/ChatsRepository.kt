@@ -1,6 +1,8 @@
 package me.onvo.domain.chats
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import me.onvo.core.error.AppError
 import me.onvo.core.paging.PagedList
 import me.onvo.core.result.AppResult
@@ -17,7 +19,15 @@ import me.onvo.domain.people.Author
 interface ChatsRepository {
     /** One row per person, the latest first. */
     val direct: PagedList<DirectChat>
+    /** Unaccepted direct message requests (`GET dms?filter=requests`). */
+    val requests: PagedList<DirectChat> get() = direct
     val groups: PagedList<GroupChat>
+
+    /** Counts of unaccepted DM requests (`GET dms?limit=1` -> `requests`). */
+    val requestCount: StateFlow<RequestCount> get() = MutableStateFlow(RequestCount())
+
+    /** Cached server chat theme catalog (`GET chat-themes`). */
+    val themes: StateFlow<ChatSkinList> get() = MutableStateFlow(ChatSkinList())
 
     /** Every message with a game, so one chat can fill several rows. */
     val directGames: PagedList<DirectChat>
@@ -61,11 +71,34 @@ interface ChatsRepository {
     /** People of the direct chats, the latest first and each one once. */
     fun recentPeople(): List<Author>
 
-    /** Changes the theme of a direct or group chat (`PUT dms|groups/{id}/theme`). */
-    suspend fun setTheme(
+    /** Changes the theme or custom photo wallpaper of a direct or group chat (`PUT dms|groups/{id}/theme`). */
+    suspend fun setLook(
         chat: ChatID,
-        theme: ChatSkin?,
-    ): EmptyResult<AppError> = AppResult.failure(AppError.Unknown())
+        theme: String?,
+        photo: ChatPhotoUpload? = null,
+    ): AppResult<ChatDress, AppError> = AppResult.failure(AppError.Unknown())
+
+    /** Loads the server chat theme catalog (cached; forces early refresh if [forTheme] is missing). */
+    suspend fun loadThemes(forTheme: String? = null) = Unit
+
+    /** Refreshes the DM request badge count (`GET dms?limit=1`). */
+    suspend fun loadRequests() = Unit
+
+    /** Accepts a DM request from [userId] (`POST dms/{user}/accept`). */
+    suspend fun acceptDirect(userId: String): EmptyResult<AppError> = AppResult.failure(AppError.Unknown())
+
+    /** Stores a picked photo locally (EXIF-stripped JPEG <= 2048px, 6 MiB) for optimistic DM sending. */
+    suspend fun keepPicture(
+        bytes: ByteArray,
+        width: Int,
+        height: Int,
+    ): QueuedPicture? = null
+
+    /** Reads local bytes for a queued/optimistic chat photo filename. */
+    suspend fun pictureBytes(file: String): ByteArray? = null
+
+    /** Deletes a local queued chat photo when removed from a draft. */
+    suspend fun removePicture(file: String) = Unit
 
     /** Deletes a direct conversation for the current user (`DELETE dms/{user}`). */
     suspend fun deleteDirect(user: String): EmptyResult<AppError> = AppResult.failure(AppError.Unknown())

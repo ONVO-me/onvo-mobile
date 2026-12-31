@@ -1,1 +1,19 @@
-{"shell.tab.home":"首页","shell.tab.games":"游戏","shell.tab.build":"制作","shell.tab.inbox":"消息","shell.tab.you":"我","shell.split.build":"选择一个游戏","shell.switchGame.title":"离开房间去玩 {game}？","shell.switchGame.message":"你一次只能玩一个游戏。","shell.switchGame.confirm":"离开去玩","shell.region.still":"这里还是暂不提供。","shell.guest.signIn":"登录或创建账号","shell.guest.messages.title":"你的聊天都在这里","shell.guest.messages.message":"注册免费账号，给朋友发消息、建群聊、发游戏邀请。","shell.guest.profile.title":"打造你的主页","shell.guest.profile.message":"有了免费账号，存档、评分和朋友都会保留在一起。","shell.compose":"发布"}
+{
+  "shell.tab.home": "首页",
+  "shell.tab.games": "游戏",
+  "shell.tab.build": "制作",
+  "shell.tab.link": "链接",
+  "shell.tab.inbox": "消息",
+  "shell.tab.you": "我",
+  "shell.split.build": "选择一个游戏",
+  "shell.switchGame.title": "离开房间去玩 {game}？",
+  "shell.switchGame.message": "你一次只能玩一个游戏。",
+  "shell.switchGame.confirm": "离开去玩",
+  "shell.region.still": "这里还是暂不提供。",
+  "shell.guest.signIn": "登录或创建账号",
+  "shell.guest.messages.title": "你的聊天都在这里",
+  "shell.guest.messages.message": "注册免费账号，给朋友发消息、建群聊、发游戏邀请。",
+  "shell.guest.profile.title": "打造你的主页",
+  "shell.guest.profile.message": "有了免费账号，存档、评分和朋友都会保留在一起。",
+  "shell.compose": "发布"
+}

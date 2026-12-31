@@ -1,1 +1,19 @@
-{"shell.tab.home":"Hem","shell.tab.games":"Spel","shell.tab.build":"Bygg","shell.tab.inbox":"Inkorg","shell.tab.you":"Du","shell.split.build":"Välj ett spel","shell.switchGame.title":"Lämna rummet för att spela {game}?","shell.switchGame.message":"Du kan bara vara i ett spel åt gången.","shell.switchGame.confirm":"Lämna och spela","shell.region.still":"Fortfarande inte tillgängligt här.","shell.guest.signIn":"Logga in eller skapa ett konto","shell.guest.messages.title":"Här bor dina chattar","shell.guest.messages.message":"Skriv till vänner, starta grupper och skicka spelinbjudningar med ett gratis konto.","shell.guest.profile.title":"Gör det till ditt","shell.guest.profile.message":"Ett gratis konto håller ihop dina sparade spel, betyg och vänner.","shell.compose":"Skriv"}
+{
+  "shell.tab.home": "Hem",
+  "shell.tab.games": "Spel",
+  "shell.tab.build": "Skapa",
+  "shell.tab.link": "Länk",
+  "shell.tab.inbox": "Inkorg",
+  "shell.tab.you": "Du",
+  "shell.split.build": "Välj ett spel",
+  "shell.switchGame.title": "Lämna rummet för att spela {game}?",
+  "shell.switchGame.message": "Du kan bara vara i ett spel åt gången.",
+  "shell.switchGame.confirm": "Lämna och spela",
+  "shell.region.still": "Fortfarande inte tillgängligt här.",
+  "shell.guest.signIn": "Logga in eller skapa ett konto",
+  "shell.guest.messages.title": "Här bor dina chattar",
+  "shell.guest.messages.message": "Skriv till vänner, starta grupper och skicka spelinbjudningar med ett gratis konto.",
+  "shell.guest.profile.title": "Gör det till ditt",
+  "shell.guest.profile.message": "Ett gratis konto håller ihop dina sparade spel, betyg och vänner.",
+  "shell.compose": "Skriv"
+}

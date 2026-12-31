@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import me.onvo.core.error.isNotFound
 import me.onvo.core.result.AppResult
+import me.onvo.domain.account.PreferencesRepository
 import me.onvo.domain.people.FollowsRepository
 import me.onvo.domain.session.SessionStore
 import me.onvo.domain.session.member
@@ -30,6 +31,7 @@ class StoryRowViewModel(
     private val session: SessionStore,
     private val follows: FollowsRepository,
     private val mutes: StoryMutes,
+    private val preferences: PreferencesRepository? = null,
     private val calendar: Clock = Clock.System,
 ) : MviViewModel<StoryRowState, StoryRowIntent, StoryRowEffect>(StoryRowState()) {
     private var nextEnd: Job? = null
@@ -38,6 +40,14 @@ class StoryRowViewModel(
         viewModelScope.launch {
             combine(stories.tray, session.state, follows.relationships, mutes.people, stories.publishing) { _, _, _, _, _ -> }
                 .collect { show() }
+        }
+        preferences?.let { prefs ->
+            viewModelScope.launch {
+                prefs.preferences
+                    .map { it.shown?.ring }
+                    .distinctUntilChanged()
+                    .collect { show() }
+            }
         }
         viewModelScope.launch {
             // Following brings stories, blocking takes them away, and another account has its own.
@@ -76,10 +86,13 @@ class StoryRowViewModel(
         val rings = tray.rings(member?.id, follows.relationships.value.blocked, calendar.now())
         val quiet = mutes.people.value
         val live = rings.own?.stories?.size ?: 0
-        val limit = if (member?.permissions?.isPlus == true) PLUS_PLACES else 1
+        val isPlus = member?.permissions?.isPlus == true
+        val limit = if (isPlus) PLUS_PLACES else 1
         update {
             copy(
                 me = member?.author,
+                isPlus = isPlus,
+                ownRingStyle = preferences?.preferences?.value?.shown?.ring,
                 own = rings.own,
                 others = rings.others.filter { it.id !in quiet }.toImmutableList(),
                 muted = rings.others.filter { it.id in quiet }.toImmutableList(),

@@ -1,1 +1,19 @@
-{"media.minutes":"{n} min","media.openHint":"Abre em tela cheia","media.openLink":"Abrir link para {site}","media.openSettings":"Abrir Ajustes","media.photo":"Foto","media.photos.one":"{count} foto","media.photos.other":"{count} fotos","media.photosDenied":"O ONVO não pode salvar em Fotos","media.photosDeniedHint":"Permita nos Ajustes para salvar fotos na sua fototeca.","media.pickFailed":"Não deu para abrir esta foto. Escolha outra.","media.position":"{n} de {total}","media.rotate":"Girar","media.save":"Salvar em Fotos","media.saveFailed":"Não deu para salvar esta foto. Tente de novo.","media.saved":"Salvo em Fotos","media.share":"Compartilhar foto","media.unavailable":"Não deu para carregar esta foto."}
+{
+  "media.minutes": "{n} min",
+  "media.openHint": "Abre em tela cheia",
+  "media.openLink": "Abrir link para {site}",
+  "media.openSettings": "Abrir Ajustes",
+  "media.photo": "Foto",
+  "media.photos.one": "{count} foto",
+  "media.photos.other": "{count} fotos",
+  "media.photosDenied": "O ONVO não pode salvar em Fotos",
+  "media.photosDeniedHint": "Permita nos Ajustes para salvar fotos na sua fototeca.",
+  "media.pickFailed": "Não deu para abrir esta foto. Escolha outra.",
+  "media.position": "{n} de {total}",
+  "media.rotate": "Girar",
+  "media.save": "Salvar em Fotos",
+  "media.saveFailed": "Não deu para salvar esta foto. Tente de novo.",
+  "media.saved": "Salvo em Fotos",
+  "media.share": "Compartilhar foto",
+  "media.unavailable": "Não deu para carregar esta foto."
+}

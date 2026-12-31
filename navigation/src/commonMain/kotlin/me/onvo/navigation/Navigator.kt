@@ -84,7 +84,6 @@ interface Navigator {
     val homeFeed: StateFlow<AppLink.HomeFeed>
     val gamesSection: StateFlow<GamesSection>
     val libraryShelf: StateFlow<AppLink.LibraryShelf>
-    val buildSection: StateFlow<BuildSection>
     val projectFilter: StateFlow<AppLink.ProjectFilter>
 
     fun show(feed: AppLink.HomeFeed)
@@ -92,8 +91,6 @@ interface Navigator {
     fun show(section: GamesSection)
 
     fun show(shelf: AppLink.LibraryShelf)
-
-    fun show(section: BuildSection)
 
     fun show(filter: AppLink.ProjectFilter)
 

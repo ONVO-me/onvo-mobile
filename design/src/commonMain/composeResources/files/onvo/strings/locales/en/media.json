@@ -1,1 +1,19 @@
-{"media.minutes":"{n} min","media.openHint":"Opens it full screen","media.openLink":"Open link to {site}","media.openSettings":"Open Settings","media.photo":"Photo","media.photos.one":"{count} photo","media.photos.other":"{count} photos","media.photosDenied":"ONVO can’t add to your Photos","media.photosDeniedHint":"Allow it in Settings to save photos to your library.","media.pickFailed":"This photo couldn’t be opened. Choose another one.","media.position":"{n} of {total}","media.rotate":"Rotate","media.save":"Save to Photos","media.saveFailed":"Couldn’t save this photo. Try again.","media.saved":"Saved to Photos","media.share":"Share photo","media.unavailable":"This photo could not be loaded."}
+{
+  "media.minutes": "{n} min",
+  "media.openHint": "Opens it full screen",
+  "media.openLink": "Open link to {site}",
+  "media.openSettings": "Open Settings",
+  "media.photo": "Photo",
+  "media.photos.one": "{count} photo",
+  "media.photos.other": "{count} photos",
+  "media.photosDenied": "ONVO can’t add to your Photos",
+  "media.photosDeniedHint": "Allow it in Settings to save photos to your library.",
+  "media.pickFailed": "This photo couldn’t be opened. Choose another one.",
+  "media.position": "{n} of {total}",
+  "media.rotate": "Rotate",
+  "media.save": "Save to Photos",
+  "media.saveFailed": "Couldn’t save this photo. Try again.",
+  "media.saved": "Saved to Photos",
+  "media.share": "Share photo",
+  "media.unavailable": "This photo could not be loaded."
+}

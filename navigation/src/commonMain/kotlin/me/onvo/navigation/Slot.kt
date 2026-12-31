@@ -60,13 +60,6 @@ enum class Slot {
     /** Saved and played games inside the Games tab. */
     GamesLibrary,
 
-    /**
-     * The list of projects inside the Build tab. It has no bar of its own there: it adds
-     * `LocalTopInset` and `LocalBottomInset` to the padding of its list, and reports to
-     * [LocalSlotScroll]. Offered by projects.
-     */
-    BuildProjects,
-
     /** The whole page behind `Route.Settings(Profile)`, with its own bar. Offered by profile. */
     SettingsProfile,
 

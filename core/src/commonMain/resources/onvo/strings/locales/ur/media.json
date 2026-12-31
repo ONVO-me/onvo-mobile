@@ -1,1 +1,19 @@
-{"media.minutes":"{n} منٹ","media.openHint":"پوری اسکرین پر کھولتا ہے","media.openLink":"{site} کا لنک کھولیں","media.openSettings":"سیٹنگز کھولیں","media.photo":"تصویر","media.photos.one":"{count} تصویر","media.photos.other":"{count} تصویریں","media.photosDenied":"ONVO آپ کی فوٹوز میں کچھ شامل نہیں کر سکتا","media.photosDeniedHint":"تصویریں اپنی گیلری میں محفوظ کرنے کے لیے سیٹنگز میں اس کی اجازت دیں۔","media.pickFailed":"یہ تصویر نہیں کھل سکی۔ کوئی اور چنیں۔","media.position":"{total} میں سے {n}","media.rotate":"گھمائیں","media.save":"فوٹوز میں محفوظ کریں","media.saveFailed":"یہ تصویر محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔","media.saved":"فوٹوز میں محفوظ ہو گئی","media.share":"تصویر شیئر کریں","media.unavailable":"یہ تصویر لوڈ نہیں ہو سکی۔"}
+{
+  "media.minutes": "{n} منٹ",
+  "media.openHint": "پوری اسکرین پر کھولتا ہے",
+  "media.openLink": "{site} کا لنک کھولیں",
+  "media.openSettings": "سیٹنگز کھولیں",
+  "media.photo": "تصویر",
+  "media.photos.one": "{count} تصویر",
+  "media.photos.other": "{count} تصویریں",
+  "media.photosDenied": "ONVO آپ کی فوٹوز میں کچھ شامل نہیں کر سکتا",
+  "media.photosDeniedHint": "تصویریں اپنی گیلری میں محفوظ کرنے کے لیے سیٹنگز میں اس کی اجازت دیں۔",
+  "media.pickFailed": "یہ تصویر نہیں کھل سکی۔ کوئی اور چنیں۔",
+  "media.position": "{total} میں سے {n}",
+  "media.rotate": "گھمائیں",
+  "media.save": "فوٹوز میں محفوظ کریں",
+  "media.saveFailed": "یہ تصویر محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
+  "media.saved": "فوٹوز میں محفوظ ہو گئی",
+  "media.share": "تصویر شیئر کریں",
+  "media.unavailable": "یہ تصویر لوڈ نہیں ہو سکی۔"
+}

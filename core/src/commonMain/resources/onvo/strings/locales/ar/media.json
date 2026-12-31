@@ -1,1 +1,22 @@
-{"media.minutes":"{n} د","media.openHint":"تُفتح بملء الشاشة","media.openLink":"فتح رابط {site}","media.openSettings":"فتح الإعدادات","media.photo":"صورة","media.photos.one":"صورة واحدة","media.photos.few":"{count} صور","media.photos.many":"{count} صورة","media.photos.two":"صورتان","media.photos.other":"{count} صورة","media.photosDenied":"لا يمكن لـ ONVO الإضافة إلى صورك","media.photosDeniedHint":"اسمح بذلك من الإعدادات لحفظ الصور في مكتبتك.","media.pickFailed":"تعذّر فتح هذه الصورة. اختر صورة أخرى.","media.position":"{n} من {total}","media.rotate":"تدوير","media.save":"حفظ في الصور","media.saveFailed":"تعذّر حفظ الصورة. حاول مرة أخرى.","media.saved":"تم الحفظ في الصور","media.share":"مشاركة الصورة","media.unavailable":"تعذّر تحميل هذه الصورة."}
+{
+  "media.minutes": "{n} د",
+  "media.openHint": "تُفتح بملء الشاشة",
+  "media.openLink": "فتح رابط {site}",
+  "media.openSettings": "فتح الإعدادات",
+  "media.photo": "صورة",
+  "media.photos.one": "صورة واحدة",
+  "media.photos.few": "{count} صور",
+  "media.photos.many": "{count} صورة",
+  "media.photos.two": "صورتان",
+  "media.photos.other": "{count} صورة",
+  "media.photosDenied": "لا يمكن لـ ONVO الإضافة إلى صورك",
+  "media.photosDeniedHint": "اسمح بذلك من الإعدادات لحفظ الصور في مكتبتك.",
+  "media.pickFailed": "تعذّر فتح هذه الصورة. اختر صورة أخرى.",
+  "media.position": "{n} من {total}",
+  "media.rotate": "تدوير",
+  "media.save": "حفظ في الصور",
+  "media.saveFailed": "تعذّر حفظ الصورة. حاول مرة أخرى.",
+  "media.saved": "تم الحفظ في الصور",
+  "media.share": "مشاركة الصورة",
+  "media.unavailable": "تعذّر تحميل هذه الصورة."
+}

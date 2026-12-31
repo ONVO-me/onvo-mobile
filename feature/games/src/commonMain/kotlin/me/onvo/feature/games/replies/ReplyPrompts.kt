@@ -41,6 +41,10 @@ internal fun rememberCommentTaps(
                 onIntent(RepliesIntent.ReplyTo(it))
                 onWrite()
             },
+            edit = {
+                onIntent(RepliesIntent.StartEdit(it))
+                onWrite()
+            },
             copy = { onCopy(it.body) },
             delete = { prompts.deleting = it },
             report = { comment -> navigator.asMember(SignInReason.General) { prompts.reporting = comment } },

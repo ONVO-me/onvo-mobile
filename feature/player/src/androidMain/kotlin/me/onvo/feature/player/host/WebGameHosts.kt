@@ -31,8 +31,8 @@ class WebGameHosts(
 
     /**
      * Preloads static JS bridge scripts on [Dispatchers.IO] and schedules Chromium WebView
-     * provider + renderer warm-up for main-thread idle time so entering Games never drops a frame
-     * and app cold-start stays untouched.
+     * provider + renderer warm-up after a short settle delay on main-thread idle time so entering
+     * and scrolling the Games Store never stalls on Chromium provider initialization.
      */
     override fun warmUp() {
         if (scriptsScheduled.compareAndSet(false, true)) {
@@ -40,19 +40,19 @@ class WebGameHosts(
         }
         if (!chromiumScheduled.compareAndSet(false, true)) return
         val mainLooper = Looper.getMainLooper()
-        if (Looper.myLooper() === mainLooper) {
-            Looper.myQueue().addIdleHandler {
-                warmUpChromiumNow()
-                false
-            }
-        } else {
-            Handler(mainLooper).post {
+        Handler(mainLooper).postDelayed(
+            {
                 Looper.myQueue().addIdleHandler {
                     warmUpChromiumNow()
                     false
                 }
-            }
-        }
+            },
+            SETTLE_WARMUP_DELAY_MS,
+        )
+    }
+
+    private companion object {
+        const val SETTLE_WARMUP_DELAY_MS = 1_800L
     }
 
     private fun warmUpChromiumNow() {

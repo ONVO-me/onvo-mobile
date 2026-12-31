@@ -107,6 +107,7 @@ fun JsonRow.gameComment(): GameComment = GameComment(
     avatarUrl = text("avatar_url"),
     createdAt = date("created_at"),
     mine = flag("mine", or = false),
+    isEdited = flag("edited", or = false),
     replyCount = int("reply_count") ?: 0,
     stars = int("stars")?.takeIf { it in GameLimits.stars },
     likes = int("likes") ?: 0,

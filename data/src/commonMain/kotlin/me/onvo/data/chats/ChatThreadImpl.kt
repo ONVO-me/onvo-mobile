@@ -28,12 +28,14 @@ import me.onvo.core.error.isNotFound
 import me.onvo.core.error.isOffline
 import me.onvo.core.error.status
 import me.onvo.core.result.AppResult
+import me.onvo.core.result.EmptyResult
 import me.onvo.core.result.getOrElse
 import me.onvo.core.result.getOrNull
 import me.onvo.core.result.onFailure
 import me.onvo.core.result.onSuccess
 import me.onvo.domain.chats.ChatChange
 import me.onvo.domain.chats.ChatDraft
+import me.onvo.domain.chats.ChatDress
 import me.onvo.domain.chats.ChatHistory
 import me.onvo.domain.chats.ChatID
 import me.onvo.domain.chats.ChatLine
@@ -42,8 +44,8 @@ import me.onvo.domain.chats.ChatMention
 import me.onvo.domain.chats.ChatMessage
 import me.onvo.domain.chats.ChatNotice
 import me.onvo.domain.chats.ChatPage
+import me.onvo.domain.chats.ChatPhotoUpload
 import me.onvo.domain.chats.ChatRestriction
-import me.onvo.domain.chats.ChatSkin
 import me.onvo.domain.chats.ChatText
 import me.onvo.domain.chats.ChatThread
 import me.onvo.domain.chats.ChatThreadState
@@ -106,11 +108,11 @@ internal class ChatThreadImpl(
             }
         }
         scope.launch {
-            login.chatThemes
-                .map { themes -> if (chat in themes) themes[chat] to true else null to false }
+            login.chatDresses
+                .map { dresses -> if (chat in dresses) dresses[chat] to true else null to false }
                 .distinctUntilChanged()
-                .collect { (theme, known) ->
-                    if (known) shown.update { it.copy(theme = theme) }
+                .collect { (dress, known) ->
+                    if (known) shown.update { it.copy(theme = dress?.theme, background = dress?.background) }
                 }
         }
         when (chat) {
@@ -277,14 +279,20 @@ internal class ChatThreadImpl(
     }
 
     private fun take(page: ChatPage) {
+        if (page.images != null || page.quota != null) {
+            shown.update { it.copy(images = page.images ?: it.images, quota = page.quota) }
+        }
         page.direct?.let {
             direct = it
+            shown.update { s -> s.copy(isRequest = it.isRequest) }
             login.learnedMuted(chat, it.muted)
-            login.learnedTheme(chat, it.theme)
+            login.learnedDress(chat, ChatDress(theme = it.theme, background = it.background))
+            if (it.theme != null) scope.launch { login.loadThemes(forTheme = it.theme) }
         }
         page.group?.let { group ->
-            shown.update { it.copy(group = group, theme = group.theme) }
+            shown.update { it.copy(group = group, theme = group.theme, background = group.background) }
             login.learned(group)
+            if (group.theme != null) scope.launch { login.loadThemes(forTheme = group.theme) }
         }
     }
 
@@ -483,8 +491,34 @@ internal class ChatThreadImpl(
     override fun send(draft: ChatDraft) {
         if (draft.isEmpty) return
         outbox.setDraft(chat, ChatDraft())
-        val message = OutboxMessage.to(chat, draft.text, draft.game, draft.reply, createdAt = now())
-        outbox.enqueue(message, after = history.messages.lastOrNull()?.createdAt)
+        val after = history.messages.lastOrNull()?.createdAt
+        val pictures = draft.pictures.take(MAX_PICTURES_PER_SEND)
+        if (pictures.isEmpty()) {
+            val message = OutboxMessage.to(chat, draft.text, draft.game, draft.reply, createdAt = now())
+            outbox.enqueue(message, after = after)
+        } else {
+            // Up to 10 pictures: first carries any reply quote, last carries any caption body.
+            pictures.forEachIndexed { index, pic ->
+                val isFirst = index == 0
+                val isLast = index == pictures.lastIndex
+                val message =
+                    OutboxMessage.to(
+                        chat = chat,
+                        body = if (isLast) draft.text else null,
+                        game = null,
+                        reply = if (isFirst) draft.reply else null,
+                        picture = pic,
+                        createdAt = now(),
+                    )
+                outbox.enqueue(message, after = after)
+            }
+            // Optimistically decrement rolling 24h free photo quota.
+            shown.update { state ->
+                val q = state.quota ?: return@update state
+                val left = (q.left - pictures.size).coerceAtLeast(0)
+                state.copy(quota = q.copy(left = left))
+            }
+        }
         show()
     }
 
@@ -553,8 +587,17 @@ internal class ChatThreadImpl(
         login.setMuted(chat, muted).onFailure { say(ChatNotice.NetworkError) }
     }
 
-    override suspend fun setTheme(theme: ChatSkin?) {
-        login.setTheme(chat, theme).onFailure { say(ChatNotice.ActionFailed) }
+    override suspend fun setLook(
+        theme: String?,
+        photo: ChatPhotoUpload?,
+    ): AppResult<ChatDress, AppError> = login.setLook(chat, theme, photo)
+
+    override suspend fun accept(): EmptyResult<AppError> {
+        val directChat = chat as? ChatID.Direct ?: return AppResult.success(Unit)
+        return login.acceptDirect(directChat.userId).onSuccess {
+            shown.update { it.copy(isRequest = false) }
+            refresh()
+        }
     }
 
     private fun say(notice: ChatNotice) {
@@ -563,6 +606,7 @@ internal class ChatThreadImpl(
 
     private companion object {
         const val MAX_STEPS = 3
+        const val MAX_PICTURES_PER_SEND = 10
         val beforeRows = setOf(ChatThreadState.Phase.Loading, ChatThreadState.Phase.Failed)
     }
 }

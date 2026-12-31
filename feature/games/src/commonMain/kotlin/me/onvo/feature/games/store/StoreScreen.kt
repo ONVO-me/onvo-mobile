@@ -85,7 +85,7 @@ internal fun StoreRoot(
         grid,
         onGenre = { navigator.open(Route.Genre(it.wire)) },
         onPlayed = { navigator.open(Route.Library(AppLink.LibraryShelf.Played)) },
-        onBuild = { navigator.open(null, AppTab.Build) },
+        onBuild = { navigator.open(Route.Create) },
     )
 }
 

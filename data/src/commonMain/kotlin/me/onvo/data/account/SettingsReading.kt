@@ -1,12 +1,14 @@
 package me.onvo.data.account
 
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import me.onvo.data.api.JsonRow
+import me.onvo.data.people.affiliation
 import me.onvo.domain.account.AccountDetails
 import me.onvo.domain.account.AccountLink
 import me.onvo.domain.account.AccountPreferences
@@ -20,8 +22,11 @@ import me.onvo.domain.account.LinkCardStyle
 import me.onvo.domain.account.PreferenceKey
 import me.onvo.domain.account.PreferenceSwitches
 import me.onvo.domain.account.SignInProvider
+import me.onvo.domain.people.LocalizedWords
+import me.onvo.domain.people.LookCategory
 import me.onvo.domain.people.ProfileLook
 import me.onvo.domain.people.ProfileSkin
+import me.onvo.domain.stories.RingStyle
 
 /** `GET settings`. */
 internal data class SettingsSnapshot(
@@ -39,26 +44,54 @@ internal fun JsonRow.settings(): SettingsSnapshot {
                 plusActive = flag("plus_active", or = false),
                 links = list("links") { it.link() }.toImmutableList(),
                 looks = list("profile_looks") { it.profileLook() }.toImmutableList(),
+                lookCategories = list("look_categories") { it.lookCategory() }.toImmutableList(),
             ),
         preferences = row("preferences")?.preferences() ?: AccountPreferences(),
     )
 }
 
-private fun JsonRow.profileLook(): ProfileLook? {
+internal fun JsonRow.localizedWords(): LocalizedWords = LocalizedWords(
+    json
+        .mapNotNull { (k, v) -> (v as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }?.let { k to it } }
+        .toMap()
+        .toImmutableMap(),
+)
+
+private fun JsonRow.lookPicture(): ProfileLook.Picture? {
+    val url = text("url") ?: return null
+    return ProfileLook.Picture(
+        url = url,
+        width = double("width") ?: 0.0,
+        height = double("height") ?: 0.0,
+    )
+}
+
+internal fun JsonRow.profileLook(): ProfileLook? {
     val skin = ProfileSkin.of(text("skin")) ?: return null
-    val name = row("name") ?: return null
-    val about = row("about") ?: return null
-    val image = row("image") ?: return null
-    val imageUrl = image.text("url") ?: return null
+    val image = row("image")?.lookPicture() ?: return null
+    val preview =
+        text("preview_url")?.takeIf {
+            it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true)
+        }
     return ProfileLook(
         skin = skin,
-        nameEn = name.text("en").orEmpty(),
-        nameAr = name.text("ar").orEmpty(),
-        aboutEn = about.text("en").orEmpty(),
-        aboutAr = about.text("ar").orEmpty(),
-        imageUrl = imageUrl,
-        imageWidth = image.double("width") ?: 0.0,
-        imageHeight = image.double("height") ?: 0.0,
+        name = row("name")?.localizedWords() ?: LocalizedWords(),
+        about = row("about")?.localizedWords() ?: LocalizedWords(),
+        image = image,
+        linkImage = row("link_image")?.lookPicture(),
+        storyImage = row("story_image")?.lookPicture(),
+        previewUrl = preview,
+        moods = texts("moods").toImmutableList(),
+        isPlus = flag("plus", or = false),
+    )
+}
+
+private fun JsonRow.lookCategory(): LookCategory? {
+    val id = text("id") ?: return null
+    return LookCategory(
+        id = id,
+        name = row("name")?.localizedWords() ?: LocalizedWords(),
+        looks = texts("looks").mapNotNull(ProfileSkin::of).toImmutableList(),
     )
 }
 
@@ -81,11 +114,16 @@ private fun JsonRow.accountDetails() = AccountDetails(
     country = text("country"),
     interests = texts("preferred_categories").toImmutableList(),
     isVerified = flag("is_verified", or = false),
+    membershipBadge = text("membership_badge"),
+    creatorBadge = text("creator_badge"),
+    storyRing = text("story_ring"),
+    badges = texts("badges").toImmutableList(),
+    isBusiness = text("account_type") == "business",
+    affiliation = row("affiliation")?.let { try { it.affiliation() } catch (_: IllegalArgumentException) { null } },
     profileLanguage = text("profile_language"),
     skin = text("profile_skin") ?: "classic",
     header = text("profile_header") ?: "game",
     headerUrl = text("header_url"),
-    smallAvatar = flag("small_avatar", or = false),
     showCountry = flag("show_country", or = false),
     showRoom = flag("show_room", or = false),
     createdAt = date("created_at"),
@@ -109,6 +147,7 @@ private fun JsonRow.preferences() = AccountPreferences(
     questionCountries = countries(CountryRule.Channel.Questions),
     card = row("og")?.linkCard(),
     creatorBadge = text("creator_badge"),
+    ring = RingStyle.parse(text("story_ring")),
 )
 
 internal fun JsonRow.linkCard(): LinkCardStyle? = LinkCardStyle(text("accent"), text("tagline")).takeIf { it != LinkCardStyle() }

@@ -46,6 +46,21 @@ enum class LoginEnding {
     Blocked,
 }
 
+/** How the server wants a campaign/announcement web page presented. */
+enum class WebPresentation(
+    val wire: String,
+) {
+    Modal("modal"),
+    Sheet("sheet"),
+    Card("card"),
+    Fullscreen("fullscreen"),
+    ;
+
+    companion object {
+        fun of(wire: String?): WebPresentation = entries.firstOrNull { it.wire == wire } ?: Modal
+    }
+}
+
 /** A page or a message that the server wants to show once. The app reports that it was shown and nothing else. */
 sealed interface ServerNotice {
     val id: String
@@ -59,6 +74,13 @@ sealed interface ServerNotice {
         val closesByPage: Boolean,
         /** Seconds until the close button appears. */
         val closableAfter: Int,
+        val presentation: WebPresentation = WebPresentation.Modal,
+        /** Percent of screen height (`20..95`) for `Sheet`/`Card`; null auto-fits content height. */
+        val heightPercent: Int? = null,
+        /** True only when the server verified the page is ONVO's own and allowed to read `window.onvo.user`. */
+        val knowsViewer: Boolean = false,
+        /** Max times a guest sees this campaign before adding it to `done`. */
+        val maxImpressions: Int = 1,
     ) : ServerNotice
 
     data class Dialog(
@@ -83,6 +105,12 @@ interface SessionStore {
 
     val notice: StateFlow<ServerNotice?>
 
+    /** Latest pending server web campaign, independent of [dialog] so both survive the same status response. */
+    val webPage: StateFlow<ServerNotice.WebPage?> get() = kotlinx.coroutines.flow.MutableStateFlow(null)
+
+    /** Latest pending native server dialog, independent of [webPage]. */
+    val dialog: StateFlow<ServerNotice.Dialog?> get() = kotlinx.coroutines.flow.MutableStateFlow(null)
+
     /** The picture of every anonymous sender, declared once by the server. */
     val guestAvatarUrl: StateFlow<String?>
 
@@ -98,6 +126,9 @@ interface SessionStore {
     fun acknowledgeEnding()
 
     fun dismissNotice(id: String)
+
+    /** Clears a failed preloaded web page from memory without marking it seen on the server or guest counts. */
+    fun skipWebPage(id: String) = Unit
 
     /** Asks the server for a guest web modal (`GET webviews/next`), skipping already seen IDs. */
     suspend fun checkGuestNotice() = Unit

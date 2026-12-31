@@ -3,6 +3,7 @@ package me.onvo.data.stories
 import kotlin.time.Instant
 import kotlinx.collections.immutable.toImmutableList
 import me.onvo.data.api.JsonRow
+import me.onvo.data.people.affiliation
 import me.onvo.data.people.author
 import me.onvo.data.posts.gameCard
 import me.onvo.domain.people.Author
@@ -26,6 +27,13 @@ fun JsonRow.story(guestAvatar: String? = null): Story {
                 displayName = string("display_name"),
                 avatarUrl = text("avatar_url"),
                 avatarUrlLarge = text("avatar_url_large"),
+                isVerified = flag("is_verified", or = false),
+                membershipBadge = text("membership_badge"),
+                creatorBadge = text("creator_badge"),
+                storyRing = text("story_ring"),
+                badges = texts("badges").toImmutableList(),
+                isBusiness = text("account_type") == "business",
+                affiliation = row("affiliation")?.let { try { it.affiliation() } catch (_: IllegalArgumentException) { null } },
             ),
         imageUrl = text("image_url")?.takeUnless { it == guestAvatar || NOBODY in it },
         game = game,

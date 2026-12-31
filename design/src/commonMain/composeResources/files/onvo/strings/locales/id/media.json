@@ -1,1 +1,18 @@
-{"media.minutes":"{n} mnt","media.openHint":"Membukanya dalam layar penuh","media.openLink":"Buka tautan ke {site}","media.openSettings":"Buka Pengaturan","media.photo":"Foto","media.photos.other":"{count} foto","media.photosDenied":"ONVO tidak bisa menambahkan ke Foto","media.photosDeniedHint":"Izinkan di Pengaturan untuk menyimpan foto ke perpustakaanmu.","media.pickFailed":"Foto ini tidak bisa dibuka. Pilih yang lain.","media.position":"{n} dari {total}","media.rotate":"Putar","media.save":"Simpan ke Foto","media.saveFailed":"Gagal menyimpan foto ini. Coba lagi.","media.saved":"Disimpan ke Foto","media.share":"Bagikan foto","media.unavailable":"Foto ini gagal dimuat."}
+{
+  "media.minutes": "{n} mnt",
+  "media.openHint": "Membukanya dalam layar penuh",
+  "media.openLink": "Buka tautan ke {site}",
+  "media.openSettings": "Buka Pengaturan",
+  "media.photo": "Foto",
+  "media.photos.other": "{count} foto",
+  "media.photosDenied": "ONVO tidak bisa menambahkan ke Foto",
+  "media.photosDeniedHint": "Izinkan di Pengaturan untuk menyimpan foto ke perpustakaanmu.",
+  "media.pickFailed": "Foto ini tidak bisa dibuka. Pilih yang lain.",
+  "media.position": "{n} dari {total}",
+  "media.rotate": "Putar",
+  "media.save": "Simpan ke Foto",
+  "media.saveFailed": "Gagal menyimpan foto ini. Coba lagi.",
+  "media.saved": "Disimpan ke Foto",
+  "media.share": "Bagikan foto",
+  "media.unavailable": "Foto ini gagal dimuat."
+}

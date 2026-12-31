@@ -75,8 +75,13 @@ data class ReportState(
     /** A report about a person can close their account, so it is asked for twice. */
     val isAsking: Boolean = false,
     val isSending: Boolean = false,
+    /** Immediate moderation actions per reason wire key for verified team members (`GET reports/options/{id}`). */
+    val actions: Map<String, String> = emptyMap(),
+    val isLoadingActions: Boolean = false,
+    val actionsFailed: Boolean = false,
 ) {
-    val canSend: Boolean get() = reason != null && !isSending
+    val canSend: Boolean get() = reason != null && !isSending && !isLoadingActions
+    val selectedAction: String? get() = reason?.wire?.let(actions::get)
 }
 
 sealed interface ReportIntent {
@@ -91,6 +96,8 @@ sealed interface ReportIntent {
     data class Block(
         val isOn: Boolean,
     ) : ReportIntent
+
+    data object RetryActions : ReportIntent
 
     data object Submit : ReportIntent
 

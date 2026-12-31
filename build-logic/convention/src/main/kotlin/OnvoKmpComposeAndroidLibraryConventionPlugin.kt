@@ -21,10 +21,22 @@ class OnvoKmpComposeAndroidLibraryConventionPlugin : Plugin<Project> {
             // immutable types (:domain, :presentation State, kotlinx.collections.immutable) are
             // treated as stable and skippable. Previously this file existed but was never wired,
             // so the compiler fell back to "unstable across module boundary" and over-recomposed.
+            val isReleaseOnlyBuild =
+                gradle.startParameter.taskNames.any {
+                    it.contains("Release", ignoreCase = true) || it.contains("Performance", ignoreCase = true)
+                } &&
+                    gradle.startParameter.taskNames.none {
+                        it.contains("Debug", ignoreCase = true) || it.contains("Test", ignoreCase = true)
+                    }
+
             extensions.configure<ComposeCompilerGradlePluginExtension> {
                 stabilityConfigurationFiles.add(
                     rootProject.layout.projectDirectory.file("compose_compiler_config.conf"),
                 )
+                if (isReleaseOnlyBuild) {
+                    includeSourceInformation.set(false)
+                    includeTraceMarkers.set(false)
+                }
             }
 
             // Compose dependencies are added in the module's build.gradle.kts via

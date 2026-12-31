@@ -50,12 +50,12 @@ import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.people.Author
 import me.onvo.shared.people.leftToRight
+import me.onvo.shared.people.story.unseenStoryRing
 
 /** The face, with a ring while there is a story. Then a tap plays it, and holding the face shows the photo. */
 @Composable
 internal fun ProfileFace(
     person: Author,
-    isSmall: Boolean,
     stories: ProfileStories?,
     isOnArt: Boolean,
     onStory: () -> Unit,
@@ -74,13 +74,13 @@ internal fun ProfileFace(
             modifier
                 .contextMenu(if (stories != null && photo != null) listOf(seesPhoto) else emptyList())
                 .then(if (isOnArt) Modifier.background(OnvoTheme.colors.canvas, haloShape).padding(6.dp) else Modifier),
-        size = if (isSmall) 78.dp else 108.dp,
+        size = 108.dp,
         isBusiness = person.isBusiness,
         ring =
             when (stories?.areSeen) {
                 null -> StoryRingState.None
                 true -> StoryRingState.Seen
-                false -> StoryRingState.Unseen
+                false -> person.unseenStoryRing()
             },
         fallbackUrl = person.avatarUrl,
         label = if (stories != null) tr("profile.story", "username" to person.username) else tr("profile.viewAvatar"),

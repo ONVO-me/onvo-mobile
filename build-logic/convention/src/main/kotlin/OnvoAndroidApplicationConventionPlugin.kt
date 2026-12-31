@@ -54,6 +54,50 @@ class OnvoAndroidApplicationConventionPlugin : Plugin<Project> {
                     buildConfigField("boolean", "LOCAL_DEVELOPMENT", "false")
                 }
 
+                androidResources {
+                    // Keep only ONVO's 30 supported locales in resources.arsc instead of 80+ Play/AndroidX locales.
+                    localeFilters +=
+                        listOf(
+                            "en",
+                            "ar",
+                            "bn",
+                            "cs",
+                            "de",
+                            "el",
+                            "es",
+                            "fa",
+                            "fil",
+                            "fr",
+                            "hi",
+                            "hu",
+                            "id",
+                            "it",
+                            "ja",
+                            "ko",
+                            "ms",
+                            "nl",
+                            "pl",
+                            "pt-rBR",
+                            "ro",
+                            "ru",
+                            "sv",
+                            "th",
+                            "tr",
+                            "uk",
+                            "ur",
+                            "vi",
+                            "b+zh+Hans",
+                            "b+zh+Hant",
+                            "zh-rCN",
+                            "zh-rTW",
+                        )
+                    // Android reads JVM classpath `/onvo/strings/`; the Compose Resources asset mirror
+                    // (`assets/composeResources/.../files/onvo/strings`) is only needed on iOS.
+                    // Excluding `strings` directories from AAPT2 assets saves ~2.03 MB compressed
+                    // (~7.14 MB raw) while keeping iOS bundles and `CoreDesignStringsSyncTest` untouched.
+                    ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:!<dir>strings"
+                }
+
                 compileOptions {
                     sourceCompatibility = JavaVersion.VERSION_17
                     targetCompatibility = JavaVersion.VERSION_17

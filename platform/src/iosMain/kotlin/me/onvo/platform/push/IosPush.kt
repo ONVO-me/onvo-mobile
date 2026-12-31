@@ -133,6 +133,39 @@ class IosPushPermission(
         return result
     }
 
+    override suspend fun ask(): Boolean {
+        if (!tokens.isConfigured) {
+            _access.value = PushAccess.Unavailable
+            return false
+        }
+        val status =
+            suspendCancellableCoroutine { cont ->
+                UNUserNotificationCenter.currentNotificationCenter().getNotificationSettingsWithCompletionHandler { settings ->
+                    val mapped =
+                        when (settings?.authorizationStatus) {
+                            UNAuthorizationStatusAuthorized,
+                            UNAuthorizationStatusProvisional,
+                            UNAuthorizationStatusEphemeral,
+                            -> PushAccess.Granted
+                            UNAuthorizationStatusDenied -> PushAccess.Denied
+                            UNAuthorizationStatusNotDetermined -> PushAccess.Askable
+                            else -> PushAccess.Unknown
+                        }
+                    if (cont.isActive) cont.resume(mapped)
+                }
+            }
+        _access.value = status
+        return when (status) {
+            PushAccess.Granted -> true
+            PushAccess.Denied -> {
+                withContext(Dispatchers.Main) { openSettings() }
+                false
+            }
+            PushAccess.Askable, PushAccess.Unknown -> request() == PushAccess.Granted
+            PushAccess.Unavailable -> false
+        }
+    }
+
     override fun openSettings() {
         val url = NSURL.URLWithString(UIApplicationOpenSettingsURLString) ?: return
         UIApplication.sharedApplication.openURL(url, options = emptyMap<Any?, Any>(), completionHandler = null)

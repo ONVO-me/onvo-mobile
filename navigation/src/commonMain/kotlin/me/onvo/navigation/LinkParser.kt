@@ -52,6 +52,8 @@ private class LinkParser(
                     next != null && isNumber(next) -> AppLink.Thread(next, reply())
                     next == "following" || (next == null && query["filter"] == "following") -> AppLink.Home(AppLink.HomeFeed.Following)
                     next == "games" || (next == null && query["filter"] == "games") -> AppLink.Home(AppLink.HomeFeed.Games)
+                    next == null && query["post"] != null -> AppLink.NewPost(query["post"].orEmpty().take(1000))
+                    next == null && query["story"] == "new" -> AppLink.NewStory
                     next != null -> null
                     else -> AppLink.Home()
                 }
@@ -85,6 +87,8 @@ private class LinkParser(
     }
 
     private fun settings(next: String?): AppLink {
+        if (next == "profile" && url.fragment == "looks") return AppLink.Looks
+        if (next == "premium" && url.fragment == "ring") return AppLink.Ring
         val request = query["request"]
         if (next == "mcp" && request != null && isRequest(request)) return AppLink.AgentRequest(request)
         return AppLink.Settings(AppLink.SettingsSection.entries.firstOrNull { it.slug == next })

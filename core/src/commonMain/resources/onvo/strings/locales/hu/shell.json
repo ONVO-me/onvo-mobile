@@ -1,1 +1,19 @@
-{"shell.tab.home":"Kezdőlap","shell.tab.games":"Játékok","shell.tab.build":"Készítés","shell.tab.inbox":"Üzenetek","shell.tab.you":"Te","shell.split.build":"Válassz egy játékot","shell.switchGame.title":"Kilépsz a szobádból ehhez a játékhoz: {game}?","shell.switchGame.message":"Egyszerre csak egy játékban lehetsz.","shell.switchGame.confirm":"Kilépés és játék","shell.region.still":"Itt még mindig nem érhető el.","shell.guest.signIn":"Jelentkezz be, vagy regisztrálj","shell.guest.messages.title":"Itt vannak a chatjeid","shell.guest.messages.message":"Írj a barátaidnak, hozz létre csoportokat, és küldj játékmeghívókat egy ingyenes fiókkal.","shell.guest.profile.title":"Tedd a magadévá","shell.guest.profile.message":"Egy ingyenes fiók egyben tartja a mentéseidet, az értékeléseidet és a barátaidat.","shell.compose":"Új"}
+{
+  "shell.tab.home": "Kezdőlap",
+  "shell.tab.games": "Játékok",
+  "shell.tab.build": "Készítés",
+  "shell.tab.link": "Link",
+  "shell.tab.inbox": "Üzenetek",
+  "shell.tab.you": "Te",
+  "shell.split.build": "Válassz egy játékot",
+  "shell.switchGame.title": "Kilépsz a szobádból ehhez a játékhoz: {game}?",
+  "shell.switchGame.message": "Egyszerre csak egy játékban lehetsz.",
+  "shell.switchGame.confirm": "Kilépés és játék",
+  "shell.region.still": "Itt még mindig nem érhető el.",
+  "shell.guest.signIn": "Jelentkezz be, vagy regisztrálj",
+  "shell.guest.messages.title": "Itt vannak a chatjeid",
+  "shell.guest.messages.message": "Írj a barátaidnak, hozz létre csoportokat, és küldj játékmeghívókat egy ingyenes fiókkal.",
+  "shell.guest.profile.title": "Tedd a magadévá",
+  "shell.guest.profile.message": "Egy ingyenes fiók egyben tartja a mentéseidet, az értékeléseidet és a barátaidat.",
+  "shell.compose": "Új"
+}

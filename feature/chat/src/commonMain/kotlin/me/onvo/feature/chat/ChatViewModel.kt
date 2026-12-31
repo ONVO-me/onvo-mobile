@@ -19,6 +19,7 @@ import me.onvo.domain.chats.ChatID
 import me.onvo.domain.chats.ChatLine
 import me.onvo.domain.chats.ChatLock
 import me.onvo.domain.chats.ChatNotice
+import me.onvo.domain.chats.ChatPhotoUpload
 import me.onvo.domain.chats.ChatPresence
 import me.onvo.domain.chats.ChatThread
 import me.onvo.domain.chats.ChatThreadState
@@ -27,6 +28,8 @@ import me.onvo.domain.chats.GroupsRepository
 import me.onvo.domain.chats.MessageAction
 import me.onvo.domain.games.GameRef
 import me.onvo.domain.games.PastedGame
+import me.onvo.domain.media.UploadKind
+import me.onvo.domain.media.UploadsRepository
 import me.onvo.domain.people.Author
 import me.onvo.domain.people.FollowState
 import me.onvo.domain.people.PeopleRepository
@@ -42,6 +45,7 @@ class ChatViewModel(
     private val chats: ChatsRepository,
     private val groups: GroupsRepository,
     private val people: PeopleRepository,
+    private val uploads: UploadsRepository,
     private val presence: ChatPresence,
     private val site: String,
     private val card: suspend (PastedGame) -> GameRef?,
@@ -62,11 +66,14 @@ class ChatViewModel(
     private val isReading = MutableStateFlow(false)
 
     init {
+        viewModelScope.launch { chats.themes.collect { list -> update { copy(themes = list) } } }
         when (target) {
             is ChatTarget.Group -> open(ChatID.Group(target.id))
             is ChatTarget.Person -> find(target.handle)
         }
     }
+
+    suspend fun loadLocalPicture(file: String): ByteArray? = chats.pictureBytes(file)
 
     override fun onIntent(intent: ChatIntent) {
         when (intent) {
@@ -86,7 +93,11 @@ class ChatViewModel(
             ChatIntent.Submit -> submit()
             is ChatIntent.Attach -> writing.value?.attach(intent.game)
             is ChatIntent.SetMuted -> withThread { setMuted(intent.isMuted) }
-            is ChatIntent.SetTheme -> withThread { setTheme(intent.theme) }
+            is ChatIntent.SetTheme -> applyTheme(intent.themeId)
+            is ChatIntent.SetPhotoLook -> applyPhotoLook(intent.bytes, intent.width, intent.height)
+            ChatIntent.AcceptRequest -> acceptRequest()
+            is ChatIntent.PickPictures -> pickPictures(intent.items)
+            is ChatIntent.RemovePicture -> removePicture(intent.file)
             ChatIntent.AskBlock -> update { copy(question = ChatQuestion.Block) }
             ChatIntent.AskLeave -> update { copy(question = ChatQuestion.Leave) }
             ChatIntent.AskDeleteDirect -> update { copy(question = ChatQuestion.DeleteDirect) }
@@ -173,6 +184,7 @@ class ChatViewModel(
                 // The fresh answer decides where the unread messages begin.
                 show(thread.state.value, isReading.value)
                 isOpening = false
+                launch { chats.loadThemes(thread.state.value.theme) }
             }
     }
 
@@ -300,6 +312,7 @@ class ChatViewModel(
         val composer = writing.value ?: return
         val message = line.message
         when (action) {
+            MessageAction.View -> Unit
             MessageAction.Reply -> composer.answer(message.quote(thread.state.value.author(message)))
             MessageAction.CreateRoom -> message.game?.let { send(ChatEffect.OpenRoom(thread.chat, thread.state.value.name, it)) }
             MessageAction.Copy -> message.body?.let { send(ChatEffect.Copy(it)) }
@@ -343,6 +356,73 @@ class ChatViewModel(
                 is AppResult.Failure -> send(ChatEffect.Say(ChatNotice.NetworkError))
             }
         }
+    }
+
+    private fun applyTheme(themeId: String?) {
+        val thread = thread ?: return
+        if (state.value.isApplyingLook) return
+        update { copy(isApplyingLook = true) }
+        viewModelScope.launch {
+            val result = thread.setLook(themeId, null)
+            update { copy(isApplyingLook = false) }
+            when (result) {
+                is AppResult.Success -> send(ChatEffect.LookApplied)
+                is AppResult.Failure -> send(ChatEffect.Say(ChatNotice.ActionFailed))
+            }
+        }
+    }
+
+    private fun applyPhotoLook(
+        bytes: ByteArray,
+        width: Int,
+        height: Int,
+    ) {
+        val thread = thread ?: return
+        if (state.value.isApplyingLook) return
+        update { copy(isApplyingLook = true) }
+        viewModelScope.launch {
+            val uploaded = uploads.upload(bytes, UploadKind.DmImage) {}
+            val result =
+                when (uploaded) {
+                    is AppResult.Success -> thread.setLook(null, ChatPhotoUpload(uploaded.value.id, width, height))
+                    is AppResult.Failure -> AppResult.failure(uploaded.error)
+                }
+            update { copy(isApplyingLook = false) }
+            when (result) {
+                is AppResult.Success -> send(ChatEffect.LookApplied)
+                is AppResult.Failure -> send(ChatEffect.Say(ChatNotice.ActionFailed))
+            }
+        }
+    }
+
+    private fun acceptRequest() {
+        val thread = thread ?: return
+        if (state.value.isAcceptingRequest) return
+        update { copy(isAcceptingRequest = true) }
+        viewModelScope.launch {
+            val result = thread.accept()
+            update { copy(isAcceptingRequest = false) }
+            if (result is AppResult.Failure) send(ChatEffect.Say(ChatNotice.ActionFailed))
+        }
+    }
+
+    private fun pickPictures(items: List<Triple<ByteArray, Int, Int>>) {
+        val composer = writing.value ?: return
+        if (items.isEmpty()) return
+        composer.setLoadingPictures(true)
+        viewModelScope.launch {
+            val kept =
+                items.mapNotNull { (bytes, w, h) ->
+                    chats.keepPicture(bytes, w, h)
+                }
+            composer.setLoadingPictures(false)
+            composer.addPictures(kept)
+        }
+    }
+
+    private fun removePicture(file: String) {
+        writing.value?.removePicture(file)
+        viewModelScope.launch { chats.removePicture(file) }
     }
 
     private fun withThread(run: suspend ChatThread.() -> Unit) {

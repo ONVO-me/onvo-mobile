@@ -22,7 +22,7 @@ import me.onvo.testkit.standardShots
 
 /** The frame of the app as pictures in build/shots. */
 class ShellPicturesTest {
-    private val busy = ShellStatus(mia.author, AccountCounts(unreadMessages = 12, unreadNotifications = 3), PlayStage.Minimized)
+    private val busy = ShellStatus(mia.author, AccountCounts(unreadMessages = 12, unreadNotifications = 3), stage = PlayStage.Minimized)
     private val tablet = listOf(ShotSpec(1180, 820), ShotSpec(1180, 820, isDark = false, language = "ar"))
 
     private fun shootShell(
@@ -75,7 +75,7 @@ class ShellPicturesTest {
     @Test
     fun placeholders() {
         shootShell("shell-guest", account = null) { select(AppTab.You) }
-        shootShell("shell-missing", listOf(ShotSpec())) { select(AppTab.Build) }
+        shootShell("shell-missing", listOf(ShotSpec())) { select(AppTab.Link) }
         check("shell-launch") { LaunchScreen() }
         check("shell-region") { RegionScreen({}, {}) }
     }

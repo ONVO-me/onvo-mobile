@@ -37,6 +37,7 @@ object MembershipFeature : Feature {
                 username = sheet.username,
                 displayName = sheet.displayName,
                 avatarUrl = sheet.avatarUrl,
+                isForRoom = sheet.isForRoom,
                 onDismiss = navigator::dismiss,
             )
         }

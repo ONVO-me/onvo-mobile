@@ -16,6 +16,7 @@ internal data class ShellStatus(
     /** Null for a guest. */
     val me: Author? = null,
     val counts: AccountCounts = AccountCounts(),
+    val buildBadge: Int = 0,
     val stage: PlayStage = PlayStage.None,
     val hasMusic: Boolean = false,
     val isOnline: Boolean = true,

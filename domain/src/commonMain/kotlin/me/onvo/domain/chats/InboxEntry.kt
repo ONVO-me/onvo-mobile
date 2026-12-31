@@ -9,6 +9,7 @@ enum class InboxFilter(
     val id: String,
 ) {
     All("all"),
+    Requests("requests"),
     Chats("direct"),
     Anonymous("anonymous"),
     Groups("groups"),
@@ -33,6 +34,7 @@ sealed interface InboxPlace {
     companion object {
         val Start = Filtered(InboxFilter.All)
         val Archive = Folder(QuestionShelf.Archive)
+        val Answered = Folder(QuestionShelf.Answered)
         val Sent = Folder(QuestionShelf.Sent)
     }
 }
@@ -71,6 +73,14 @@ sealed interface InboxEntry {
         override val date get() = question.createdAt
     }
 
+    /** A question the viewer answered, while its post is still up. */
+    data class Answered(
+        val question: Question,
+    ) : InboxEntry {
+        override val id = "answered:${question.id}"
+        override val date get() = question.createdAt
+    }
+
     /** A question to somebody else. */
     data class Sent(
         val question: Question,
@@ -85,7 +95,7 @@ sealed interface InboxEntry {
             when (this) {
                 is Direct -> row.chat
                 is Group -> row.chat
-                is Received, is Sent -> null
+                is Received, is Answered, is Sent -> null
             }
 
     val isUnread: Boolean
@@ -94,7 +104,7 @@ sealed interface InboxEntry {
                 is Direct -> row.unread > 0
                 is Group -> row.unread > 0
                 is Received -> !question.isSeen
-                is Sent -> false
+                is Answered, is Sent -> false
             }
 
     companion object {

@@ -7,8 +7,8 @@ internal enum class ShareTarget(
     val title: String,
     val brand: SocialBrand,
 ) {
-    WhatsApp("WhatsApp", SocialBrand.WhatsApp),
     X("X", SocialBrand.X),
+    WhatsApp("WhatsApp", SocialBrand.WhatsApp),
     Telegram("Telegram", SocialBrand.Telegram),
     Facebook("Facebook", SocialBrand.Facebook),
     Reddit("Reddit", SocialBrand.Reddit),

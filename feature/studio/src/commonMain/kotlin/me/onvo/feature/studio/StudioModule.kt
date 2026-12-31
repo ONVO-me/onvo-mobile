@@ -31,7 +31,7 @@ internal val studioModule =
             )
         } binds arrayOf(BuildDesk::class, SessionScopedCache::class)
         viewModel { BuilderConnectViewModel(get()) }
-        viewModel { CreateViewModel(get(), get(), get(), get()) }
+        viewModel { CreateViewModel(get(), get()) }
         viewModel { PlanViewModel(get(), get(), get()) }
         viewModel { NewGameViewModel(get()) }
         viewModel { ProjectChoiceViewModel(get()) }

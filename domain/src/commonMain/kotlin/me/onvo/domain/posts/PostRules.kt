@@ -8,6 +8,7 @@ data class PostPermissions(
     val canCopyText: Boolean = false,
     val canSeeReactions: Boolean = false,
     val canEdit: Boolean = false,
+    val canRestore: Boolean = false,
     val canDelete: Boolean = false,
     val canReport: Boolean = false,
     val canHide: Boolean = false,
@@ -34,6 +35,7 @@ data class PostPermissions(
                 canCopyText = !post.body.isNullOrBlank(),
                 canSeeReactions = post.counts.likes > 0 || (post.canRepost && post.counts.reposts > 0),
                 canEdit = isOwn,
+                canRestore = isOwn && !isOwnGuest && !post.isComment && post.question != null,
                 // For a reply in somebody else's thread the server answers "done" and keeps it.
                 canDelete = if (post.isComment) me != null && (isOwn || threadOwner == me) else isOwn,
                 canReport = !isOwn,

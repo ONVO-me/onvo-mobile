@@ -17,9 +17,12 @@ import me.onvo.domain.media.Track
 import me.onvo.domain.people.Author
 import me.onvo.domain.posts.EngagementKind
 import me.onvo.domain.posts.Post
+import me.onvo.domain.posts.PostChange
 import me.onvo.domain.posts.PostPermissions
 import me.onvo.domain.session.me
+import me.onvo.domain.session.member
 import me.onvo.navigation.ComposeDraft
+import me.onvo.navigation.MembershipTopic
 import me.onvo.navigation.Navigator
 import me.onvo.navigation.ReportKind
 import me.onvo.navigation.Route
@@ -140,6 +143,23 @@ internal class LivePostCommands(
 
     override fun edit(post: Post) {
         desk.editing = post
+    }
+
+    override fun askToRestore(post: Post) {
+        if (services.session.state.value.member?.permissions?.isPlus == true) {
+            desk.restoring = post
+        } else {
+            navigator.present(Sheet.Membership(topic = MembershipTopic.Restore))
+        }
+    }
+
+    fun restore(post: Post) {
+        val questions = services.questions ?: return
+        val questionId = post.question?.id ?: post.id
+        change({ questions.restore(questionId) }) {
+            services.posts.announce(PostChange.Removed(post.postId ?: post.id))
+            toasts.success(Strings.text("inbox.restored"))
+        }
     }
 
     override fun askToDelete(post: Post) {

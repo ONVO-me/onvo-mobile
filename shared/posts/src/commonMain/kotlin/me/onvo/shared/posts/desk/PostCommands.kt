@@ -76,6 +76,8 @@ interface PostCommands {
 
     fun edit(post: Post)
 
+    fun askToRestore(post: Post) = Unit
+
     fun askToDelete(post: Post)
 
     // Posts of others

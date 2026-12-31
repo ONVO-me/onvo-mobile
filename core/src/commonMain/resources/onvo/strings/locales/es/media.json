@@ -1,1 +1,19 @@
-{"media.minutes":"{n} min","media.openHint":"Se abre en pantalla completa","media.openLink":"Abrir enlace a {site}","media.openSettings":"Abrir Ajustes","media.photo":"Foto","media.photos.one":"{count} foto","media.photos.other":"{count} fotos","media.photosDenied":"ONVO no puede guardar en tus Fotos","media.photosDeniedHint":"Permítelo en Ajustes para guardar fotos en tu fototeca.","media.pickFailed":"No se pudo abrir esta foto. Elige otra.","media.position":"{n} de {total}","media.rotate":"Girar","media.save":"Guardar en Fotos","media.saveFailed":"No se pudo guardar esta foto. Inténtalo de nuevo.","media.saved":"Guardado en Fotos","media.share":"Compartir foto","media.unavailable":"No se pudo cargar esta foto."}
+{
+  "media.minutes": "{n} min",
+  "media.openHint": "Se abre en pantalla completa",
+  "media.openLink": "Abrir enlace a {site}",
+  "media.openSettings": "Abrir Ajustes",
+  "media.photo": "Foto",
+  "media.photos.one": "{count} foto",
+  "media.photos.other": "{count} fotos",
+  "media.photosDenied": "ONVO no puede guardar en tus Fotos",
+  "media.photosDeniedHint": "Permítelo en Ajustes para guardar fotos en tu fototeca.",
+  "media.pickFailed": "No se pudo abrir esta foto. Elige otra.",
+  "media.position": "{n} de {total}",
+  "media.rotate": "Girar",
+  "media.save": "Guardar en Fotos",
+  "media.saveFailed": "No se pudo guardar esta foto. Inténtalo de nuevo.",
+  "media.saved": "Guardado en Fotos",
+  "media.share": "Compartir foto",
+  "media.unavailable": "No se pudo cargar esta foto."
+}

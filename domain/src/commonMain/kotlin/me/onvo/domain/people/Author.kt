@@ -36,6 +36,8 @@ data class Author(
     val membershipBadge: String? = null,
     /** The artwork a creator picked. */
     val creatorBadge: String? = null,
+    /** Custom story ring style `"<pattern>/<paint>"` for ONVO Plus/Creator members. */
+    val storyRing: String? = null,
     /** Badges ONVO awarded. */
     val badges: ImmutableList<String> = persistentListOf(),
     /** Only lists that know the viewer say how the two are related. */

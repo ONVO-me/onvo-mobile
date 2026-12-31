@@ -9,6 +9,7 @@ import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
 import me.onvo.core.result.EmptyResult
 import me.onvo.core.state.LoadState
+import me.onvo.domain.stories.RingStyle
 
 data class PreferencesState(
     /** With the changes that are still on their way. Null until something is known. */
@@ -60,6 +61,9 @@ interface PreferencesRepository {
 
     /** For Creators. */
     suspend fun setCreatorBadge(badge: String): EmptyResult<AppError>
+
+    /** Custom story ring (`PUT /v3/settings/story-ring`). 403 without ONVO Plus. */
+    suspend fun setStoryRing(ring: RingStyle): EmptyResult<AppError> = AppResult.Success(Unit)
 
     // Lists. A row leaves at once and comes back when the server refuses.
 

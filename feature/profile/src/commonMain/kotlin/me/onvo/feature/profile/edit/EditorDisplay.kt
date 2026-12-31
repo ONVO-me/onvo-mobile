@@ -45,14 +45,12 @@ internal fun EditorDisplay(
             detail = country?.let { tr("editProfile.display.countryText", "country" to it.label(language)) },
             enabled = country != null,
         )
-        ToggleRow(tr("setup.showGender"), draft.showGender, { onIntent(Intent.ShowGender(it)) })
         ToggleRow(
             title = tr("editProfile.display.room"),
             isOn = draft.showRoom,
             onChange = { onIntent(Intent.ShowRoom(it)) },
             detail = tr("editProfile.display.roomText"),
         )
-        ToggleRow(tr("editProfile.display.smallPhoto"), draft.smallAvatar, { onIntent(Intent.SmallPhoto(it)) })
         draft.isPrivate?.let { isPrivate ->
             ToggleRow(tr("privacy.account"), isPrivate, { onIntent(Intent.Private(it)) }, detail = tr("privacy.hint"))
         }

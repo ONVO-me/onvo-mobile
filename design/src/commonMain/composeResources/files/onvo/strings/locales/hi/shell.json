@@ -1,1 +1,19 @@
-{"shell.tab.home":"होम","shell.tab.games":"गेम","shell.tab.build":"बनाएँ","shell.tab.inbox":"इनबॉक्स","shell.tab.you":"आप","shell.split.build":"कोई गेम चुनें","shell.switchGame.title":"{game} खेलने के लिए अपना रूम छोड़ें?","shell.switchGame.message":"आप एक बार में एक ही गेम में रह सकते हैं।","shell.switchGame.confirm":"छोड़ें और खेलें","shell.region.still":"यहाँ अब भी उपलब्ध नहीं है।","shell.guest.signIn":"साइन इन करें या अकाउंट बनाएँ","shell.guest.messages.title":"आपकी चैट यहाँ रहती हैं","shell.guest.messages.message":"फ़्री अकाउंट से दोस्तों को मैसेज करें, ग्रुप बनाएँ और गेम के इनवाइट भेजें।","shell.guest.profile.title":"इसे अपना बनाएँ","shell.guest.profile.message":"फ़्री अकाउंट में आपकी सेव की गई चीज़ें, रेटिंग और दोस्त एक साथ रहते हैं।","shell.compose":"लिखें"}
+{
+  "shell.tab.home": "होम",
+  "shell.tab.games": "गेम",
+  "shell.tab.build": "बनाएँ",
+  "shell.tab.link": "लिंक",
+  "shell.tab.inbox": "इनबॉक्स",
+  "shell.tab.you": "आप",
+  "shell.split.build": "कोई गेम चुनें",
+  "shell.switchGame.title": "{game} खेलने के लिए अपना रूम छोड़ें?",
+  "shell.switchGame.message": "आप एक बार में एक ही गेम में रह सकते हैं।",
+  "shell.switchGame.confirm": "छोड़ें और खेलें",
+  "shell.region.still": "यहाँ अब भी उपलब्ध नहीं है।",
+  "shell.guest.signIn": "साइन इन करें या अकाउंट बनाएँ",
+  "shell.guest.messages.title": "आपकी चैट यहाँ रहती हैं",
+  "shell.guest.messages.message": "फ़्री अकाउंट से दोस्तों को मैसेज करें, ग्रुप बनाएँ और गेम के इनवाइट भेजें।",
+  "shell.guest.profile.title": "इसे अपना बनाएँ",
+  "shell.guest.profile.message": "फ़्री अकाउंट में आपकी सेव की गई चीज़ें, रेटिंग और दोस्त एक साथ रहते हैं।",
+  "shell.compose": "लिखें"
+}

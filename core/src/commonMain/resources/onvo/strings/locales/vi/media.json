@@ -1,1 +1,18 @@
-{"media.minutes":"{n} phút","media.openHint":"Mở toàn màn hình","media.openLink":"Mở liên kết đến {site}","media.openSettings":"Mở Cài đặt","media.photo":"Ảnh","media.photos.other":"{count} ảnh","media.photosDenied":"ONVO không thêm được vào Ảnh của bạn","media.photosDeniedHint":"Cho phép trong Cài đặt để lưu ảnh vào thư viện.","media.pickFailed":"Không mở được ảnh này. Chọn ảnh khác nhé.","media.position":"{n} trên {total}","media.rotate":"Xoay","media.save":"Lưu vào Ảnh","media.saveFailed":"Không lưu được ảnh này. Thử lại nhé.","media.saved":"Đã lưu vào Ảnh","media.share":"Chia sẻ ảnh","media.unavailable":"Không tải được ảnh này."}
+{
+  "media.minutes": "{n} phút",
+  "media.openHint": "Mở toàn màn hình",
+  "media.openLink": "Mở liên kết đến {site}",
+  "media.openSettings": "Mở Cài đặt",
+  "media.photo": "Ảnh",
+  "media.photos.other": "{count} ảnh",
+  "media.photosDenied": "ONVO không thêm được vào Ảnh của bạn",
+  "media.photosDeniedHint": "Cho phép trong Cài đặt để lưu ảnh vào thư viện.",
+  "media.pickFailed": "Không mở được ảnh này. Chọn ảnh khác nhé.",
+  "media.position": "{n} trên {total}",
+  "media.rotate": "Xoay",
+  "media.save": "Lưu vào Ảnh",
+  "media.saveFailed": "Không lưu được ảnh này. Thử lại nhé.",
+  "media.saved": "Đã lưu vào Ảnh",
+  "media.share": "Chia sẻ ảnh",
+  "media.unavailable": "Không tải được ảnh này."
+}

@@ -19,6 +19,8 @@ import kotlinx.coroutines.launch
 import me.onvo.core.result.AppResult
 import me.onvo.core.state.Debouncer
 import me.onvo.core.text.Strings
+import me.onvo.domain.account.InboxPreference
+import me.onvo.domain.account.PreferencesRepository
 import me.onvo.domain.chats.ChatsRepository
 import me.onvo.domain.chats.GroupsRepository
 import me.onvo.domain.chats.Inbox
@@ -50,6 +52,7 @@ class InboxViewModel(
     questions: QuestionsRepository,
     private val follows: FollowsRepository,
     private val people: PeopleRepository,
+    private val preferences: PreferencesRepository,
     private val session: SessionStore,
     private val badges: AccountBadges,
     live: LiveUpdates,
@@ -84,6 +87,8 @@ class InboxViewModel(
         observeRows()
         observeAccount()
         loadTags()
+        viewModelScope.launch { chats.loadRequests() }
+        viewModelScope.launch { chats.loadThemes() }
         if (choice.value.query.isNotEmpty()) search(choice.value.query)
     }
 
@@ -164,6 +169,14 @@ class InboxViewModel(
                 )
             }
         }.launchIn(viewModelScope)
+        combine(chats.requestCount, preferences.preferences) { requests, prefs ->
+            update {
+                copy(
+                    requestCount = requests.count,
+                    filterRequests = prefs.shown?.inbox?.get(InboxPreference.FilterRequests) == true,
+                )
+            }
+        }.launchIn(viewModelScope)
         // Another account in the same tab starts from the top.
         session.state
             .map { it.member?.id }
@@ -194,6 +207,7 @@ class InboxViewModel(
                 choice.update { it.copy(held = null) }
                 reader.refresh()
                 loadTags()
+                viewModelScope.launch { chats.loadRequests() }
                 state.value.selectedTag?.let(::selectTag)
             }
             InboxIntent.Retry -> reader.retry()

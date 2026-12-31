@@ -92,6 +92,7 @@ object ChatText {
 data class ChatContent(
     val text: String?,
     val card: GameRef?,
+    val image: ChatImage? = null,
 ) {
     companion object {
         /** [site] is the web address of ONVO, such as `https://onvo.me`. */
@@ -100,9 +101,9 @@ data class ChatContent(
             site: String = GameAddress.SITE,
         ): ChatContent {
             val body = message.body?.takeUnless { it.isBlank() }
-            if (message.game != null || body == null) return ChatContent(body, message.game)
-            val found = PastedGame.trailing(body, site) ?: return ChatContent(body, null)
-            return ChatContent(found.caption.ifEmpty { null }, found.game.ref)
+            if (message.game != null || message.image != null || body == null) return ChatContent(body, message.game, message.image)
+            val found = PastedGame.trailing(body, site) ?: return ChatContent(body, null, null)
+            return ChatContent(found.caption.ifEmpty { null }, found.game.ref, null)
         }
     }
 }

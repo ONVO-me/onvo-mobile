@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import me.onvo.navigation.AppLink
 import me.onvo.navigation.AppTab
-import me.onvo.navigation.BuildSection
 import me.onvo.navigation.GamesSection
 import me.onvo.navigation.Route
 import me.onvo.navigation.Sheet
@@ -256,12 +255,8 @@ class OnvoRouterTest {
     @Test
     fun aRemixOpensTheStartOfBuild() {
         val router = member()
-        router.show(BuildSection.Projects)
         router.open(AppLink.Remix("mosslight"))
-        assertEquals(AppTab.Build, router.tab.value)
-        assertEquals(BuildSection.Create, router.buildSection.value)
-        assertEquals("mosslight", router.remix.take())
-        assertNull(router.remix.take())
+        assertEquals(listOf<Sheet>(Sheet.Remix("mosslight")), router.sheets())
     }
 
     @Test
@@ -316,10 +311,11 @@ class OnvoRouterTest {
         val back = member(ShellPlace.decoded(text))
         assertEquals(AppTab.Games, back.tab.value)
         assertEquals(AppLink.LibraryShelf.Played, back.libraryShelf.value)
+        assertEquals(listOf(Route.Library(AppLink.LibraryShelf.Played), Route.Game("mosslight")), back.routes(AppTab.Games))
         assertEquals(
             "library/mosslight",
             back.place.value.stack
-                .single()
+                .last()
                 .cover,
         )
         assertEquals(listOf<Sheet>(Sheet.CreateRoom("mosslight")), back.sheets())
@@ -365,15 +361,14 @@ class OnvoRouterTest {
     }
 
     @Test
-    fun theProjectComesBackWithItsList() {
-        val router = member().apply { setWide(true) }
-        router.show(BuildSection.Projects)
-        router.select(AppTab.Build)
-        router.choose(Route.Project("mosslight"))
-        router.show(BuildSection.Create)
-        assertEquals(emptyList(), router.routes())
-        router.show(BuildSection.Projects)
-        assertEquals(listOf<Route>(Route.Project("mosslight")), router.routes())
+    fun buildAndProjectsOpenUnderGames() {
+        val router = member()
+        router.open(AppLink.Build)
+        assertEquals(AppTab.Games, router.tab.value)
+        assertEquals(listOf<Route>(Route.Create), router.routes(AppTab.Games))
+        router.open(AppLink.Projects())
+        assertEquals(AppTab.Games, router.tab.value)
+        assertEquals(listOf<Route>(Route.Projects), router.routes(AppTab.Games))
     }
 
     @Test

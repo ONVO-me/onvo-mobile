@@ -156,6 +156,13 @@ sealed interface Sheet {
         val username: String,
         val displayName: String? = null,
         val avatarUrl: String? = null,
+        val isForRoom: Boolean = false,
+    ) : Sheet
+
+    /** Custom story ring picker for ONVO Plus (`PUT settings/story-ring`). */
+    @Serializable
+    data class StoryRing(
+        val trying: String? = null,
     ) : Sheet
 
     /** Celebration sheet shown when a user receives a Plus gift. */
@@ -206,7 +213,7 @@ enum class SignInReason {
 
 /** What led to the plans, so that they open with the right plan and benefit. */
 @Serializable
-enum class MembershipTopic { Rooms, Voice, Messages, Builder, Remix, Badge, Profile, Links, Themes, Crew }
+enum class MembershipTopic { Rooms, Voice, Messages, Builder, Remix, Badge, Profile, Links, Themes, Crew, Photos, Restore, Stories }
 
 /** Games and their replies have an endpoint of their own. */
 @Serializable

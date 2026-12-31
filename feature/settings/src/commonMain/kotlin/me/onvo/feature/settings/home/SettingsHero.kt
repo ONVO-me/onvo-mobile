@@ -42,6 +42,7 @@ import me.onvo.design.text.tr
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.membership.Membership
+import me.onvo.shared.people.toBadge
 
 /** Who this is, and the address to give away. The one card of the page that is about a person. */
 @Composable
@@ -56,14 +57,14 @@ internal fun SettingsHero(
             // Next to the picture a long name would break in the middle of its words.
             Column(open.padding(OnvoSpacing.lg), Arrangement.spacedBy(OnvoSpacing.md)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                    Avatar(state.avatarUrl, state.name, size = 68.dp)
+                    Avatar(state.avatarUrl, state.name, size = 68.dp, isBusiness = state.account?.isBusiness ?: state.user?.isBusiness ?: false)
                     Icon(OnvoIcon.ChevronRight, null, size = 18.dp, tint = OnvoTheme.colors.textTertiary)
                 }
                 Person(state)
             }
         } else {
             Row(open.padding(OnvoSpacing.lg), Arrangement.spacedBy(OnvoSpacing.lg), Alignment.CenterVertically) {
-                Avatar(state.avatarUrl, state.name, size = 68.dp)
+                Avatar(state.avatarUrl, state.name, size = 68.dp, isBusiness = state.account?.isBusiness ?: state.user?.isBusiness ?: false)
                 Person(state, Modifier.weight(1f))
                 Icon(OnvoIcon.ChevronRight, null, size = 18.dp, tint = OnvoTheme.colors.textTertiary)
             }
@@ -93,11 +94,17 @@ private fun Person(
             name = state.name,
             isVerified = state.isVerified,
             membershipBadge =
-                when (state.plan) {
-                    Membership.Creator -> "creator"
-                    Membership.Plus -> "plus"
-                    null -> null
-                },
+                state.account?.membershipBadge
+                    ?: state.user?.membershipBadge
+                    ?: when (state.plan) {
+                        Membership.Creator -> "creator"
+                        Membership.Plus -> "plus"
+                        null -> null
+                    },
+            creatorBadge = state.account?.creatorBadge ?: state.user?.creatorBadge,
+            badges = state.account?.badges ?: state.user?.badges.orEmpty(),
+            isBusiness = state.account?.isBusiness ?: state.user?.isBusiness ?: false,
+            affiliation = (state.account?.affiliation ?: state.user?.affiliation)?.toBadge(),
             style = OnvoTheme.type.title2,
             wraps = true,
         )

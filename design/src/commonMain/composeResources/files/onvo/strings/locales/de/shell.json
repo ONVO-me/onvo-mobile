@@ -1,1 +1,19 @@
-{"shell.tab.home":"Startseite","shell.tab.games":"Spiele","shell.tab.build":"Bauen","shell.tab.inbox":"Inbox","shell.tab.you":"Du","shell.split.build":"Such dir ein Spiel aus","shell.switchGame.title":"Raum verlassen und {game} spielen?","shell.switchGame.message":"Du kannst immer nur in einem Spiel sein.","shell.switchGame.confirm":"Verlassen und spielen","shell.region.still":"Hier noch immer nicht verfügbar.","shell.guest.signIn":"Anmelden oder Konto erstellen","shell.guest.messages.title":"Hier sind deine Chats","shell.guest.messages.message":"Mit einem kostenlosen Konto schreibst du Freunden, gründest Gruppen und lädst zum Spielen ein.","shell.guest.profile.title":"Dein eigenes Profil","shell.guest.profile.message":"Ein kostenloses Konto hält Spielstände, Bewertungen und Freunde zusammen.","shell.compose":"Erstellen"}
+{
+  "shell.tab.home": "Startseite",
+  "shell.tab.games": "Spiele",
+  "shell.tab.build": "Erstellen",
+  "shell.tab.link": "Link",
+  "shell.tab.inbox": "Inbox",
+  "shell.tab.you": "Du",
+  "shell.split.build": "Such dir ein Spiel aus",
+  "shell.switchGame.title": "Raum verlassen und {game} spielen?",
+  "shell.switchGame.message": "Du kannst immer nur in einem Spiel sein.",
+  "shell.switchGame.confirm": "Verlassen und spielen",
+  "shell.region.still": "Hier noch immer nicht verfügbar.",
+  "shell.guest.signIn": "Anmelden oder Konto erstellen",
+  "shell.guest.messages.title": "Hier sind deine Chats",
+  "shell.guest.messages.message": "Mit einem kostenlosen Konto schreibst du Freunden, gründest Gruppen und lädst zum Spielen ein.",
+  "shell.guest.profile.title": "Dein eigenes Profil",
+  "shell.guest.profile.message": "Ein kostenloses Konto hält Spielstände, Bewertungen und Freunde zusammen.",
+  "shell.compose": "Erstellen"
+}

@@ -53,11 +53,13 @@ import me.onvo.domain.stories.StoryPerson
 import me.onvo.domain.stories.StoryPublishing
 import me.onvo.feature.stories.logic.namedButton
 import me.onvo.feature.stories.viewer.storyDoor
+import me.onvo.shared.people.story.unseenStoryRing
 
 /** What leads out of the row. */
 internal class StoryRowExits(
     val onOpen: (StoryPerson) -> Unit = {},
     val onAdd: () -> Unit = {},
+    val onRing: () -> Unit = {},
     val onProfile: (Author) -> Unit = {},
     val onShare: (Story) -> Unit = {},
     val onEdit: (Story) -> Unit = {},
@@ -181,7 +183,7 @@ private fun PersonRing(
     ) {
         StoryRingFace(
             person.user,
-            if (person.isSeen) StoryRingState.Seen else StoryRingState.Unseen,
+            if (person.isSeen) StoryRingState.Seen else person.user.unseenStoryRing(),
             Modifier.storyDoor(person.id),
             person.game,
             RING,
@@ -203,11 +205,16 @@ private fun OwnRing(
     val menu =
         when {
             state.isPublishing -> emptyList()
-            own == null || newest == null -> listOf(MenuEntry(tr("stories.add"), OnvoIcon.Plus, onClick = exits.onAdd))
+            own == null || newest == null ->
+                listOf(
+                    MenuEntry(tr("stories.add"), OnvoIcon.Plus, onClick = exits.onAdd),
+                    MenuEntry(tr("rings.title"), OnvoIcon.Palette, onClick = exits.onRing),
+                )
             else ->
                 listOf(
                     MenuEntry(tr("stories.row.menu.view"), OnvoIcon.Eye) { exits.onOpen(own) },
                     MenuEntry(tr("stories.add"), OnvoIcon.Plus, onClick = exits.onAdd),
+                    MenuEntry(tr("rings.title"), OnvoIcon.Palette, onClick = exits.onRing),
                     MenuEntry(tr("stories.viewer.share"), OnvoIcon.Share) { exits.onShare(newest) },
                     MenuEntry(tr("stories.edit"), OnvoIcon.Pencil) { exits.onEdit(newest) },
                     MenuEntry(tr("stories.delete"), OnvoIcon.Trash, isDestructive = true) { onIntent(StoryRowIntent.AskToDelete(newest)) },
@@ -240,10 +247,16 @@ private fun OwnRing(
             },
     ) {
         val showAddBadge = own != null && !state.isPublishing
+        val ownRingState =
+            when {
+                own == null -> StoryRingState.Own
+                state.isPlus -> me.unseenStoryRing(overrideStyle = state.ownRingStyle)
+                else -> StoryRingState.Unseen
+            }
         Box(contentAlignment = Alignment.Center) {
             StoryRingFace(
                 me,
-                if (own == null) StoryRingState.Own else StoryRingState.Unseen,
+                ownRingState,
                 Modifier.storyDoor(me.id),
                 if (showAddBadge) null else own?.game,
                 RING,

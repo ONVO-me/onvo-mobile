@@ -60,8 +60,8 @@ import org.koin.dsl.onClose
 /** Who is signed in, their settings, devices and membership, the studio and its agents. */
 val accountModule =
     module {
-        // The account
-        single(createdAtStart = true) {
+        // The account (warmed asynchronously by startBackground so startKoin stays instant).
+        single {
             LoginTokens(storage = get(), caches = { getAll<SessionScopedCache>() + get<ResponseCache>() })
                 .apply { watch(get<AppCoroutineScope>().scope) }
         }

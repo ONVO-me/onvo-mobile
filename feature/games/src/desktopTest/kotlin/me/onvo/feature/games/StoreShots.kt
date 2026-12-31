@@ -94,7 +94,7 @@ class StoreShots {
         state: StoreState,
         language: String,
         grid: LazyGridState = at(0),
-    ) = GamesFrame(GamesSection.Store, {}, {}, {}) { header, padding ->
+    ) = GamesFrame({}, {}, {}, {}) { header, padding ->
         StoreScreen(state, {}, header, padding, grid, rooms = { margin ->
             Rail(tr("rooms.playingNow"), margin, onSeeAll = {}) {
                 items(sampleRooms(language)) { RoomCard(it, Modifier.width(280.dp)) }

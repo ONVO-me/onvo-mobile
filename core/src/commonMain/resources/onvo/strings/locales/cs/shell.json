@@ -1,1 +1,19 @@
-{"shell.tab.home":"Domů","shell.tab.games":"Hry","shell.tab.build":"Tvořit","shell.tab.inbox":"Zprávy","shell.tab.you":"Ty","shell.split.build":"Vyber hru","shell.switchGame.title":"Odejít z místnosti a hrát {game}?","shell.switchGame.message":"Můžeš být jen v jedné hře najednou.","shell.switchGame.confirm":"Odejít a hrát","shell.region.still":"Tady to pořád není dostupné.","shell.guest.signIn":"Přihlas se nebo si vytvoř účet","shell.guest.messages.title":"Tady bydlí tvoje chaty","shell.guest.messages.message":"S účtem zdarma si můžeš psát s kamarády, zakládat skupiny a posílat pozvánky ke hře.","shell.guest.profile.title":"Zařiď si to po svém","shell.guest.profile.message":"Účet zdarma drží pohromadě tvoje uložené hry, hodnocení i kamarády.","shell.compose":"Vytvořit"}
+{
+  "shell.tab.home": "Domů",
+  "shell.tab.games": "Hry",
+  "shell.tab.build": "Tvořit",
+  "shell.tab.link": "Odkaz",
+  "shell.tab.inbox": "Zprávy",
+  "shell.tab.you": "Ty",
+  "shell.split.build": "Vyber hru",
+  "shell.switchGame.title": "Odejít z místnosti a hrát {game}?",
+  "shell.switchGame.message": "Můžeš být jen v jedné hře najednou.",
+  "shell.switchGame.confirm": "Odejít a hrát",
+  "shell.region.still": "Tady to pořád není dostupné.",
+  "shell.guest.signIn": "Přihlas se nebo si vytvoř účet",
+  "shell.guest.messages.title": "Tady bydlí tvoje chaty",
+  "shell.guest.messages.message": "S účtem zdarma si můžeš psát s kamarády, zakládat skupiny a posílat pozvánky ke hře.",
+  "shell.guest.profile.title": "Zařiď si to po svém",
+  "shell.guest.profile.message": "Účet zdarma drží pohromadě tvoje uložené hry, hodnocení i kamarády.",
+  "shell.compose": "Vytvořit"
+}

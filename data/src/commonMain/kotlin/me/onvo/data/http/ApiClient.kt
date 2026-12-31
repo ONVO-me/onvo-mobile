@@ -382,6 +382,8 @@ class ApiClientFactory(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (problem: Exception) {
+            // Reset cooldown on transient offline/IO errors so launching offline can mint immediately once online.
+            if (problem is kotlinx.io.IOException) guestAskedAt = 0
             logger.debug("No guest token: ${problem::class.simpleName}", tag = "Ktor")
             null
         }

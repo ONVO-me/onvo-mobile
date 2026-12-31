@@ -1,1 +1,19 @@
-{"media.minutes":"{n} dk","media.openHint":"Tam ekran açar","media.openLink":"Bağlantıyı aç: {site}","media.openSettings":"Ayarlar’ı aç","media.photo":"Fotoğraf","media.photos.one":"{count} fotoğraf","media.photos.other":"{count} fotoğraf","media.photosDenied":"ONVO, Fotoğraflar’a ekleme yapamıyor","media.photosDeniedHint":"Fotoğrafları arşivine kaydetmek için Ayarlar’dan izin ver.","media.pickFailed":"Bu fotoğraf açılamadı. Başka bir tane seç.","media.position":"{n}/{total}","media.rotate":"Döndür","media.save":"Fotoğraflar’a kaydet","media.saveFailed":"Bu fotoğraf kaydedilemedi. Tekrar dene.","media.saved":"Fotoğraflar’a kaydedildi","media.share":"Fotoğrafı paylaş","media.unavailable":"Bu fotoğraf yüklenemedi."}
+{
+  "media.minutes": "{n} dk",
+  "media.openHint": "Tam ekran açar",
+  "media.openLink": "Bağlantıyı aç: {site}",
+  "media.openSettings": "Ayarlar’ı aç",
+  "media.photo": "Fotoğraf",
+  "media.photos.one": "{count} fotoğraf",
+  "media.photos.other": "{count} fotoğraf",
+  "media.photosDenied": "ONVO, Fotoğraflar’a ekleme yapamıyor",
+  "media.photosDeniedHint": "Fotoğrafları arşivine kaydetmek için Ayarlar’dan izin ver.",
+  "media.pickFailed": "Bu fotoğraf açılamadı. Başka bir tane seç.",
+  "media.position": "{n}/{total}",
+  "media.rotate": "Döndür",
+  "media.save": "Fotoğraflar’a kaydet",
+  "media.saveFailed": "Bu fotoğraf kaydedilemedi. Tekrar dene.",
+  "media.saved": "Fotoğraflar’a kaydedildi",
+  "media.share": "Fotoğrafı paylaş",
+  "media.unavailable": "Bu fotoğraf yüklenemedi."
+}

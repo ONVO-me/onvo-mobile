@@ -1,1 +1,19 @@
-{"shell.tab.home":"Trang chủ","shell.tab.games":"Game","shell.tab.build":"Tạo","shell.tab.inbox":"Hộp thư","shell.tab.you":"Bạn","shell.split.build":"Chọn một game","shell.switchGame.title":"Rời phòng để chơi {game}?","shell.switchGame.message":"Mỗi lần bạn chỉ chơi được một game.","shell.switchGame.confirm":"Rời phòng và chơi","shell.region.still":"Ở đây vẫn chưa dùng được.","shell.guest.signIn":"Đăng nhập hoặc tạo tài khoản","shell.guest.messages.title":"Các đoạn chat của bạn ở đây","shell.guest.messages.message":"Nhắn tin cho bạn bè, tạo nhóm và gửi lời mời chơi với một tài khoản miễn phí.","shell.guest.profile.title":"Biến nơi này thành của bạn","shell.guest.profile.message":"Tài khoản miễn phí giữ mọi thứ ở một chỗ: game đã lưu, đánh giá và bạn bè.","shell.compose":"Đăng bài"}
+{
+  "shell.tab.home": "Trang chủ",
+  "shell.tab.games": "Game",
+  "shell.tab.build": "Tạo",
+  "shell.tab.link": "Liên kết",
+  "shell.tab.inbox": "Hộp thư",
+  "shell.tab.you": "Bạn",
+  "shell.split.build": "Chọn một game",
+  "shell.switchGame.title": "Rời phòng để chơi {game}?",
+  "shell.switchGame.message": "Mỗi lần bạn chỉ chơi được một game.",
+  "shell.switchGame.confirm": "Rời phòng và chơi",
+  "shell.region.still": "Ở đây vẫn chưa dùng được.",
+  "shell.guest.signIn": "Đăng nhập hoặc tạo tài khoản",
+  "shell.guest.messages.title": "Các đoạn chat của bạn ở đây",
+  "shell.guest.messages.message": "Nhắn tin cho bạn bè, tạo nhóm và gửi lời mời chơi với một tài khoản miễn phí.",
+  "shell.guest.profile.title": "Biến nơi này thành của bạn",
+  "shell.guest.profile.message": "Tài khoản miễn phí giữ mọi thứ ở một chỗ: game đã lưu, đánh giá và bạn bè.",
+  "shell.compose": "Đăng bài"
+}

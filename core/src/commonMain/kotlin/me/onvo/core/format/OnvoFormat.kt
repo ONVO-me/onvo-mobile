@@ -75,7 +75,7 @@ object OnvoFormat {
 
     // Times
 
-    /** 45s, 12m, 3h, 6d, then the day. Arabic: 45 ث, 12 د, 3 س, 6 ي. A time ahead counts as now. */
+    /** 45s, 12m, 3h, 29d, 1mo..11mo, 1y+. Arabic: 45 ث, 12 د, 3 س, 6 ي, 2 ش, 1 سنة. A time ahead counts as now. */
     fun relative(
         time: Instant,
         now: Instant = Clock.System.now(),
@@ -88,13 +88,32 @@ object OnvoFormat {
                 seconds < MINUTE -> Triple(seconds, "s", "ث")
                 seconds < HOUR -> Triple(seconds / MINUTE, "m", "د")
                 seconds < DAY -> Triple(seconds / HOUR, "h", "س")
-                seconds < WEEK -> Triple(seconds / DAY, "d", "ي")
-                else -> return day(time, language, zone)
+                seconds < MONTH -> Triple(seconds / DAY, "d", "ي")
+                else -> return longAgo(time, now, language, zone)
             }
         return if (language == "ar") "$value $arabic" else "$value$latin"
     }
 
-    /** How long [relative] keeps its words, or null when it shows a day, which never changes. */
+    private fun longAgo(
+        time: Instant,
+        now: Instant,
+        language: String,
+        zone: String?,
+    ): String {
+        val start = CivilTime.of(time, zone)
+        val end = CivilTime.of(now, zone)
+        var months = (end.year - start.year) * 12 + (end.month - start.month)
+        if (end.day < start.day) months -= 1
+        months = months.coerceAtLeast(1)
+        return if (months < 12) {
+            if (language == "ar") "$months ش" else "${months}mo"
+        } else {
+            val years = months / 12
+            if (language == "ar") "$years سنة" else "${years}y"
+        }
+    }
+
+    /** How long [relative] keeps its words, or null when it shows months/years. */
     fun relativeChangesIn(
         time: Instant,
         now: Instant,
@@ -107,7 +126,7 @@ object OnvoFormat {
                 seconds < MINUTE -> 1
                 seconds < HOUR -> MINUTE
                 seconds < DAY -> HOUR
-                seconds < WEEK -> DAY
+                seconds < MONTH -> DAY
                 else -> return null
             }
         return ((seconds / unit + 1) * unit).seconds - age
@@ -240,6 +259,7 @@ object OnvoFormat {
     private const val HOUR = 3600L
     private const val DAY = 86_400L
     private const val WEEK = 604_800L
+    private const val MONTH = 30L * DAY
 
     private val byteUnits = listOf(Triple(1_000_000L, "MB", "م.ب"), Triple(1000L, "KB", "ك.ب"), Triple(1L, "B", "بايت"))
     private val englishMonths = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")

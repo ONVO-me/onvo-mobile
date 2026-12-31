@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import me.onvo.core.dispatcher.AppCoroutineScope
 import me.onvo.feature.profile.edit.EditProfileRoot
 import me.onvo.feature.profile.edit.EditProfileViewModel
+import me.onvo.feature.profile.looks.LinkRoot
 import me.onvo.feature.profile.page.AffiliatesRoot
 import me.onvo.feature.profile.page.ProfileRoot
 import me.onvo.feature.profile.page.ProfileTab
@@ -35,7 +36,11 @@ object ProfileFeature : Feature {
             },
         )
 
-    override val tabs = mapOf<AppTab, @Composable () -> Unit>(AppTab.You to { YouRoot() })
+    override val tabs =
+        mapOf<AppTab, @Composable () -> Unit>(
+            AppTab.Link to { LinkRoot() },
+            AppTab.You to { YouRoot() },
+        )
 
     override fun EntryProviderScope<Route>.screens() {
         entry<Route.Profile> { route ->

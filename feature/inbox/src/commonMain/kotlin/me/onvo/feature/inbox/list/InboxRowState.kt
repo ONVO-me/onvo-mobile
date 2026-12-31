@@ -91,6 +91,9 @@ data class InboxRowWords(
                     is InboxEntry.Received ->
                         Strings.text("inbox.row.anonymous", language) +
                             entry.question.inboxLabel?.let { " " + OnvoFormat.leftToRight(it) }.orEmpty()
+                    is InboxEntry.Answered ->
+                        Strings.text("inbox.row.anonymous", language) +
+                            entry.question.inboxLabel?.let { " " + OnvoFormat.leftToRight(it) }.orEmpty()
                     else -> Strings.text("inbox.someone", language)
                 }
             val lead = if (row.unsent is Unsent.Draft) Strings.text("inbox.row.draftLabel", language) else null
@@ -128,6 +131,7 @@ data class InboxRowWords(
             is InboxEntry.Direct -> entry.row.peer
             is InboxEntry.Group -> null
             is InboxEntry.Received -> entry.question.author.takeUnless { entry.question.isAnonymous }
+            is InboxEntry.Answered -> entry.question.author.takeUnless { entry.question.isAnonymous }
             is InboxEntry.Sent -> entry.question.author
         }
 
@@ -148,6 +152,7 @@ data class InboxRowWords(
                 when (val line = preview.line) {
                     is InboxPreview.Line.Text -> line.text
                     is InboxPreview.Line.Game -> titled(word(line.kind.label), line.title)
+                    InboxPreview.Line.Photo -> word("inbox.message.photo")
                     InboxPreview.Line.Attachment -> attachment(entry, ::word, ::titled)
                     InboxPreview.Line.Removed -> return word("inbox.row.deleted")
                     InboxPreview.Line.Hidden -> return word("inbox.row.hidden")
@@ -181,7 +186,7 @@ data class InboxRowWords(
                 when (entry) {
                     is InboxEntry.Direct -> entry.row.lastMessage
                     is InboxEntry.Group -> entry.row.lastMessage
-                    is InboxEntry.Received, is InboxEntry.Sent -> null
+                    is InboxEntry.Received, is InboxEntry.Answered, is InboxEntry.Sent -> null
                 }
             if (message?.isStoryReply == true) return word("inbox.message.story")
             return when (val media = entry.question?.media) {

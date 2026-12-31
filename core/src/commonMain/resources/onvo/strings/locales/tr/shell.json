@@ -1,1 +1,19 @@
-{"shell.tab.home":"Ana sayfa","shell.tab.games":"Oyunlar","shell.tab.build":"Yap","shell.tab.inbox":"Gelen kutusu","shell.tab.you":"Sen","shell.split.build":"Bir oyun seç","shell.switchGame.title":"{game} için odandan ayrılmak ister misin?","shell.switchGame.message":"Aynı anda yalnızca bir oyunda olabilirsin.","shell.switchGame.confirm":"Ayrıl ve oyna","shell.region.still":"Burada hâlâ kullanılamıyor.","shell.guest.signIn":"Giriş yap veya hesap oluştur","shell.guest.messages.title":"Sohbetlerin burada durur","shell.guest.messages.message":"Ücretsiz bir hesapla arkadaşlarına yaz, grup kur ve oyun daveti gönder.","shell.guest.profile.title":"Burası senin olsun","shell.guest.profile.message":"Ücretsiz bir hesap; kayıtlarını, puanlarını ve arkadaşlarını bir arada tutar.","shell.compose":"Gönderi yaz"}
+{
+  "shell.tab.home": "Ana sayfa",
+  "shell.tab.games": "Oyunlar",
+  "shell.tab.build": "Yap",
+  "shell.tab.link": "Bağlantı",
+  "shell.tab.inbox": "Gelen kutusu",
+  "shell.tab.you": "Sen",
+  "shell.split.build": "Bir oyun seç",
+  "shell.switchGame.title": "{game} için odandan ayrılmak ister misin?",
+  "shell.switchGame.message": "Aynı anda yalnızca bir oyunda olabilirsin.",
+  "shell.switchGame.confirm": "Ayrıl ve oyna",
+  "shell.region.still": "Burada hâlâ kullanılamıyor.",
+  "shell.guest.signIn": "Giriş yap veya hesap oluştur",
+  "shell.guest.messages.title": "Sohbetlerin burada durur",
+  "shell.guest.messages.message": "Ücretsiz bir hesapla arkadaşlarına yaz, grup kur ve oyun daveti gönder.",
+  "shell.guest.profile.title": "Burası senin olsun",
+  "shell.guest.profile.message": "Ücretsiz bir hesap; kayıtlarını, puanlarını ve arkadaşlarını bir arada tutar.",
+  "shell.compose": "Gönderi yaz"
+}

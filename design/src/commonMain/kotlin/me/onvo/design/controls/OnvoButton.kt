@@ -29,6 +29,7 @@ import me.onvo.design.glass.glass
 import me.onvo.design.icons.Icon
 import me.onvo.design.icons.OnvoIcon
 import me.onvo.design.text.tr
+import me.onvo.design.theme.LocalIsOnGlow
 import me.onvo.design.theme.OnvoShape
 import me.onvo.design.theme.OnvoTheme
 
@@ -38,6 +39,9 @@ enum class ButtonKind {
 
     /** A soft neutral fill. */
     Secondary,
+
+    /** Translucent button that reads cleanly over adaptive look/theme glow backdrops. */
+    OnGlow,
 
     /** Text only, for quiet choices next to another button. */
     Plain,
@@ -78,6 +82,7 @@ fun OnvoButton(
     enabled: Boolean = true,
 ) {
     val colors = OnvoTheme.colors
+    val isOnGlow = LocalIsOnGlow.current
     val interactions = remember { MutableInteractionSource() }
     val isPressed by interactions.collectIsPressedAsState()
     val fontScale = LocalDensity.current.fontScale
@@ -94,7 +99,7 @@ fun OnvoButton(
     val foreground =
         when (shown) {
             ButtonKind.Primary, ButtonKind.GlassAction -> colors.onAction
-            ButtonKind.Secondary, ButtonKind.Plain, ButtonKind.Glass -> if (isResting) colors.textSecondary else colors.text
+            ButtonKind.Secondary, ButtonKind.OnGlow, ButtonKind.Plain, ButtonKind.Glass -> if (isResting) colors.textSecondary else colors.text
             ButtonKind.Destructive -> colors.danger
             ButtonKind.Inverse -> colors.canvas
         }
@@ -102,6 +107,10 @@ fun OnvoButton(
         when (shown) {
             ButtonKind.Primary -> Modifier.background(if (isPressed) colors.actionPressed else colors.action, OnvoShape.pill)
             ButtonKind.Secondary -> Modifier.background(if (isPressed) colors.fillPressed else colors.fill, OnvoShape.pill)
+            ButtonKind.OnGlow -> {
+                val base = if (isOnGlow) colors.glowFill else colors.plainFill
+                Modifier.background(base.copy(alpha = base.alpha * if (isPressed) 0.7f else 1f), OnvoShape.pill)
+            }
             ButtonKind.Plain -> Modifier.alpha(if (isPressed) 0.6f else 1f)
             ButtonKind.Destructive -> Modifier.background(colors.dangerSoft, OnvoShape.pill)
             ButtonKind.Inverse -> Modifier.background(colors.text.copy(alpha = if (isPressed) 0.86f else 1f), OnvoShape.pill)

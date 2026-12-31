@@ -1,1 +1,19 @@
-{"shell.tab.home":"خانه","shell.tab.games":"بازی‌ها","shell.tab.build":"ساخت","shell.tab.inbox":"پیام‌ها","shell.tab.you":"شما","shell.split.build":"یک بازی انتخاب کنید","shell.switchGame.title":"برای بازی {game} از اتاقتان بیرون می‌روید؟","shell.switchGame.message":"هر بار فقط می‌توانید در یک بازی باشید.","shell.switchGame.confirm":"خروج و بازی","shell.region.still":"هنوز این‌جا در دسترس نیست.","shell.guest.signIn":"وارد شوید یا حساب بسازید","shell.guest.messages.title":"چت‌هایتان این‌جاست","shell.guest.messages.message":"با یک حساب رایگان به دوستان پیام بدهید، گروه بسازید و دعوت به بازی بفرستید.","shell.guest.profile.title":"مال خودتانش کنید","shell.guest.profile.message":"حساب رایگان، ذخیره‌ها، امتیازها و دوستانتان را یک‌جا نگه می‌دارد.","shell.compose":"ساختن"}
+{
+  "shell.tab.home": "خانه",
+  "shell.tab.games": "بازی‌ها",
+  "shell.tab.build": "ساخت",
+  "shell.tab.link": "لینک",
+  "shell.tab.inbox": "پیام‌ها",
+  "shell.tab.you": "شما",
+  "shell.split.build": "یک بازی انتخاب کنید",
+  "shell.switchGame.title": "برای بازی {game} از اتاقتان بیرون می‌روید؟",
+  "shell.switchGame.message": "هر بار فقط می‌توانید در یک بازی باشید.",
+  "shell.switchGame.confirm": "خروج و بازی",
+  "shell.region.still": "هنوز این‌جا در دسترس نیست.",
+  "shell.guest.signIn": "وارد شوید یا حساب بسازید",
+  "shell.guest.messages.title": "چت‌هایتان این‌جاست",
+  "shell.guest.messages.message": "با یک حساب رایگان به دوستان پیام بدهید، گروه بسازید و دعوت به بازی بفرستید.",
+  "shell.guest.profile.title": "مال خودتانش کنید",
+  "shell.guest.profile.message": "حساب رایگان، ذخیره‌ها، امتیازها و دوستانتان را یک‌جا نگه می‌دارد.",
+  "shell.compose": "ساختن"
+}

@@ -99,7 +99,12 @@ internal fun ReplyComposer(
                 Modifier.clip(OnvoShape.card).background(OnvoTheme.colors.fill)
             }
         Column(surface.fillMaxWidth()) {
-            AnimatedVisibility(state.draft.parent != null) { Target(state) { onIntent(RepliesIntent.ReplyTo(null)) } }
+            AnimatedVisibility(state.isEditing) {
+                EditHeader { onIntent(RepliesIntent.StopEdit) }
+            }
+            AnimatedVisibility(!state.isEditing && state.draft.parent != null) {
+                Target(state) { onIntent(RepliesIntent.ReplyTo(null)) }
+            }
             Field(state, me, mentions, pick, focus, onIntent)
             if (state.draft.charactersLeft <= COUNT_FROM) CharactersLeft(state.draft.charactersLeft)
         }
@@ -113,6 +118,18 @@ internal fun ReplyComposer(
         }
     }
 }
+
+@Composable
+private fun EditHeader(onCancel: () -> Unit) =
+    Row(Modifier.padding(start = 14.dp, end = 2.dp).heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+        Label(
+            tr("inbox.composer.editing"),
+            Modifier.weight(1f),
+            OnvoTheme.type.meta,
+            OnvoTheme.colors.textSecondary,
+        )
+        IconButton(OnvoIcon.Close, tr("common.cancel"), onCancel, tint = OnvoTheme.colors.textSecondary, size = 36.dp)
+    }
 
 @Composable
 private fun Target(
@@ -160,18 +177,28 @@ private fun Field(
         style = OnvoTheme.type.callout,
         focusRequester = focus,
     )
-    SendButton(state.draft.canSend, state.draft.isSending) { onIntent(RepliesIntent.Send) }
+    val canSubmit =
+        state.draft.canSend &&
+            (!state.isEditing || state.draft.text.trim() != state.editing?.body?.trim())
+    SendButton(canSubmit, state.draft.isSending, state.isEditing) { onIntent(RepliesIntent.Send) }
 }
 
 @Composable
 private fun SendButton(
     canSend: Boolean,
     isSending: Boolean,
+    isEditing: Boolean,
     onClick: () -> Unit,
 ) = Box(
     Modifier
         .size(OnvoSize.touch)
-        .pressable(label = tr("games.replies.send"), enabled = canSend, scale = 0.9f, shape = CircleShape, onClick = onClick),
+        .pressable(
+            label = tr(if (isEditing) "inbox.composer.save" else "games.replies.send"),
+            enabled = canSend,
+            scale = 0.9f,
+            shape = CircleShape,
+            onClick = onClick,
+        ),
     Alignment.Center,
 ) {
     val colors = OnvoTheme.colors
@@ -181,7 +208,12 @@ private fun SendButton(
         if (isSending) {
             Spinner(size = 16.dp, color = OnvoTheme.colors.onAction)
         } else {
-            Icon(OnvoIcon.ArrowUp, null, size = 20.dp, tint = if (canSend) colors.onAction else colors.textTertiary)
+            Icon(
+                if (isEditing) OnvoIcon.Check else OnvoIcon.ArrowUp,
+                null,
+                size = 20.dp,
+                tint = if (canSend) colors.onAction else colors.textTertiary,
+            )
         }
     }
 }

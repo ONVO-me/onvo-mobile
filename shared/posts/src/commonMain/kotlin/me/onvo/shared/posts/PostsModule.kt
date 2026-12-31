@@ -10,6 +10,6 @@ val postsModule =
     module {
         single {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-            PostServices(get(), get(), get(), get(), get(), get(), scope)
+            PostServices(get(), get(), get(), get(), get(), get(), scope, get())
         }
     }
