@@ -908,10 +908,11 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
                 time.sleep(0.9)
             time.sleep(1.2)
             nodes_after_rot = ui.nodes()
+            eff_h = _effective_height(nodes_after_rot, ui.viewport_height)
             games_tab = _find_bottom_tab(nodes_after_rot, "tab_games", ui.viewport_height, "en")
-            if games_tab:
-                b = games_tab.get("bounds") or {}
-                assert b.get("y", 0) > ui.viewport_height * 0.70, f"Tab bar jumped off bottom after rotation: {b}"
+            assert games_tab is not None, "Bottom Games tab missing after rotation stress check"
+            b = games_tab.get("bounds") or {}
+            assert b.get("y", 0) > eff_h * 0.70, f"Tab bar jumped off bottom after rotation: {b} (eff_h={eff_h})"
             ui.capture(evidence, screenshots, "22c-post-rotation-navbar")
         except Exception as exc:
             ui.diag.append(f"rotation_check_note={exc}")

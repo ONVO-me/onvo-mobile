@@ -72,7 +72,7 @@ class LiveTwoAccountRoomTest {
         var peerRoom: RoomLink? = null
         try {
             withTimeout(45.seconds) {
-                hostRoom =
+                val createdHost =
                     hostClient.create(
                         RoomOptions(
                             name = "QA Reconnect Test",
@@ -80,27 +80,29 @@ class LiveTwoAccountRoomTest {
                             listed = false,
                         ),
                     ) {}
-                val roomId = hostRoom!!.id
+                hostRoom = createdHost
+                val roomId = createdHost.id
                 assertTrue(roomId.isNotBlank(), "Created room ID must not be blank")
 
                 // Listen for Peer's chat message on Host before Peer joins
                 val chatReceived =
                     async {
-                        hostRoom!!.events.first { event ->
+                        createdHost.events.first { event ->
                             event is RoomEvent.Chat && event.message.text == "[ONVO-QA] room-ping"
                         }
                     }
 
-                peerRoom = peerClient.join(roomId, RoomJoinOptions()) {}
-                assertEquals(roomId, peerRoom!!.id)
+                val joinedPeer = peerClient.join(roomId, RoomJoinOptions()) {}
+                peerRoom = joinedPeer
+                assertEquals(roomId, joinedPeer.id)
 
                 // Wait until Peer sees both players connected
                 val joinedSnap =
-                    if (peerRoom!!.snapshot().connectedPlayers >= 2) {
-                        peerRoom!!.snapshot()
+                    if (joinedPeer.snapshot().connectedPlayers >= 2) {
+                        joinedPeer.snapshot()
                     } else {
                         (
-                            peerRoom!!.events.first {
+                            joinedPeer.events.first {
                                 it is RoomEvent.Snapshot && it.room.connectedPlayers >= 2
                             } as RoomEvent.Snapshot
                         ).room
@@ -108,26 +110,26 @@ class LiveTwoAccountRoomTest {
                 assertTrue(joinedSnap.connectedPlayers >= 2, "Expected 2 connected players, got ${joinedSnap.connectedPlayers}")
 
                 // Verify live room chat delivery from Peer -> Host
-                peerRoom!!.chat("[ONVO-QA] room-ping", RoomChatTarget.Room)
+                joinedPeer.chat("[ONVO-QA] room-ping", RoomChatTarget.Room)
                 assertNotNull(chatReceived.await())
 
                 // Exercise immediate reconnect probe on healthy socket
-                peerRoom!!.reconnectNow()
-                assertEquals(RoomSnapshot.Status.Connected, peerRoom!!.snapshot().status)
+                joinedPeer.reconnectNow()
+                assertEquals(RoomSnapshot.Status.Connected, joinedPeer.snapshot().status)
 
                 // Force a real connection drop on Peer's RoomConnection and verify RoomRecovery resumes cleanly
-                val peerConn = peerRoom as? RoomConnection
+                val peerConn = joinedPeer as? RoomConnection
                 assertNotNull(peerConn, "Expected RoomConnection implementation")
                 val reconnected =
                     async {
-                        peerRoom!!.events.first {
+                        joinedPeer.events.first {
                             it is RoomEvent.Snapshot && it.room.status == RoomSnapshot.Status.Connected
                         }
                     }
                 peerConn.connectionLost(resumeNow = true)
                 reconnected.await()
-                assertEquals(RoomSnapshot.Status.Connected, peerRoom!!.snapshot().status)
-                assertTrue(peerRoom!!.snapshot().connectedPlayers >= 2, "Both players should remain connected after resume")
+                assertEquals(RoomSnapshot.Status.Connected, joinedPeer.snapshot().status)
+                assertTrue(joinedPeer.snapshot().connectedPlayers >= 2, "Both players should remain connected after resume")
             }
         } finally {
             runCatching { peerRoom?.leave() }
@@ -173,28 +175,32 @@ class LiveTwoAccountRoomTest {
         apiBase: String,
         token: String,
     ): PlayGame {
-        for (slug in listOf("mosslight", "kaddab")) {
-            val req =
-                Request
-                    .Builder()
-                    .url("$apiBase/games/$slug")
-                    .header("Accept", "application/json")
-                    .header("Authorization", "Bearer $token")
-                    .get()
-                    .build()
-            http.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return@use
-                val root = JSONSlices.orNull(resp.body.string()) ?: return@use
-                val data = root["data"]?.let { JSONSlices.orNull(it) } ?: root
-                val game = data["game"]?.let { JSONSlices.orNull(it) } ?: data
-                val id = game.string("id") ?: return@use
+        val req =
+            Request
+                .Builder()
+                .url("$apiBase/games?limit=20")
+                .header("Accept", "application/json")
+                .header("Authorization", "Bearer $token")
+                .get()
+                .build()
+        http.newCall(req).execute().use { resp ->
+            assertTrue(resp.isSuccessful, "GET /games failed with HTTP ${resp.code}")
+            val text = resp.body.string()
+            val root = JSONSlices.orNull(text) ?: error("Invalid /games JSON")
+            val data = root["data"]?.let { JSONSlices.orNull(it) } ?: root
+            val itemsJson = data["items"] ?: error("Missing data.items in /games response")
+            val items = JSONSlices.orNull(itemsJson)?.array ?: error("data.items is not an array")
+            for (raw in items) {
+                val game = JSONSlices.orNull(raw) ?: continue
+                val id = game.string("game") ?: game.string("id") ?: continue
                 val version = game.value("version")?.int ?: 1
-                val online = game.value("online")?.bool ?: true
+                val online = game.value("online")?.bool ?: false
                 if (online) {
-                    return PlayGame(id = id, version = version, title = slug, online = true)
+                    val title = game.string("title") ?: id
+                    return PlayGame(id = id, version = version, title = title, online = true)
                 }
             }
         }
-        error("Could not resolve a live online game (mosslight/kaddab)")
+        error("Could not resolve any online game from $apiBase/games?limit=20")
     }
 }

@@ -89,7 +89,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         AndroidActivityHolder.setCurrent(this)
-        if (!isTablet && ScreenTurning.current.value == Turning.Upright &&
+        if (!isTablet &&
+            ScreenTurning.current.value == Turning.Upright &&
             resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         ) {
             turn(Turning.Upright)
