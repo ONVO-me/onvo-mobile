@@ -95,8 +95,8 @@ class LiveTwoAccountFeatureTest {
             assertNotNull(messageId, "Expected message_id when creating post with image")
 
             val thread = requestJson(http, "GET", "$apiBase/posts/$postId?limit=5", host.token)
-            val msgs = thread["messages"]?.array ?: thread["items"]?.array
-            assertTrue(msgs != null && msgs.isNotEmpty(), "Expected created post $postId in thread response")
+            val msgs = thread.extractList()
+            assertTrue(msgs.isNotEmpty(), "Expected created post $postId in thread response: $thread")
         } finally {
             messageId?.toLongOrNull()?.let { id ->
                 runCatching {
@@ -205,7 +205,7 @@ class LiveTwoAccountFeatureTest {
 
             // 4. Verify peer receives both messages in DM thread (and check image quota/theme fields)
             val peerThread = requestJson(http, "GET", "$apiBase/dms/$hostNum?limit=15", peer.token)
-            val threadMsgs = peerThread["items"]?.array ?: peerThread["messages"]?.array.orEmpty()
+            val threadMsgs = peerThread.extractList()
             assertTrue(
                 threadMsgs.any { (it["body"]?.string ?: "").contains(tag) },
                 "Expected peer DM thread to contain sent QA message $tag",
@@ -265,7 +265,7 @@ class LiveTwoAccountFeatureTest {
             assertNotNull(msgId, "Expected message id in group chat")
 
             val peerMsgs = requestJson(http, "GET", "$apiBase/groups/$groupId/messages?limit=10", peer.token)
-            val items = peerMsgs["items"]?.array ?: peerMsgs["messages"]?.array.orEmpty()
+            val items = peerMsgs.extractList()
             assertTrue(
                 items.any { (it["body"]?.string ?: "").contains(tag) },
                 "Expected peer to receive group chat message $tag",
@@ -304,7 +304,7 @@ class LiveTwoAccountFeatureTest {
 
             // Find it in host's Inbox
             val inbox = requestJson(http, "GET", "$apiBase/posts/inbox?limit=20", host.token)
-            val items = inbox["items"]?.array ?: inbox["messages"]?.array.orEmpty()
+            val items = inbox.extractList()
             val found = items.firstOrNull { (it["body"]?.string ?: "").contains(tag) }
             assertNotNull(found, "Expected anonymous question '$questionText' in host /posts/inbox")
             questionId = found["id"]?.string ?: found["id"]?.long?.toString()
@@ -329,7 +329,7 @@ class LiveTwoAccountFeatureTest {
             answerPostId?.let { pid ->
                 runCatching {
                     val thread = requestJson(http, "GET", "$apiBase/posts/$pid?limit=5", host.token)
-                    val msgs = thread["messages"]?.array ?: thread["items"]?.array.orEmpty()
+                    val msgs = thread.extractList()
                     val ids = msgs.mapNotNull { it["id"]?.long ?: it["id"]?.string?.toLongOrNull() }
                     if (ids.isNotEmpty()) {
                         requestJson(
@@ -521,6 +521,13 @@ class LiveTwoAccountFeatureTest {
             return unwrapData(text)
         }
     }
+
+    private fun JSONValue.extractList(): List<JSONValue> =
+        this.array
+            ?: this["items"]?.array
+            ?: this["messages"]?.array
+            ?: this["stories"]?.array
+            ?: emptyList()
 
     private fun unwrapData(text: String): JSONValue {
         val parsed = JSONValue.parseOrNull(RawJSON.validating(text)) ?: error("Invalid JSON: $text")

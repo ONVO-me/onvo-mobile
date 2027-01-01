@@ -127,7 +127,7 @@ LABELS = {
         "edit_profile": ("edit profile", "edit"),
         "followers": ("followers",),
         "following": ("following",),
-        "settings_account": ("sign-in and security", "account", "your account"),
+        "settings_account": ("sign-in and security", "your account"),
         "settings_safety": ("privacy and safety", "safety", "safety & privacy", "privacy & safety"),
         "blocked_words": ("blocked words",),
         "sign_out": ("sign out", "log out"),

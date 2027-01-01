@@ -430,12 +430,12 @@ def _set_appearance_via_settings(
             ui.diag.append(f"appearance_open_failed theme={theme} lang={language}")
             return False
 
-    def _find_visible_appearance(ns):
+    def _find_visible_appearance(ns, allow_search_hit: bool = False):
         eff_h = _effective_height(ns, ui.viewport_height)
-        cand = find_by_candidates(
-            ns,
-            ("appearance and language", "المظهر واللغة", "appearance & language", "theme and language"),
-        )
+        cands = ("appearance and language", "المظهر واللغة", "appearance & language", "theme and language")
+        if allow_search_hit:
+            cands = cands + ("theme", "السمة")
+        cand = find_by_candidates(ns, cands)
         if not cand:
             cand = find_label_key(ns, "appearance", current_lang)
         if cand and (cand.get("bounds") or {}).get("y", 9999) < eff_h * 0.84:
@@ -445,11 +445,13 @@ def _set_appearance_via_settings(
     app_row = _find_visible_appearance(ui.nodes())
     if not app_row:
         # ONVO 4.0.1 Settings includes instant bilingual search ("Search settings").
-        search_box = find_by_candidates(ui.nodes(), ("search settings", "ابحث في الإعدادات"))
+        # Find the actual editable field (not just placeholder text) so set_text triggers search results.
+        editable = _find_editable_fields(ui.nodes())
+        search_box = editable[0] if editable else find_by_candidates(ui.nodes(), ("search settings", "ابحث في الإعدادات"))
         if search_box:
             ui.set_text(search_box, "appearance")
-            time.sleep(1.0)
-            app_row = _find_visible_appearance(ui.nodes())
+            time.sleep(1.2)
+            app_row = _find_visible_appearance(ui.nodes(), allow_search_hit=True)
     if not app_row:
         vw, vh = _viewport(ui)
         for _ in range(5):
@@ -459,6 +461,7 @@ def _set_appearance_via_settings(
             if app_row:
                 break
     if not app_row:
+        _dump_labels(ui, f"settings-appearance-missing-{theme}-{language}", limit=35)
         ui.diag.append(f"appearance_row_missing theme={theme} lang={language}")
         return False
 
