@@ -5,6 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -18,6 +19,7 @@ import me.onvo.play.contract.RoomLink
 import me.onvo.play.contract.RoomOptions
 import me.onvo.play.contract.RoomSnapshot
 import me.onvo.play.json.JSONSlices
+import me.onvo.play.json.JSONValue
 import me.onvo.play.json.RawJSON
 import me.onvo.play.network.GuestPass
 import me.onvo.play.network.OkHttpDialer
@@ -76,7 +78,6 @@ class LiveTwoAccountRoomTest {
                     hostClient.create(
                         RoomOptions(
                             name = "QA Reconnect Test",
-                            capacity = 4,
                             listed = false,
                         ),
                     ) {}
@@ -86,7 +87,7 @@ class LiveTwoAccountRoomTest {
 
                 // Listen for Peer's chat message on Host before Peer joins
                 val chatReceived =
-                    async {
+                    async(start = CoroutineStart.UNDISPATCHED) {
                         createdHost.events.first { event ->
                             event is RoomEvent.Chat && event.message.text == "[ONVO-QA] room-ping"
                         }
@@ -121,7 +122,7 @@ class LiveTwoAccountRoomTest {
                 val peerConn = joinedPeer as? RoomConnection
                 assertNotNull(peerConn, "Expected RoomConnection implementation")
                 val reconnected =
-                    async {
+                    async(start = CoroutineStart.UNDISPATCHED) {
                         joinedPeer.events.first {
                             it is RoomEvent.Snapshot && it.room.status == RoomSnapshot.Status.Connected
                         }
@@ -189,14 +190,14 @@ class LiveTwoAccountRoomTest {
             val root = JSONSlices.orNull(text) ?: error("Invalid /games JSON")
             val data = root["data"]?.let { JSONSlices.orNull(it) } ?: root
             val itemsJson = data["items"] ?: error("Missing data.items in /games response")
-            val items = JSONSlices.orNull(itemsJson)?.array ?: error("data.items is not an array")
-            for (raw in items) {
-                val game = JSONSlices.orNull(raw) ?: continue
-                val id = game.string("game") ?: game.string("id") ?: continue
-                val version = game.value("version")?.int ?: 1
-                val online = game.value("online")?.bool ?: false
-                if (online) {
-                    val title = game.string("title") ?: id
+            val items = JSONValue.parseOrNull(itemsJson)?.array ?: error("data.items is not an array")
+            for (game in items) {
+                val id = game["game"]?.string ?: game["id"]?.string ?: continue
+                val version = game["version"]?.int ?: 1
+                val online = game["online"]?.bool ?: false
+                val capacity = game["capacity"]?.int ?: 2
+                if (online && capacity >= 2) {
+                    val title = game["title"]?.string ?: id
                     return PlayGame(id = id, version = version, title = title, online = true)
                 }
             }
