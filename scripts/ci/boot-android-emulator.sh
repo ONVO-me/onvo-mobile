@@ -84,30 +84,33 @@ adb -s "$device" shell settings put global device_provisioned 1 || true
 adb -s "$device" shell settings put secure user_setup_complete 1 || true
 adb -s "$device" shell settings put global heads_up_notifications_enabled 0 || true
 adb -s "$device" shell cmd notification set_dnd on >/dev/null 2>&1 || true
-adb -s "$device" shell settings put global captive_portal_mode 0 >/dev/null 2>&1 || true
 adb -s "$device" shell svc wifi enable >/dev/null 2>&1 || true
 adb -s "$device" shell svc data enable >/dev/null 2>&1 || true
 adb -s "$device" shell pm disable-user --user 0 com.google.android.gms >/dev/null 2>&1 || true
 adb -s "$device" shell pm disable-user --user 0 com.google.android.apps.wellbeing >/dev/null 2>&1 || true
 
-# Wait for Android ConnectivityManager to report a validated network so live E2E
-# does not hit "You're offline" on its first API call immediately after boot.
+# Verify real DNS + TCP/443 reachability to api.onvo.me from inside the emulator
+# (note: `dumpsys connectivity | grep VALIDATED` false-positives on NetworkRequest strings).
 net_ok=0
-for attempt in $(seq 1 20); do
-  if adb -s "$device" shell dumpsys connectivity 2>/dev/null | grep -q "VALIDATED"; then
+for attempt in $(seq 1 25); do
+  if adb -s "$device" shell 'toybox nc -w 3 -z api.onvo.me 443 >/dev/null 2>&1 || ping -c 1 -W 3 api.onvo.me >/dev/null 2>&1'; then
     net_ok=1
     break
   fi
-  # If virtual Wi-Fi stalls in "No internet" mid-boot, drop Wi-Fi so Android routes over 3G/cellular.
-  if [[ "$attempt" -eq 10 ]]; then
-    echo "android_emulator_net_recovery: cycling wifi/data"
+  if [[ "$attempt" -eq 6 || "$attempt" -eq 14 ]]; then
+    echo "android_emulator_net_recovery attempt=$attempt: cycling radio/wifi"
     adb -s "$device" shell svc wifi disable >/dev/null 2>&1 || true
     adb -s "$device" shell svc data disable >/dev/null 2>&1 || true
-    sleep 1
+    sleep 2
+    adb -s "$device" shell svc data enable >/dev/null 2>&1 || true
+    adb -s "$device" shell svc wifi enable >/dev/null 2>&1 || true
+  elif [[ "$attempt" -eq 20 ]]; then
+    echo "android_emulator_net_recovery attempt=$attempt: preferring cellular data over wifi"
+    adb -s "$device" shell svc wifi disable >/dev/null 2>&1 || true
     adb -s "$device" shell svc data enable >/dev/null 2>&1 || true
   fi
   sleep 2
 done
-echo "android_emulator_net_validated=$net_ok"
+echo "android_emulator_net_reachable=$net_ok dns1=$(adb -s "$device" shell getprop net.dns1 2>/dev/null | tr -d '\r')"
 
 echo "android_emulator_ready device=$device image=$image"
