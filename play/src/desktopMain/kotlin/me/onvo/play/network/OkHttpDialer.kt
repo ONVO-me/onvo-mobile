@@ -15,9 +15,9 @@ import okhttp3.Protocol
 class OkHttpDialer(
     client: OkHttpClient = OkHttpClient(),
     /** After this long without a sign of life the socket asks for one. The service sends one every ten seconds. */
-    private val quietLimit: Duration = 15.seconds,
+    private val quietLimit: Duration = 10.seconds,
     /** How long it then waits for any answer. */
-    private val answerLimit: Duration = 10.seconds,
+    private val answerLimit: Duration = 5.seconds,
     /** For connecting, and then again for the answer to the upgrade. */
     openLimit: Duration = 10.seconds,
 ) : PlaySocketDialer {

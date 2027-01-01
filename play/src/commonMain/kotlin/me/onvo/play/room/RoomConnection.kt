@@ -159,8 +159,10 @@ internal class RoomConnection private constructor(
     }
 
     fun connectionLost(resumeNow: Boolean = false) {
+        if (isStopped) return
+        val wasReconnecting = socket == null && room.status == RoomSnapshot.Status.Reconnecting
         detach("connection_lost")
-        change { it.copy(status = RoomSnapshot.Status.Reconnecting) }
+        if (!wasReconnecting) change { it.copy(status = RoomSnapshot.Status.Reconnecting) }
         recovery.start(isUrgent = resumeNow)
     }
 

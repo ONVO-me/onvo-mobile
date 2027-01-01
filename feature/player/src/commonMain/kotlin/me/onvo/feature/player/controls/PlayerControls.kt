@@ -87,7 +87,7 @@ internal fun PlayerControls(
             Modifier
                 .fillMaxWidth()
                 .height((geometry.rail + 24).dp)
-                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.34f), Color.Transparent))),
+                .background(TopScrimBrush),
         )
     }
     AnimatedVisibility(
@@ -297,3 +297,5 @@ private fun PeopleButton(
         if (requests > 0) CountBadge(requests, Modifier.align(Alignment.TopEnd).offset(x = 2.dp, y = 1.dp))
     }
 }
+
+private val TopScrimBrush = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.34f), Color.Transparent))

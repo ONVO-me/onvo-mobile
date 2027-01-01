@@ -391,4 +391,40 @@ class RoomRecoveryTests {
                 .size,
         )
     }
+
+    @Test
+    fun concurrentConnectionLostStartsOnlyOneRecoveryLoop() = runTest {
+        val seat = seat()
+        val pendingResume = kotlinx.coroutines.CompletableDeferred<ScriptedTransport.Answer>()
+        seat.play.transport.on("resume", Answer.Wait(pendingResume))
+        seat.socket.drop()
+        pass(150)
+        // A second reconnect/loss signal while recovery is already in flight must NOT spawn a
+        // parallel recover() loop or issue duplicate resume requests.
+        seat.room.reconnectNow()
+        seat.room.reconnectNow()
+        runCurrent()
+        assertEquals(1, seat.resumes.size)
+        pendingResume.complete(data(Sample.ticket("t2")))
+        runCurrent()
+        assertEquals(listOf(reconnecting, connected), seat.statuses)
+        assertEquals(2, seat.play.dialer.sockets.size)
+    }
+
+    @Test
+    fun staleRenewFailureDoesNotCloseResumedSocket() = runTest {
+        val seat = seat()
+        val stuckRenew = kotlinx.coroutines.CompletableDeferred<ScriptedTransport.Answer>()
+        seat.play.transport.on("renew", Answer.Wait(stuckRenew))
+        // Trigger renewal at 3,000,000 ms, then drop & reconnect while the old renew is in flight.
+        pass(3_000_000)
+        seat.socket.drop()
+        pass(150)
+        assertEquals(connected, seat.room.snapshot().status)
+        // Even if the stale renewal from the old socket returns 401/404, the new socket stays open.
+        stuckRenew.complete(refusal(401, "unauthorized"))
+        runCurrent()
+        assertEquals(connected, seat.room.snapshot().status)
+        assertTrue(!seat.hasEnded)
+    }
 }

@@ -205,6 +205,16 @@ jobs:
         if: always() && steps.client.outcome == 'success'
         run: python3 -m e2e.check_result
 
+      - name: Live 2-account multiplayer room & reconnect verification
+        if: env.ONVO_E2E_MODE == 'live' && secrets.ONVO_E2E_PEER_IDENTIFIER != ''
+        env:
+          ONVO_LIVE_ROOM_E2E: "1"
+          ONVO_E2E_IDENTIFIER: ${{ secrets.ONVO_E2E_IDENTIFIER }}
+          ONVO_E2E_PASSWORD: ${{ secrets.ONVO_E2E_PASSWORD }}
+          ONVO_E2E_PEER_IDENTIFIER: ${{ secrets.ONVO_E2E_PEER_IDENTIFIER }}
+          ONVO_E2E_PEER_PASSWORD: ${{ secrets.ONVO_E2E_PEER_PASSWORD }}
+        run: ./gradlew :play:desktopTest --tests me.onvo.play.room.LiveTwoAccountRoomTest --rerun-tasks --no-daemon
+
       - name: Capture Android logcat and screenshot on E2E failure
         if: failure() && env.ONVO_WORK != ''
         timeout-minutes: 2

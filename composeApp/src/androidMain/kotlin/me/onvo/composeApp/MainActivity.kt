@@ -72,8 +72,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        // A phone that was unfolded is a tablet now. Every other change is up to who asked for it.
-        if (isTablet != wasTablet) turn(ScreenTurning.current.value)
+        // A phone that was unfolded is a tablet now, or a rapid Landscape -> Portrait -> Landscape
+        // game exit left the display sideways while the shell expects upright portrait.
+        val stuckSideways =
+            !isTablet &&
+                ScreenTurning.current.value == Turning.Upright &&
+                newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE
+        if (isTablet != wasTablet || stuckSideways) turn(ScreenTurning.current.value)
     }
 
     override fun onStart() {
@@ -84,6 +89,11 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         AndroidActivityHolder.setCurrent(this)
+        if (!isTablet && ScreenTurning.current.value == Turning.Upright &&
+            resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        ) {
+            turn(Turning.Upright)
+        }
     }
 
     override fun onDestroy() {

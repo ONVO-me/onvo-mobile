@@ -86,7 +86,9 @@ internal class GameWebView(
         settings.allowUniversalAccessFromFileURLs = false
         settings.setGeolocationEnabled(false)
         settings.domStorageEnabled = false
-        settings.cacheMode = WebSettings.LOAD_NO_CACHE
+        // Allow Chromium V8 script bytecode and WebGL shader caching inside the isolated
+        // `onvo-games` profile (GameServer intercepts 100% of requests; zero network access).
+        settings.cacheMode = WebSettings.LOAD_DEFAULT
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         settings.javaScriptCanOpenWindowsAutomatically = false
         settings.setSupportMultipleWindows(false)

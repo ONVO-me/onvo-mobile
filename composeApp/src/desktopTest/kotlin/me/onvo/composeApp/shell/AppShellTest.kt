@@ -185,4 +185,18 @@ class AppShellTest {
                 .boundsInRoot.right < 120f,
         )
     }
+
+    @Test
+    fun aPhoneInLandscapeKeepsBottomTabBar() = run(width = 915, height = 412) { router ->
+        // A phone briefly in landscape (e.g. exiting a landscape game) has height < 480dp
+        // and must keep the bottom tab bar rather than moving navigation to a side rail.
+        assertEquals(AppTab.entries.size, onAllNodes(isSelectable()).fetchSemanticsNodes().size)
+        val gamesBounds =
+            onAllNodesWithText("Games")
+                .onFirst()
+                .fetchSemanticsNode()
+                .boundsInRoot
+        assertTrue(gamesBounds.top > 250f, "Expected bottom tab bar on phone landscape, got top=${gamesBounds.top}")
+        assertTrue(gamesBounds.left > 120f, "Expected horizontal bottom bar, not left side rail, got left=${gamesBounds.left}")
+    }
 }

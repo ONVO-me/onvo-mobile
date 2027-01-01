@@ -62,7 +62,7 @@ class SmallAssetCache(
     }
 
     companion object {
-        const val DEFAULT_MAX_ENTRY_BYTES = 64 * 1024
-        const val DEFAULT_MAX_TOTAL_BYTES = 2 * 1024 * 1024
+        const val DEFAULT_MAX_ENTRY_BYTES = 512 * 1024
+        const val DEFAULT_MAX_TOTAL_BYTES = 8 * 1024 * 1024
     }
 }

@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.PowerManager
 import android.view.Window
@@ -28,6 +27,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import me.onvo.domain.play.PlayStage
 import me.onvo.feature.player.service.RoomNotifications
 import me.onvo.feature.player.voice.MicrophoneGate
+import me.onvo.platform.system.ScreenTurning
+import me.onvo.platform.system.Turning
 import me.onvo.play.contract.PlayGame
 import org.koin.compose.koinInject
 
@@ -49,18 +50,16 @@ actual fun PlayerWindow(
     MicrophoneQuestion()
     OpenedFromNotification(activity, onExpand)
 
-    if (isPlaying && !isTablet) {
-        DisposableEffect(activity, orientation) {
-            val before = activity.requestedOrientation
-            activity.requestedOrientation =
-                when (orientation) {
-                    PlayGame.Orientation.Portrait -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                    PlayGame.Orientation.Landscape -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                    PlayGame.Orientation.Any -> ActivityInfo.SCREEN_ORIENTATION_FULL_USER
-                    // Nobody knows yet, so nothing turns.
-                    null -> before
-                }
-            onDispose { activity.requestedOrientation = before }
+    if (isPlaying && !isTablet && orientation != null) {
+        val wanted =
+            when (orientation) {
+                PlayGame.Orientation.Portrait -> Turning.Upright
+                PlayGame.Orientation.Landscape -> Turning.Landscape
+                PlayGame.Orientation.Any -> Turning.Free
+            }
+        DisposableEffect(wanted) {
+            val ticket = ScreenTurning.request(wanted)
+            onDispose { ticket.close() }
         }
     }
     if (isPlaying) {

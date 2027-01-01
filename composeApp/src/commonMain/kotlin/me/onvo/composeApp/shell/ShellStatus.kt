@@ -37,9 +37,15 @@ internal object BarSize {
     val rail = 88.dp
 }
 
-/** Tablets, unfolded phones and phones on their side have their tabs at the edge, where height is not spent on them. */
+/**
+ * Tablets, unfolded phones and desktop windows have their tabs at the edge.
+ * Phones (including a phone momentarily rotated to landscape while leaving a game) have a
+ * short height (< 480 dp) and always keep the bottom tab bar so navigation never jumps to the side.
+ */
 @Composable
 internal fun usesRail(): Boolean {
     val size = LocalWindowInfo.current.containerSize
-    return with(LocalDensity.current) { size.width.toDp() >= 600.dp }
+    return with(LocalDensity.current) {
+        size.width.toDp() >= 600.dp && size.height.toDp() >= 480.dp
+    }
 }

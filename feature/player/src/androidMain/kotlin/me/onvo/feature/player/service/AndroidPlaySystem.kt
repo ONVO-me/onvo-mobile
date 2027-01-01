@@ -62,6 +62,7 @@ class AndroidPlaySystem(
     private var isMicRefused = false
 
     @Volatile private var isUnmetered = false
+    private var isValidated = false
     private var network: Network? = null
 
     init {
@@ -135,6 +136,8 @@ class AndroidPlaySystem(
                     capabilities: NetworkCapabilities,
                 ) {
                     isUnmetered = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+                    val validated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                    main.post { validatedChanged(network, validated) }
                 }
             }
         try {
@@ -148,13 +151,30 @@ class AndroidPlaySystem(
         val isNew = network != new || !isOnline.value
         network = new
         isOnline.value = true
-        if (isNew) networkChanges.tryEmit(Unit)
+        if (isNew) {
+            isValidated = false
+            networkChanges.tryEmit(Unit)
+        }
+    }
+
+    private fun validatedChanged(
+        changed: Network,
+        validated: Boolean,
+    ) {
+        if (network != changed) return
+        val becameValidated = validated && !isValidated
+        isValidated = validated
+        if (becameValidated) networkChanges.tryEmit(Unit)
     }
 
     private fun lost(old: Network) {
         if (network != old) return
         network = null
+        isValidated = false
         isOnline.value = false
+        // Wake any active room connection immediately so a dead socket probes and enters
+        // Reconnecting within 2s instead of waiting for the idle TCP keepalive window.
+        networkChanges.tryEmit(Unit)
     }
 
     override val allowsPrefetch: Boolean

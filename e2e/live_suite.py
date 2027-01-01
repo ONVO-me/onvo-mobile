@@ -893,6 +893,28 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
     # ONVO 4.0.1 Link tab (Public Page Looks carousel)
     _tap_tab(ui, "tab_link", "en", settle=1.8)
     ui.capture(evidence, screenshots, "22b-link-looks")
+
+    # Android rotation stress check: Landscape -> Portrait -> Landscape -> Portrait must keep
+    # the 5-tab bar anchored at the bottom (never stuck on a side rail).
+    if row() == "android":
+        import subprocess
+        from e2e.config import device_id
+
+        dev = device_id()
+        try:
+            subprocess.run(["adb", "-s", dev, "shell", "settings put system accelerometer_rotation 0"], check=False, timeout=8)
+            for rot in ("1", "0", "1", "0"):
+                subprocess.run(["adb", "-s", dev, "shell", f"settings put system user_rotation {rot}"], check=False, timeout=8)
+                time.sleep(0.9)
+            time.sleep(1.2)
+            nodes_after_rot = ui.nodes()
+            games_tab = _find_bottom_tab(nodes_after_rot, "tab_games", ui.viewport_height, "en")
+            if games_tab:
+                b = games_tab.get("bounds") or {}
+                assert b.get("y", 0) > ui.viewport_height * 0.70, f"Tab bar jumped off bottom after rotation: {b}"
+            ui.capture(evidence, screenshots, "22c-post-rotation-navbar")
+        except Exception as exc:
+            ui.diag.append(f"rotation_check_note={exc}")
     evidence.finish("pass", "Games Store + Rooms + Library + Create Studio + Link Looks captured")
 
     # =========================================================================

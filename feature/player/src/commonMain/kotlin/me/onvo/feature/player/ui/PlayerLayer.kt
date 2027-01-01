@@ -157,7 +157,13 @@ private fun PlayerStage(
                     )
                 }
                 key(state.key) {
-                    Box(Modifier.fillMaxSize().morphing(motion, springs.isReduced).background(Color.Black)) {
+                    val stageModifier =
+                        if (isSettledFullScreen) {
+                            Modifier.fillMaxSize().background(Color.Black)
+                        } else {
+                            Modifier.fillMaxSize().morphing(motion, springs.isReduced).background(Color.Black)
+                        }
+                    Box(stageModifier) {
                         val label = tr("player.a11y.game", "game" to state.title)
                         game(state.session.host, Modifier.placedIn(geometry.game).semantics { contentDescription = label })
                         CompositionLocalProvider(LocalLayoutDirection provides direction) { Curtain(state, geometry, onIntent) }
@@ -190,8 +196,15 @@ private fun PlayerStage(
                                     },
                                 )
                             }
-                        // The controls disappear before the picture shrinks.
-                        Box(Modifier.fillMaxSize().graphicsLayer { alpha = 1 - (motion.shown * 5).coerceAtMost(1f) }) {
+                        // The controls disappear before the picture shrinks. Avoid holding an
+                        // extra full-screen Compose RenderNode over settled WebGL gameplay.
+                        val controlsModifier =
+                            if (isSettledFullScreen) {
+                                Modifier.fillMaxSize()
+                            } else {
+                                Modifier.fillMaxSize().graphicsLayer { alpha = 1 - (motion.shown * 5).coerceAtMost(1f) }
+                            }
+                        Box(controlsModifier) {
                             WithTextUpTo(1.3f) { AroundGame(state, geometry, pull, onIntent) }
                         }
                     }

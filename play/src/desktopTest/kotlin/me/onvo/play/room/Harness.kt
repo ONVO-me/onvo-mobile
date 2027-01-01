@@ -107,6 +107,11 @@ class ScriptedTransport(
 
         /** Stays open until the request is cancelled. */
         data object Never : Answer
+
+        /** Suspends until [deferred] resolves to another [Answer]. */
+        class Wait(
+            val deferred: CompletableDeferred<Answer>,
+        ) : Answer
     }
 
     val requests = ArrayList<HTTPRequest>()
@@ -134,11 +139,14 @@ class ScriptedTransport(
         moments += path to scope.currentTime
         val script = answers[path] ?: return HTTPResponse(404, refusal(404, "unscripted").body)
         if (script.size > 1) answers[path] = script.drop(1)
-        return when (val answer = script.first()) {
-            is Answer.Status -> HTTPResponse(answer.status, answer.body)
-            is Answer.Failure -> throw answer.error
-            Answer.Never -> awaitCancellation()
-        }
+        return deliver(script.first())
+    }
+
+    private suspend fun deliver(answer: Answer): HTTPResponse = when (answer) {
+        is Answer.Status -> HTTPResponse(answer.status, answer.body)
+        is Answer.Failure -> throw answer.error
+        Answer.Never -> awaitCancellation()
+        is Answer.Wait -> deliver(answer.deferred.await())
     }
 
     companion object {

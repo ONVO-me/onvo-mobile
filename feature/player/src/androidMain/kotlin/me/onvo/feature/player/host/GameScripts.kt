@@ -8,9 +8,14 @@ internal class GameScripts(
     context: Context,
     /** What the page calls the bridge until the relay has taken it. */
     name: String,
+    profile: GamePerformanceProfile = GamePerformanceProfile.forContext(context),
 ) {
     /** Runs in every frame, because an empty frame starts with fresh browser objects. */
-    val page = template(context, "page").replace("__BRIDGE__", name)
+    val page =
+        template(context, "page")
+            .replace("__BRIDGE__", name)
+            .replace("__MAX_DPR__", profile.maxPixelRatio.toString())
+            .replace("__DISABLE_WEBGL_AA__", profile.disableWebGlAntialias.toString())
 
     /** Runs in the page itself. */
     val relay = template(context, "relay").replace("__BRIDGE__", name)

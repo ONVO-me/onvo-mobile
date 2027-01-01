@@ -31,6 +31,9 @@ internal class RoomRecovery(
     private val window: Duration,
     private var url: String,
 ) {
+    /** Single-flight recovery loop. Prevents concurrent resume() handshakes from colliding. */
+    private var recoveryJob: Job? = null
+
     /** The pause before the next attempt. Cancelling it ends the pause. */
     private var pause: Job? = null
 
@@ -49,10 +52,21 @@ internal class RoomRecovery(
     // Resuming
 
     fun start(isUrgent: Boolean) {
+        if (recoveryJob?.isActive == true) {
+            if (isUrgent) hurry()
+            return
+        }
         lastAttempt = null
         failures = 0
         this.isUrgent = isUrgent
-        scope.launch { recover() }
+        recoveryJob =
+            scope.launch {
+                try {
+                    recover()
+                } finally {
+                    recoveryJob = null
+                }
+            }
     }
 
     private suspend fun recover() {
@@ -60,6 +74,7 @@ internal class RoomRecovery(
         var attempt = 0
         while (failures < delays.size || time.now() < deadline) {
             pauseBefore(attempt)
+            if (connection.isStopped) return
             lastAttempt = time.now()
             attempt += 1
             failures += 1
@@ -71,7 +86,15 @@ internal class RoomRecovery(
             } catch (error: Exception) {
                 // The end of the room cancels this coroutine. A cancelled attempt alone is a failure.
                 currentCoroutineContext().ensureActive()
+                // If hurry() cancelled a stuck attempt on a dead interface, retry immediately without
+                // penalizing the failure budget.
+                if (running.isCancelled && isUrgent) {
+                    failures = maxOf(0, failures - 1)
+                    continue
+                }
                 if (error is PlayError && isFinal(error)) return connection.finish(error.code)
+            } finally {
+                if (this.running === running) this.running = null
             }
         }
         connection.finish("reconnect_failed")
@@ -79,8 +102,13 @@ internal class RoomRecovery(
 
     private suspend fun resume() {
         val ticket = service.resume()
+        if (connection.isStopped) return
         url = PlayEndpoint.socket(ticket.socketUrl, url)
         val seat = handshake.take(ticket, url, 5.seconds)
+        if (connection.isStopped) {
+            seat.socket.close(1000, "")
+            return
+        }
         isUrgent = false
         connection.adopt(seat, ticket.renewAfterMs)
         connection.change { it.copy(status = RoomSnapshot.Status.Connected) }
@@ -177,15 +205,18 @@ internal class RoomRecovery(
 
     /** A lost connection cancels this, because resuming brings a new date. */
     private suspend fun renew() {
+        val current = connection.socket ?: return
         val next =
             try {
                 service.renew()
             } catch (error: Exception) {
                 currentCoroutineContext().ensureActive()
+                if (connection.socket !== current || connection.isStopped) return
                 if (error is PlayError && error.status in listOf(401, 403, 404, 409)) return connection.finish(error.code)
                 10_000 + time.random() * 3000
             }
         currentCoroutineContext().ensureActive()
+        if (connection.socket !== current || connection.isStopped) return
         scheduleRenewal(next)
     }
 
