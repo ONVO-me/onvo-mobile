@@ -242,7 +242,7 @@ internal fun ChatThemeSheet(
 
                 val buttonTitle =
                     when {
-                        currentChoice == ThemeChoice.Photo && pickedPhoto == null -> tr("inbox.theme.pickPhoto")
+                        currentChoice == ThemeChoice.Photo && pickedPhoto == null -> tr("inbox.theme.photo.choose")
                         needsPlus -> tr("membership.action.explorePlus")
                         else -> tr("inbox.theme.set")
                     }
@@ -318,7 +318,7 @@ private fun ThemePreviewCard(
                             Icon(OnvoIcon.ImagePlus, null, size = 24.dp, tint = OnvoTheme.colors.text)
                         }
                         Text(
-                            tr("inbox.theme.pickPhoto"),
+                            tr("inbox.theme.photo.choose"),
                             style = OnvoTheme.type.label,
                             color = OnvoTheme.colors.textSecondary,
                         )

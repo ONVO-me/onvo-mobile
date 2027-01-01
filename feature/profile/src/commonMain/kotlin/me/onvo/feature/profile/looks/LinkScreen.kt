@@ -138,7 +138,7 @@ internal fun LinkRoot(
                 art = EmptyArt.Profile,
             ) {
                 OnvoButton(
-                    title = tr("auth.signIn"),
+                    title = tr("auth.login.submit"),
                     onClick = { navigator.present(Sheet.SignIn(SignInReason.Profile)) },
                     size = ButtonSize.Large,
                 )

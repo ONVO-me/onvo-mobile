@@ -108,7 +108,7 @@ fun InboxScreen(
                     OnvoIcon.Filter,
                     state,
                     onIntent,
-                    detail = tr("settings.inbox.filterRequestsText"),
+                    detail = tr("settings.inbox.requestsText"),
                     enabled = isOpen,
                 )
             }

@@ -121,8 +121,8 @@ internal fun ComposerBar(
     val quota = thread.quota
     val photoLabel =
         when {
-            quota != null -> "${tr("inbox.composer.photo")} (${quota.left})"
-            else -> tr("inbox.composer.photo")
+            quota != null -> "${tr("media.photo")} (${quota.left})"
+            else -> tr("media.photo")
         }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(OnvoSpacing.sm)) {

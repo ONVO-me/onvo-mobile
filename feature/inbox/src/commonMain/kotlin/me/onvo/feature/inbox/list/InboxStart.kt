@@ -64,8 +64,8 @@ internal fun InboxStart(
         InboxFilter.Requests ->
             EmptyState(
                 art = EmptyArt.Inbox,
-                title = tr("inbox.filter.requests"),
-                message = tr("inbox.start.requests"),
+                title = tr("inbox.tab.requests"),
+                message = tr("inbox.requests.none"),
                 modifier = modifier,
             )
         InboxFilter.Groups ->

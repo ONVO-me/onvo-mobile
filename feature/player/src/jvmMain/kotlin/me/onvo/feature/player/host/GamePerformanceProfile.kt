@@ -21,10 +21,11 @@ data class GamePerformanceProfile(
             sdkInt: Int,
             density: Float,
         ): GamePerformanceProfile = when {
-            // Budget / low-RAM phones: 1.0x WebGL canvas + no MSAA.
-            isLowRam || totalRamBytes <= 3_500_000_000L ->
+            // Budget / 4 GB RAM phones (e.g., Kirin 710 / Mali-G51): 1.0x WebGL canvas + no MSAA
+            // cuts 3.0x DPR fragment fill-rate by 9x while keeping CSS/HTML HUD native-DPI crisp.
+            isLowRam || totalRamBytes <= 4_500_000_000L ->
                 GamePerformanceProfile(maxPixelRatio = 1.0f, disableWebGlAntialias = true)
-            // Mid-range / older SoCs (e.g., Kirin 710 / Android 10-11 / <= 6.5 GB RAM):
+            // Mid-range / older SoCs (5-6.5 GB RAM or Android <= 11):
             // 1.25x WebGL canvas cuts 3.0x DPR pixel count by 5.7x while staying sharp.
             totalRamBytes <= 6_500_000_000L || sdkInt <= 30 ->
                 GamePerformanceProfile(maxPixelRatio = 1.25f, disableWebGlAntialias = true)

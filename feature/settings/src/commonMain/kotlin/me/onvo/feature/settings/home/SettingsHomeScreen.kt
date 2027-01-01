@@ -300,7 +300,7 @@ private fun Preferences(
         onOpen = actions.onOpenLooks,
     )
     SectionRow(
-        title = "stories.ring.title",
+        title = "rings.title",
         icon = OnvoIcon.Circle,
         onOpen = actions.onOpenRing,
     )

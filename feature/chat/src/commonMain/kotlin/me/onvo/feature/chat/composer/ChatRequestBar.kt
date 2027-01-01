@@ -49,7 +49,7 @@ internal fun ChatRequestBar(
                 textAlign = TextAlign.Center,
             )
             Text(
-                tr("inbox.request.body"),
+                tr("inbox.request.text"),
                 style = OnvoTheme.type.meta,
                 color = OnvoTheme.colors.textSecondary,
                 textAlign = TextAlign.Center,
@@ -60,7 +60,7 @@ internal fun ChatRequestBar(
             horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.sm),
         ) {
             OnvoButton(
-                title = tr("inbox.request.delete"),
+                title = tr("inbox.delete"),
                 onClick = onDelete,
                 modifier = Modifier.weight(1f),
                 kind = ButtonKind.Destructive,

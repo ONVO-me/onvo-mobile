@@ -44,6 +44,38 @@ class CoreDesignStringsSyncTest {
         }
     }
 
+    @Test
+    fun `critical 4_0_1 UI keys resolve in English and Arabic without falling back to raw keys`() {
+        val requiredKeys =
+            listOf(
+                "rings.title",
+                "looks.title",
+                "auth.login.submit",
+                "media.photo",
+                "inbox.tab.requests",
+                "inbox.requests.none",
+                "ui.status.expired",
+                "inbox.image.show",
+                "inbox.request.text",
+                "inbox.delete",
+                "inbox.restore.title",
+                "inbox.restore.text",
+                "inbox.theme.photo.choose",
+                "games.none.title",
+                "settings.inbox.requestsText",
+                "settings.home.appearance",
+            )
+        for (lang in listOf("en", "ar")) {
+            for (key in requiredKeys) {
+                val resolved = me.onvo.core.text.Strings.text(key, lang)
+                assertTrue(
+                    resolved.isNotBlank() && resolved != key,
+                    "Missing translation for '$key' in '$lang' (resolved to '$resolved')",
+                )
+            }
+        }
+    }
+
     private fun locateRepoRoot(): File {
         var dir: File? = File(System.getProperty("user.dir")).canonicalFile
         while (dir != null) {

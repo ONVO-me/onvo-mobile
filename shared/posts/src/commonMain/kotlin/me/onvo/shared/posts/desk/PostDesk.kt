@@ -94,8 +94,8 @@ private fun Questions(
     }
     state.restoring?.let { post ->
         ConfirmDialog(
-            title = tr("inbox.restoreTitle"),
-            message = tr("inbox.restoreBody"),
+            title = tr("inbox.restore.title"),
+            message = tr("inbox.restore.text"),
             confirmTitle = tr("inbox.restore"),
             onConfirm = { commands.restore(post) },
             onDismiss = { state.restoring = null },

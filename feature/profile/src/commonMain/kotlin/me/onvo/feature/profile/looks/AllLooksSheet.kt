@@ -105,7 +105,7 @@ internal fun AllLooksSheet(
 
         if (shown.isEmpty()) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                EmptyState(title = tr("search.empty"), art = EmptyArt.Search)
+                EmptyState(title = tr("games.none.title"), art = EmptyArt.Search)
             }
         } else {
             LazyVerticalGrid(

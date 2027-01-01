@@ -213,7 +213,7 @@ jobs:
           ONVO_E2E_PASSWORD: ${{ secrets.ONVO_E2E_PASSWORD }}
           ONVO_E2E_PEER_IDENTIFIER: ${{ secrets.ONVO_E2E_PEER_IDENTIFIER }}
           ONVO_E2E_PEER_PASSWORD: ${{ secrets.ONVO_E2E_PEER_PASSWORD }}
-        run: ./gradlew :play:desktopTest --tests me.onvo.play.room.LiveTwoAccountRoomTest --rerun-tasks --no-daemon
+        run: ./gradlew :play:desktopTest --tests me.onvo.play.room.LiveTwoAccountRoomTest --tests me.onvo.play.room.LiveTwoAccountFeatureTest --rerun-tasks --no-daemon
 
       - name: Capture Android logcat and screenshot on E2E failure
         if: failure() && env.ONVO_WORK != ''

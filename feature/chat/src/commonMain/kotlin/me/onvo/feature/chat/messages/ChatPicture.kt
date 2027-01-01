@@ -110,7 +110,7 @@ internal fun ChatPicture(
                 ) {
                     Icon(OnvoIcon.EyeOff, null, size = 24.dp, tint = Color.White)
                     Text(
-                        tr("inbox.photo.hidden"),
+                        tr("inbox.image.show"),
                         style = OnvoTheme.type.caption,
                         color = Color.White,
                     )

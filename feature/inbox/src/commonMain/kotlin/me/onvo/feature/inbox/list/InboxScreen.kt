@@ -362,7 +362,7 @@ private fun InboxFilter.title(): String = tr(
     when (this) {
         InboxFilter.All -> "inbox.filter.all"
         InboxFilter.Chats -> "inbox.filter.chats"
-        InboxFilter.Requests -> "inbox.filter.requests"
+        InboxFilter.Requests -> "inbox.tab.requests"
         InboxFilter.Anonymous -> "inbox.filter.anonymous"
         InboxFilter.Groups -> "inbox.filter.groups"
         InboxFilter.Games -> "inbox.filter.games"

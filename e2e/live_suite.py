@@ -428,11 +428,24 @@ def _set_appearance_via_settings(
             ui.diag.append(f"appearance_open_failed theme={theme} lang={language}")
             return False
 
-    app_row = find_label_key(ui.nodes(), "appearance", current_lang)
+    def _find_visible_appearance(ns):
+        eff_h = _effective_height(ns, ui.viewport_height)
+        cand = find_label_key(ns, "appearance", current_lang)
+        if cand and (cand.get("bounds") or {}).get("y", 9999) < eff_h * 0.80:
+            return cand
+        return None
+
+    app_row = _find_visible_appearance(ui.nodes())
     if not app_row:
         vw, vh = _viewport(ui)
-        _swipe(ui, vw // 2, int(vh * 0.76), vw // 2, int(vh * 0.30), duration_ms=340)
-        app_row = find_label_key(ui.nodes(), "appearance", current_lang)
+        # ONVO 4.0.1 Settings has Search + Hero + 6 Account rows + Pick a look + Story ring
+        # before Appearance and language, so scroll up to 4 times to bring it above the bottom bar.
+        for _ in range(4):
+            _swipe(ui, vw // 2, int(vh * 0.72), vw // 2, int(vh * 0.26), duration_ms=340)
+            time.sleep(0.5)
+            app_row = _find_visible_appearance(ui.nodes())
+            if app_row:
+                break
     if not app_row:
         ui.diag.append(f"appearance_row_missing theme={theme} lang={language}")
         return False
@@ -888,6 +901,11 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
         ui.click_node(create_btn)
         time.sleep(1.8)
         ui.capture(evidence, screenshots, "22-build-studio")
+        idea_chip = find_by_candidates(ui.nodes(), ("dragon fight", "quiz about us", "wave race"))
+        if idea_chip:
+            ui.click_node(idea_chip)
+            time.sleep(1.0)
+            ui.capture(evidence, screenshots, "22a-studio-idea-prompt")
         _step_back(ui, "en")
 
     # ONVO 4.0.1 Link tab (Public Page Looks carousel)
@@ -937,11 +955,34 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
         time.sleep(1.2)
         ui.capture(evidence, screenshots, "25-inbox-chats")
 
+    groups_chip = find_label_key(ui.nodes(), "inbox_groups", "en")
+    if groups_chip:
+        ui.click_node(groups_chip)
+        time.sleep(1.0)
+        ui.capture(evidence, screenshots, "25b-inbox-groups")
+
+    req_chip = find_label_key(ui.nodes(), "inbox_requests", "en")
+    if req_chip:
+        ui.click_node(req_chip)
+        time.sleep(1.0)
+        ui.capture(evidence, screenshots, "25c-inbox-requests")
+        # Return to Chats chip so peer DM row is visible
+        chats_chip = find_label_key(ui.nodes(), "inbox_chats", "en")
+        if chats_chip:
+            ui.click_node(chats_chip)
+            time.sleep(1.0)
+
     peer_row = find_by_candidates(ui.nodes(), ("onvo qa peer", peer_handle, "reply from peer"))
     if peer_row:
         ui.click_node(peer_row)
         time.sleep(1.8)
         ui.capture(evidence, screenshots, "26-dm-thread")
+        theme_btn = find_by_candidates(ui.nodes(), ("chat theme", "theme", "appearance"))
+        if theme_btn:
+            ui.click_node(theme_btn)
+            time.sleep(1.2)
+            ui.capture(evidence, screenshots, "26b-chat-theme-sheet")
+            _dismiss_overlay_or_back(ui, "en", max_steps=1)
         _dismiss_overlay_or_back(ui, "en")
     evidence.finish("pass", "Unified Inbox filters + live DM thread captured")
 
@@ -1054,6 +1095,18 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
             time.sleep(1.5)
             ui.capture(evidence, screenshots, "33b-settings-crew")
             _step_back(ui, "en")
+
+        # 8c2. Verify 4.0.1 Story ring selector in Settings -> Preferences (no raw key)
+        ring_row = find_by_candidates(ui.nodes(), ("story ring",))
+        if not ring_row:
+            _swipe(ui, vw // 2, int(vh * 0.72), vw // 2, int(vh * 0.30), duration_ms=340)
+            time.sleep(0.6)
+            ring_row = find_by_candidates(ui.nodes(), ("story ring",))
+        if ring_row and (ring_row.get("bounds") or {}).get("y", 999) < vh * 0.80:
+            ui.click_node(ring_row)
+            time.sleep(1.4)
+            ui.capture(evidence, screenshots, "33c-story-ring-selector")
+            _dismiss_overlay_or_back(ui, "en", max_steps=1)
 
     # 8d. Light Mode Sweep
     light_ok = _set_appearance_via_settings(ui, theme="light", current_lang="en")

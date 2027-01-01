@@ -16,9 +16,16 @@ class GamePerformanceProfileTest {
     }
 
     @Test
-    fun midRangeAndroidTenDeviceCapsDprAndDisablesAa() {
-        // Matches HUAWEI AQM-LX1 (Kirin 710, 4-6 GB RAM, Android 10 API 29, 3.0x density)
+    fun fourGbAndroidTenDeviceCapsDprToOneAndDisablesAa() {
+        // Matches HUAWEI AQM-LX1 (Kirin 710, 4 GB RAM, Android 10 API 29, 3.0x density)
         val profile = GamePerformanceProfile.resolve(isLowRam = false, totalRamBytes = 4 * gb, sdkInt = 29, density = 3.0f)
+        assertEquals(1.0f, profile.maxPixelRatio)
+        assertTrue(profile.disableWebGlAntialias)
+    }
+
+    @Test
+    fun sixGbMidRangeDeviceCapsDprToOnePointTwoFiveAndDisablesAa() {
+        val profile = GamePerformanceProfile.resolve(isLowRam = false, totalRamBytes = 6 * gb, sdkInt = 30, density = 3.0f)
         assertEquals(1.25f, profile.maxPixelRatio)
         assertTrue(profile.disableWebGlAntialias)
     }

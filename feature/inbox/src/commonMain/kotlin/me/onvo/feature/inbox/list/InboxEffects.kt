@@ -109,8 +109,8 @@ internal fun InboxConfirmationDialog(
             confirm = tr("confirm.delete")
         }
         is InboxConfirmation.Restore -> {
-            title = tr("inbox.restoreTitle")
-            message = tr("inbox.restoreBody")
+            title = tr("inbox.restore.title")
+            message = tr("inbox.restore.text")
             confirm = tr("inbox.restore")
         }
     }

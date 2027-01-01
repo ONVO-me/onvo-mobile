@@ -80,7 +80,7 @@ internal fun StoryAnswerCard(
             ) {
                 Icon(OnvoIcon.Clock, null, size = 14.dp, tint = OnvoTheme.colors.textTertiary)
                 Text(
-                    tr("inbox.message.storyExpired"),
+                    tr("ui.status.expired"),
                     style = OnvoTheme.type.caption,
                     color = OnvoTheme.colors.textTertiary,
                 )
