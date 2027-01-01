@@ -105,7 +105,7 @@ class LiveTwoAccountFeatureTest {
                         "DELETE",
                         "$apiBase/messages",
                         host.token,
-                        RawJSON.objectOf("ids" to RawJSON("[${id}]")),
+                        RawJSON.objectOf("ids" to RawJSON.trusted("[$id]")),
                     )
                 }
             }
@@ -244,7 +244,7 @@ class LiveTwoAccountFeatureTest {
                     host.token,
                     RawJSON.objectOf(
                         "name" to RawJSON.of("[ONVO-QA] Group $tag"),
-                        "members" to RawJSON("[$peerNum]"),
+                        "members" to RawJSON.trusted("[$peerNum]"),
                     ),
                 )
             groupId = created["id"]?.string ?: created["id"]?.long?.toString()
@@ -337,7 +337,7 @@ class LiveTwoAccountFeatureTest {
                             "DELETE",
                             "$apiBase/messages",
                             host.token,
-                            RawJSON.objectOf("ids" to RawJSON("[${ids.joinToString(",")}]")),
+                            RawJSON.objectOf("ids" to RawJSON.trusted("[${ids.joinToString(",")}]")),
                         )
                     }
                 }
@@ -349,7 +349,7 @@ class LiveTwoAccountFeatureTest {
                         "DELETE",
                         "$apiBase/messages",
                         host.token,
-                        RawJSON.objectOf("ids" to RawJSON("[$qid]")),
+                        RawJSON.objectOf("ids" to RawJSON.trusted("[$qid]")),
                     )
                 }
             }
@@ -523,7 +523,7 @@ class LiveTwoAccountFeatureTest {
     }
 
     private fun unwrapData(text: String): JSONValue {
-        val parsed = JSONValue.parseOrNull(RawJSON(text)) ?: error("Invalid JSON: $text")
+        val parsed = JSONValue.parseOrNull(RawJSON.validating(text)) ?: error("Invalid JSON: $text")
         return parsed["data"] ?: parsed
     }
 

@@ -419,9 +419,11 @@ def _set_appearance_via_settings(
 ) -> bool:
     """Open Settings -> Appearance and language, toggle theme/language, and return to tab shell."""
     nodes = ui.nodes()
-    in_settings = bool(
+    on_profile = bool(find_label_key(nodes, "followers", current_lang) or find_label_key(nodes, "edit_profile", current_lang))
+    in_settings = (not on_profile) and bool(
         find_label_key(nodes, "appearance", current_lang)
         or find_label_key(nodes, "settings_safety", current_lang)
+        or find_by_candidates(nodes, ("search settings", "ابحث في الإعدادات"))
     )
     if not in_settings:
         if not _open_settings_from_profile(ui, current_lang):
@@ -430,18 +432,28 @@ def _set_appearance_via_settings(
 
     def _find_visible_appearance(ns):
         eff_h = _effective_height(ns, ui.viewport_height)
-        cand = find_label_key(ns, "appearance", current_lang)
-        if cand and (cand.get("bounds") or {}).get("y", 9999) < eff_h * 0.80:
+        cand = find_by_candidates(
+            ns,
+            ("appearance and language", "المظهر واللغة", "appearance & language", "theme and language"),
+        )
+        if not cand:
+            cand = find_label_key(ns, "appearance", current_lang)
+        if cand and (cand.get("bounds") or {}).get("y", 9999) < eff_h * 0.84:
             return cand
         return None
 
     app_row = _find_visible_appearance(ui.nodes())
     if not app_row:
+        # ONVO 4.0.1 Settings includes instant bilingual search ("Search settings").
+        search_box = find_by_candidates(ui.nodes(), ("search settings", "ابحث في الإعدادات"))
+        if search_box:
+            ui.set_text(search_box, "appearance")
+            time.sleep(1.0)
+            app_row = _find_visible_appearance(ui.nodes())
+    if not app_row:
         vw, vh = _viewport(ui)
-        # ONVO 4.0.1 Settings has Search + Hero + 6 Account rows + Pick a look + Story ring
-        # before Appearance and language, so scroll up to 4 times to bring it above the bottom bar.
-        for _ in range(4):
-            _swipe(ui, vw // 2, int(vh * 0.72), vw // 2, int(vh * 0.26), duration_ms=340)
+        for _ in range(5):
+            _swipe(ui, vw // 2, int(vh * 0.72), vw // 2, int(vh * 0.22), duration_ms=340)
             time.sleep(0.5)
             app_row = _find_visible_appearance(ui.nodes())
             if app_row:
@@ -1056,9 +1068,15 @@ def exercise_live(ui, evidence, screenshots: Path) -> None:
             ui.capture(evidence, screenshots, "34-settings-account")
             _step_back(ui, "en")
 
-        # 8b. Privacy and safety -> Blocked words
+        # 8b. Privacy and safety -> Blocked words (ensure row is scrolled above floating bottom bar)
+        vw, vh = _viewport(ui)
+        eff_h = _effective_height(ui.nodes(), ui.viewport_height)
         safety_row = find_label_key(ui.nodes(), "settings_safety", "en")
-        if safety_row:
+        if safety_row and (safety_row.get("bounds") or {}).get("y", 9999) >= eff_h * 0.78:
+            _swipe(ui, vw // 2, int(vh * 0.72), vw // 2, int(vh * 0.32), duration_ms=340)
+            time.sleep(0.6)
+            safety_row = find_label_key(ui.nodes(), "settings_safety", "en")
+        if safety_row and (safety_row.get("bounds") or {}).get("y", 9999) < eff_h * 0.82:
             ui.click_node(safety_row)
             time.sleep(1.3)
             ui.capture(evidence, screenshots, "35-settings-safety")
