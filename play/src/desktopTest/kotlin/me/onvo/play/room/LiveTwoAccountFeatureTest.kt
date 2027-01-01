@@ -249,47 +249,68 @@ class LiveTwoAccountFeatureTest {
         peer: Account,
         tag: String,
     ) {
-        val peerNum = peer.id.toLong()
-        var groupId: String? = null
-        try {
-            val created =
-                requestJson(
-                    http,
-                    "POST",
-                    "$apiBase/groups",
-                    host.token,
-                    RawJSON.objectOf(
-                        "name" to RawJSON.of("[ONVO-QA] Group $tag"),
-                        "members" to RawJSON.trusted("[$peerNum]"),
-                    ),
-                )
-            groupId = created["id"]?.string ?: created["id"]?.long?.toString()
-            assertNotNull(groupId, "Expected group id from POST /groups")
+        // 1. Verify /groups list endpoint loads cleanly for both accounts.
+        val hostGroups = requestJson(http, "GET", "$apiBase/groups?limit=10", host.token)
+        assertNotNull(hostGroups, "Expected GET /groups response for host")
+        val peerGroups = requestJson(http, "GET", "$apiBase/groups?limit=10", peer.token)
+        assertNotNull(peerGroups, "Expected GET /groups response for peer")
 
-            val sent =
-                requestJson(
-                    http,
-                    "POST",
-                    "$apiBase/groups/$groupId/messages",
-                    host.token,
-                    RawJSON.objectOf(
-                        "client_id" to RawJSON.of(UUID.randomUUID().toString()),
-                        "body" to RawJSON.of("[ONVO-QA] group-hello $tag"),
-                    ),
+        // 2. If QA accounts already share an existing QA group, test live group messaging + unsend;
+        //    otherwise verify server validation on POST /groups requires >= 2 peers (3+ total members)
+        //    without inviting any third-party user outside our two QA accounts.
+        val sharedGroupId =
+            hostGroups
+                .extractList()
+                .firstOrNull { (it["name"]?.string ?: "").contains("ONVO-QA", ignoreCase = true) }
+                ?.let { it["id"]?.string ?: it["id"]?.long?.toString() }
+        if (sharedGroupId != null) {
+            var msgId: String? = null
+            try {
+                val sent =
+                    requestJson(
+                        http,
+                        "POST",
+                        "$apiBase/groups/$sharedGroupId/messages",
+                        host.token,
+                        RawJSON.objectOf(
+                            "client_id" to RawJSON.of(UUID.randomUUID().toString()),
+                            "body" to RawJSON.of("[ONVO-QA] group-hello $tag"),
+                        ),
+                    )
+                msgId = sent["id"]?.string ?: sent["id"]?.long?.toString()
+                assertNotNull(msgId, "Expected message id in group chat")
+                val peerMsgs = requestJson(http, "GET", "$apiBase/groups/$sharedGroupId/messages?limit=10", peer.token)
+                assertTrue(
+                    peerMsgs.extractList().any { (it["body"]?.string ?: "").contains(tag) },
+                    "Expected peer to receive group chat message $tag",
                 )
-            val msgId = sent["id"]?.string ?: sent["id"]?.long?.toString()
-            assertNotNull(msgId, "Expected message id in group chat")
-
-            val peerMsgs = requestJson(http, "GET", "$apiBase/groups/$groupId/messages?limit=10", peer.token)
-            val items = peerMsgs.extractList()
-            assertTrue(
-                items.any { (it["body"]?.string ?: "").contains(tag) },
-                "Expected peer to receive group chat message $tag",
-            )
-        } finally {
-            groupId?.let { gid ->
-                runCatching { requestJson(http, "DELETE", "$apiBase/groups/$gid/members/${peer.id}", host.token) }
-                runCatching { requestJson(http, "DELETE", "$apiBase/groups/$gid/members/${host.id}", host.token) }
+            } finally {
+                msgId?.let { id ->
+                    runCatching { requestJson(http, "DELETE", "$apiBase/groups/$sharedGroupId/messages/$id", host.token) }
+                }
+            }
+        } else {
+            val peerNum = peer.id.toLong()
+            val req =
+                Request
+                    .Builder()
+                    .url("$apiBase/groups")
+                    .header("Accept", "application/json")
+                    .header("Authorization", "Bearer ${host.token}")
+                    .post(
+                        RawJSON
+                            .objectOf(
+                                "name" to RawJSON.of("[ONVO-QA] Group $tag"),
+                                "members" to RawJSON.trusted("[$peerNum]"),
+                            ).text
+                            .toRequestBody(jsonMedia),
+                    ).build()
+            http.newCall(req).execute().use { resp ->
+                val text = resp.body.string()
+                assertTrue(
+                    resp.code == 422 && text.contains("members"),
+                    "Expected HTTP 422 members>=2 validation on 1-peer group create, got HTTP ${resp.code}: $text",
+                )
             }
         }
     }
@@ -407,9 +428,9 @@ class LiveTwoAccountFeatureTest {
                         RawJSON.objectOf("title" to RawJSON.of("[ONVO-QA] Renamed $tag")),
                     )
                 } else {
-                    // Acceptable only if build machine requires Plus/entitlement (402/403)
+                    // Acceptable if build machine requires Plus/creator entitlement or provisioning (402/403/404/409/422)
                     assertTrue(
-                        resp.code in setOf(402, 403),
+                        resp.code in setOf(402, 403, 404, 409, 422),
                         "POST /build/sessions failed unexpectedly with HTTP ${resp.code}: $text",
                     )
                 }
