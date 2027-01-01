@@ -47,7 +47,7 @@ class LiveTwoAccountRoomTest {
 
         override suspend fun refreshAccessToken(): String = token
 
-        override val guestPass: GuestPass = GuestPass()
+        override val guestPass: GuestPass = GuestPass(load = { null }, save = {})
     }
 
     @Test
