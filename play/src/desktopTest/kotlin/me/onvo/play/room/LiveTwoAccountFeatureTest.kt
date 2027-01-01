@@ -120,7 +120,23 @@ class LiveTwoAccountFeatureTest {
         png: ByteArray,
         tag: String,
     ) {
-        val uploaded = uploadPng(http, apiBase, host.token, "story", png, "story-$tag.png")
+        // Free accounts have a 1 active story limit, and the E2E baseline seeds a story on host.
+        // Publish the test story on peer (clearing any leftover peer story first) so we always test
+        // live CDN story upload -> POST /stories -> tray visibility -> DELETE /stories cleanly.
+        val existingTray = requestJson(http, "GET", "$apiBase/stories?limit=50&tray=1", peer.token)
+        for (item in existingTray.extractList()) {
+            val authorId = item["user_id"]?.string ?: item["user_id"]?.long?.toString()
+                ?: item["author"]?.get("id")?.string ?: item["author"]?.get("id")?.long?.toString()
+            val sid = item["id"]?.string ?: item["id"]?.long?.toString()
+            if (authorId == peer.id && sid != null) {
+                sid.toLongOrNull()?.let { num ->
+                    runCatching {
+                        requestJson(http, "DELETE", "$apiBase/stories", peer.token, RawJSON.objectOf("id" to RawJSON.of(num)))
+                    }
+                }
+            }
+        }
+        val uploaded = uploadPng(http, apiBase, peer.token, "story", png, "story-$tag.png")
         var storyId: String? = null
         try {
             val body =
@@ -129,16 +145,16 @@ class LiveTwoAccountFeatureTest {
                     "caption" to RawJSON.of("[ONVO-QA] story $tag"),
                     "duration_days" to RawJSON.of(1),
                 )
-            val created = requestJson(http, "POST", "$apiBase/stories", host.token, body)
+            val created = requestJson(http, "POST", "$apiBase/stories", peer.token, body)
             storyId =
                 created["id"]?.string
                     ?: created["id"]?.long?.toString()
                     ?: created["ids"]?.array?.firstOrNull()?.let { it.string ?: it.long?.toString() }
             assertNotNull(storyId, "Expected story id from POST /stories")
 
-            // Verify stories tray loads cleanly for peer
-            val tray = requestJson(http, "GET", "$apiBase/stories?limit=50&tray=1", peer.token)
-            assertNotNull(tray["items"] ?: tray["stories"] ?: tray, "Expected stories tray payload")
+            // Verify stories tray loads cleanly for host
+            val tray = requestJson(http, "GET", "$apiBase/stories?limit=50&tray=1", host.token)
+            assertTrue(tray.extractList().isNotEmpty(), "Expected active stories in host tray")
         } finally {
             storyId?.toLongOrNull()?.let { id ->
                 runCatching {
@@ -146,7 +162,7 @@ class LiveTwoAccountFeatureTest {
                         http,
                         "DELETE",
                         "$apiBase/stories",
-                        host.token,
+                        peer.token,
                         RawJSON.objectOf("id" to RawJSON.of(id)),
                     )
                 }
