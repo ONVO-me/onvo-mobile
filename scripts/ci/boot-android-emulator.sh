@@ -84,18 +84,30 @@ adb -s "$device" shell settings put global device_provisioned 1 || true
 adb -s "$device" shell settings put secure user_setup_complete 1 || true
 adb -s "$device" shell settings put global heads_up_notifications_enabled 0 || true
 adb -s "$device" shell cmd notification set_dnd on >/dev/null 2>&1 || true
+adb -s "$device" shell settings put global captive_portal_mode 0 >/dev/null 2>&1 || true
 adb -s "$device" shell svc wifi enable >/dev/null 2>&1 || true
 adb -s "$device" shell svc data enable >/dev/null 2>&1 || true
 adb -s "$device" shell pm disable-user --user 0 com.google.android.gms >/dev/null 2>&1 || true
 adb -s "$device" shell pm disable-user --user 0 com.google.android.apps.wellbeing >/dev/null 2>&1 || true
 
-# Wait briefly for Android ConnectivityManager to report a validated network so live E2E
+# Wait for Android ConnectivityManager to report a validated network so live E2E
 # does not hit "You're offline" on its first API call immediately after boot.
-for _ in $(seq 1 15); do
+net_ok=0
+for attempt in $(seq 1 20); do
   if adb -s "$device" shell dumpsys connectivity 2>/dev/null | grep -q "VALIDATED"; then
+    net_ok=1
     break
+  fi
+  # If virtual Wi-Fi stalls in "No internet" mid-boot, drop Wi-Fi so Android routes over 3G/cellular.
+  if [[ "$attempt" -eq 10 ]]; then
+    echo "android_emulator_net_recovery: cycling wifi/data"
+    adb -s "$device" shell svc wifi disable >/dev/null 2>&1 || true
+    adb -s "$device" shell svc data disable >/dev/null 2>&1 || true
+    sleep 1
+    adb -s "$device" shell svc data enable >/dev/null 2>&1 || true
   fi
   sleep 2
 done
+echo "android_emulator_net_validated=$net_ok"
 
 echo "android_emulator_ready device=$device image=$image"
