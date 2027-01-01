@@ -66,7 +66,7 @@ class LiveTwoAccountFeatureTest {
         verifyStoryWithImageAndCleanup(http, apiBase, host, peer, png, tag)
         verifyDmTextPhotoThemeAndCleanup(http, apiBase, host, peer, png, tag)
         verifyGroupChatAndCleanup(http, apiBase, host, peer, tag)
-        verifyAnonymousLinkQuestionAnswerAndCleanup(http, apiBase, host, tag)
+        verifyAnonymousLinkQuestionAnswerAndCleanup(http, apiBase, host, peer, tag)
         verifyBuildStudioEndpointsAndCleanup(http, apiBase, host, tag)
     }
 
@@ -319,18 +319,19 @@ class LiveTwoAccountFeatureTest {
         http: OkHttpClient,
         apiBase: String,
         host: Account,
+        peer: Account,
         tag: String,
     ) {
         val questionText = "[ONVO-QA] anon-question $tag"
         var questionId: String? = null
         var answerPostId: String? = null
         try {
-            // Submit anonymous question to host's public link (unauthenticated!)
+            // Submit anonymous question to host's public link (Auth.AnonOrUser: peer token + is_anonymous=true)
             requestJson(
                 http,
                 "POST",
                 "$apiBase/messages",
-                token = null,
+                token = peer.token,
                 body =
                     RawJSON.objectOf(
                         "recipient" to RawJSON.of(host.username),
