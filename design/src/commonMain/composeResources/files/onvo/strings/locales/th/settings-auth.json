@@ -429,5 +429,8 @@
   "agents.idea.dragons.title": "ศึกมังกร",
   "agents.idea.dragons.text": "สร้างเกมที่ฉันกับเพื่อนขี่มังกรสู้กันเหนือปราสาท",
   "agents.idea.quiz.title": "ควิซเกี่ยวกับพวกเรา",
-  "agents.idea.quiz.text": "สร้างควิซเกี่ยวกับเพื่อนของฉัน ทุกคนเขียนคำถามคนละสามข้อ ใครตอบถูกเร็วที่สุดชนะ"
+  "agents.idea.quiz.text": "สร้างควิซเกี่ยวกับเพื่อนของฉัน ทุกคนเขียนคำถามคนละสามข้อ ใครตอบถูกเร็วที่สุดชนะ",
+  "settings.devices.signOutOthers": "ออกจากระบบบนอุปกรณ์อื่นทั้งหมด",
+  "settings.devices.signOutOthersText": "อุปกรณ์นี้จะยังอยู่ในระบบ",
+  "settings.devices.othersSignedOut": "ออกจากระบบบนอุปกรณ์อื่นทั้งหมดแล้ว"
 }

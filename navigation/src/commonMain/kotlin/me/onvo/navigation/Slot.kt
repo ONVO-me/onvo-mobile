@@ -1,6 +1,7 @@
 package me.onvo.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -60,6 +61,15 @@ enum class Slot {
     /** Saved and played games inside the Games tab. */
     GamesLibrary,
 
+    /** The Create studio embedded inside the Games tab. Offered by studio. */
+    GamesCreate,
+
+    /** Trailing overflow menu for the embedded Create studio inside the Games tab. Offered by studio. */
+    GamesBuildMenu,
+
+    /** Active MindWire build chat shortcut shown above the Store slider. Offered by studio. */
+    BuildShortcut,
+
     /** The whole page behind `Route.Settings(Profile)`, with its own bar. Offered by profile. */
     SettingsProfile,
 
@@ -111,3 +121,6 @@ class SlotScroll {
 }
 
 val LocalSlotScroll = compositionLocalOf { SlotScroll() }
+
+/** Shared search-bar toggle for the embedded Rooms directory inside the Games tab. */
+val LocalRoomsSearch = compositionLocalOf<MutableState<Boolean>?> { null }

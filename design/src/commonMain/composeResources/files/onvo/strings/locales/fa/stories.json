@@ -242,5 +242,13 @@
   "rings.color.grape": "انگور",
   "rings.color.lava": "گدازه",
   "rings.color.rainbow": "رنگین‌کمان",
-  "rings.color.ink": "جوهر"
+  "rings.color.ink": "جوهر",
+  "stories.composer.media": "عکس یا ویدیو",
+  "stories.video.trim": "برش",
+  "stories.video.mute": "بی‌صدا",
+  "stories.video.unmute": "باصدا",
+  "stories.video.tooLong": "ویدیو حداکثر {time} می‌تواند باشد. برای اشتراک‌گذاری آن را کوتاه کنید.",
+  "stories.video.openError": "این ویدیو باز نشد. یکی دیگر انتخاب کنید.",
+  "stories.video.uploadError": "ویدیوی شما بارگذاری نشد. دوباره تلاش کنید.",
+  "stories.video.tooLarge": "این ویدیو خیلی بزرگ است. کوتاهش کنید و دوباره تلاش کنید."
 }

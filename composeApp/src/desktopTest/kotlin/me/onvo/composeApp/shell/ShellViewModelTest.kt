@@ -13,6 +13,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import me.onvo.domain.play.NowPlaying
 import me.onvo.domain.play.PlayStage
 import me.onvo.domain.session.SessionState
 import me.onvo.navigation.AppLink
@@ -161,5 +162,28 @@ class ShellViewModelTest {
         assertEquals(2, session.refreshes)
         shell.left()
         assertFalse(live.isConnected.value)
+    }
+
+    @Test
+    fun selfProfileGuardAndInteractiveAndRoomExpand() {
+        val shell = shell(FakeSession())
+        shell.router.select(AppTab.You)
+        // Own profile on You root is not pushed on top of itself.
+        shell.router.open(Route.Profile("MIA"))
+        assertEquals(emptyList(), shell.routes())
+        // Another profile pushes, and pushing it again (any case) is ignored.
+        shell.router.open(Route.Profile("sam"))
+        shell.router.open(Route.Profile("SAM"))
+        assertEquals(listOf<Route>(Route.Profile("sam")), shell.routes())
+        // Interactive store link opens Route.InteractiveGames.
+        shell.router.open(AppLink.Store(category = "interactive"))
+        assertEquals(AppTab.Games, shell.router.tab.value)
+        assertEquals(listOf<Route>(Route.InteractiveGames), shell.routes())
+        // Opening a room we are already seated in expands the player instead of presenting RoomPreview.
+        play.nowPlaying.value = NowPlaying("chess", "Chess", null, roomId = "room-1")
+        play.minimize()
+        shell.router.open(AppLink.Room("chess", "room-1"))
+        assertEquals(PlayStage.FullScreen, play.stage.value)
+        assertEquals(emptyList(), shell.sheets())
     }
 }

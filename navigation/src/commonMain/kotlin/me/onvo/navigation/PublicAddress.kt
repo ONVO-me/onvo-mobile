@@ -52,6 +52,11 @@ class PublicAddress(
         id: String,
     ): String = address("games", game, "rooms", id)
 
+    fun personalLink(
+        game: String,
+        id: String,
+    ): String = address("g", game, "i", id)
+
     /** The address of the screen behind a link. Null for screens that only belong to the viewer. */
     fun of(link: AppLink): String? = when (link) {
         is AppLink.Thread -> post(link.post, reply = link.message)
@@ -63,6 +68,7 @@ class PublicAddress(
         is AppLink.Game -> game(link.id)
         is AppLink.GameReplies -> game(link.id)
         is AppLink.Play -> if (link.id.startsWith(PRIVATE_LINK)) game(link.id) else address("games", link.id, "play")
+        is AppLink.PersonalLink -> personalLink(link.game, link.id)
         is AppLink.Room -> room(link.game, link.id)
         is AppLink.Rooms -> if (link.games.isEmpty()) address("rooms") else "$site/rooms/game/" + link.games.joinToString(",")
         is AppLink.Membership -> address("pricing")

@@ -1,6 +1,7 @@
 package me.onvo.feature.rooms.directory
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -8,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +25,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -67,6 +70,7 @@ import me.onvo.domain.games.Game
 import me.onvo.feature.rooms.directory.DirectoryContract.Intent
 import me.onvo.feature.rooms.directory.DirectoryContract.Phase
 import me.onvo.feature.rooms.directory.DirectoryContract.State
+import me.onvo.navigation.LocalRoomsSearch
 import me.onvo.shared.cards.rooms.RoomCard
 import me.onvo.shared.cards.rooms.RoomCardSkeleton
 import me.onvo.shared.cards.rooms.RoomRow
@@ -86,24 +90,46 @@ internal fun DirectoryScreen(
     modifier: Modifier = Modifier,
     grid: LazyGridState = rememberLazyGridState(),
 ) {
+    val roomsSearch = LocalRoomsSearch.current
+    val isEmbedded = roomsSearch != null
+    val isSearching = roomsSearch?.value == true
+    LaunchedEffect(isEmbedded, isSearching) {
+        if (isEmbedded && !isSearching && state.filter.text.isNotEmpty()) {
+            onIntent(Intent.Search(""))
+        }
+    }
     BoxWithConstraints(modifier.fillMaxSize().background(OnvoTheme.colors.canvas)) {
         // Wide windows keep the cards at a size that is nice to look at.
         val margin = maxOf(OnvoSpacing.page, (maxWidth - OnvoSize.wide) / 2)
         val available = maxWidth - margin * 2
         val showsRows = state.showsRows && !isLargeText()
         val bottom = LocalBottomInset.current
-        PullToRefresh(state.isRefreshing, { onIntent(Intent.Refresh) }, enabled = state.phase != Phase.Loading) {
-            LazyVerticalGrid(
-                GridCells.Adaptive(columnWidth(showsRows, available)),
-                Modifier.fillMaxSize(),
-                grid,
-                PaddingValues(margin, 0.dp, margin, bottom + OnvoSpacing.xl),
-                verticalArrangement = Arrangement.spacedBy(if (showsRows) OnvoSpacing.xs else OnvoSpacing.xl),
-                horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.xl),
+        Column(Modifier.fillMaxSize()) {
+            AnimatedVisibility(isEmbedded && isSearching) {
+                Box(Modifier.fillMaxWidth().padding(start = margin, end = margin, top = OnvoSpacing.sm, bottom = OnvoSpacing.xs)) {
+                    SearchRow(state, roomsSearch, onIntent)
+                }
+            }
+            PullToRefresh(
+                state.isRefreshing,
+                { onIntent(Intent.Refresh) },
+                Modifier.weight(1f),
+                enabled = state.phase != Phase.Loading,
             ) {
-                item("search", { GridItemSpan(maxLineSpan) }) { SearchRow(state, onIntent) }
-                stickyHeader("filters") { FilterBar(state, onIntent, margin, Modifier.bleed(margin)) }
-                rooms(state, showsRows, margin, onIntent, onHost, onIdeas)
+                LazyVerticalGrid(
+                    GridCells.Adaptive(columnWidth(showsRows, available)),
+                    Modifier.fillMaxSize(),
+                    grid,
+                    PaddingValues(margin, if (isEmbedded && !isSearching) OnvoSpacing.lg else 0.dp, margin, bottom + OnvoSpacing.xl),
+                    verticalArrangement = Arrangement.spacedBy(if (showsRows) OnvoSpacing.xs else OnvoSpacing.xl),
+                    horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.xl),
+                ) {
+                    if (!isEmbedded) {
+                        item("search", { GridItemSpan(maxLineSpan) }) { SearchRow(state, roomsSearch, onIntent) }
+                    }
+                    stickyHeader("filters") { FilterBar(state, onIntent, margin, Modifier.bleed(margin)) }
+                    rooms(state, showsRows, margin, onIntent, onHost, onIdeas)
+                }
             }
         }
         GridReports(state, grid, onIntent)
@@ -128,11 +154,13 @@ private fun columnWidth(
 @Composable
 private fun SearchRow(
     state: State,
+    roomsSearch: MutableState<Boolean>?,
     onIntent: (Intent) -> Unit,
 ) {
+    val isEmbedded = roomsSearch != null
     val focus = LocalFocusManager.current
     Row(
-        Modifier.fillMaxWidth().padding(top = OnvoSpacing.sm),
+        Modifier.fillMaxWidth().padding(top = if (isEmbedded) 0.dp else OnvoSpacing.sm),
         Arrangement.spacedBy(OnvoSpacing.xs),
         Alignment.CenterVertically,
     ) {
@@ -144,7 +172,19 @@ private fun SearchRow(
             isLoading = state.isLoadingMore && state.filter.text.isNotEmpty(),
             onSearch = { focus.clearFocus() },
         )
-        IconButton(OnvoIcon.Link, tr("rooms.link.title"), { onIntent(Intent.JoinByLink(true)) }, surface = IconButtonSurface.Fill)
+        if (roomsSearch != null) {
+            IconButton(
+                OnvoIcon.Close,
+                tr("common.cancel"),
+                {
+                    onIntent(Intent.Search(""))
+                    roomsSearch.value = false
+                },
+                surface = IconButtonSurface.Fill,
+            )
+        } else {
+            IconButton(OnvoIcon.Link, tr("rooms.link.title"), { onIntent(Intent.JoinByLink(true)) }, surface = IconButtonSurface.Fill)
+        }
     }
 }
 

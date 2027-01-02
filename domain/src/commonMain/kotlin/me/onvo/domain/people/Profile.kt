@@ -49,6 +49,7 @@ data class ProfileLook(
     val image: Picture,
     val linkImage: Picture? = null,
     val storyImage: Picture? = null,
+    val motion: Picture? = null,
     val previewUrl: String? = null,
     val moods: ImmutableList<String> = persistentListOf(),
     val isPlus: Boolean = false,

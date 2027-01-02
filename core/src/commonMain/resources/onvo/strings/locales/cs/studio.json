@@ -450,5 +450,7 @@
   "studio.store.note.pending": "ONVO tuto verzi kontroluje. Po schválení si vybereš, kdy ji zveřejníš.",
   "studio.invite.note": "Kamarádi hrají přes soukromý odkaz. V katalogu hra není vidět.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Hry"
+  "studio.insights.from.store": "Hry",
+  "studio.project.edit": "Upravit s AI",
+  "studio.project.edit.note": "Otevři chat, ve kterém hra vznikla"
 }

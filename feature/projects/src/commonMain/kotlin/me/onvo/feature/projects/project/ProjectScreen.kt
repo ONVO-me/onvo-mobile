@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -36,13 +37,16 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.min
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.toImmutableList
 import me.onvo.core.error.isOffline
+import me.onvo.design.components.ActionRow
 import me.onvo.design.components.EmptyArt
 import me.onvo.design.components.EmptyState
+import me.onvo.design.components.GroupedSection
 import me.onvo.design.components.OfflineBanner
 import me.onvo.design.components.PullToRefresh
+import me.onvo.design.components.RowAccessory
 import me.onvo.design.components.SkeletonBox
 import me.onvo.design.components.SkeletonLine
 import me.onvo.design.components.skeleton
@@ -63,6 +67,7 @@ import me.onvo.design.theme.OnvoRadius
 import me.onvo.design.theme.OnvoSize
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
+import me.onvo.domain.build.BuildSessionsLookup
 import me.onvo.domain.build.Project
 import me.onvo.domain.build.ProjectFailure
 import me.onvo.feature.projects.StudioText
@@ -104,6 +109,8 @@ internal fun ProjectScreen(
     modifier: Modifier = Modifier,
     places: ProjectPlaces = rememberProjectPlaces(),
     onAnalytics: (String) -> Unit = {},
+    buildSessions: BuildSessionsLookup? = null,
+    onOpenBuildChat: (String) -> Unit = {},
 ) {
     val phase = state.model.phase
     // Also when it was here a moment ago.
@@ -115,10 +122,10 @@ internal fun ProjectScreen(
         modifier,
         topBar = {
             OnvoTopBar(
-                "",
+                tr("games.owner.manage"),
                 onBack = onBack,
                 state = bar,
-                titleContent = { BarTitle(project?.let { StudioText.title(it) }.orEmpty(), bar) },
+                titleContent = { BarTitle(project?.let { StudioText.title(it) } ?: tr("games.owner.manage"), bar) },
             ) {
                 if (project != null) {
                     IconButton(OnvoIcon.Chart, tr("studio.tab.analytics"), { onAnalytics(project.id) })
@@ -135,13 +142,22 @@ internal fun ProjectScreen(
             topInset = padding.calculateTopPadding(),
         ) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
-                val art = min(maxWidth * 9 / 16, MOST_ART) + padding.calculateTopPadding()
                 val width = maxWidth
                 Column(Modifier.fillMaxSize().verticalScroll(places.scroll)) {
                     if (project != null) {
-                        Content(state, project, width, art, padding, places, onIntent) { titleEnd = it }
+                        Content(
+                            state,
+                            project,
+                            width,
+                            padding,
+                            places,
+                            onIntent,
+                            onTitleEnd = { titleEnd = it },
+                            buildSessions = buildSessions,
+                            onOpenBuildChat = onOpenBuildChat,
+                        )
                     } else {
-                        Waiting(phase, art, padding, onIntent, onBack)
+                        Waiting(phase, padding, onIntent, onBack)
                     }
                 }
             }
@@ -155,18 +171,14 @@ private fun BarTitle(
     bar: TopBarState,
 ) {
     val isGone by remember(bar) { derivedStateOf { bar.scrolled > 0.5f } }
-    val motion = OnvoTheme.motion
-    AnimatedVisibility(isGone, enter = motion.rise, exit = motion.sink) {
-        // The page says it already.
-        Text(
-            title,
-            Modifier.clearAndSetSemantics {},
-            style = OnvoTheme.type.headline,
-            color = OnvoTheme.colors.text,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+    Text(
+        if (isGone) title else tr("games.owner.manage"),
+        Modifier.clearAndSetSemantics {},
+        style = OnvoTheme.type.headline,
+        color = OnvoTheme.colors.text,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
@@ -174,13 +186,17 @@ private fun Content(
     state: ProjectState,
     project: Project,
     width: Dp,
-    art: Dp,
     padding: PaddingValues,
     places: ProjectPlaces,
     onIntent: (ProjectIntent) -> Unit,
     onTitleEnd: (Float) -> Unit,
+    buildSessions: BuildSessionsLookup?,
+    onOpenBuildChat: (String) -> Unit,
 ) {
-    val title = StudioText.title(project)
+    val sessions = buildSessions?.sessions?.collectAsStateWithLifecycle()?.value.orEmpty()
+    val buildChat = sessions.firstOrNull { it.game == project.id }
+    LaunchedEffect(buildSessions) { buildSessions?.load() }
+
     val images = project.listing.images
     val viewer = rememberMediaViewer()
     val items = remember(images) { images.map { MediaItem(it) }.toImmutableList() }
@@ -188,19 +204,14 @@ private fun Content(
     val density = LocalDensity.current
     val inset = padding.calculateTopPadding()
     places.bars = with(density) { (inset + OnvoSpacing.md).toPx() }
-    // The bar takes the name over once most of it is under it.
-    val titleEnd = with(density) { (art - inset + 72.dp).toPx() }
+    val titleEnd = with(density) { 96.dp.toPx() }
     SideEffect { onTitleEnd(titleEnd) }
-    Column(places.page().fillMaxWidth().padding(bottom = padding.calculateBottomPadding() + OnvoSpacing.section)) {
-        ProjectArt(
-            project.listing.cover,
-            title,
-            art,
-            inset,
-            { places.scroll.value.toFloat() },
-            if (items.isEmpty()) null else ({ viewer.open(items) }),
-            if (items.isEmpty()) Modifier else Modifier.mediaViewerSource(viewer, items.first().id),
-        )
+    Column(
+        places
+            .page()
+            .fillMaxWidth()
+            .padding(top = inset + OnvoSpacing.md, bottom = padding.calculateBottomPadding() + OnvoSpacing.section),
+    ) {
         val top = @Composable {
             Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(OnvoSpacing.lg)) {
                 OfflineBanner(Modifier.bleed(OnvoSpacing.page), tr("studio.project.offline"))
@@ -209,12 +220,27 @@ private fun Content(
                     project,
                     onIntent,
                     isNarrow = width < NARROW,
+                    onCover = if (items.isEmpty()) null else ({ viewer.open(items) }),
+                    coverModifier = if (items.isEmpty()) Modifier else Modifier.mediaViewerSource(viewer, items.first().id),
                 )
                 AnimatedVisibility(
                     state.model.hasEdits,
                     enter = OnvoTheme.motion.unfold,
                     exit = OnvoTheme.motion.fold,
                 ) { KeptEdits(state, onIntent) }
+            }
+        }
+        val editWithAi = @Composable {
+            buildChat?.let { chat ->
+                GroupedSection {
+                    ActionRow(
+                        title = tr("studio.project.edit"),
+                        onClick = { onOpenBuildChat(chat.id) },
+                        detail = tr("studio.project.edit.note"),
+                        icon = OnvoIcon.Sparkles,
+                        accessory = RowAccessory.Chevron,
+                    )
+                }
             }
         }
         val link = @Composable { LinkSection(state, project, onIntent, places.part(ProjectPlace.Link)) }
@@ -230,19 +256,19 @@ private fun Content(
                     .align(Alignment.CenterHorizontally)
                     .widthIn(max = OnvoSize.wide)
                     .fillMaxWidth()
-                    .padding(horizontal = OnvoSpacing.page)
-                    .padding(top = OnvoSpacing.xs),
+                    .padding(horizontal = OnvoSpacing.page),
                 Arrangement.spacedBy(OnvoSpacing.xxl),
             ) {
                 Column(Modifier.weight(1f), gap) {
                     top()
+                    page()
+                    editWithAi()
                     link()
                     store()
                     builds()
                 }
                 Column(Modifier.width(SIDE), gap) {
                     stats()
-                    page()
                     agent()
                 }
             }
@@ -252,14 +278,14 @@ private fun Content(
                     .align(Alignment.CenterHorizontally)
                     .widthIn(max = ONE_COLUMN)
                     .fillMaxWidth()
-                    .padding(horizontal = OnvoSpacing.page)
-                    .padding(top = OnvoSpacing.xs),
+                    .padding(horizontal = OnvoSpacing.page),
                 gap,
             ) {
                 top()
+                page()
+                editWithAi()
                 link()
                 store()
-                page()
                 builds()
                 agent()
                 stats()
@@ -294,7 +320,6 @@ private fun ProjectMenu(
 @Composable
 private fun Waiting(
     phase: ProjectModelState.Phase,
-    art: Dp,
     padding: PaddingValues,
     onIntent: (ProjectIntent) -> Unit,
     onBack: () -> Unit,
@@ -304,16 +329,22 @@ private fun Waiting(
         ProjectModelState.Phase.Loading, ProjectModelState.Phase.Ready -> {
             val label = tr("studio.project.loading")
             Column(
-                Modifier.skeleton().clearAndSetSemantics { contentDescription = label },
+                Modifier
+                    .skeleton()
+                    .padding(top = padding.calculateTopPadding() + OnvoSpacing.md)
+                    .padding(horizontal = OnvoSpacing.page)
+                    .clearAndSetSemantics { contentDescription = label },
                 Arrangement.spacedBy(OnvoSpacing.lg),
             ) {
-                SkeletonBox(Modifier.fillMaxWidth().height(art), 0.dp)
-                Column(Modifier.padding(horizontal = OnvoSpacing.page), Arrangement.spacedBy(OnvoSpacing.lg)) {
-                    SkeletonLine(width = 90.dp, height = 22.dp)
-                    SkeletonLine(width = 210.dp, height = 28.dp)
-                    SkeletonBox(Modifier.fillMaxWidth().height(52.dp), 26.dp)
-                    SkeletonBox(Modifier.fillMaxWidth().height(170.dp), OnvoRadius.card)
+                Row(horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.md), verticalAlignment = Alignment.Top) {
+                    SkeletonBox(Modifier.width(128.dp).height(72.dp), OnvoRadius.lg)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SkeletonLine(width = 90.dp, height = 18.dp)
+                        SkeletonLine(width = 170.dp, height = 24.dp)
+                    }
                 }
+                SkeletonBox(Modifier.fillMaxWidth().height(52.dp), 26.dp)
+                SkeletonBox(Modifier.fillMaxWidth().height(170.dp), OnvoRadius.card)
             }
         }
         ProjectModelState.Phase.Missing ->

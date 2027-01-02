@@ -437,5 +437,8 @@
   "agents.idea.dragons.title": "Luptă cu dragoni",
   "agents.idea.dragons.text": "Creează un joc în care eu și prietenii mei călărim dragoni și ne luptăm deasupra unui castel.",
   "agents.idea.quiz.title": "Quiz despre noi",
-  "agents.idea.quiz.text": "Creează un quiz despre prietenii mei. Fiecare scrie trei întrebări, iar cel mai rapid răspuns corect câștigă."
+  "agents.idea.quiz.text": "Creează un quiz despre prietenii mei. Fiecare scrie trei întrebări, iar cel mai rapid răspuns corect câștigă.",
+  "settings.devices.signOutOthers": "Ieși din cont pe toate celelalte dispozitive",
+  "settings.devices.signOutOthersText": "Pe dispozitivul acesta rămâi conectat.",
+  "settings.devices.othersSignedOut": "Cont deconectat de pe toate celelalte dispozitive"
 }

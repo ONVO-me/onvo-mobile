@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -42,12 +43,14 @@ import me.onvo.design.controls.Spinner
 import me.onvo.design.controls.pressable
 import me.onvo.design.icons.OnvoIcon
 import me.onvo.design.media.CoverBackdrop
+import me.onvo.design.media.CoverImage
 import me.onvo.design.media.CoverPlaceholder
 import me.onvo.design.media.ImageAbsence
 import me.onvo.design.media.RemoteImage
 import me.onvo.design.text.tabular
 import me.onvo.design.text.tr
 import me.onvo.design.theme.LocalReduceMotion
+import me.onvo.design.theme.OnvoRadius
 import me.onvo.design.theme.OnvoShape
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
@@ -113,7 +116,7 @@ internal fun ProjectArt(
     }
 }
 
-/** Where the game stands, its name, and the one thing to do next. */
+/** Compact horizontal studio header: cover beside status/title/facts, plus primary actions. */
 @Composable
 internal fun ProjectTitle(
     state: ProjectState,
@@ -121,23 +124,41 @@ internal fun ProjectTitle(
     onIntent: (ProjectIntent) -> Unit,
     isNarrow: Boolean,
     modifier: Modifier = Modifier,
+    onCover: (() -> Unit)? = null,
+    coverModifier: Modifier = Modifier,
 ) {
     val colors = OnvoTheme.colors
     val type = OnvoTheme.type
     val step = state.model.nextStep ?: return
+    val coverWidth = if (isLargeText()) 96.dp else 128.dp
     Column(modifier.fillMaxWidth(), Arrangement.spacedBy(OnvoSpacing.lg)) {
-        Column(verticalArrangement = Arrangement.spacedBy(OnvoSpacing.sm)) {
-            ProjectStatusMark(project.status)
-            Text(StudioText.title(project), Modifier.semantics { heading() }, style = type.largeTitle, color = colors.text)
-            val isPrivate = project.latest > 0 && project.playId(project.latest) == null
-            Text(
-                StudioText.joined(
-                    StudioText.players(project.listing),
-                    if (isPrivate) tr("studio.status.private", "version" to project.latest) else null,
-                ),
-                style = type.callout,
-                color = colors.textSecondary,
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.md),
+            verticalAlignment = Alignment.Top,
+        ) {
+            CoverImage(
+                url = project.listing.cover,
+                title = StudioText.title(project),
+                modifier =
+                    coverModifier
+                        .width(coverWidth)
+                        .pressable({ onCover?.invoke() }, tr("studio.section.artwork"), enabled = onCover != null),
+                radius = OnvoRadius.lg,
             )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ProjectStatusMark(project.status, isOnArt = false)
+                Text(StudioText.title(project), Modifier.semantics { heading() }, style = type.title2, color = colors.text, maxLines = 3)
+                val isPrivate = project.latest > 0 && project.playId(project.latest) == null
+                Text(
+                    StudioText.joined(
+                        StudioText.players(project.listing),
+                        if (isPrivate) tr("studio.status.private", "version" to project.latest) else null,
+                    ),
+                    style = type.meta,
+                    color = colors.textSecondary,
+                )
+            }
         }
         if (step == Project.NextStep.AddBuild) Text(tr("studio.next.addBuild.body"), style = type.callout, color = colors.text)
         val isAlwaysPossible = step == Project.NextStep.Share || step == Project.NextStep.UpdateStore

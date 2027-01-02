@@ -7,6 +7,7 @@ import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
 import me.onvo.core.result.EmptyResult
 import me.onvo.core.state.LoadState
+import me.onvo.core.state.value
 import me.onvo.data.api.Api
 import me.onvo.data.api.jsonBody
 import me.onvo.domain.account.Device
@@ -42,6 +43,18 @@ class DevicesRepositoryImpl(
     }
 
     override suspend fun revoke(id: String): EmptyResult<AppError> = work.run { list.remove(id) { api.delete("devices/$id") } }
+
+    override suspend fun revokeOthers(): EmptyResult<AppError> = work.run {
+        val targets = list.state.value.value.orEmpty().filterNot { it.isCurrent }
+        for (device in targets) {
+            val res = list.remove(device.id) { api.delete("devices/${device.id}") }
+            if (res is AppResult.Failure) {
+                list.load()
+                return@run res
+            }
+        }
+        AppResult.success(Unit)
+    }
 
     override suspend fun register(pushToken: String?): EmptyResult<AppError> = work.run { send(pushToken) }
 

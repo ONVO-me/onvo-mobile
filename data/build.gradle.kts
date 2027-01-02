@@ -9,6 +9,7 @@ kotlin {
             implementation(projects.core)
             implementation(projects.domain)
             implementation(projects.platform)
+            implementation(projects.play)
 
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.collections.immutable)

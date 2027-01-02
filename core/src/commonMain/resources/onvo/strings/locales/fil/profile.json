@@ -320,5 +320,7 @@
   "looks.kind.storyNote": "Ang mapupunta sa story mo kapag ni-share mo ang page mo.",
   "settings.profileForm.language": "Wika ng pampublikong profile",
   "settings.profileForm.accountLanguage": "Tulad ng sa account ko",
-  "public.useProfileLanguage": "Gamitin ang wika ng profile"
+  "public.useProfileLanguage": "Gamitin ang wika ng profile",
+  "share.profile.mine": "Tingnan ang profile ko sa ONVO",
+  "share.profile.theirs": "{name} sa ONVO"
 }

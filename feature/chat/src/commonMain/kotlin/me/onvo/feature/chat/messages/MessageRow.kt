@@ -179,6 +179,7 @@ private fun MessageBody(
             Box(words.size(1.dp))
         }
         if (card != null) GameShareCard(card, source = null, size = ShareCardSize.Bubble)
+        row.content.page?.let { PageCard(it) }
         // The card plays alone. This is how somebody answers the invitation.
         if (MessageAction.CreateRoom in actions) {
             OnvoButton(

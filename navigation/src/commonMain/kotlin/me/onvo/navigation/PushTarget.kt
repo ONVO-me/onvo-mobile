@@ -39,6 +39,7 @@ private class PushReader(
             "actor_username" -> USERNAME.matches(value)
             "game" -> GAME.matches(value)
             "room_id" -> ROOM.matches(value)
+            "instance" -> INSTANCE.matches(value)
             else -> NUMBER.matches(value)
         }
     }
@@ -88,6 +89,7 @@ private class PushReader(
         val game = value("game")
         return when (kind) {
             "game_comment" -> game?.let { AppLink.GameReplies(it, value("comment_id")) }
+            "game_response" -> value("instance")?.let { id -> game?.let { AppLink.PersonalLink(it, id) } }
             "game" -> game?.let(AppLink::Game)
             "crew_invite", "crew_joined" -> (value("actor_username") ?: value("actor_id"))?.let { AppLink.Profile(it) }
             "room_ready" -> {
@@ -107,5 +109,6 @@ private class PushReader(
         val USERNAME = Regex("[A-Za-z0-9_.-]{1,60}")
         val GAME = Regex("[a-z0-9][a-z0-9_-]{0,62}")
         val ROOM = Regex("[0-9a-f]{20}")
+        val INSTANCE = Regex("[0-9a-f]{32}")
     }
 }

@@ -8,8 +8,11 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.onvo.core.error.AppError
@@ -18,6 +21,7 @@ import me.onvo.core.result.AppResult
 import me.onvo.core.result.EmptyResult
 import me.onvo.core.text.Strings
 import me.onvo.domain.build.BuildSession
+import me.onvo.domain.build.BuildSessionsLookup
 import me.onvo.domain.build.BuilderRepository
 import me.onvo.domain.build.GamePlan
 import me.onvo.domain.build.MindwireChatClient
@@ -49,9 +53,20 @@ class BuildDesk(
     private val session: SessionStore,
     private val scope: CoroutineScope,
     private val clock: Clock = Clock.System,
-) : SessionScopedCache {
+) : BuildSessionsLookup,
+    SessionScopedCache {
     private val _state = MutableStateFlow(BuildDeskState())
     val state: StateFlow<BuildDeskState> = _state.asStateFlow()
+
+    override val sessions: StateFlow<ImmutableList<BuildSession>> =
+        _state.map { it.sessions }.stateIn(scope, SharingStarted.Eagerly, persistentListOf())
+
+    private val _closedShortcut = MutableStateFlow("")
+    val closedShortcut: StateFlow<String> = _closedShortcut.asStateFlow()
+
+    fun dismissShortcut(mark: String) {
+        _closedShortcut.value = mark
+    }
 
     private val chats = mutableMapOf<String, MindwireChatController>()
     private var visibleId: String? = null
@@ -68,10 +83,11 @@ class BuildDesk(
         chats.values.forEach { it.detach() }
         chats.clear()
         visibleId = null
+        _closedShortcut.value = ""
         _state.value = BuildDeskState()
     }
 
-    suspend fun load(again: Boolean = false) {
+    override suspend fun load(again: Boolean) {
         loadJob?.takeIf { it.isActive }?.join()
         if (!session.isMember) return
         if (!again && _state.value.access == BuildDeskState.Access.Off) return

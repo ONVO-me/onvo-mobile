@@ -12,6 +12,7 @@ import me.onvo.domain.games.GameComment
 import me.onvo.domain.games.GameCreator
 import me.onvo.domain.games.GameLimits
 import me.onvo.domain.games.GameManifest
+import me.onvo.domain.games.GameMode
 import me.onvo.domain.games.GamePackage
 import me.onvo.domain.games.GamePin
 import me.onvo.domain.games.GamePlayerOptions
@@ -19,6 +20,8 @@ import me.onvo.domain.games.GameRef
 import me.onvo.domain.games.GameShare
 import me.onvo.domain.games.GameShareKind
 import me.onvo.domain.games.GameText
+import me.onvo.domain.games.LinkAction
+import me.onvo.domain.games.PersonalLink
 import me.onvo.domain.games.ReleaseNotice
 
 /** A Store card, a game page, or the page behind a private link. */
@@ -42,6 +45,7 @@ fun JsonRow.game(): Game = Game(
     replyCount = int("reply_count") ?: 0,
     publicRooms = int("public_rooms"),
     playersOnline = int("players_online"),
+    storeStatus = text("store_status"),
 )
 
 fun JsonRow.gameCreator(): GameCreator = GameCreator(
@@ -62,22 +66,28 @@ fun JsonRow.gamePin(): GamePin = GamePin(
 )
 
 /** The listing fields, which stand flat in cards, drafts and builds. */
-fun JsonRow.gameManifest(): GameManifest = GameManifest(
-    title = string("title") ?: missing("title"),
-    description = string("description").orEmpty(),
-    category = GameCategory.of(string("category")) ?: GameCategory.Other,
-    online = flag("online") ?: missing("online"),
-    capacity = int("capacity") ?: missing("capacity"),
-    minPlayers = int("min_players") ?: 1,
-    guests = flag("guests", or = false),
-    pointerLock = flag("pointer_lock", or = false),
-    player = row("player")?.gamePlayerOptions() ?: GamePlayerOptions(),
-    images = texts("images").toImmutableList(),
-    // The server leaves it out for English.
-    defaultLocale = text("default_locale") ?: "en",
-    translations = translations().toImmutableMap(),
-    languages = texts("languages").toImmutableList(),
-)
+fun JsonRow.gameManifest(): GameManifest {
+    val online = flag("online") ?: missing("online")
+    val mode = string("mode")?.let(GameMode::of) ?: if (online) GameMode.Online else GameMode.Offline
+    return GameManifest(
+        title = string("title") ?: missing("title"),
+        description = string("description").orEmpty(),
+        category = GameCategory.of(string("category")) ?: GameCategory.Other,
+        online = online,
+        mode = mode,
+        linkAction = LinkAction.of(string("link_action")),
+        capacity = int("capacity") ?: missing("capacity"),
+        minPlayers = int("min_players") ?: 1,
+        guests = flag("guests", or = false),
+        pointerLock = flag("pointer_lock", or = false),
+        player = row("player")?.gamePlayerOptions() ?: GamePlayerOptions(),
+        images = texts("images").toImmutableList(),
+        // The server leaves it out for English.
+        defaultLocale = text("default_locale") ?: "en",
+        translations = translations().toImmutableMap(),
+        languages = texts("languages").toImmutableList(),
+    )
+}
 
 private fun JsonRow.translations(): Map<String, GameText> {
     val table = row("translations") ?: return emptyMap()
@@ -125,6 +135,8 @@ fun JsonRow.gamePackage(): GamePackage = GamePackage(
     sha256 = string("sha256") ?: missing("sha256"),
     manifest = gameManifest(),
     delivery = row("archive")?.gameArchive() ?: GamePackage.Delivery.Bundle(string("bundle") ?: missing("bundle")),
+    creator = text("creator"),
+    storeStatus = text("store_status"),
 )
 
 private fun JsonRow.gameArchive() = GamePackage.Delivery.Archive(
@@ -158,6 +170,7 @@ fun JsonRow.gameRef(): GameRef? {
         title = text("title"),
         image = text("image"),
         creator = text("subtitle"),
+        link = meta.text("instance_id")?.takeIf(PersonalLink::isId),
     )
 }
 
@@ -168,6 +181,7 @@ fun GameShare.json(): JsonObject = jsonBody(
     "kind" to kind.wire,
     "room_id" to room,
     "shot" to shot,
+    "instance_id" to link,
 )
 
 private fun JsonRow.numbers(key: String): List<Int>? {

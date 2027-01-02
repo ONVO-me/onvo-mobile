@@ -7,6 +7,7 @@ import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -14,6 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
@@ -22,6 +25,7 @@ import me.onvo.core.result.AppResult
 import me.onvo.core.text.Strings
 import me.onvo.design.icons.OnvoIcon
 import me.onvo.domain.games.Game
+import me.onvo.domain.games.LinksRepository
 import me.onvo.domain.play.PlayActivityApi
 import me.onvo.domain.play.PlayEntry
 import me.onvo.domain.play.PlayRequest
@@ -57,6 +61,8 @@ import me.onvo.play.voice.VoiceTransport
 data class PlaySessionState(
     /** Null until the card is there. A restart for a new release replaces it. */
     val game: Game? = null,
+    val warning: GameRun.LaunchWarning? = null,
+    val link: PersonalLinkDesk.State? = null,
     val phase: PlayPhase = PlayPhase.Preparing(),
     /** The page with the game, for the player's overlay. Null until there is one to show. */
     val host: GameHost? = null,
@@ -105,6 +111,7 @@ class PlayParts(
     val transport: (CoroutineScope) -> VoiceTransport,
     val time: PlayTime = PlayTime(),
     val activity: PlayActivityApi? = null,
+    val links: LinksRepository? = null,
     val defaultGraphics: Map<String, GraphicsValue> = emptyMap(),
 )
 
@@ -141,6 +148,8 @@ class PlaySession(
             time = parts.time,
             activityApi = parts.activity,
             fromRoom = request.entry != PlayEntry.Solo,
+            linkSpot = request.link,
+            links = parts.links,
         )
     private val status = RoomStatus(scope, parts.time, parts.haptics)
     private val roster = RoomPeople(scope) { room -> run.current().service.people(room) }
@@ -239,8 +248,11 @@ class PlaySession(
         voice.onNews = ::voiceChanged
         voice.onActivity = { onActivity() }
         releases.onRestart = ::restart
+        @OptIn(ExperimentalCoroutinesApi::class)
+        val linkChanges = run.link.flatMapLatest { it?.state ?: flowOf(null) }.drop(1)
         merge(
             run.state.drop(1),
+            linkChanges,
             status.state.drop(1),
             roster.bySeat.drop(1),
             releases.notice.drop(1),
@@ -250,15 +262,17 @@ class PlaySession(
 
     /** Puts the states of all parts into the one that screens see. */
     private fun publish() = change {
-        val run = run.state.value
+        val runState = run.state.value
         val status = status.state.value
         copy(
-            game = run.game,
-            phase = run.phase,
-            host = run.host,
-            hasAccount = run.hasAccount,
-            hasLook = run.hasLook,
-            graphicsOptions = run.graphics.toImmutableList(),
+            game = runState.game,
+            warning = runState.warning,
+            link = run.link.value?.state?.value,
+            phase = runState.phase,
+            host = runState.host,
+            hasAccount = runState.hasAccount,
+            hasLook = runState.hasLook,
+            graphicsOptions = runState.graphics.toImmutableList(),
             room = status.room,
             ending = status.ending,
             hostReturn = status.hostReturn,
@@ -268,12 +282,26 @@ class PlaySession(
         )
     }
 
+    fun acceptWarning(id: String) = run.accept(id)
+
+    fun decideLink(yes: Boolean) {
+        run.link.value?.decide(yes)
+    }
+
+    fun markLinkShared() {
+        run.link.value?.shared()
+    }
+
+    fun dismissLinkOutdated() {
+        run.link.value?.sawOutdated()
+    }
+
     // Game
 
     /** Loads and runs the game. Called once by the play center. Rooms only accept the live build. */
     fun start() {
         val way = pendingEntry
-        run.launch(needsCurrent = way != null)
+        run.launch(needsCurrent = way != null || request.fresh || request.link != null)
         if (way is Way.Join) lookUpInvitation(way.room)
     }
 

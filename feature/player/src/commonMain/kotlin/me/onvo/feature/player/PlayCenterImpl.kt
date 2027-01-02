@@ -163,8 +163,11 @@ class PlayCenterImpl(
         request: PlayRequest,
         session: PlaySession,
     ): Boolean {
+        if (request.fresh) return false
         if (session.phase is PlayPhase.Failed && session.room == null) return false
-        return session.gameId == request.gameId && session.request.previewVersion == request.previewVersion
+        return session.gameId == request.gameId &&
+            session.request.previewVersion == request.previewVersion &&
+            session.request.link?.id == request.link?.id
     }
 
     private fun leadsElsewhere(

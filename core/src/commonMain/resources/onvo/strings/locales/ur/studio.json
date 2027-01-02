@@ -449,5 +449,7 @@
   "studio.store.note.pending": "ONVO اس ورژن کا جائزہ لے رہا ہے۔ منظوری کے بعد آپ طے کریں گے کہ اسے کب شائع کرنا ہے۔",
   "studio.invite.note": "دوست نجی لنک سے کھیلتے ہیں۔ گیم اسٹور میں نظر نہیں آتی۔",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "گیمز"
+  "studio.insights.from.store": "گیمز",
+  "studio.project.edit": "AI سے بدلیں",
+  "studio.project.edit.note": "وہ چیٹ کھولیں جس میں یہ گیم بنی"
 }

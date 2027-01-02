@@ -320,5 +320,7 @@
   "looks.kind.storyNote": "Det som hamnar i din story när du delar din sida.",
   "settings.profileForm.language": "Språk för offentlig profil",
   "settings.profileForm.accountLanguage": "Samma som mitt konto",
-  "public.useProfileLanguage": "Använd profilens språk"
+  "public.useProfileLanguage": "Använd profilens språk",
+  "share.profile.mine": "Kolla in min profil på ONVO",
+  "share.profile.theirs": "{name} på ONVO"
 }

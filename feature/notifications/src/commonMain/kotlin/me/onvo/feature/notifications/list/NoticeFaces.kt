@@ -41,7 +41,7 @@ internal fun NoticeFaces(
                 }
             }
             people.isNotEmpty() -> Avatar(people[0].avatarUrl, people[0].name, size = FaceSize, isBusiness = people[0].isBusiness)
-            else -> Symbol(OnvoIcon.Person)
+            else -> Symbol(if (notice.kind == Kind.GameResponse) OnvoIcon.Link else OnvoIcon.Person)
         }
         if (notice.destination != null) {
             Rimmed(Modifier.align(Alignment.BottomEnd).offset(x = 7.dp, y = 7.dp)) { Mark(notice.kind) }
@@ -68,7 +68,8 @@ private fun Mark(kind: Kind) {
         when (kind) {
             Kind.Like, Kind.StoryLike -> colors.heart to Color.White
             Kind.Repost -> colors.repost to colors.canvas
-            Kind.GameComment, Kind.RoomReady, Kind.PlusGift, Kind.CrewInvite, Kind.CrewJoined -> colors.action to colors.onAction
+            Kind.GameComment, Kind.GameResponse, Kind.RoomReady, Kind.PlusGift, Kind.CrewInvite, Kind.CrewJoined ->
+                colors.action to colors.onAction
             else -> colors.text to colors.canvas
         }
     Box(Modifier.size(22.dp).background(disc, CircleShape), Alignment.Center) {

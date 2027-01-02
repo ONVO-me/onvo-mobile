@@ -433,5 +433,8 @@
   "agents.idea.dragons.title": "Sárkánycsata",
   "agents.idea.dragons.text": "Készíts egy játékot, amiben a barátaimmal sárkányokon repülünk, és egy vár fölött harcolunk.",
   "agents.idea.quiz.title": "Kvíz rólunk",
-  "agents.idea.quiz.text": "Készíts egy kvízt a barátaimról. Mindenki három kérdést ír, és a leggyorsabb jó válasz nyer."
+  "agents.idea.quiz.text": "Készíts egy kvízt a barátaimról. Mindenki három kérdést ír, és a leggyorsabb jó válasz nyer.",
+  "settings.devices.signOutOthers": "Kijelentkezés minden más eszközről",
+  "settings.devices.signOutOthersText": "Ezen az eszközön bejelentkezve maradsz.",
+  "settings.devices.othersSignedOut": "Minden más eszközről kijelentkeztetve"
 }

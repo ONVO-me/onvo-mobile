@@ -21,6 +21,8 @@ import me.onvo.domain.media.UploadKind
 import me.onvo.domain.media.UploadState
 import me.onvo.domain.media.UploadedFile
 import me.onvo.domain.media.UploadsRepository
+import me.onvo.domain.media.VideoFile
+import me.onvo.domain.media.VideoPermit
 import me.onvo.domain.session.SessionGeneration
 import me.onvo.platform.picture.PictureEncoder
 
@@ -52,6 +54,39 @@ class UploadsRepositoryImpl(
         picture: ByteArray,
         kind: UploadKind,
     ): Upload = RunningUpload(appScope.scope) { onProgress -> upload(picture, kind, onProgress) }.also { it.retry() }
+
+    override suspend fun uploadRaw(
+        bytes: ByteArray,
+        mime: String,
+        kind: UploadKind,
+        onProgress: (Float) -> Unit,
+    ): AppResult<UploadedFile, AppError> {
+        val login = SessionGeneration.current
+        val file = PictureFile(bytes, mime)
+        ensureSameAccount(login)
+        return transfer.send(file, kind, onProgress).also { ensureSameAccount(login) }
+    }
+
+    override suspend fun permitVideo(
+        file: VideoFile,
+        kind: UploadKind,
+    ): AppResult<VideoPermit, AppError> {
+        val login = SessionGeneration.current
+        return transfer.permitVideo(file, kind).also { ensureSameAccount(login) }
+    }
+
+    override suspend fun uploadFile(
+        path: String,
+        name: String,
+        mime: String,
+        permit: VideoPermit,
+        tries: Int,
+        onProgress: (Float) -> Unit,
+    ): AppResult<UploadedFile, AppError> {
+        val login = SessionGeneration.current
+        ensureSameAccount(login)
+        return transfer.sendFile(path, name, mime, permit, tries, onProgress).also { ensureSameAccount(login) }
+    }
 }
 
 /** An upload that can be stopped and started again. The newest attempt alone may say how it goes. */

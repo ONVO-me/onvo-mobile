@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -60,6 +61,8 @@ import me.onvo.design.components.SectionHeader
 import me.onvo.design.components.SegmentedPills
 import me.onvo.design.components.SkeletonBox
 import me.onvo.design.components.skeleton
+import me.onvo.design.controls.MenuEntry
+import me.onvo.design.controls.OnvoMenu
 import me.onvo.design.controls.OnvoPage
 import me.onvo.design.controls.OnvoTopBar
 import me.onvo.design.controls.pressable
@@ -232,6 +235,12 @@ internal fun AnalyticsRoot(
                     modifier = Modifier.widthIn(max = OnvoSize.readable).fillMaxWidth().padding(bottom = OnvoSpacing.md),
                 )
             }
+            val loadedReport = report
+            val hasAnyActivity =
+                !reportLoading &&
+                    reportError == null &&
+                    loadedReport != null &&
+                    (!loadedReport.isEmpty || detail?.hasActivity == true)
             Column(
                 Modifier
                     .widthIn(max = OnvoSize.readable)
@@ -240,45 +249,83 @@ internal fun AnalyticsRoot(
                     .padding(bottom = OnvoSpacing.section),
                 verticalArrangement = Arrangement.spacedBy(OnvoSpacing.section),
             ) {
-                SegmentedPills(
-                    selection = period,
-                    choices =
-                        persistentListOf(
-                            Choice(CreatorReport.Period.Week, "7d"),
-                            Choice(CreatorReport.Period.Month, "30d"),
-                            Choice(CreatorReport.Period.Quarter, "90d"),
-                        ),
-                    onSelect = {
-                        haptics.select()
-                        period = it
-                    },
-                    fullWidth = true,
-                    label = tr("insights.reportingPeriod"),
-                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    var periodMenuOpen by remember { mutableStateOf(false) }
+                    val periodLabel =
+                        when (period) {
+                            CreatorReport.Period.Week -> "7d"
+                            CreatorReport.Period.Month -> "30d"
+                            CreatorReport.Period.Quarter -> "90d"
+                        }
+                    Box(Modifier.padding(end = OnvoSpacing.sm)) {
+                        Row(
+                            Modifier
+                                .heightIn(min = 38.dp)
+                                .clip(OnvoShape.pill)
+                                .background(OnvoTheme.colors.fill, OnvoShape.pill)
+                                .pressable({ periodMenuOpen = true }, shape = OnvoShape.pill, label = tr("insights.reportingPeriod"))
+                                .padding(horizontal = 14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                periodLabel,
+                                style = OnvoTheme.type.label.copy(fontWeight = FontWeight.SemiBold),
+                                color = OnvoTheme.colors.text,
+                            )
+                            Icon(OnvoIcon.ChevronDown, null, size = 14.dp, tint = OnvoTheme.colors.text)
+                        }
+                        OnvoMenu(
+                            isOpen = periodMenuOpen,
+                            onDismiss = { periodMenuOpen = false },
+                            items =
+                                listOf(
+                                    MenuEntry("7d", isChecked = period == CreatorReport.Period.Week) {
+                                        haptics.select()
+                                        period = CreatorReport.Period.Week
+                                    },
+                                    MenuEntry("30d", isChecked = period == CreatorReport.Period.Month) {
+                                        haptics.select()
+                                        period = CreatorReport.Period.Month
+                                    },
+                                    MenuEntry("90d", isChecked = period == CreatorReport.Period.Quarter) {
+                                        haptics.select()
+                                        period = CreatorReport.Period.Quarter
+                                    },
+                                ),
+                        )
+                    }
+                    if (hasAnyActivity) {
+                        ChipBar(
+                            selection = panel,
+                            choices =
+                                persistentListOf(
+                                    Choice(AnalyticsPanel.Overview, tr("studio.insights.plays"), icon = OnvoIcon.Chart),
+                                    Choice(AnalyticsPanel.Audience, tr("compose.visibility"), icon = OnvoIcon.People),
+                                    Choice(AnalyticsPanel.Engagement, tr("insights.engagement"), icon = OnvoIcon.Games),
+                                    Choice(AnalyticsPanel.Discovery, tr("insights.discovery"), icon = OnvoIcon.Compass),
+                                ),
+                            onSelect = {
+                                haptics.select()
+                                panel = it
+                            },
+                            label = tr("studio.tab.analytics"),
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
+                }
 
                 when {
                     reportLoading -> AnalyticsSkeleton()
                     reportError != null -> ErrorState(reportError, onRetry = { scope.launch { loadBoth() } })
                     else -> {
                         val loaded = report ?: CreatorReport()
-                        val hasAnyActivity = !loaded.isEmpty || detail?.hasActivity == true
                         if (hasAnyActivity) {
-                            ChipBar(
-                                selection = panel,
-                                choices =
-                                    persistentListOf(
-                                        Choice(AnalyticsPanel.Overview, tr("studio.tab.overview"), icon = OnvoIcon.Chart),
-                                        Choice(AnalyticsPanel.Audience, tr("compose.visibility"), icon = OnvoIcon.People),
-                                        Choice(AnalyticsPanel.Engagement, tr("insights.engagement"), icon = OnvoIcon.Games),
-                                        Choice(AnalyticsPanel.Discovery, tr("insights.discovery"), icon = OnvoIcon.Compass),
-                                    ),
-                                onSelect = {
-                                    haptics.select()
-                                    panel = it
-                                },
-                                label = tr("studio.tab.analytics"),
-                            )
-
                             when (panel) {
                                 AnalyticsPanel.Overview -> {
                                     OverviewSection(

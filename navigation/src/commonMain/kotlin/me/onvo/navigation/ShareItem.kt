@@ -20,6 +20,8 @@ data class ShareItem(
     val picture: String? = null,
     /** Who can open [url] when it is not everybody. The sheet says so. */
     val audience: Audience? = null,
+    /** True when the signed-in member is sharing their own profile. */
+    val isOwn: Boolean = false,
 ) {
     @Serializable
     enum class Kind { Post, Profile, MessageLink, Question, Story }

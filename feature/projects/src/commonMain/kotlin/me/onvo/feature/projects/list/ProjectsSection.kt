@@ -23,6 +23,7 @@ import me.onvo.design.text.tr
 import me.onvo.domain.build.Project
 import me.onvo.domain.play.PlayCenter
 import me.onvo.domain.play.PlayRequest
+import me.onvo.navigation.AppLink
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.LocalSlotScroll
 import me.onvo.navigation.Navigator
@@ -112,6 +113,8 @@ private fun MemberProjects(
         padding = padding,
         grid = grid,
         onAnalytics = { navigator.open(Route.Analytics(null)) },
+        onOpenStore = { navigator.open(AppLink.Store(category = null)) },
+        onOpenAgents = { navigator.open(Route.Settings(AppLink.SettingsSection.Agents)) },
     ) { scroll.offset = it }
 }
 

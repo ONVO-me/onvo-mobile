@@ -448,5 +448,7 @@
   "studio.store.note.pending": "ONVO가 이 버전을 검토하고 있어요. 승인되면 원하는 때에 공개할 수 있어요.",
   "studio.invite.note": "친구들은 비공개 링크로 플레이해요. 스토어에는 보이지 않아요.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "게임"
+  "studio.insights.from.store": "게임",
+  "studio.project.edit": "AI로 수정",
+  "studio.project.edit.note": "이 게임을 만든 채팅 열기"
 }

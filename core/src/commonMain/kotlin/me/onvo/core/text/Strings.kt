@@ -63,6 +63,7 @@ object Strings {
             "games",
             "inbox",
             "legacy",
+            "links",
             "media",
             "membership",
             "player-ui",

@@ -238,5 +238,13 @@
   "rings.color.grape": "グレープ",
   "rings.color.lava": "ラバ",
   "rings.color.rainbow": "レインボー",
-  "rings.color.ink": "インク"
+  "rings.color.ink": "インク",
+  "stories.composer.media": "写真またはビデオ",
+  "stories.video.trim": "トリミング",
+  "stories.video.mute": "消音",
+  "stories.video.unmute": "消音を解除",
+  "stories.video.tooLong": "ビデオは最長{time}までです。トリミングしてからシェアしてください。",
+  "stories.video.openError": "そのビデオを開けませんでした。別のものを選んでください。",
+  "stories.video.uploadError": "ビデオをアップロードできませんでした。もう一度お試しください。",
+  "stories.video.tooLarge": "このビデオは大きすぎます。トリミングしてもう一度お試しください。"
 }

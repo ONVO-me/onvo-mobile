@@ -16,6 +16,7 @@ import me.onvo.play.session.GameSession.Page
 // What the page is told, and what it may ask for.
 
 internal const val MaxPayloadBytes = 8192
+internal const val MaxLinkBytes = 32 * 1024
 
 // To the page
 
@@ -39,7 +40,7 @@ internal fun GameSession.sendView() {
                     version = soloVersion,
                 ),
             )
-    send(PageMessage.view(view, documents.mode))
+    send(PageMessage.view(view, documents.mode, personalLink?.role))
 }
 
 /** Settings only reach a game that is running, and only when they changed. */
@@ -83,7 +84,7 @@ internal fun GameSession.handle(message: PageInbox.Message) {
         "room", "chat", "profile" -> if (message.gesture) openPanel(type, command)
         "positions" -> spread(command)
         "signal", "sync" -> move(type, command)
-        else -> run(type, command)
+        else -> run(type, command, message.gesture)
     }
 }
 
@@ -186,6 +187,7 @@ private fun GameSession.start(work: suspend () -> Unit) {
 private fun GameSession.run(
     type: String?,
     command: JSONSlices,
+    gesture: Boolean,
 ) {
     val id = command.value("id")?.long ?: return
     if (!limits.takeCommand(now())) return send(PageMessage.refusal(id, "rate_limit"))
@@ -197,11 +199,26 @@ private fun GameSession.run(
             "storage" -> store(command["payload"], id)
             "event" -> emit(checkedPayload(command), id)
             "save" -> save(checkedPayload(command), command.value("version")?.int, id)
+            "instance" -> ask(command["payload"], gesture, id)
             else -> throw PlayError("invalid_command")
         }
     } catch (error: PlayError) {
         send(PageMessage.refusal(id, PageErrors.command(error)))
     }
+}
+
+/** The page asks something of its personal link. The app answers, also after a question to the player. */
+private fun GameSession.ask(
+    payload: RawJSON?,
+    gesture: Boolean,
+    id: Long,
+) {
+    val port = personalLink ?: throw PlayError("unavailable")
+    if (payload == null || payload.byteCount > MaxLinkBytes) throw PlayError("validation_failed")
+    val fields = JSONSlices.orNull(payload) ?: throw PlayError("validation_failed")
+    val action = fields.string("action") ?: throw PlayError("validation_failed")
+    val input = fields["input"]
+    answer(id) { port.answer(action, input, gesture) }
 }
 
 private fun checkedPayload(command: JSONSlices): RawJSON {

@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 import me.onvo.play.contract.DocumentStore
 import me.onvo.play.contract.GameViewport
 import me.onvo.play.contract.GraphicsValue
+import me.onvo.play.contract.PersonalLinkPort
 import me.onvo.play.contract.PlayError
 import me.onvo.play.contract.PlayGame
 import me.onvo.play.contract.PlayService
@@ -119,6 +120,9 @@ class GameSession internal constructor(
     /** How the player showed up last. Before the first room that is as whoever opened the game. */
     internal var playsOpenly = service?.hasAccount == true
     internal var nickname: String? = null
+
+    /** The personal link this game runs for. Null in every game that is not interactive. */
+    internal var personalLink: PersonalLinkPort? = null
 
     // The room
 
@@ -231,6 +235,14 @@ class GameSession internal constructor(
             graphics = settings
             tellGraphics()
         }
+    }
+
+    /**
+     * Before the page starts: it builds `game.instance` from the first view it gets. Afterwards only the role
+     * for the next page changes, as when a link was just created.
+     */
+    suspend fun setPersonalLink(port: PersonalLinkPort?) = withContext(dispatcher) {
+        personalLink = port
     }
 
     // Playing alone

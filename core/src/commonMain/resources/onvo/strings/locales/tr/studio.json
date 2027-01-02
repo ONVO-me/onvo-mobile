@@ -449,5 +449,7 @@
   "studio.store.note.pending": "ONVO bu sürümü inceliyor. Onaydan sonra ne zaman yayınlayacağına sen karar verirsin.",
   "studio.invite.note": "Arkadaşların özel bağlantıyla oynar. Oyunun mağazada görünmez.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Oyunlar"
+  "studio.insights.from.store": "Oyunlar",
+  "studio.project.edit": "Yapay zekâ ile düzenle",
+  "studio.project.edit.note": "Bu oyunu yapan sohbeti aç"
 }

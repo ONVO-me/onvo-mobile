@@ -81,6 +81,50 @@ internal fun BuildRoot() {
     val isMember by navigator.isMember.collectAsStateWithLifecycle()
     val desk = koinInject<BuildDesk>()
     val deskState by desk.state.collectAsStateWithLifecycle()
+
+    OnvoPage(
+        topBar = {
+            OnvoTopBar(
+                title = tr("shell.tab.build"),
+                onBack = navigator::back,
+                isLarge = false,
+                actions = {
+                    if (isMember) {
+                        IconButton(
+                            icon = OnvoIcon.Chart,
+                            label = tr("studio.tab.analytics"),
+                            onClick = { navigator.open(Route.Analytics(null)) },
+                        )
+                    }
+                    if (deskState.isOn) {
+                        IconButton(
+                            icon = OnvoIcon.Clock,
+                            label = tr("build.chats.title"),
+                            onClick = { navigator.open(Route.BuildChats) },
+                        )
+                    }
+                    BuildMenuButton()
+                },
+            )
+        },
+    ) { padding ->
+        CreateRoot(padding)
+    }
+}
+
+/** Embedded inside the Games tab ("Build" segment), which owns the top bar. */
+@Composable
+internal fun BuildEmbedded() {
+    CreateRoot(PaddingValues(top = OnvoSpacing.lg))
+}
+
+/** Trailing overflow menu for Build actions (also slotted into the Games tab bar when Build is active). */
+@Composable
+internal fun BuildMenuButton() {
+    val navigator = LocalNavigator.current
+    val isMember by navigator.isMember.collectAsStateWithLifecycle()
+    val desk = koinInject<BuildDesk>()
+    val deskState by desk.state.collectAsStateWithLifecycle()
     var menuOpen by remember { mutableStateOf(false) }
 
     val asMember = { action: () -> Unit -> navigator.asMember(SignInReason.Build, action) }
@@ -88,6 +132,7 @@ internal fun BuildRoot() {
         buildList {
             if (isMember) {
                 add(MenuEntry(tr("studio.list.title"), OnvoIcon.Games) { navigator.open(Route.Projects) })
+                add(MenuEntry(tr("build.chats.title"), OnvoIcon.Clock) { navigator.open(Route.BuildChats) })
                 add(MenuEntry(tr("studio.tab.analytics"), OnvoIcon.Chart) { navigator.open(Route.Analytics(null)) })
             }
             add(
@@ -113,33 +158,13 @@ internal fun BuildRoot() {
             }
         }
 
-    OnvoPage(
-        topBar = {
-            OnvoTopBar(
-                title = tr("shell.tab.build"),
-                onBack = navigator::back,
-                isLarge = false,
-                actions = {
-                    if (deskState.isOn) {
-                        IconButton(
-                            icon = OnvoIcon.Clock,
-                            label = tr("build.chats.title"),
-                            onClick = { navigator.open(Route.BuildChats) },
-                        )
-                    }
-                    Box {
-                        IconButton(
-                            icon = OnvoIcon.More,
-                            label = tr("inbox.more"),
-                            onClick = { menuOpen = true },
-                        )
-                        OnvoMenu(menuOpen, { menuOpen = false }, menuItems)
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        CreateRoot(padding)
+    Box {
+        IconButton(
+            icon = OnvoIcon.More,
+            label = tr("inbox.more"),
+            onClick = { menuOpen = true },
+        )
+        OnvoMenu(menuOpen, { menuOpen = false }, menuItems)
     }
 }
 

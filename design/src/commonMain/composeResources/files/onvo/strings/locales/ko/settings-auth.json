@@ -429,5 +429,8 @@
   "agents.idea.dragons.title": "드래곤 전투",
   "agents.idea.dragons.text": "친구들과 드래곤을 타고 성 위에서 싸우는 게임을 만들어 줘.",
   "agents.idea.quiz.title": "우리에 대한 퀴즈",
-  "agents.idea.quiz.text": "내 친구들에 대한 퀴즈를 만들어 줘. 모두 질문을 세 개씩 쓰고, 가장 빨리 맞히는 사람이 이겨."
+  "agents.idea.quiz.text": "내 친구들에 대한 퀴즈를 만들어 줘. 모두 질문을 세 개씩 쓰고, 가장 빨리 맞히는 사람이 이겨.",
+  "settings.devices.signOutOthers": "다른 모든 기기에서 로그아웃",
+  "settings.devices.signOutOthersText": "이 기기는 로그인된 상태로 유지돼요.",
+  "settings.devices.othersSignedOut": "다른 모든 기기에서 로그아웃했어요"
 }

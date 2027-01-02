@@ -10,6 +10,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.SeekParameters
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import me.onvo.platform.AppContextHolder
@@ -66,6 +67,13 @@ internal class AndroidVideoPlayer : VideoPlayer {
     override fun load(
         url: String,
         loops: Boolean,
+    ) = loadRange(url, 0L, null, loops)
+
+    override fun loadRange(
+        url: String,
+        startMs: Long,
+        endMs: Long?,
+        loops: Boolean,
     ) {
         val player =
             player ?: ExoPlayer.Builder(AppContextHolder.require()).build().also {
@@ -75,7 +83,13 @@ internal class AndroidVideoPlayer : VideoPlayer {
         state.value = VideoState(isLoading = true)
         position.value = 0
         player.repeatMode = if (loops) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
-        player.setMediaItem(MediaItem.fromUri(url))
+        val builder = MediaItem.Builder().setUri(url)
+        if (startMs > 0L || endMs != null) {
+            val clip = MediaItem.ClippingConfiguration.Builder().setStartPositionMs(startMs.coerceAtLeast(0L))
+            if (endMs != null && endMs > startMs) clip.setEndPositionMs(endMs)
+            builder.setClippingConfiguration(clip.build())
+        }
+        player.setMediaItem(builder.build())
         surface?.let(player::setVideoTextureView)
         applySound(player)
         player.prepare()
@@ -99,6 +113,15 @@ internal class AndroidVideoPlayer : VideoPlayer {
         player?.seekTo(positionMs)
         position.value = positionMs
     }
+
+    override fun seekExact(positionMs: Long) {
+        val p = player ?: return
+        p.setSeekParameters(SeekParameters.EXACT)
+        p.seekTo(positionMs)
+        position.value = positionMs
+    }
+
+    override fun currentPositionMs(): Long = player?.currentPosition?.takeIf { it >= 0L } ?: position.value
 
     override fun setMuted(isMuted: Boolean) {
         if (this.isMuted == isMuted) return

@@ -242,5 +242,13 @@
   "rings.color.grape": "Σταφύλι",
   "rings.color.lava": "Λάβα",
   "rings.color.rainbow": "Ουράνιο τόξο",
-  "rings.color.ink": "Μελάνι"
+  "rings.color.ink": "Μελάνι",
+  "stories.composer.media": "Φωτογραφία ή βίντεο",
+  "stories.video.trim": "Περικοπή",
+  "stories.video.mute": "Σίγαση",
+  "stories.video.unmute": "Ήχος",
+  "stories.video.tooLong": "Τα βίντεο μπορούν να διαρκούν έως {time}. Κόψε το για να το μοιραστείς.",
+  "stories.video.openError": "Το βίντεο δεν άνοιξε. Διάλεξε άλλο.",
+  "stories.video.uploadError": "Το βίντεό σου δεν ανέβηκε. Δοκίμασε ξανά.",
+  "stories.video.tooLarge": "Το βίντεο είναι πολύ μεγάλο. Κόψε το και δοκίμασε ξανά."
 }

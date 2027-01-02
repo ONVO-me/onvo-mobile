@@ -449,5 +449,7 @@
   "studio.store.note.pending": "ONVO در حال بررسی این نسخه است. پس از تأیید، زمان انتشار را شما انتخاب می‌کنید.",
   "studio.invite.note": "دوستان با پیوند خصوصی بازی می‌کنند. بازی در فروشگاه دیده نمی‌شود.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "بازی‌ها"
+  "studio.insights.from.store": "بازی‌ها",
+  "studio.project.edit": "ویرایش با هوش مصنوعی",
+  "studio.project.edit.note": "گفت‌وگویی را که این بازی را ساخت باز کن"
 }

@@ -433,5 +433,8 @@
   "agents.idea.dragons.title": "ڈریگن کی لڑائی",
   "agents.idea.dragons.text": "ایسی گیم بناؤ جس میں میں اور میرے دوست ڈریگن پر بیٹھ کر قلعے کے اوپر لڑیں۔",
   "agents.idea.quiz.title": "ہمارے بارے میں کوئز",
-  "agents.idea.quiz.text": "میرے دوستوں پر ایک کوئز بناؤ۔ سب لوگ تین تین سوال لکھیں، اور سب سے تیز صحیح جواب جیتے۔"
+  "agents.idea.quiz.text": "میرے دوستوں پر ایک کوئز بناؤ۔ سب لوگ تین تین سوال لکھیں، اور سب سے تیز صحیح جواب جیتے۔",
+  "settings.devices.signOutOthers": "باقی تمام ڈیوائسز سے سائن آؤٹ کریں",
+  "settings.devices.signOutOthersText": "اس ڈیوائس پر آپ سائن اِن رہیں گے۔",
+  "settings.devices.othersSignedOut": "باقی تمام ڈیوائسز سے سائن آؤٹ ہو گیا"
 }

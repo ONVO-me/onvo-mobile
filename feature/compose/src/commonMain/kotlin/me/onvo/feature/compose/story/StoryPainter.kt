@@ -31,12 +31,16 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import me.onvo.domain.stories.StoryFrameShape
+import me.onvo.domain.stories.StoryPlacement
+import me.onvo.domain.stories.StorySize
 
 /** The letters of stickers. They come from the theme, so that a story looks like the app. */
 class StoryType(
@@ -75,7 +79,12 @@ class StoryPainter(
         behind: ImageBitmap?,
         part: PhotoPart?,
         fits: Boolean,
+        place: StoryPlacement? = null,
     ) {
+        if (place != null) {
+            drawPlacedPhoto(photo, behind, place)
+            return
+        }
         if (!fits) {
             drawPart(photo, part ?: framing(photo).middle)
             return
@@ -91,6 +100,49 @@ class StoryPainter(
             dstSize = fitted,
             filterQuality = FilterQuality.High,
         )
+    }
+
+    private fun DrawScope.drawPlacedPhoto(
+        photo: ImageBitmap,
+        behind: ImageBitmap?,
+        place: StoryPlacement,
+    ) {
+        val space = StorySize(size.width.toDouble(), size.height.toDouble())
+        val photoSize = StorySize(photo.width.toDouble(), photo.height.toDouble())
+        val covers = place.covers(space, photoSize)
+        if (!covers) {
+            val back = behind ?: photo
+            drawPart(back, framing(back).middle)
+            drawRect(Color.Black.copy(alpha = 0.4f))
+        }
+        val drawn = place.size(photoSize, space)
+        val center = place.center(space)
+        val w = drawn.width.toFloat().coerceAtLeast(1f)
+        val h = drawn.height.toFloat().coerceAtLeast(1f)
+        val radius = if (covers) 0f else (StoryFrameShape.radius(space) * min(1.0, place.scale)).toFloat()
+        val rect = Rect(Offset(-w / 2f, -h / 2f), Size(w, h))
+        val clip = Path().apply { addRoundRect(RoundRect(rect, CornerRadius(radius))) }
+        withTransform({
+            translate(center.x.toFloat(), center.y.toFloat())
+            rotate((place.angle * 180.0 / PI).toFloat(), Offset.Zero)
+        }) {
+            if (!covers) {
+                drawRoundRect(
+                    Color.Black.copy(alpha = 0.35f),
+                    topLeft = Offset(-w / 2f, -h / 2f + 8f * size.width / WIDE),
+                    size = Size(w, h),
+                    cornerRadius = CornerRadius(radius),
+                )
+            }
+            clipPath(clip) {
+                drawImage(
+                    photo,
+                    dstOffset = IntOffset((-w / 2f).roundToInt(), (-h / 2f).roundToInt()),
+                    dstSize = IntSize(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1)),
+                    filterQuality = FilterQuality.High,
+                )
+            }
+        }
     }
 
     private fun DrawScope.framing(photo: ImageBitmap) = Framing(photo.width.toFloat() / photo.height, size.width / size.height)
@@ -349,8 +401,17 @@ class StoryPainter(
         look: StoryPhoto,
         pictures: Map<String, ImageBitmap>,
     ): ImageBitmap = paint {
-        drawPhoto(photo, behind, look.part, look.fits)
+        drawPhoto(photo, behind, look.part, look.fits, look.place?.toDomain())
         drawDecor(look.decor, pictures)
+    }
+
+    /** Only stickers and ink on a transparent 9:16 canvas, for video stories. Null when empty. */
+    fun overlay(
+        decor: StoryDecor,
+        pictures: Map<String, ImageBitmap>,
+    ): ImageBitmap? {
+        if (decor.isEmpty) return null
+        return paint { drawDecor(decor, pictures) }
     }
 
     fun picture(

@@ -109,6 +109,19 @@ internal class DesktopMediaFiles : MediaFiles {
 
     override fun newCameraFile(): CameraFile? = null
 
+    override suspend fun copyVideoToTemp(uri: String): String? = withContext(Dispatchers.IO) {
+        val src = fileOf(uri)?.takeIf { it.isFile } ?: return@withContext null
+        folder.mkdirs()
+        val ext = src.extension.ifEmpty { "mp4" }
+        val dst = File(folder, "onvo-video-${UUID.randomUUID()}.$ext")
+        src.copyTo(dst, overwrite = true)
+        dst.absolutePath
+    }
+
+    override suspend fun deleteFile(path: String) {
+        withContext(Dispatchers.IO) { File(path).delete() }
+    }
+
     override suspend fun clean() {
         withContext(Dispatchers.IO) { folder.listFiles()?.forEach { it.delete() } }
     }

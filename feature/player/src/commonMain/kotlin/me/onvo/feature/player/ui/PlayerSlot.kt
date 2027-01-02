@@ -21,6 +21,7 @@ import me.onvo.navigation.Navigator
 import me.onvo.navigation.Route
 import me.onvo.navigation.Sheet
 import me.onvo.navigation.SignInReason
+import me.onvo.platform.share.ShareLauncher
 import me.onvo.platform.system.Clipboard
 import me.onvo.platform.system.ShareSheet
 import me.onvo.play.contract.PlayGame
@@ -35,6 +36,7 @@ internal fun PlayerSlot() {
     val navigator = LocalNavigator.current
     val clipboard = koinInject<Clipboard>()
     val share = koinInject<ShareSheet>()
+    val shareLauncher = koinInject<ShareLauncher>()
     val toasts = remember { ToastCenter() }
     LaunchedEffect(model, navigator) {
         model.effects.collect { effect ->
@@ -43,7 +45,13 @@ internal fun PlayerSlot() {
                     clipboard.copy(effect.text)
                     toasts.success(Strings.text(if (effect.isLink) "player.room.linkCopied" else "inbox.message.copied"))
                 }
-                is PlayerEffect.ShareLink -> share.shareUrl(effect.url)
+                is PlayerEffect.ShareLink -> {
+                    if (effect.title != null) {
+                        shareLauncher.share("${effect.title}\n${effect.url}", title = effect.title)
+                    } else {
+                        share.shareUrl(effect.url)
+                    }
+                }
                 is PlayerEffect.NotSent -> toasts.error(effect.error)
                 else -> navigator.follow(effect, model)
             }

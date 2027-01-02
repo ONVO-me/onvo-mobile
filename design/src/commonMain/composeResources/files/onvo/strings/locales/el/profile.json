@@ -320,5 +320,7 @@
   "looks.kind.storyNote": "Αυτό μπαίνει στο story σου όταν κοινοποιείς τη σελίδα σου.",
   "settings.profileForm.language": "Γλώσσα δημόσιου προφίλ",
   "settings.profileForm.accountLanguage": "Ίδια με του λογαριασμού μου",
-  "public.useProfileLanguage": "Χρήση γλώσσας προφίλ"
+  "public.useProfileLanguage": "Χρήση γλώσσας προφίλ",
+  "share.profile.mine": "Δες το προφίλ μου στο ONVO",
+  "share.profile.theirs": "{name} στο ONVO"
 }

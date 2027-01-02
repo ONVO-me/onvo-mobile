@@ -306,5 +306,7 @@
   "looks.kind.storyNote": "你分享頁面時，放進限時動態的畫面。",
   "settings.profileForm.language": "公開個人檔案語言",
   "settings.profileForm.accountLanguage": "與我的帳號相同",
-  "public.useProfileLanguage": "使用個人檔案語言"
+  "public.useProfileLanguage": "使用個人檔案語言",
+  "share.profile.mine": "在 ONVO 上看看我的個人檔案",
+  "share.profile.theirs": "ONVO 上的 {name}"
 }

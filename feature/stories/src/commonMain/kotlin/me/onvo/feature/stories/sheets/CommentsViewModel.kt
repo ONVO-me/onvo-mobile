@@ -76,6 +76,7 @@ class CommentsViewModel(
             }
             is CommentsIntent.Discard -> discard(intent.id)
             is CommentsIntent.ToggleLike -> toggleLike(intent.comment)
+            is CommentsIntent.Delete -> delete(intent.comment)
         }
     }
 
@@ -105,7 +106,20 @@ class CommentsViewModel(
     private fun sendDraft() {
         val now = state.value
         if (!now.canSend || now.me == null) return
-        val comment = PendingComment(++lastId, now.draft.trim(), now.target?.id, now.isAnonymous, calendar.now())
+        // Server keeps one nesting level; replying to a reply targets the parent thread with replyToId.
+        val target = now.target
+        val thread = target?.let { t -> now.rows.firstOrNull { it.id == t.id || it.replies.any { r -> r.id == t.id } } }
+        val parentId = thread?.id ?: target?.id
+        val replyToId = thread?.takeIf { it.id != target?.id }?.let { target?.id }
+        val comment =
+            PendingComment(
+                id = ++lastId,
+                body = now.draft.trim(),
+                parentId = parentId,
+                isAnonymous = now.isAnonymous,
+                madeAt = calendar.now(),
+                replyToId = replyToId,
+            )
         update { copy(pending = pending.add(comment), draft = "", target = null, problem = null) }
         work()
     }
@@ -120,7 +134,7 @@ class CommentsViewModel(
     }
 
     private suspend fun deliver(comment: PendingComment) {
-        when (val answer = stories.comment(storyId, comment.body, comment.parentId, comment.isAnonymous)) {
+        when (val answer = stories.comment(storyId, comment.body, comment.parentId, comment.replyToId, comment.isAnonymous)) {
             is AppResult.Success -> {
                 discard(comment.id)
                 insert(answer.value, comment.parentId)
@@ -205,6 +219,31 @@ class CommentsViewModel(
                 it.isAnonymous == comment.isAnonymous &&
                 it.createdAt > since &&
                 (it.isAnonymous || it.author.id == state.value.me?.id)
+        }
+    }
+
+    // Deleting
+
+    private fun delete(comment: StoryComment) {
+        val before = state.value.comments.value ?: return
+        val next =
+            before
+                .filterNot { it.id == comment.id }
+                .map { row -> row.copy(replies = row.replies.filterNot { it.id == comment.id }.toImmutableList()) }
+                .toImmutableList()
+        update {
+            copy(
+                comments = LoadState.Loaded(next),
+                target = target?.takeUnless { it.id == comment.id },
+            )
+        }
+        viewModelScope.launch {
+            val result = stories.deleteComment(comment.id)
+            if (result is AppResult.Failure) {
+                load()
+                if (state.value.comments.value == null) update { copy(comments = LoadState.Loaded(before)) }
+                send(CommentsEffect.DeleteFailed)
+            }
         }
     }
 

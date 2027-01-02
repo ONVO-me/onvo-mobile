@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -32,17 +30,18 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.persistentListOf
+import me.onvo.design.components.Choice
+import me.onvo.design.components.PillsSize
+import me.onvo.design.components.SegmentedPills
 import me.onvo.design.controls.IconButton
 import me.onvo.design.controls.IconButtonSurface
-import me.onvo.design.controls.pressable
-import me.onvo.design.glass.GlassVariant
+import me.onvo.design.controls.MenuEntry
+import me.onvo.design.controls.OnvoMenu
 import me.onvo.design.glass.ScreenEdge
-import me.onvo.design.glass.glass
 import me.onvo.design.glass.softEdge
-import me.onvo.design.icons.Icon
 import me.onvo.design.icons.OnvoIcon
 import me.onvo.design.text.tr
 import me.onvo.design.theme.LocalLanguage
@@ -50,6 +49,8 @@ import me.onvo.design.theme.LocalReduceMotion
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.design.theme.SystemBars
+import me.onvo.navigation.Slot
+import me.onvo.navigation.SlotContent
 
 /** What the section below the header tells it. */
 @Stable
@@ -84,13 +85,20 @@ internal class ScrollWatch : NestedScrollConnection {
     }
 }
 
-/** Leading + Build pill and trailing Rooms, Library, and Search actions matching ONVO 4.0.1. */
+/** Top bar of the Games tab: contextual leading icon, Games/Build/Rooms segmented switch, trailing menu. */
 @Composable
 internal fun GamesHeader(
-    onCreate: () -> Unit,
-    onRooms: () -> Unit,
+    part: GamesPart,
+    isMember: Boolean,
+    hasGames: Boolean,
+    onSelectPart: (GamesPart) -> Unit,
+    onSearchGames: () -> Unit,
+    onAnalytics: () -> Unit,
+    onToggleRoomsSearch: () -> Unit,
+    onCreateRoom: () -> Unit,
     onLibrary: () -> Unit,
-    onSearch: () -> Unit,
+    onProjects: () -> Unit,
+    onBuildChats: () -> Unit,
     state: GamesHeaderState,
     modifier: Modifier = Modifier,
 ) {
@@ -103,7 +111,22 @@ internal fun GamesHeader(
     Layout(
         content = {
             Box(Modifier.softEdge(ScreenEdge.Top) { shade.value })
-            OnArt(isOnArt) { GamesActionBar(onCreate, onRooms, onLibrary, onSearch, isOnArt) }
+            OnArt(isOnArt) {
+                GamesActionBar(
+                    part = part,
+                    isMember = isMember,
+                    hasGames = hasGames,
+                    onSelectPart = onSelectPart,
+                    onSearchGames = onSearchGames,
+                    onAnalytics = onAnalytics,
+                    onToggleRoomsSearch = onToggleRoomsSearch,
+                    onCreateRoom = onCreateRoom,
+                    onLibrary = onLibrary,
+                    onProjects = onProjects,
+                    onBuildChats = onBuildChats,
+                    isOnArt = isOnArt,
+                )
+            }
             Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) { below?.invoke() }
         },
         modifier = modifier.fillMaxWidth(),
@@ -123,49 +146,91 @@ internal fun GamesHeader(
 
 @Composable
 private fun GamesActionBar(
-    onCreate: () -> Unit,
-    onRooms: () -> Unit,
+    part: GamesPart,
+    isMember: Boolean,
+    hasGames: Boolean,
+    onSelectPart: (GamesPart) -> Unit,
+    onSearchGames: () -> Unit,
+    onAnalytics: () -> Unit,
+    onToggleRoomsSearch: () -> Unit,
+    onCreateRoom: () -> Unit,
     onLibrary: () -> Unit,
-    onSearch: () -> Unit,
+    onProjects: () -> Unit,
+    onBuildChats: () -> Unit,
     isOnArt: Boolean,
 ) {
     val surface = if (isOnArt) IconButtonSurface.GlassClear else IconButtonSurface.Glass
-    val glassVariant = if (isOnArt) GlassVariant.Clear else GlassVariant.Regular
-    val createLabel = tr("shell.tab.build")
+    var menuOpen by remember { mutableStateOf(false) }
+    val gamesLabel = tr("games.title")
+    val buildLabel = tr("shell.tab.build")
+    val roomsLabel = tr("games.section.rooms")
+    val choices =
+        remember(gamesLabel, buildLabel, roomsLabel) {
+            persistentListOf(
+                Choice(GamesPart.Games, gamesLabel),
+                Choice(GamesPart.Create, buildLabel),
+                Choice(GamesPart.Rooms, roomsLabel),
+            )
+        }
+
     Row(
         Modifier
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .padding(horizontal = OnvoSpacing.page),
+        horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            Modifier
-                .heightIn(min = 40.dp)
-                .glass(variant = glassVariant, shape = CircleShape, isInteractive = true)
-                .pressable(onClick = onCreate, label = createLabel, shape = CircleShape)
-                .padding(horizontal = 14.dp, vertical = 9.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(OnvoIcon.Plus, null, size = 16.dp, tint = OnvoTheme.colors.text)
-            Text(
-                createLabel,
-                style = OnvoTheme.type.callout.copy(fontWeight = FontWeight.SemiBold),
-                color = OnvoTheme.colors.text,
-                maxLines = 1,
+        when (part) {
+            GamesPart.Games -> IconButton(OnvoIcon.Search, tr("search.title"), onSearchGames, surface = surface)
+            GamesPart.Create -> IconButton(OnvoIcon.Chart, tr("studio.tab.analytics"), onAnalytics, surface = surface)
+            GamesPart.Rooms -> IconButton(OnvoIcon.Search, tr("rooms.search"), onToggleRoomsSearch, surface = surface)
+        }
+
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            SegmentedPills(
+                selection = part,
+                choices = choices,
+                onSelect = onSelectPart,
+                size = PillsSize.Compact,
+                label = gamesLabel,
+                modifier = Modifier.widthIn(min = 210.dp, max = 340.dp),
             )
         }
-        Spacer(Modifier.weight(1f))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(OnvoIcon.Door, tr("games.section.rooms"), onRooms, surface = surface)
-            IconButton(OnvoIcon.Bookmark, tr("games.section.library"), onLibrary, surface = surface)
-            Spacer(Modifier.width(4.dp))
-            IconButton(OnvoIcon.Search, tr("games.search.open"), onSearch, surface = surface)
+
+        if (part == GamesPart.Create) {
+            SlotContent(Slot.GamesBuildMenu)
+        } else {
+            val items =
+                buildList {
+                    if (part == GamesPart.Rooms) {
+                        add(
+                            MenuEntry(
+                                title = tr(if (isMember) "rooms.create" else "rooms.signInToHost"),
+                                icon = OnvoIcon.Plus,
+                            ) { onCreateRoom() },
+                        )
+                    }
+                    add(
+                        MenuEntry(
+                            title = tr("games.section.library"),
+                            icon = OnvoIcon.Bookmark,
+                            startsSection = part == GamesPart.Rooms,
+                        ) { onLibrary() },
+                    )
+                    if (isMember) {
+                        add(MenuEntry(tr("studio.list.title"), OnvoIcon.Games) { onProjects() })
+                        add(MenuEntry(tr("build.chats.title"), OnvoIcon.Clock) { onBuildChats() })
+                        if (hasGames) {
+                            add(MenuEntry(tr("studio.tab.analytics"), OnvoIcon.Chart) { onAnalytics() })
+                        }
+                    }
+                }
+            Box {
+                IconButton(OnvoIcon.More, tr("share.more"), { menuOpen = true }, surface = surface)
+                OnvoMenu(menuOpen, { menuOpen = false }, items)
+            }
         }
     }
 }

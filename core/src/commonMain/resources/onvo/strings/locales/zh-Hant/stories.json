@@ -238,5 +238,13 @@
   "rings.color.grape": "葡萄",
   "rings.color.lava": "熔岩",
   "rings.color.rainbow": "彩虹",
-  "rings.color.ink": "墨色"
+  "rings.color.ink": "墨色",
+  "stories.composer.media": "照片或影片",
+  "stories.video.trim": "修剪",
+  "stories.video.mute": "靜音",
+  "stories.video.unmute": "取消靜音",
+  "stories.video.tooLong": "影片最長 {time}。修剪後再分享。",
+  "stories.video.openError": "無法開啟該影片，請另選一部。",
+  "stories.video.uploadError": "無法上傳你的影片，請再試一次。",
+  "stories.video.tooLarge": "這部影片太大了。修剪後再試一次。"
 }

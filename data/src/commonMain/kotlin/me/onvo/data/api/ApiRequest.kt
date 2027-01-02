@@ -28,6 +28,7 @@ class ApiRequest(
     val path: String,
     query: List<Pair<String, Any?>> = emptyList(),
     val body: JsonElement? = null,
+    val rawBody: String? = null,
     val auth: Auth = Auth.User,
     /**
      * Keeps the last good answer for this account. Without a connection it is served instead of an
@@ -53,5 +54,11 @@ class ApiRequest(
             cached: Boolean = false,
             slow: Boolean = false,
         ) = ApiRequest(HttpMethod.Get, path, query.asList(), auth = auth, isCached = cached, isSlow = slow)
+
+        fun postRaw(
+            path: String,
+            rawBody: String,
+            auth: Auth = Auth.User,
+        ) = ApiRequest(HttpMethod.Post, path, rawBody = rawBody, auth = auth)
     }
 }

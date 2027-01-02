@@ -64,6 +64,9 @@ class StoryViewerViewModel(
             }
 
             override fun isSeen(id: String): Boolean = stories.peek(id)?.seen == true
+
+            override fun lengthOf(id: String): Long =
+                (state.value.stories[id] ?: stories.peek(id))?.video?.playTimeMs ?: StoryPlayback.LENGTH
         }
 
     init {
@@ -156,7 +159,7 @@ class StoryViewerViewModel(
         val order = if (stops.any { it.id == opening.story.id }) stops else alone
         update {
             copy(
-                playback = StoryPlayback.of(order, opening.story.id),
+                playback = StoryPlayback.of(order, opening.story.id, opening.story.video?.playTimeMs ?: StoryPlayback.LENGTH),
                 stories = this.stories.put(opening.story.id, opening.story),
                 over = if (isOver(opening.story)) over.add(opening.story.id) else over,
             )
@@ -248,7 +251,13 @@ class StoryViewerViewModel(
                 return@collect
             }
             update { copy(stories = this.stories.put(id, story), over = if (isOver(story)) over.add(id) else over) }
-            if (id == state.value.playback?.current) waitForEnd(id)
+            if (id == state.value.playback?.current) {
+                val targetMs = story.video?.playTimeMs ?: StoryPlayback.LENGTH
+                if (state.value.playback?.durationMs != targetMs) {
+                    play { withDuration(targetMs) }
+                }
+                waitForEnd(id)
+            }
             if (story.imageUrl == null && story.game != null && id !in state.value.art) {
                 desk.art(story)?.let { address -> update { copy(art = art.put(id, address)) } }
             }

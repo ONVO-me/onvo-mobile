@@ -1,6 +1,7 @@
 package me.onvo.feature.games.store
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -57,6 +58,8 @@ import me.onvo.navigation.AppLink
 import me.onvo.navigation.AppTab
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.Route
+import me.onvo.navigation.Slot
+import me.onvo.navigation.SlotContent
 import me.onvo.shared.cards.rooms.RoomRail
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -122,10 +125,19 @@ internal fun StoreScreen(
                 wide("top") {
                     Column(Modifier.bleed(margin)) {
                         if (!hasPoster) Spacer(Modifier.height(top))
+                        if (state.showsShelves) {
+                            SlotContent(Slot.BuildShortcut)
+                        }
                         if (state.showsShelves && state.featured.isNotEmpty()) {
-                            FeaturedPager(state.featured, layout, poster, { onIntent(StoreIntent.Settle(it)) })
+                            FeaturedPager(
+                                state.featured,
+                                layout,
+                                poster,
+                                { onIntent(StoreIntent.Settle(it)) },
+                                Modifier.padding(top = OnvoSpacing.md),
+                            )
                         } else if (hasPoster) {
-                            StoreSkeleton(layout, poster)
+                            Box(Modifier.padding(top = OnvoSpacing.md)) { StoreSkeleton(layout, poster) }
                         }
                         if (state.grid.rows.items
                                 .isNotEmpty()

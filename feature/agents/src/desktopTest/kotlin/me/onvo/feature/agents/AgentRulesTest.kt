@@ -98,7 +98,17 @@ class AgentRulesTest {
         assertEquals("mosslight", AgentLimits.gameIn("mosslight"))
         assertEquals("mosslight", AgentLimits.gameIn(" https://onvo.me/games/mosslight?x=1 "))
         assertEquals("mosslight", AgentLimits.gameIn("onvo.me/games/mosslight"))
-        for (other in listOf("https://onvo.me/games/mine", "mine", "https://example.com/games/mosslight", "https://onvo.me/maya", "")) {
+        assertEquals("mosslight", AgentLimits.gameIn("https://onvo.me/game/mosslight"))
+        assertEquals("mosslight", AgentLimits.gameIn("https://onvo.me/g/mosslight"))
+        for (other in listOf(
+            "https://onvo.me/games/mine",
+            "https://onvo.me/g/mine",
+            "https://onvo.me/g/mosslight/i/0123456789abcdef0123456789abcdef",
+            "mine",
+            "https://example.com/games/mosslight",
+            "https://onvo.me/maya",
+            "",
+        )) {
             assertNull(AgentLimits.gameIn(other), other)
         }
     }

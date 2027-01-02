@@ -320,5 +320,7 @@
   "looks.kind.storyNote": "صفحہ شیئر کرنے پر آپ کی اسٹوری میں یہ جاتا ہے۔",
   "settings.profileForm.language": "عوامی پروفائل کی زبان",
   "settings.profileForm.accountLanguage": "میرے اکاؤنٹ کی زبان",
-  "public.useProfileLanguage": "پروفائل کی زبان استعمال کریں"
+  "public.useProfileLanguage": "پروفائل کی زبان استعمال کریں",
+  "share.profile.mine": "ONVO پر میری پروفائل دیکھیں",
+  "share.profile.theirs": "ONVO پر {name}"
 }

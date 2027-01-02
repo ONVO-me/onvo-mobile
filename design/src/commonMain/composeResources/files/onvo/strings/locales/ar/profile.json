@@ -362,5 +362,7 @@
   "looks.kind.storyNote": "ما يظهر في قصتك عندما تشارك صفحتك.",
   "settings.profileForm.language": "لغة الملف العام",
   "settings.profileForm.accountLanguage": "نفس لغة حسابي",
-  "public.useProfileLanguage": "استخدام لغة الملف"
+  "public.useProfileLanguage": "استخدام لغة الملف",
+  "share.profile.mine": "شوف صفحتي على ONVO",
+  "share.profile.theirs": "{name} على ONVO"
 }

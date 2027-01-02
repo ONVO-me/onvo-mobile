@@ -25,7 +25,38 @@ enum class UploadKind(
     ReplyMedia("reply_media", 3 shl 20, 1600),
     GameImage("game_image", 6 shl 20, 1920),
     DmImage("dm_image", 6 shl 20, 2048),
+    StoryVideo("story_video", 400 shl 20, 1920),
 }
+
+/** Facts sent to `/v3/uploads/permit` when requesting a video upload slot. */
+data class VideoFile(
+    val name: String,
+    val size: Long,
+    val mime: String,
+    val duration: Double,
+    val width: Int,
+    val height: Int,
+)
+
+/** Server transcoding and length rules returned with a video upload permit. */
+data class VideoDirective(
+    val compress: Boolean = false,
+    val maxSeconds: Int = 60,
+    val maxBytes: Long = 100L shl 20,
+    val height: Int = 1080,
+    val bitrateKbps: Int = 4000,
+    val fps: Int = 30,
+)
+
+/** Permit returned by `/v3/uploads/permit` for uploading a video file. */
+data class VideoPermit(
+    val url: String,
+    val token: String,
+    val uploadId: String?,
+    val ttl: Int,
+    val kind: String,
+    val video: VideoDirective? = null,
+)
 
 /** A file the CDN took. */
 data class UploadedFile(
@@ -90,4 +121,28 @@ interface UploadsRepository {
         picture: ByteArray,
         kind: UploadKind,
     ): Upload
+
+    /** Uploads raw bytes (e.g. a transparent PNG overlay) without re-encoding to JPEG. */
+    suspend fun uploadRaw(
+        bytes: ByteArray,
+        mime: String,
+        kind: UploadKind,
+        onProgress: (Float) -> Unit = {},
+    ): AppResult<UploadedFile, AppError> = upload(bytes, kind, onProgress)
+
+    /** Requests a CDN permit and server transcode limits for a video file. */
+    suspend fun permitVideo(
+        file: VideoFile,
+        kind: UploadKind = UploadKind.StoryVideo,
+    ): AppResult<VideoPermit, AppError> = AppResult.failure(AppError.Network.ServerError(500))
+
+    /** Streams a local video file from [path] directly to the CDN without loading it into RAM. */
+    suspend fun uploadFile(
+        path: String,
+        name: String,
+        mime: String,
+        permit: VideoPermit,
+        tries: Int = 80,
+        onProgress: (Float) -> Unit = {},
+    ): AppResult<UploadedFile, AppError> = AppResult.failure(AppError.Network.ServerError(500))
 }

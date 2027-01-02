@@ -320,5 +320,7 @@
   "looks.kind.storyNote": "چیزی که با اشتراک‌گذاری صفحه در استوری‌تان می‌آید.",
   "settings.profileForm.language": "زبان نمایه عمومی",
   "settings.profileForm.accountLanguage": "مانند حساب من",
-  "public.useProfileLanguage": "استفاده از زبان نمایه"
+  "public.useProfileLanguage": "استفاده از زبان نمایه",
+  "share.profile.mine": "پروفایل من را در ONVO ببین",
+  "share.profile.theirs": "{name} در ONVO"
 }

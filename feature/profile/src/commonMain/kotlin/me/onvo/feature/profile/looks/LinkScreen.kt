@@ -45,10 +45,12 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import me.onvo.core.error.status
@@ -92,12 +94,14 @@ import me.onvo.design.theme.LocalBottomInset
 import me.onvo.design.theme.LocalIsOnGlow
 import me.onvo.design.theme.LocalLanguage
 import me.onvo.design.theme.OnvoMotion
+import me.onvo.design.theme.OnvoShape
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.account.AccountDetails
 import me.onvo.domain.account.AccountRepository
 import me.onvo.domain.account.InboxPreference
 import me.onvo.domain.account.PreferencesRepository
+import me.onvo.domain.games.GameLinksStore
 import me.onvo.domain.people.ProfileLook
 import me.onvo.domain.people.ProfileSkin
 import me.onvo.domain.session.SessionStore
@@ -124,6 +128,7 @@ internal fun LinkRoot(
     session: SessionStore = koinInject(),
     accounts: AccountRepository = koinInject(),
     preferences: PreferencesRepository = koinInject(),
+    gameLinks: GameLinksStore = koinInject(),
     address: PublicAddress = koinInject(),
 ) {
     val sessionState by session.state.collectAsStateWithLifecycle()
@@ -155,6 +160,11 @@ internal fun LinkRoot(
     LaunchedEffect(member.id) {
         accounts.load()
         preferences.loadPreferences()
+        if (gameLinks.state.value.links.value == null) {
+            gameLinks.load()
+        } else {
+            gameLinks.refreshQuietly()
+        }
     }
 
     LinkScreen(
@@ -162,6 +172,7 @@ internal fun LinkRoot(
         loadState = accountState,
         isPaused = isPaused,
         hasPlus = member.permissions.isPlus || account?.plusActive == true,
+        gameLinks = gameLinks,
         address = address,
         onRetry = { accounts.load(force = true) },
         onSetSkin = { skin -> accounts.setSkin(skin.wire) },
@@ -169,12 +180,15 @@ internal fun LinkRoot(
     )
 }
 
+private enum class LinkPart { Profile, Games }
+
 @Composable
 private fun LinkScreen(
     account: AccountDetails?,
     loadState: LoadState<AccountDetails>,
     isPaused: Boolean,
     hasPlus: Boolean,
+    gameLinks: GameLinksStore,
     address: PublicAddress,
     onRetry: suspend () -> Unit,
     onSetSkin: suspend (ProfileSkin) -> AppResult<Unit, me.onvo.core.error.AppError>,
@@ -190,13 +204,25 @@ private fun LinkScreen(
     val bottomInset = LocalBottomInset.current
     val isLarge = isLargeText()
 
+    val linksState by gameLinks.state.collectAsStateWithLifecycle()
+    val freshLinks = linksState.totalNew
+
     val looks = account?.looks.orEmpty()
     val savedSkin = account?.profileSkin ?: ProfileSkin.Classic
     var front by remember(account?.id) { mutableStateOf<ProfileSkin?>(null) }
     var place by remember { mutableStateOf(ProfileLook.Place.Page) }
+    var part by remember(account?.id) { mutableStateOf(LinkPart.Profile) }
+    var hasChosen by remember(account?.id) { mutableStateOf(false) }
     var isSaving by remember { mutableStateOf(false) }
     var showAllLooks by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
+
+    // Open on Game links automatically when unseen responses arrive, unless the user already chose a side.
+    LaunchedEffect(freshLinks, hasChosen) {
+        if (freshLinks > 0 && !hasChosen) {
+            part = LinkPart.Games
+        }
+    }
 
     // Track "New" category skins from server `look_categories`.
     val newSkins =
@@ -252,10 +278,17 @@ private fun LinkScreen(
         }
     val copiedMsg = tr("mylink.copied")
     val savedLookMsg = tr("looks.saved")
+    val profileTabLabel = tr("player.entry.myProfile")
+    val gamesTabLabel =
+        tr("links.tab.games") + if (freshLinks > 0) "  ${OnvoFormat.compact(freshLinks)}" else ""
 
-    CompositionLocalProvider(LocalIsOnGlow provides (activePicture != null)) {
+    CompositionLocalProvider(LocalIsOnGlow provides (part == LinkPart.Profile && activePicture != null)) {
         Box(Modifier.fillMaxSize()) {
-            LookLight(url = activePicture?.url)
+            if (part == LinkPart.Games) {
+                Box(Modifier.fillMaxSize().background(colors.canvas))
+            } else {
+                LookLight(url = activePicture?.url)
+            }
 
             Column(
                 Modifier
@@ -264,7 +297,7 @@ private fun LinkScreen(
                     .padding(bottom = bottomInset),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // Top bar: QR leading, optional Page/Link/Story segmented pills center, overflow menu trailing.
+                // Top bar: QR leading, Profile / Game links segmented switch center, overflow menu trailing.
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -279,25 +312,24 @@ private fun LinkScreen(
                         onClick = { navigator.present(Sheet.MyLink) },
                     )
 
-                    val places = activeLook?.places.orEmpty()
-                    if (places.size > 1) {
-                        val choices =
-                            remember(places, language) {
-                                places
-                                    .map { p -> Choice(p, Strings.text("looks.kind.${p.wire}", language)) }
-                                    .toImmutableList()
-                            }
-                        SegmentedPills(
-                            selection = activePlace,
-                            choices = choices,
-                            onSelect = { place = it },
-                            size = PillsSize.Compact,
-                            label = tr("looks.title"),
-                            modifier = Modifier.weight(1f, fill = false).widthIn(min = 180.dp, max = 320.dp),
-                        )
-                    } else {
-                        Spacer(Modifier.weight(1f))
-                    }
+                    val partChoices =
+                        remember(profileTabLabel, gamesTabLabel) {
+                            persistentListOf(
+                                Choice(LinkPart.Profile, profileTabLabel),
+                                Choice(LinkPart.Games, gamesTabLabel),
+                            )
+                        }
+                    SegmentedPills(
+                        selection = part,
+                        choices = partChoices,
+                        onSelect = { next ->
+                            part = next
+                            hasChosen = true
+                        },
+                        size = PillsSize.Compact,
+                        label = tr("shell.tab.link"),
+                        modifier = Modifier.weight(1f, fill = false).widthIn(min = 190.dp, max = 320.dp),
+                    )
 
                     Box {
                         IconButton(
@@ -335,6 +367,12 @@ private fun LinkScreen(
                 }
 
                 // Body
+                if (part == LinkPart.Games) {
+                    GameLinksView(
+                        store = gameLinks,
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                    )
+                } else {
                 when {
                     account == null && loadState.error == null -> LinkSkeleton(Modifier.weight(1f))
                     username == null ->
@@ -414,13 +452,49 @@ private fun LinkScreen(
                                                 picture = pic,
                                                 radius = if (activePlace == ProfileLook.Place.Link) 20.dp else 30.dp,
                                                 isLocked = look.isLocked(hasPlus, savedSkin),
+                                                motionUrl =
+                                                    look.motion?.url?.takeIf {
+                                                        look.skin == activeLook?.skin && activePlace == ProfileLook.Place.Page
+                                                    },
                                                 modifier = Modifier.fillMaxSize(),
                                             )
                                         }
                                     }
                                 }
 
-                                // 2. Look Title & Subtitle
+                                // 1b. Place capsule pills (Page / Link / Story) below the look card
+                                val places = activeLook?.places.orEmpty()
+                                if (places.size > 1) {
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        places.forEach { kind ->
+                                            val isOn = kind == activePlace
+                                            Box(
+                                                Modifier
+                                                    .pressable(
+                                                        onClick = {
+                                                            haptics?.play(Haptic.Select)
+                                                            place = kind
+                                                        },
+                                                        shape = OnvoShape.pill,
+                                                    ).background(if (isOn) colors.text else colors.plainFill, OnvoShape.pill)
+                                                    .heightIn(min = 36.dp)
+                                                    .padding(horizontal = 18.dp),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                Text(
+                                                    text = Strings.text("looks.kind.${kind.wire}", language),
+                                                    style = OnvoTheme.type.label.copy(fontWeight = FontWeight.SemiBold),
+                                                    color = if (isOn) colors.canvas else colors.text,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // 2. Look Title & Optional Link Preview Note
                                 activeLook?.let { look ->
                                     val isCurrent = look.skin == savedSkin
                                     val isLocked = look.isLocked(hasPlus, savedSkin)
@@ -442,46 +516,22 @@ private fun LinkScreen(
                                                     overflow = TextOverflow.Ellipsis,
                                                 )
                                                 when {
+                                                    isCurrent && isPaused ->
+                                                        Icon(OnvoIcon.Pause, tr("link.paused"), isSolid = true, size = 18.dp, tint = colors.glowText)
                                                     isCurrent -> Icon(OnvoIcon.CheckCircle, null, isSolid = true, size = 20.dp, tint = colors.ring)
                                                     isLocked -> LockMark(size = 20.dp)
                                                 }
                                             }
-                                            Box(Modifier.heightIn(min = 22.dp), contentAlignment = Alignment.Center) {
-                                                when {
-                                                    activePlace != ProfileLook.Place.Page ->
-                                                        Text(
-                                                            tr("looks.kind.${activePlace.wire}Note"),
-                                                            style = OnvoTheme.type.meta,
-                                                            color = colors.glowText,
-                                                            textAlign = TextAlign.Center,
-                                                            maxLines = 2,
-                                                        )
-                                                    isCurrent && isPaused ->
-                                                        Row(
-                                                            verticalAlignment = Alignment.CenterVertically,
-                                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                                        ) {
-                                                            Icon(OnvoIcon.Pause, null, size = 14.dp, tint = colors.glowText)
-                                                            Text(tr("link.paused"), style = OnvoTheme.type.meta, color = colors.glowText)
-                                                        }
-                                                    isCurrent ->
-                                                        Text(
-                                                            OnvoFormat.leftToRight(shortUrl),
-                                                            style = OnvoTheme.type.callout,
-                                                            color = colors.glowText,
-                                                            maxLines = 1,
-                                                            overflow = TextOverflow.Ellipsis,
-                                                        )
-                                                    else ->
-                                                        Text(
-                                                            look.about(language),
-                                                            style = OnvoTheme.type.meta,
-                                                            color = colors.glowText,
-                                                            textAlign = TextAlign.Center,
-                                                            maxLines = 2,
-                                                            overflow = TextOverflow.Ellipsis,
-                                                        )
-                                                }
+                                            // Only shown under the short Link preview card so tall Story cards keep breathing room.
+                                            if (activePlace == ProfileLook.Place.Link) {
+                                                Text(
+                                                    tr("looks.kind.linkNote"),
+                                                    style = OnvoTheme.type.meta,
+                                                    color = colors.glowText,
+                                                    textAlign = TextAlign.Center,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
                                             }
                                         }
                                     }
@@ -643,6 +693,7 @@ private fun LinkScreen(
                             }
                         }
                     }
+                }
                 }
             }
         }

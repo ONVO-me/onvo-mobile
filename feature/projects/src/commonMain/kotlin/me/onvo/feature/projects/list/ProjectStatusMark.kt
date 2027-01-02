@@ -45,23 +45,20 @@ internal fun ProjectStatusMark(
 @Composable
 private fun LiveMark(
     status: Project.Status,
-    isBehind: Boolean,
+    @Suppress("UNUSED_PARAMETER") isBehind: Boolean,
     isOnArt: Boolean,
     modifier: Modifier,
 ) {
     val colors = OnvoTheme.colors
-    val dot = if (isOnArt) colors.action else colors.ring
     Row(
         modifier
             .background(if (isOnArt) Color.Black.copy(alpha = 0.62f) else colors.accentSoft, OnvoShape.pill)
             .semantics(mergeDescendants = true) {}
             .heightIn(min = 26.dp)
             .padding(horizontal = 10.dp, vertical = 4.dp),
-        Arrangement.spacedBy(6.dp),
+        Arrangement.spacedBy(5.dp),
         Alignment.CenterVertically,
     ) {
-        // Something newer waits: the dot stands still.
-        if (isBehind) Box(Modifier.size(7.dp).background(dot, CircleShape)) else LiveDot(color = dot)
         Label(
             StudioText.status(status),
             style = OnvoTheme.type.caption.copy(fontWeight = FontWeight.SemiBold),

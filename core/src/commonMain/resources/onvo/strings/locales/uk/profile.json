@@ -348,5 +348,7 @@
   "looks.kind.storyNote": "Що потрапить в історію, коли ти поділишся сторінкою.",
   "settings.profileForm.language": "Мова публічного профілю",
   "settings.profileForm.accountLanguage": "Як в обліковому записі",
-  "public.useProfileLanguage": "Використати мову профілю"
+  "public.useProfileLanguage": "Використати мову профілю",
+  "share.profile.mine": "Подивись мій профіль в ONVO",
+  "share.profile.theirs": "{name} в ONVO"
 }

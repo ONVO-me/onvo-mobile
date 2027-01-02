@@ -9,6 +9,8 @@ data class GamePackage(
     val sha256: String,
     val manifest: GameManifest,
     val delivery: Delivery,
+    val creator: String? = null,
+    val storeStatus: String? = null,
 ) {
     sealed interface Delivery {
         /** An encrypted archive on the CDN. */

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import me.onvo.domain.games.PersonalLinkSpot
 import me.onvo.navigation.AppLink
 import me.onvo.navigation.AppTab
 import me.onvo.navigation.ComposeDraft
@@ -55,6 +56,15 @@ class OnvoRouter(
 
     /** The running game makes room for what opens next. Set by the shell. */
     var makeRoom: () -> Unit = {}
+
+    /** Says whether this handle or ID is the signed-in member's own profile. Set by the shell. */
+    var isOwnProfile: (String) -> Boolean = { false }
+
+    /** Opens a personal link of an interactive game in the player. Set by the shell. */
+    var personalLink: (PersonalLinkSpot) -> Unit = {}
+
+    /** Checks if the player is already sitting in this room (expanding it instead of re-opening the preview). */
+    var expandRoomIfActive: (String) -> Boolean = { false }
 
     private val retapped = MutableSharedFlow<AppTab>(extraBufferCapacity = 4)
     private var afterSignIn: (() -> Unit)? = null
@@ -127,6 +137,7 @@ class OnvoRouter(
         route: Route,
         cover: String?,
     ) {
+        if (isShowing(route)) return
         makeRoom()
         move { now ->
             if (route.isOverPage && now.tab == AppTab.Games && now.isWide && !now.splits(AppTab.Games)) {
@@ -144,6 +155,16 @@ class OnvoRouter(
                 .withStack(now.tab, now.stack + PushedPage(now.nextId, route, cover))
                 .copy(sheets = emptyList(), nextId = now.nextId + 1)
         }
+    }
+
+    /** The page in front is this very profile: on top of the stack, or the own one at the root of the You tab. */
+    private fun isShowing(route: Route): Boolean {
+        val target = route as? Route.Profile ?: return false
+        if (target.section != null || target.asks || target.story != null) return false
+        val now = current.value
+        val front = now.stack.lastOrNull()?.route as? Route.Profile
+        if (front != null) return front.handle.equals(target.handle, ignoreCase = true)
+        return now.stack.isEmpty() && now.tab == AppTab.You && isOwnProfile(target.handle)
     }
 
     override fun open(
@@ -296,6 +317,7 @@ class OnvoRouter(
             is AppLink.Game -> open(Route.Game(link.id))
             is AppLink.GameReplies -> open(Route.GameReplies(link.id, link.comment))
             is AppLink.Play -> open(Route.Game(link.id, GameFocus.Play))
+            is AppLink.PersonalLink -> personalLink(PersonalLinkSpot(link.game, link.id))
             is AppLink.Rooms -> link.games.singleOrNull()?.let { open(Route.Rooms(it)) } ?: open(link)
             else -> open(link)
         }
@@ -317,16 +339,24 @@ class OnvoRouter(
 
             is AppLink.Store -> {
                 show(GamesSection.Store)
-                open(link.category?.let { Route.Genre(it) }, AppTab.Games)
+                if (link.category == "interactive") {
+                    open(Route.InteractiveGames, AppTab.Games)
+                } else {
+                    open(link.category?.let { Route.Genre(it) }, AppTab.Games)
+                }
             }
             is AppLink.Game -> open(Route.Game(link.id), AppTab.Games)
             // The way back from the replies leads to their game.
             is AppLink.GameReplies ->
                 replaceStack(AppTab.Games, listOf(Route.Game(link.id), Route.GameReplies(link.id, link.comment)))
             is AppLink.Play -> open(Route.Game(link.id, GameFocus.Play), AppTab.Games)
+            is AppLink.PersonalLink -> personalLink(PersonalLinkSpot(link.game, link.id))
             is AppLink.Preview -> openProject(Route.Project(link.game, version = link.version))
-            // Behind the sheet stays whatever the person was doing.
-            is AppLink.Room -> presentAlone(Sheet.RoomPreview(link.game, link.id))
+            // Behind the sheet stays whatever the person was doing. If already in this room, bring it back.
+            is AppLink.Room ->
+                if (!expandRoomIfActive(link.id)) {
+                    presentAlone(Sheet.RoomPreview(link.game, link.id))
+                }
             is AppLink.Rooms -> {
                 show(GamesSection.Rooms)
                 roomGames.put(link.games.takeIf { it.size > 1 })

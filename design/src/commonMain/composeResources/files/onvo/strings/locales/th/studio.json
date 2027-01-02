@@ -448,5 +448,7 @@
   "studio.store.note.pending": "ONVO กำลังตรวจสอบเวอร์ชันนี้ เมื่อได้รับอนุมัติแล้ว คุณเลือกเวลาเผยแพร่ได้เอง",
   "studio.invite.note": "เพื่อนเล่นผ่านลิงก์ส่วนตัว เกมของคุณจะไม่แสดงในสโตร์",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "เกม"
+  "studio.insights.from.store": "เกม",
+  "studio.project.edit": "แก้ไขด้วย AI",
+  "studio.project.edit.note": "เปิดแชตที่สร้างเกมนี้"
 }

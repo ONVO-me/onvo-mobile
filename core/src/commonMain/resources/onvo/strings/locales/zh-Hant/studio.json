@@ -448,5 +448,7 @@
   "studio.store.note.pending": "ONVO 正在審核此版本。審核通過後，發佈時間由你決定。",
   "studio.invite.note": "朋友透過私人連結來玩，遊戲不會出現在商店裡。",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "遊戲"
+  "studio.insights.from.store": "遊戲",
+  "studio.project.edit": "用 AI 修改",
+  "studio.project.edit.note": "打開做出這個遊戲的對話"
 }

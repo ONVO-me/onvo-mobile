@@ -437,5 +437,8 @@
   "agents.idea.dragons.title": "Souboj draků",
   "agents.idea.dragons.text": "Vytvoř hru, ve které s kamarády létáme na dracích a bojujeme nad hradem.",
   "agents.idea.quiz.title": "Kvíz o nás",
-  "agents.idea.quiz.text": "Vytvoř kvíz o mých kamarádech. Každý napíše tři otázky a vyhrává nejrychlejší správná odpověď."
+  "agents.idea.quiz.text": "Vytvoř kvíz o mých kamarádech. Každý napíše tři otázky a vyhrává nejrychlejší správná odpověď.",
+  "settings.devices.signOutOthers": "Odhlásit všechna ostatní zařízení",
+  "settings.devices.signOutOthersText": "Tohle zařízení zůstane přihlášené.",
+  "settings.devices.othersSignedOut": "Všechna ostatní zařízení jsou odhlášená"
 }

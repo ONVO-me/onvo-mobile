@@ -138,7 +138,7 @@ data class OutboxEntry(
         if (other.removed || other.body.orEmpty() != message.body.orEmpty()) return false
         val theirs = other.game
         val ours = message.game
-        if (theirs?.id != ours?.id || theirs?.kind != ours?.kind || theirs?.room != ours?.room) return false
+        if (theirs?.id != ours?.id || theirs?.kind != ours?.kind || theirs?.room != ours?.room || theirs?.link != ours?.link) return false
         if ((other.image == null) != (message.picture == null)) return false
         // The quote disappears when its original is unsent.
         val quoted = other.reply?.id

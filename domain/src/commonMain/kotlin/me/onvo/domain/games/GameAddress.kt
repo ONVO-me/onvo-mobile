@@ -19,10 +19,16 @@ sealed interface GameAddress {
         val room: String,
     ) : GameAddress
 
+    data class PersonalLink(
+        override val game: String,
+        val id: String,
+    ) : GameAddress
+
     fun url(site: String = SITE): String {
         val games = site.trimEnd('/') + "/games"
         return when (this) {
             is Room -> "$games/$game/rooms/$room"
+            is PersonalLink -> me.onvo.domain.games.PersonalLink.address(game, id, site)
             is Play -> if (GameID.isLink(game)) "$games/share/$game" else "$games/$game/play"
             is Page -> if (GameID.isLink(game)) "$games/share/$game" else "$games/$game" + if (isInvite) "?invite=1" else ""
         }
@@ -43,7 +49,14 @@ sealed interface GameAddress {
             val path = parts.path
             return when (path.firstOrNull()?.lowercase()) {
                 "games" -> page(path.drop(1), parts.query)
-                "game" -> path.getOrNull(1)?.let { play(it, parts.query) }
+                "g", "game" ->
+                    when {
+                        path.size == 4 && path[2] == "i" && GameID.isValid(path[1]) &&
+                            me.onvo.domain.games.PersonalLink.isId(path[3]) ->
+                            PersonalLink(path[1], path[3])
+                        path.size == 2 -> play(path[1], parts.query)
+                        else -> null
+                    }
                 else -> null
             }
         }

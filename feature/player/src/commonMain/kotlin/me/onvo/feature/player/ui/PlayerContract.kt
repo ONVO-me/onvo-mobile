@@ -128,6 +128,24 @@ sealed interface PlayerIntent {
 
     data object Reload : PlayerIntent
 
+    data class AcceptWarning(
+        val id: String,
+    ) : PlayerIntent
+
+    data class DecideLink(
+        val yes: Boolean,
+    ) : PlayerIntent
+
+    data object LinkShared : PlayerIntent
+
+    data object DismissLinkOutdated : PlayerIntent
+
+    data object OpenNewPersonalLink : PlayerIntent
+
+    data object ReloadPersonalLink : PlayerIntent
+
+    data object SharePersonalLink : PlayerIntent
+
     data class Viewport(
         val viewport: GameViewport,
     ) : PlayerIntent
@@ -370,6 +388,7 @@ sealed interface PlayerEffect {
     /** To another app. */
     data class ShareLink(
         val url: String,
+        val title: String? = null,
     ) : PlayerEffect
 
     /** The game of a guest ends with the guest, so it opens again for the member. */

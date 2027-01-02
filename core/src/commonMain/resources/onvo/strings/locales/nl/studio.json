@@ -449,5 +449,7 @@
   "studio.store.note.pending": "ONVO beoordeelt deze versie. Na goedkeuring bepaal jij wanneer je hem publiceert.",
   "studio.invite.note": "Vrienden spelen via een privélink. Je game staat niet in de Store.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Games"
+  "studio.insights.from.store": "Games",
+  "studio.project.edit": "Bewerk met AI",
+  "studio.project.edit.note": "Open de chat waarin deze game is gemaakt"
 }

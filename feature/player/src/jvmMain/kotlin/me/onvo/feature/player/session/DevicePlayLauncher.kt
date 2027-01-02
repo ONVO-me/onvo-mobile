@@ -32,7 +32,7 @@ class DevicePlayLauncher(
         card: Game?,
         needsCurrent: Boolean,
         isSignedIn: Boolean,
-        onResolved: (Game) -> Unit,
+        onResolved: suspend (Game) -> Unit,
         progress: (Double) -> Unit,
     ): PlayLaunch = try {
         val (game, isOffline) = current(gameId, previewVersion, card, needsCurrent)
@@ -106,8 +106,13 @@ class DevicePlayLauncher(
                 val needsSignIn = answer.error is AppError.Auth || answer.error.refusal?.status == 401
                 throw PlayFailureException(if (needsSignIn) PlayFailure.SignIn else PlayFailure.of(answer.error))
             }
-            is AppResult.Success ->
-                when (val delivery = answer.value.delivery) {
+            is AppResult.Success -> {
+                val pkg = answer.value
+                // Guard against a private link rotated while the safety dialog was open.
+                if (pkg.game != target.id || pkg.version != target.version || pkg.sha256 != target.sha256) {
+                    throw PlayFailureException(PlayFailure.Service)
+                }
+                when (val delivery = pkg.delivery) {
                     is GamePackage.Delivery.Archive -> files.bundles.content(delivery.toArchive(), target, progress)
                     is GamePackage.Delivery.Bundle -> {
                         val bytes = delivery.text.encodeToByteArray()
@@ -115,6 +120,7 @@ class DevicePlayLauncher(
                         GameContent.Bundle(bytes)
                     }
                 }
+            }
         }
     }
 

@@ -37,7 +37,9 @@ import me.onvo.feature.games.search.GameSearchScreen
 import me.onvo.feature.games.search.GameSearchState
 import me.onvo.feature.games.state.GameExtras
 import me.onvo.feature.games.state.GameListOrigin
-import me.onvo.feature.games.store.GamesFrame
+import me.onvo.feature.games.store.GamesHeader
+import me.onvo.feature.games.store.GamesHeaderState
+import me.onvo.feature.games.store.GamesPart
 import me.onvo.feature.games.store.Rail
 import me.onvo.feature.games.store.StoreScreen
 import me.onvo.feature.games.store.StoreState
@@ -46,7 +48,6 @@ import me.onvo.feature.games.support.loaded
 import me.onvo.feature.games.support.sampleGames
 import me.onvo.feature.games.support.sampleRooms
 import me.onvo.navigation.AppLink.LibraryShelf
-import me.onvo.navigation.GamesSection
 import me.onvo.shared.cards.rooms.RoomCard
 import me.onvo.testkit.ShotSpec
 import me.onvo.testkit.extremeShots
@@ -94,12 +95,32 @@ class StoreShots {
         state: StoreState,
         language: String,
         grid: LazyGridState = at(0),
-    ) = GamesFrame({}, {}, {}, {}) { header, padding ->
-        StoreScreen(state, {}, header, padding, grid, rooms = { margin ->
-            Rail(tr("rooms.playingNow"), margin, onSeeAll = {}) {
-                items(sampleRooms(language)) { RoomCard(it, Modifier.width(280.dp)) }
-            }
-        })
+    ) {
+        val header = remember { GamesHeaderState() }
+        OnvoPage(
+            topBar = {
+                GamesHeader(
+                    part = GamesPart.Games,
+                    isMember = true,
+                    hasGames = true,
+                    onSelectPart = {},
+                    onSearchGames = {},
+                    onAnalytics = {},
+                    onToggleRoomsSearch = {},
+                    onCreateRoom = {},
+                    onLibrary = {},
+                    onProjects = {},
+                    onBuildChats = {},
+                    state = header,
+                )
+            },
+        ) { padding ->
+            StoreScreen(state, {}, header, padding, grid, rooms = { margin ->
+                Rail(tr("rooms.playingNow"), margin, onSeeAll = {}) {
+                    items(sampleRooms(language)) { RoomCard(it, Modifier.width(280.dp)) }
+                }
+            })
+        }
     }
 
     @Test

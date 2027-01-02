@@ -57,6 +57,8 @@ data class GameBuild(
     val createdAt: Instant? = null,
     val manifest: GameManifest = GameManifest(),
     val review: GameReview? = null,
+    val creator: String? = null,
+    val storeStatus: String? = null,
 )
 
 /** Who would notice a new release. Null means that the room service did not answer. */

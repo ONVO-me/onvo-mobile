@@ -449,5 +449,7 @@
   "studio.store.note.pending": "Sinusuri ng ONVO ang bersyong ito. Kapag naaprubahan na, ikaw ang magpapasya kung kailan ito ipa-publish.",
   "studio.invite.note": "Naglalaro ang mga kaibigan gamit ang pribadong link. Hindi lalabas ang game mo sa Store.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Games"
+  "studio.insights.from.store": "Games",
+  "studio.project.edit": "I-edit gamit ang AI",
+  "studio.project.edit.note": "Buksan ang chat na gumawa sa larong ito"
 }

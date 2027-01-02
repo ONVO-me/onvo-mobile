@@ -55,7 +55,13 @@ class PeopleActions internal constructor(
 
     /** What the share sheet shows of a profile. */
     fun shareItem(person: Author): ShareItem =
-        ShareItem(ShareItem.Kind.Profile, person.toSharePerson(), services?.address?.profile(person.username), person.bio)
+        ShareItem(
+            ShareItem.Kind.Profile,
+            person.toSharePerson(),
+            services?.address?.profile(person.username),
+            person.bio,
+            isOwn = person.id == me.value,
+        )
 
     fun setFollowing(
         person: Author,

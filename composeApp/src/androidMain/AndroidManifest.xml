@@ -99,6 +99,10 @@
                 <data android:pathPrefix="/profile/" />
                 <data android:path="/games" />
                 <data android:pathPrefix="/games/" />
+                <data android:path="/game" />
+                <data android:pathPrefix="/game/" />
+                <data android:path="/g" />
+                <data android:pathPrefix="/g/" />
                 <data android:path="/rooms" />
                 <data android:pathPrefix="/rooms/" />
                 <data android:path="/library" />
@@ -185,6 +189,7 @@
                 <uri-relative-filter-group android:allow="false"><data android:path="/flags" /></uri-relative-filter-group>
                 <uri-relative-filter-group android:allow="false"><data android:path="/fonts" /></uri-relative-filter-group>
                 <uri-relative-filter-group android:allow="false"><data android:path="/forgot-password" /></uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false"><data android:path="/g" /></uri-relative-filter-group>
                 <uri-relative-filter-group android:allow="false"><data android:path="/game" /></uri-relative-filter-group>
                 <uri-relative-filter-group android:allow="false"><data android:path="/icons" /></uri-relative-filter-group>
                 <uri-relative-filter-group android:allow="false"><data android:path="/join" /></uri-relative-filter-group>

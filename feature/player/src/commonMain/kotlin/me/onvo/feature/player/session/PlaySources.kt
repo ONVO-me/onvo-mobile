@@ -97,7 +97,7 @@ interface PlayLauncher {
         needsCurrent: Boolean,
         isSignedIn: Boolean,
         /** Runs once after resolving access and the release, before the document download. */
-        onResolved: (Game) -> Unit = {},
+        onResolved: suspend (Game) -> Unit = {},
         /** From any thread. */
         progress: (Double) -> Unit,
     ): PlayLaunch

@@ -46,11 +46,12 @@ internal fun CommentRow(
     comment: StoryComment,
     isStoryOwner: Boolean,
     canReport: Boolean,
-    /** Null below an answer and when the story has ended. */
+    /** Null when the story has ended. */
     onAnswer: (() -> Unit)?,
     onLike: () -> Unit,
     exits: CommentsExits,
     modifier: Modifier = Modifier,
+    onDelete: (() -> Unit)? = null,
 ) {
     val author = if (comment.isAnonymous) Author.Guest else comment.author
     val menu =
@@ -64,6 +65,9 @@ internal fun CommentRow(
                         exits.onReport(author)
                     },
                 )
+            }
+            if (onDelete != null) {
+                add(MenuEntry(tr("confirm.delete"), OnvoIcon.Trash, isDestructive = true, onClick = onDelete))
             }
         }
     Row(

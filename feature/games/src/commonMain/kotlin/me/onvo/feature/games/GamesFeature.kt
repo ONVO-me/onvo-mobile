@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import me.onvo.feature.games.genre.GenreRoot
 import me.onvo.feature.games.genre.GenreViewModel
+import me.onvo.feature.games.genre.InteractiveGamesRoot
+import me.onvo.feature.games.genre.InteractiveGamesViewModel
 import me.onvo.feature.games.library.LibraryRoot
 import me.onvo.feature.games.library.LibraryViewModel
 import me.onvo.feature.games.page.FeedbackSheetRoot
@@ -33,6 +35,7 @@ object GamesFeature : Feature {
         entry<Route.Game> { GamePageRoot(it.id, it.focus) }
         entry<Route.GameReplies> { GameRepliesRoot(it.id, it.commentId) }
         entry<Route.Genre> { GenreRoot(it.category) }
+        entry<Route.InteractiveGames> { InteractiveGamesRoot() }
         entry<Route.Library> { LibraryRoot(it.shelf) }
         entry<Route.GameSearch> { GameSearchRoot(it.shelf) }
     }
@@ -51,5 +54,6 @@ private val storeModule =
         viewModel { StoreViewModel(get(), get(), get(), get()) }
         viewModel { LibraryViewModel(get(), get(), get(), get()) }
         viewModel { GenreViewModel(it.get(), get(), get(), get()) }
+        viewModel { InteractiveGamesViewModel(get(), get(), get()) }
         viewModel { GameSearchViewModel(it.get(), get(), get(), get(), get(), get()) }
     }

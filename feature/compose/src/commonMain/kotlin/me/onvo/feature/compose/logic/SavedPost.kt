@@ -93,10 +93,11 @@ data class SavedGame(
     val title: String? = null,
     val image: String? = null,
     val creator: String? = null,
+    val link: String? = null,
 ) {
-    constructor(ref: GameRef) : this(ref.id, ref.kind.wire, ref.version, ref.room, ref.shot, ref.title, ref.image, ref.creator)
+    constructor(ref: GameRef) : this(ref.id, ref.kind.wire, ref.version, ref.room, ref.shot, ref.title, ref.image, ref.creator, ref.link)
 
-    val ref: GameRef get() = GameRef(id, GameShareKind.of(kind), version, room, shot, title, image, creator)
+    val ref: GameRef get() = GameRef(id, GameShareKind.of(kind), version, room, shot, title, image, creator, link)
 }
 
 /** The quoted post, with enough of it to show before the server answers. */

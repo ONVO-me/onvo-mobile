@@ -33,6 +33,7 @@ import me.onvo.domain.games.GameID
 import me.onvo.domain.games.GamesRepository
 import me.onvo.domain.games.LibraryRepository
 import me.onvo.domain.games.MoreGames
+import me.onvo.domain.games.PersonalLinkSpot
 import me.onvo.domain.games.RatingsRepository
 import me.onvo.domain.people.FollowsRepository
 import me.onvo.domain.people.PeopleRepository
@@ -40,6 +41,7 @@ import me.onvo.domain.play.PlayActivityApi
 import me.onvo.domain.play.PlayCenter
 import me.onvo.domain.play.PlayMessage
 import me.onvo.domain.play.PlayStage
+import me.onvo.domain.play.openLink
 import me.onvo.domain.play.play
 import me.onvo.domain.rooms.Room
 import me.onvo.domain.rooms.RoomsRepository
@@ -326,6 +328,7 @@ class GamePageViewModel(
         if (state.value.isGone) return
         when {
             state.value.isMinimized -> play.expand()
+            game.isInteractive -> asMember(SignInReason.General, GamePageIntent.Play) { play.openLink(PersonalLinkSpot(id, null)) }
             game.allowsGuests -> play.play(id)
             else -> asMember(SignInReason.General, GamePageIntent.Play) { play.play(id) }
         }

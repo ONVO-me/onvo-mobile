@@ -31,8 +31,27 @@ data class SavedStory(
             buildSet {
                 roll.photos.forEach { add(it.id) }
                 parcel?.frames?.forEach { add(it.file) }
+                parcel?.video?.posterFile?.let { add(it) }
+                parcel?.video?.overlayFile?.let { add(it) }
             }
 }
+
+/** A finished video story queued for upload and publish. */
+@Immutable
+@Serializable
+data class SavedVideoParcel(
+    val id: String,
+    val file: String,
+    val width: Int,
+    val height: Int,
+    val duration: Double,
+    val start: Double,
+    val end: Double,
+    val place: SavedPlacement? = null,
+    val posterFile: String? = null,
+    val overlayFile: String? = null,
+    val caption: String? = null,
+)
 
 /** The finished pictures, so that sending them needs no screen. */
 @Immutable
@@ -42,6 +61,7 @@ data class SavedParcel(
     val days: Int? = null,
     /** The live story that makes room for this one. */
     val replaces: String? = null,
+    val video: SavedVideoParcel? = null,
 ) {
     @Immutable
     @Serializable

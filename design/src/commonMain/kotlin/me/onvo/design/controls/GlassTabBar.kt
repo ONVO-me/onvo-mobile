@@ -253,7 +253,7 @@ private fun Tab(
                 if (item.badge > 0) stateDescription = item.badge.toString()
             },
     ) {
-        val tint = if (isOpen) colors.accent else colors.text
+        val tint = colors.text
         Column(
             Modifier.fillMaxSize().graphicsLayer {
                 val scale = 1f + 0.12f * focus()

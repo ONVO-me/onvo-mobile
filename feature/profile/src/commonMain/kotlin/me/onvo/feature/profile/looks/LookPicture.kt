@@ -30,6 +30,7 @@ import kotlinx.coroutines.delay
 import me.onvo.core.text.Strings
 import me.onvo.design.badges.LockMark
 import me.onvo.design.controls.pressable
+import me.onvo.design.media.ImagePlaceholder
 import me.onvo.design.media.RemoteImage
 import me.onvo.design.theme.OnvoColors
 import me.onvo.design.theme.OnvoSpacing
@@ -46,6 +47,7 @@ internal fun LookPicture(
     radius: Dp,
     modifier: Modifier = Modifier,
     isLocked: Boolean = false,
+    motionUrl: String? = null,
 ) {
     val shape = RoundedCornerShape(radius)
     Box(
@@ -60,6 +62,16 @@ internal fun LookPicture(
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
         )
+        // Animated look preview rendered over the still image while it loads.
+        if (motionUrl != null) {
+            RemoteImage(
+                url = motionUrl,
+                label = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                placeholder = ImagePlaceholder.None,
+            )
+        }
         if (isLocked) {
             LockMark(
                 size = 22.dp,

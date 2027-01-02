@@ -30,11 +30,25 @@ interface VideoPlayer {
         loops: Boolean = false,
     )
 
+    /** Loads a clipped range `[startMs, endMs]` (for trimmed story previews). */
+    fun loadRange(
+        url: String,
+        startMs: Long = 0L,
+        endMs: Long? = null,
+        loops: Boolean = false,
+    ) = load(url, loops)
+
     fun play()
 
     fun pause()
 
     fun seekTo(positionMs: Long)
+
+    /** Frame-accurate seek for scrubbing trim handles and syncing story playback. */
+    fun seekExact(positionMs: Long) = seekTo(positionMs)
+
+    /** Synchronous read of current playhead in milliseconds. */
+    fun currentPositionMs(): Long = position.value
 
     /** Other apps keep playing while a video is muted. With sound, they pause. */
     fun setMuted(isMuted: Boolean)

@@ -30,9 +30,11 @@ kotlin {
             // EncryptedSharedPreferences.create). The 1.1.0-alpha line provides the
             // MasterKey builder API the code uses (1.0.0 only has the deprecated MasterKeys).
             implementation(libs.androidx.security.crypto)
-            // Media3 ExoPlayer for the AudioPlayer actual
+            // Media3 ExoPlayer & Transformer for audio/video playback, trim & compress
             implementation(libs.media3.exoplayer)
             implementation(libs.media3.common)
+            implementation(libs.media3.transformer)
+            implementation(libs.media3.effect)
             // Music that goes on in the background, with the controls of the system
             implementation(libs.media3.session)
             // Activity Result APIs (PickVisualMedia photo picker) for AndroidImagePicker.

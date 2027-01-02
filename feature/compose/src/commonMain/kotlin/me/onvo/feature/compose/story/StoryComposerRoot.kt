@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +63,8 @@ import me.onvo.feature.compose.picture.storyBytes
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.Sheet
 import me.onvo.navigation.StoryDraft
+import me.onvo.platform.media.MediaKind
+import me.onvo.platform.media.PickTypes
 import me.onvo.shared.cards.picker.GamePicker
 import me.onvo.shared.people.picker.PeoplePicker
 import me.onvo.shared.people.picker.PeoplePickerModel
@@ -87,11 +90,28 @@ internal fun StoryComposerRoot(
     var panel by rememberSaveable { mutableStateOf<StoryPanel?>(null) }
     var writing by remember { mutableStateOf<Sticker?>(null) }
     var isReplacing by rememberSaveable { mutableStateOf(false) }
+    var isTrimming by rememberSaveable { mutableStateOf(false) }
+    val clipLoop = remember { StoryClipLoop() }
+
+    DisposableEffect(clipLoop) { onDispose { clipLoop.release() } }
+    LaunchedEffect(state.clip == null) { if (state.clip == null) isTrimming = false }
 
     val pictures =
-        rememberPictureSource(most = if (isReplacing) 1 else state.room) { picked ->
-            val sources = picked.map { media -> suspend { storyBytes(media) } }
-            if (isReplacing) onIntent(StoryIntent.ReplacePhoto(sources.first())) else onIntent(StoryIntent.AddPhotos(sources))
+        rememberPictureSource(
+            most = if (isReplacing) 1 else state.room,
+            types = if (state.roll.isEmpty && !isReplacing) PickTypes.ImagesAndVideos else PickTypes.Images,
+        ) { picked ->
+            if (!isReplacing && state.roll.isEmpty) {
+                val video = picked.firstOrNull { it.kind == MediaKind.Video }
+                if (video != null) {
+                    onIntent(StoryIntent.AddVideo(video.uri))
+                    return@rememberPictureSource
+                }
+            }
+            val sources = picked.filter { it.kind == MediaKind.Image }.map { media -> suspend { storyBytes(media) } }
+            if (sources.isNotEmpty()) {
+                if (isReplacing) onIntent(StoryIntent.ReplacePhoto(sources.first())) else onIntent(StoryIntent.AddPhotos(sources))
+            }
             isReplacing = false
         }
 
@@ -108,11 +128,16 @@ internal fun StoryComposerRoot(
             }
         }
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { onIntent(StoryIntent.Pause) }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { clipLoop.setActive(true) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        clipLoop.setActive(false)
+        onIntent(StoryIntent.Pause)
+    }
     BackHandler {
         when {
             writing != null -> writing = null
             panel != null -> panel = null
+            isTrimming -> isTrimming = false
             else -> onIntent(StoryIntent.Leave)
         }
     }
@@ -140,6 +165,7 @@ internal fun StoryComposerRoot(
                     StoryTool.Text -> writing = Sticker(kind = Sticker.Kind.Text, text = "")
                     StoryTool.Stickers -> panel = StoryPanel.Stickers
                     StoryTool.Ink -> panel = StoryPanel.Ink
+                    StoryTool.Trim -> isTrimming = !isTrimming
                     StoryTool.Plans -> navigator.present(Sheet.Membership())
                     StoryTool.ViewLive -> state.live?.let { navigator.present(Sheet.Story(it.id)) }
                 }
@@ -149,6 +175,8 @@ internal fun StoryComposerRoot(
             writing = writing?.id,
             hasCamera = pictures.hasCamera,
             onPresent = navigator::present,
+            clipLoop = clipLoop,
+            isTrimming = isTrimming,
         )
         writing?.let { sticker ->
             TextStickerEditor(

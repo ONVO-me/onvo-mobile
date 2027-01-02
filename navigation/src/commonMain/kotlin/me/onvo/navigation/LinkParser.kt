@@ -65,7 +65,14 @@ private class LinkParser(
             "id" -> AppLink.MyLink
             "profile" -> next?.let(::handle)?.let { AppLink.Profile(it) }
             "games" -> games(rest)
-            "game" -> next?.let(::play)
+            "g", "game" ->
+                if (rest.size == 3 && rest[1] == "i" && isGame(rest[0]) && isPersonalLink(rest[2])) {
+                    AppLink.PersonalLink(rest[0], rest[2])
+                } else if (next == null) {
+                    games(rest)
+                } else {
+                    play(next)
+                }
             "rooms" ->
                 if (next == "game" && rest.size > 1) {
                     AppLink.Rooms(rest[1].split(',').filter(::isGame))
@@ -211,6 +218,8 @@ private class LinkParser(
 
     private fun isRoom(text: String) = text.length == 20 && text.all { it in '0'..'9' || it in 'a'..'f' }
 
+    private fun isPersonalLink(text: String) = text.length == 32 && text.all { it in '0'..'9' || it in 'a'..'f' }
+
     private fun isLowerAlphanumeric(char: Char) = char in 'a'..'z' || char in '0'..'9'
 
     /** The words of addresses are the names of the entries in lower case. */
@@ -224,7 +233,7 @@ private class LinkParser(
         val reserved =
             (
                 "_next about api app ar art ask assets authorize blog bookmarks dashboard dashboard-preview design discover docs " +
-                    "docs-raw en events features film flags fonts forgot-password game games home icons id inbox join library licenses login " +
+                    "docs-raw en events features film flags fonts forgot-password g game games home icons id inbox join library licenses login " +
                     "logout my-games notifications oauth oauth-callback people posts pricing privacy profile providers reset-password " +
                     "rooms safety search settings share showcase signup snap-redirect social stills studio terms thread timeline ui v3 " +
                     "verify-code verify-email"

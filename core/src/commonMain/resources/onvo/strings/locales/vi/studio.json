@@ -448,5 +448,7 @@
   "studio.store.note.pending": "ONVO đang xét duyệt phiên bản này. Sau khi được duyệt, bạn quyết định khi nào phát hành.",
   "studio.invite.note": "Bạn bè chơi bằng liên kết riêng tư. Game không hiện trong kho game.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Game"
+  "studio.insights.from.store": "Game",
+  "studio.project.edit": "Sửa bằng AI",
+  "studio.project.edit.note": "Mở cuộc trò chuyện đã tạo ra trò chơi này"
 }

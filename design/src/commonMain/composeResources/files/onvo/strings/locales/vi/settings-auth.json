@@ -429,5 +429,8 @@
   "agents.idea.dragons.title": "Trận chiến rồng",
   "agents.idea.dragons.text": "Tạo game mà tôi và bạn bè cưỡi rồng chiến đấu phía trên một lâu đài.",
   "agents.idea.quiz.title": "Đố vui về tụi mình",
-  "agents.idea.quiz.text": "Tạo trò đố vui về bạn bè tôi. Mỗi người viết ba câu hỏi, ai trả lời đúng nhanh nhất thì thắng."
+  "agents.idea.quiz.text": "Tạo trò đố vui về bạn bè tôi. Mỗi người viết ba câu hỏi, ai trả lời đúng nhanh nhất thì thắng.",
+  "settings.devices.signOutOthers": "Đăng xuất khỏi mọi thiết bị khác",
+  "settings.devices.signOutOthersText": "Thiết bị này vẫn đăng nhập.",
+  "settings.devices.othersSignedOut": "Đã đăng xuất khỏi mọi thiết bị khác"
 }

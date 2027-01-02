@@ -246,5 +246,13 @@
   "rings.color.grape": "Strugure",
   "rings.color.lava": "Lavă",
   "rings.color.rainbow": "Curcubeu",
-  "rings.color.ink": "Cerneală"
+  "rings.color.ink": "Cerneală",
+  "stories.composer.media": "Fotografie sau video",
+  "stories.video.trim": "Scurtează",
+  "stories.video.mute": "Fără sunet",
+  "stories.video.unmute": "Cu sunet",
+  "stories.video.tooLong": "Videoclipurile pot avea cel mult {time}. Scurtează-l ca să-l distribui.",
+  "stories.video.openError": "Videoclipul nu a putut fi deschis. Alege altul.",
+  "stories.video.uploadError": "Videoclipul tău nu a putut fi încărcat. Încearcă din nou.",
+  "stories.video.tooLarge": "Acest videoclip este prea mare. Scurtează-l și încearcă din nou."
 }

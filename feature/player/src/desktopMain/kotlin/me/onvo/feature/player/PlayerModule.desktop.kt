@@ -32,6 +32,7 @@ internal actual val playerSystemModule: Module =
                 system = get(),
                 haptics = get(),
                 preferences = MemoryPreferences(),
+                links = getOrNull(),
                 transport = { UnavailableVoiceTransport() },
             )
         }

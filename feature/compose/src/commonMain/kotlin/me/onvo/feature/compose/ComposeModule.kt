@@ -54,7 +54,16 @@ internal val composeModule =
         single(PostShelf) { Handover<String>() }
         single(StoryShelf) { Handover<String>() }
         single { PostOutbox(get<Shelf<SavedPost>>(PostShelf), get(), get(), get(), get<AppCoroutineScope>().scope, get()) }
-        single { StoryOutbox(get<Shelf<SavedStory>>(StoryShelf), get(), get(), get<AppCoroutineScope>().scope, get()) }
+        single {
+            StoryOutbox(
+                get<Shelf<SavedStory>>(StoryShelf),
+                get(),
+                get(),
+                get<AppCoroutineScope>().scope,
+                get(),
+                uploads = get(),
+            )
+        }
         single {
             Leftovers(get<Shelf<SavedPost>>(PostShelf), get<Shelf<SavedStory>>(StoryShelf), get<AppCoroutineScope>())
         } bind SessionScopedCache::class
@@ -84,6 +93,7 @@ internal val composeModule =
                 afterwards = get<AppCoroutineScope>().scope,
                 worker = get<DispatcherProvider>().default,
                 saved = get(),
+                uploads = get(),
             )
         }
         viewModel {

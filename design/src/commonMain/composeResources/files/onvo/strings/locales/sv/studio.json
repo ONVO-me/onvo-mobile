@@ -449,5 +449,7 @@
   "studio.store.note.pending": "ONVO granskar den här versionen. När den har godkänts bestämmer du när du vill publicera den.",
   "studio.invite.note": "Vänner spelar via en privat länk. Spelet syns inte i Store.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Spel"
+  "studio.insights.from.store": "Spel",
+  "studio.project.edit": "Redigera med AI",
+  "studio.project.edit.note": "Öppna chatten som byggde spelet"
 }

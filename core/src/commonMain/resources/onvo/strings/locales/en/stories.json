@@ -242,5 +242,13 @@
   "rings.color.grape": "Grape",
   "rings.color.lava": "Lava",
   "rings.color.rainbow": "Rainbow",
-  "rings.color.ink": "Ink"
+  "rings.color.ink": "Ink",
+  "stories.composer.media": "Photo or video",
+  "stories.video.trim": "Trim",
+  "stories.video.mute": "Mute",
+  "stories.video.unmute": "Unmute",
+  "stories.video.tooLong": "Videos can be up to {time} long. Trim it to share.",
+  "stories.video.openError": "Couldn’t open that video. Choose another one.",
+  "stories.video.uploadError": "Couldn’t upload your video. Try again.",
+  "stories.video.tooLarge": "This video is too large. Trim it and try again."
 }

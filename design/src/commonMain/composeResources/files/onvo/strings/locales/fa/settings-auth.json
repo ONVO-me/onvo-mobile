@@ -433,5 +433,8 @@
   "agents.idea.dragons.title": "نبرد اژدهاها",
   "agents.idea.dragons.text": "یک بازی بساز که من و دوستانم سوار اژدها شویم و بالای یک قلعه بجنگیم.",
   "agents.idea.quiz.title": "مسابقه دربارهٔ ما",
-  "agents.idea.quiz.text": "یک مسابقهٔ پرسش و پاسخ دربارهٔ دوستانم بساز. هر کس سه سؤال بنویسد و سریع‌ترین جواب درست برنده شود."
+  "agents.idea.quiz.text": "یک مسابقهٔ پرسش و پاسخ دربارهٔ دوستانم بساز. هر کس سه سؤال بنویسد و سریع‌ترین جواب درست برنده شود.",
+  "settings.devices.signOutOthers": "خروج از همهٔ دستگاه‌های دیگر",
+  "settings.devices.signOutOthersText": "در این دستگاه وارد می‌مانید.",
+  "settings.devices.othersSignedOut": "خروج از همهٔ دستگاه‌های دیگر انجام شد"
 }

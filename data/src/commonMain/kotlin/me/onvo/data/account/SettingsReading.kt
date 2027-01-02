@@ -80,6 +80,7 @@ internal fun JsonRow.profileLook(): ProfileLook? {
         image = image,
         linkImage = row("link_image")?.lookPicture(),
         storyImage = row("story_image")?.lookPicture(),
+        motion = row("animated_image")?.lookPicture(),
         previewUrl = preview,
         moods = texts("moods").toImmutableList(),
         isPlus = flag("plus", or = false),

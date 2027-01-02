@@ -242,5 +242,13 @@
   "rings.color.grape": "Szőlő",
   "rings.color.lava": "Láva",
   "rings.color.rainbow": "Szivárvány",
-  "rings.color.ink": "Tinta"
+  "rings.color.ink": "Tinta",
+  "stories.composer.media": "Fotó vagy videó",
+  "stories.video.trim": "Vágás",
+  "stories.video.mute": "Némítás",
+  "stories.video.unmute": "Hang be",
+  "stories.video.tooLong": "A videó legfeljebb {time} hosszú lehet. Vágd meg a megosztáshoz.",
+  "stories.video.openError": "Nem sikerült megnyitni a videót. Válassz másikat.",
+  "stories.video.uploadError": "Nem sikerült feltölteni a videód. Próbáld újra.",
+  "stories.video.tooLarge": "Ez a videó túl nagy. Vágd meg, és próbáld újra."
 }

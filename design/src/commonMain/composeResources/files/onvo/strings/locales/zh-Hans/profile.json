@@ -306,5 +306,7 @@
   "looks.kind.storyNote": "你分享主页时，放进动态的画面。",
   "settings.profileForm.language": "公开个人资料语言",
   "settings.profileForm.accountLanguage": "与我的账号相同",
-  "public.useProfileLanguage": "使用个人资料语言"
+  "public.useProfileLanguage": "使用个人资料语言",
+  "share.profile.mine": "在 ONVO 上看看我的主页",
+  "share.profile.theirs": "ONVO 上的 {name}"
 }

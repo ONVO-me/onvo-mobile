@@ -83,7 +83,15 @@ class StoryShots {
         caption: String? = null,
         game: GameRef? = null,
         change: Story.() -> Story = { this },
-    ) = Story(id, person.author(language), photo, game, caption, now - 3.hours, now + 21.hours).change()
+    ) = Story(
+        id = id,
+        user = person.author(language),
+        imageUrl = photo,
+        game = game,
+        caption = caption,
+        createdAt = now - 3.hours,
+        expiresAt = now + 21.hours,
+    ).change()
 
     private fun state(
         story: Story,

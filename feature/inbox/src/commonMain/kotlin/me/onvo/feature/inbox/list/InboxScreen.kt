@@ -321,7 +321,7 @@ private fun InboxBar(
     var isOpen by remember { mutableStateOf(false) }
     OnvoTopBar(tr("inbox.title"), state = rememberTopBarState(list)) {
         IconButton(OnvoIcon.Compose, tr("inbox.list.new"), doors.onWrite)
-        IconButton(OnvoIcon.Link, tr("inbox.link.share"), doors.onShareLink)
+        IconButton(OnvoIcon.Share, tr("inbox.link.share"), doors.onShareLink)
         IconButton(OnvoIcon.Bell, tr("shell.nav.notifications"), bar.onNotifications, badge = state.notificationCount)
         Box {
             IconButton(OnvoIcon.More, tr("inbox.list.options"), { isOpen = true })

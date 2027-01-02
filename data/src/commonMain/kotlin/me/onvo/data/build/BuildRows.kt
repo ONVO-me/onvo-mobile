@@ -60,6 +60,8 @@ internal fun JsonRow.gameBuild() = GameBuild(
     createdAt = date("created_at"),
     manifest = gameManifest(),
     review = row("review")?.gameReview(),
+    creator = text("creator"),
+    storeStatus = text("store_status"),
 )
 
 internal fun JsonRow.gameImpact() = GameImpact(live = int("live"), players = int("players"), rooms = int("rooms"))

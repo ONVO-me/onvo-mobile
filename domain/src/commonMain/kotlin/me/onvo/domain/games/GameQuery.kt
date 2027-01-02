@@ -9,7 +9,7 @@ data class GameQuery(
     /** A username. */
     val creator: String? = null,
 ) {
-    enum class Mode { All, Online, Solo }
+    enum class Mode { All, Online, Solo, Interactive }
 
     /** [Standard] is newest in the Store, and last saved or last played on a shelf. */
     enum class Sort { Standard, Popular, Rating }

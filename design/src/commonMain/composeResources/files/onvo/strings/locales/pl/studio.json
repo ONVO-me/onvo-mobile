@@ -451,5 +451,7 @@
   "studio.store.note.pending": "ONVO sprawdza tę wersję. Po zatwierdzeniu to ty decydujesz, kiedy ją opublikować.",
   "studio.invite.note": "Znajomi grają przez prywatny link. Gry nie widać w katalogu.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Gry"
+  "studio.insights.from.store": "Gry",
+  "studio.project.edit": "Edytuj z AI",
+  "studio.project.edit.note": "Otwórz czat, w którym powstała ta gra"
 }

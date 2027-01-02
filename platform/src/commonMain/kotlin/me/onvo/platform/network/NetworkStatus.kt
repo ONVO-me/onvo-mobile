@@ -1,5 +1,6 @@
 package me.onvo.platform.network
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -8,7 +9,12 @@ import kotlinx.coroutines.flow.StateFlow
  */
 interface NetworkStatus {
     val isOnline: StateFlow<Boolean>
+
+    /** True on cellular/metered or low-data-mode networks, where lighter video streams are preferred. */
+    val isConstrained: StateFlow<Boolean> get() = NotConstrained
 }
+
+private val NotConstrained = MutableStateFlow(false)
 
 expect class NetworkStatusFactory() {
     fun create(): NetworkStatus

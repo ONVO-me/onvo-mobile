@@ -6,6 +6,7 @@ import kotlinx.collections.immutable.toImmutableList
 import me.onvo.core.format.OnvoFormat
 import me.onvo.design.icons.OnvoIcon
 import me.onvo.domain.account.NotificationPreference
+import me.onvo.domain.games.PersonalLinkSpot
 import me.onvo.domain.notifications.AppNotification
 import me.onvo.domain.notifications.AppNotification.Kind
 import me.onvo.domain.notifications.NotificationFilter
@@ -25,7 +26,7 @@ internal val Kind.preference: NotificationPreference?
             Kind.StoryLike -> NotificationPreference.StoryLikes
             Kind.StoryView -> NotificationPreference.StoryViews
             Kind.StoryComment -> NotificationPreference.StoryComments
-            Kind.GameComment -> NotificationPreference.GameComments
+            Kind.GameComment, Kind.GameResponse -> NotificationPreference.GameComments
             Kind.RoomReady -> NotificationPreference.RoomReady
         }
 
@@ -43,6 +44,7 @@ internal val Kind.words: String
             Kind.StoryView -> "notif.story_view"
             Kind.StoryComment -> "notif.story_comment"
             Kind.GameComment -> "alerts.text.gameComment"
+            Kind.GameResponse -> "notice.game_response"
             Kind.RoomReady -> "alerts.text.roomReady"
             Kind.PlusGift -> "alerts.text.plusGift"
             Kind.CrewInvite -> "alerts.text.crewInvite"
@@ -59,7 +61,7 @@ internal val Kind.icon: OnvoIcon
             Kind.Repost -> OnvoIcon.Repost
             Kind.StoryView -> OnvoIcon.Eye
             Kind.StoryComment -> OnvoIcon.Comment
-            Kind.GameComment -> OnvoIcon.Games
+            Kind.GameComment, Kind.GameResponse -> OnvoIcon.Games
             Kind.RoomReady -> OnvoIcon.People
             Kind.PlusGift -> OnvoIcon.Gift
             Kind.CrewInvite, Kind.CrewJoined -> OnvoIcon.People
@@ -68,10 +70,14 @@ internal val Kind.icon: OnvoIcon
 internal val NotificationFilter.titleKey: String
     get() = if (this == NotificationFilter.Games) "alerts.filter.games" else "notif.filter.${name.lowercase()}"
 
-/** Where a tap leads: a page, the story viewer or a private gift receipt. */
+/** Where a tap leads: a page, the story viewer, a personal game link, or a private gift receipt. */
 internal sealed interface NoticeTarget {
     data class Page(
         val route: Route,
+    ) : NoticeTarget
+
+    data class Link(
+        val spot: PersonalLinkSpot,
     ) : NoticeTarget
 
     data class Gift(
@@ -90,6 +96,7 @@ internal fun AppNotification.target(me: String?): NoticeTarget? = when (val plac
     is AppNotification.Destination.Post -> NoticeTarget.Page(Route.Thread(place.id, place.message))
     is AppNotification.Destination.Question -> NoticeTarget.Page(Route.Question(place.id))
     is AppNotification.Destination.Game -> NoticeTarget.Page(Route.GameReplies(place.id, place.comment))
+    is AppNotification.Destination.Link -> NoticeTarget.Link(PersonalLinkSpot(place.game, place.id))
     is AppNotification.Destination.Gift -> NoticeTarget.Gift(this, place)
     is AppNotification.Destination.Story -> NoticeTarget.Viewer(Sheet.Story(place.id, owner = me, panel = kind.panel))
     // Several new followers are in the own list, one is a profile.

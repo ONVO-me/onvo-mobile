@@ -306,5 +306,7 @@
   "looks.kind.storyNote": "Yang masuk ke ceritamu saat kamu membagikan halamanmu.",
   "settings.profileForm.language": "Bahasa profil publik",
   "settings.profileForm.accountLanguage": "Sama dengan akun saya",
-  "public.useProfileLanguage": "Gunakan bahasa profil"
+  "public.useProfileLanguage": "Gunakan bahasa profil",
+  "share.profile.mine": "Lihat profilku di ONVO",
+  "share.profile.theirs": "{name} di ONVO"
 }

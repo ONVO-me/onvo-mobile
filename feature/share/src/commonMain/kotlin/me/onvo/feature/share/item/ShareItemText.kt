@@ -10,7 +10,7 @@ import me.onvo.navigation.ShareItem
 @ReadOnlyComposable
 internal fun ShareItem.message(): String = when (kind) {
     ShareItem.Kind.Post -> PostShare.text(question, text, url.orEmpty().length)
-    ShareItem.Kind.Profile -> if (author.username.isEmpty()) author.name else "@${author.username}"
+    ShareItem.Kind.Profile -> if (isOwn) tr("share.profile.mine") else tr("share.profile.theirs", "name" to author.name)
     ShareItem.Kind.MessageLink -> tr("inbox.link.text")
     ShareItem.Kind.Question -> question.orEmpty()
     ShareItem.Kind.Story -> tr("stories.share.text", "username" to author.username)

@@ -433,5 +433,8 @@
   "agents.idea.dragons.title": "Drakengevecht",
   "agents.idea.dragons.text": "Maak een game waarin mijn vrienden en ik op draken rijden en boven een kasteel vechten.",
   "agents.idea.quiz.title": "Quiz over ons",
-  "agents.idea.quiz.text": "Maak een quiz over mijn vrienden. Iedereen schrijft drie vragen, en het snelste goede antwoord wint."
+  "agents.idea.quiz.text": "Maak een quiz over mijn vrienden. Iedereen schrijft drie vragen, en het snelste goede antwoord wint.",
+  "settings.devices.signOutOthers": "Log uit op alle andere apparaten",
+  "settings.devices.signOutOthersText": "Op dit apparaat blijf je ingelogd.",
+  "settings.devices.othersSignedOut": "Uitgelogd op alle andere apparaten"
 }

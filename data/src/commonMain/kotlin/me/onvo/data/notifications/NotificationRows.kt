@@ -7,6 +7,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.serialization.json.JsonNull
 import me.onvo.data.api.JsonRow
 import me.onvo.data.people.affiliation
+import me.onvo.domain.games.PersonalLink
 import me.onvo.domain.notifications.AppNotification
 import me.onvo.domain.notifications.AppNotification.Destination
 import me.onvo.domain.notifications.AppNotification.Kind
@@ -44,7 +45,7 @@ fun JsonRow.notification(): AppNotification? {
 private val fromGuests = setOf(Kind.Question, Kind.Reply, Kind.Answer, Kind.StoryComment)
 
 /** These have no text of their own. What the server adds there belongs to something else. */
-private val withoutText = setOf(Kind.StoryLike, Kind.StoryView, Kind.Follow, Kind.PlusGift)
+private val withoutText = setOf(Kind.StoryLike, Kind.StoryView, Kind.Follow, Kind.PlusGift, Kind.GameResponse)
 
 private fun kind(
     type: String?,
@@ -71,6 +72,7 @@ private fun kind(
     "system" ->
         when (detail) {
             "game_comment" -> Kind.GameComment
+            "game_response" -> Kind.GameResponse
             "room_ready" -> Kind.RoomReady
             "crew_invite" -> Kind.CrewInvite
             "crew_joined" -> Kind.CrewJoined
@@ -92,6 +94,12 @@ private fun JsonRow.destination(): Destination? = when (string("type")) {
         if (order != null && months != null && months in 1..12) Destination.Gift(order.toString(), months) else null
     }
     "game" -> text("game")?.let { game -> id("comment_id")?.let { Destination.Game(game, it) } }
+    "game_instance" ->
+        text("game")?.let { game ->
+            text("instance")?.takeIf(PersonalLink::isId)?.let { id ->
+                Destination.Link(game, id, text("title").orEmpty())
+            }
+        }
     else -> null
 }
 
@@ -104,7 +112,7 @@ private fun destination(
     Kind.Reply, Kind.Answer, Kind.Like, Kind.Repost -> target?.let { Destination.Post(it) }
     Kind.Follow -> actor?.let(Destination::Profile)
     Kind.StoryLike, Kind.StoryView, Kind.StoryComment -> target?.let(Destination::Story)
-    Kind.GameComment, Kind.RoomReady, Kind.PlusGift, Kind.CrewInvite, Kind.CrewJoined -> null
+    Kind.GameComment, Kind.GameResponse, Kind.RoomReady, Kind.PlusGift, Kind.CrewInvite, Kind.CrewJoined -> null
 }
 
 /** The only place where the API calls a display name `name`. */

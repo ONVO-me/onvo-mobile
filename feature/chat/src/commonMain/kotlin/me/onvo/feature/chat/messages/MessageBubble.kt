@@ -33,11 +33,11 @@ internal val ChatRow.Message.isBare: Boolean
             line.message.story == null &&
             content.text?.let(ChatText::isOnlyEmoji) == true
 
-/** False for a message that is only a card or photo without words or quote. */
+/** False for a message that is only a card, page or photo without words or quote. */
 internal val ChatRow.Message.hasBubble: Boolean
     get() =
         content.text != null ||
-            (content.card == null && line.message.image == null && line.message.story == null) ||
+            (content.card == null && content.page == null && line.message.image == null && line.message.story == null) ||
             line.message.reply != null ||
             (line.message.isStoryReply && line.message.story == null)
 
@@ -96,7 +96,7 @@ internal fun MessageBubble(
         when {
             text != null -> MessageText(text, message, scene, isMine, links)
             // Something this app does not open. Its address is any text the sender chose, so nothing loads it.
-            row.content.card == null && message.image == null ->
+            row.content.card == null && row.content.page == null && message.image == null ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(OnvoIcon.Attach, null, size = 18.dp, tint = quiet)
                     Text(tr("dm.attachment"), style = OnvoTheme.type.callout, color = quiet)

@@ -334,5 +334,7 @@
   "looks.kind.storyNote": "Tohle se objeví v tvém příběhu, když sdílíš svoji stránku.",
   "settings.profileForm.language": "Jazyk veřejného profilu",
   "settings.profileForm.accountLanguage": "Stejný jako u účtu",
-  "public.useProfileLanguage": "Použít jazyk profilu"
+  "public.useProfileLanguage": "Použít jazyk profilu",
+  "share.profile.mine": "Podívej se na můj profil na ONVO",
+  "share.profile.theirs": "{name} na ONVO"
 }

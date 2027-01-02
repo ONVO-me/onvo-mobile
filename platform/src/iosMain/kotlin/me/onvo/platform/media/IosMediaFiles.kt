@@ -4,6 +4,7 @@ package me.onvo.platform.media
 
 import kotlin.coroutines.resume
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -18,10 +19,19 @@ import kotlinx.coroutines.withContext
 import me.onvo.core.error.AppError
 import me.onvo.core.result.AppResult
 import me.onvo.platform.system.topMostViewController
+import platform.AVFoundation.AVMediaTypeVideo
+import platform.AVFoundation.AVURLAsset
+import platform.AVFoundation.AVAssetTrack
+import platform.AVFoundation.duration
+import platform.AVFoundation.naturalSize
+import platform.AVFoundation.preferredTransform
+import platform.AVFoundation.tracksWithMediaType
 import platform.CoreGraphics.CGContextRotateCTM
 import platform.CoreGraphics.CGContextTranslateCTM
 import platform.CoreGraphics.CGRectMake
+import platform.CoreGraphics.CGSizeApplyAffineTransform
 import platform.CoreGraphics.CGSizeMake
+import platform.CoreMedia.CMTimeGetSeconds
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSTemporaryDirectory
@@ -63,11 +73,25 @@ private class IosMediaFiles : MediaFiles {
         val lower = path.lowercase()
         val isVideo = lower.endsWith(".mp4") || lower.endsWith(".mov") || lower.endsWith(".m4v")
         if (isVideo) {
+            val url = NSURL.fileURLWithPath(path)
+            val asset = AVURLAsset(uRL = url, options = null)
+            val durSec = CMTimeGetSeconds(asset.duration)
+            val durMs = if (durSec.isFinite() && durSec > 0.0) (durSec * 1000.0).toLong() else null
+            val track = asset.tracksWithMediaType(AVMediaTypeVideo).firstOrNull() as? AVAssetTrack
+            val (w, h) =
+                track?.let {
+                    CGSizeApplyAffineTransform(it.naturalSize, it.preferredTransform).useContents {
+                        abs(width).roundToInt() to abs(height).roundToInt()
+                    }
+                } ?: (0 to 0)
             return@withContext PickedMedia(
                 uri = uri,
                 kind = MediaKind.Video,
                 mimeType = if (lower.endsWith(".mov")) "video/quicktime" else "video/mp4",
+                width = w,
+                height = h,
                 sizeBytes = data.length.toLong(),
+                durationMillis = durMs,
             )
         }
         val image = UIImage.imageWithData(data) ?: return@withContext null
@@ -197,6 +221,20 @@ private class IosMediaFiles : MediaFiles {
     override fun newCameraFile(): CameraFile {
         val outPath = "${workDir()}/${NSUUID().UUIDString}.jpg"
         return CameraFile(uri = NSURL.fileURLWithPath(outPath).absoluteString ?: outPath)
+    }
+
+    override suspend fun copyVideoToTemp(uri: String): String? = withContext(Dispatchers.Default) {
+        val src = pathOf(uri)
+        val fm = NSFileManager.defaultManager
+        if (!fm.fileExistsAtPath(src)) return@withContext null
+        val ext = if (src.lowercase().endsWith(".mov")) "mov" else "mp4"
+        val dst = "${workDir()}/onvo-video-${NSUUID().UUIDString}.$ext"
+        if (fm.copyItemAtPath(src, toPath = dst, error = null)) dst else src
+    }
+
+    override suspend fun deleteFile(path: String) = withContext(Dispatchers.Default) {
+        NSFileManager.defaultManager.removeItemAtPath(path, error = null)
+        Unit
     }
 
     override suspend fun clean() = withContext(Dispatchers.Default) {

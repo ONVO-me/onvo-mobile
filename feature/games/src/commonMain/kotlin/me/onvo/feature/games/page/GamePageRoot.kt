@@ -14,6 +14,7 @@ import me.onvo.design.controls.LocalToasts
 import me.onvo.design.controls.ToastCenter
 import me.onvo.design.haptics.Haptics
 import me.onvo.design.haptics.rememberHaptics
+import me.onvo.domain.build.BuildSessionsLookup
 import me.onvo.feature.games.replies.tell
 import me.onvo.navigation.GameFocus
 import me.onvo.navigation.LocalNavigator
@@ -32,6 +33,7 @@ internal fun GamePageRoot(
     val state by model.state.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
     val clipboard = koinInject<Clipboard>()
+    val buildSessions = koinInject<BuildSessionsLookup>()
     val toasts = LocalToasts.current
     val haptics = rememberHaptics()
     LaunchedEffect(model) { model.effects.collect { it.tell(model::onIntent, navigator, toasts, haptics) } }
@@ -46,7 +48,7 @@ internal fun GamePageRoot(
         hasArrived = true
     }
     val copy = remember(clipboard) { { text: String -> clipboard.copy(text) } }
-    GamePageScreen(state, model::onIntent, navigator::back, copy)
+    GamePageScreen(state, model::onIntent, navigator::back, copy, buildSessions = buildSessions)
 }
 
 private fun GamePageEffect.tell(

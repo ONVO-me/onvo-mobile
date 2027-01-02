@@ -306,5 +306,7 @@
   "looks.kind.storyNote": "ページをシェアしたときに、ストーリーに載るものです。",
   "settings.profileForm.language": "公開プロフィールの言語",
   "settings.profileForm.accountLanguage": "アカウントと同じ",
-  "public.useProfileLanguage": "プロフィールの言語を使う"
+  "public.useProfileLanguage": "プロフィールの言語を使う",
+  "share.profile.mine": "ONVOでわたしのプロフィールを見てね",
+  "share.profile.theirs": "ONVOの{name}"
 }

@@ -449,5 +449,7 @@
   "studio.store.note.pending": "Az ONVO ellenőrzi ezt a verziót. A jóváhagyás után te döntöd el, mikor teszed közzé.",
   "studio.invite.note": "A barátaid privát linkkel játszanak. A játékod nem látszik a Store-ban.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Játékok"
+  "studio.insights.from.store": "Játékok",
+  "studio.project.edit": "Szerkesztés AI-val",
+  "studio.project.edit.note": "Nyisd meg a csevegést, amelyben a játék készült"
 }

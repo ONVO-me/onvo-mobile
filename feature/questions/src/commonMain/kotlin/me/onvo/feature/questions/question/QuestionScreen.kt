@@ -29,6 +29,7 @@ import me.onvo.design.components.EmptyState
 import me.onvo.design.components.ErrorState
 import me.onvo.design.components.GroupedSection
 import me.onvo.design.components.InfoNote
+import me.onvo.design.components.NoteTone
 import me.onvo.design.components.RowAccessory
 import me.onvo.design.components.SkeletonCircle
 import me.onvo.design.components.SkeletonLine
@@ -182,6 +183,16 @@ private fun QuestionWays(
     onAction: (QuestionAction) -> Unit,
 ) {
     val person = question.author?.takeUnless { question.isAnonymous }
+    // Without Plus the hints offer stands prominently right where the question is read.
+    if (question.isAnonymous && question.hint == SenderHint.Locked) {
+        InfoNote(
+            text = tr("inbox.senderInfo.lockedSubtitle"),
+            icon = OnvoIcon.Lock,
+            tone = NoteTone.Highlight,
+            actionTitle = tr("inbox.hint.bannerCta"),
+            onAction = { onAction(QuestionAction.Hints) },
+        )
+    }
     InfoNote(
         tr(if (person == null) "inbox.question.publicNote" else "inbox.question.replyNoteNamed"),
         icon = OnvoIcon.Globe,
@@ -195,7 +206,7 @@ private fun QuestionWays(
                 icon = OnvoIcon.Chat,
                 accessory = RowAccessory.Chevron,
             )
-        } else if (question.hint != null) {
+        } else if (question.hint != null && question.hint != SenderHint.Locked) {
             HintRow(question.hint, hasPlus) { onAction(QuestionAction.Hints) }
         }
         ActionRow(

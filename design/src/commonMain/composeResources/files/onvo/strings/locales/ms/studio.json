@@ -448,5 +448,7 @@
   "studio.store.note.pending": "ONVO sedang menyemak versi ini. Selepas diluluskan, anda tentukan masa untuk menerbitkannya.",
   "studio.invite.note": "Kawan bermain dengan pautan peribadi. Game anda tidak muncul di Kedai.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Game"
+  "studio.insights.from.store": "Game",
+  "studio.project.edit": "Sunting dengan AI",
+  "studio.project.edit.note": "Buka sembang yang membina permainan ini"
 }

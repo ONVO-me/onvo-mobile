@@ -445,5 +445,8 @@
   "agents.idea.dragons.title": "معركة تنانين",
   "agents.idea.dragons.text": "اصنع لعبة أركب فيها أنا وأصدقائي التنانين ونتقاتل فوق قلعة.",
   "agents.idea.quiz.title": "اختبار عنّا",
-  "agents.idea.quiz.text": "اصنع اختبارًا عن أصدقائي. يكتب كل واحد ثلاثة أسئلة، ويفوز أسرع من يجيب."
+  "agents.idea.quiz.text": "اصنع اختبارًا عن أصدقائي. يكتب كل واحد ثلاثة أسئلة، ويفوز أسرع من يجيب.",
+  "settings.devices.signOutOthers": "تسجيل الخروج من كل الأجهزة الأخرى",
+  "settings.devices.signOutOthersText": "سيبقى هذا الجهاز مسجّلًا.",
+  "settings.devices.othersSignedOut": "تم تسجيل الخروج من كل الأجهزة الأخرى"
 }

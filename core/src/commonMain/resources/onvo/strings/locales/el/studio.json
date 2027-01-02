@@ -449,5 +449,7 @@
   "studio.store.note.pending": "Το ONVO ελέγχει αυτή την έκδοση. Μόλις εγκριθεί, εσύ αποφασίζεις πότε θα τη δημοσιεύσεις.",
   "studio.invite.note": "Οι φίλοι παίζουν με ιδιωτικό link. Το παιχνίδι δεν φαίνεται στο Store.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Παιχνίδια"
+  "studio.insights.from.store": "Παιχνίδια",
+  "studio.project.edit": "Επεξεργασία με AI",
+  "studio.project.edit.note": "Άνοιξε τη συνομιλία που έφτιαξε το παιχνίδι"
 }

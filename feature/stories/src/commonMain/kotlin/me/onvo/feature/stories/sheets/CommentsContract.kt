@@ -20,6 +20,7 @@ data class PendingComment(
     val isAnonymous: Boolean,
     val madeAt: Instant,
     val hasFailed: Boolean = false,
+    val replyToId: String? = null,
 )
 
 enum class CommentProblem {
@@ -89,8 +90,14 @@ sealed interface CommentsIntent {
     data class ToggleLike(
         val comment: StoryComment,
     ) : CommentsIntent
+
+    data class Delete(
+        val comment: StoryComment,
+    ) : CommentsIntent
 }
 
 sealed interface CommentsEffect {
     data object LikeFailed : CommentsEffect
+
+    data object DeleteFailed : CommentsEffect
 }

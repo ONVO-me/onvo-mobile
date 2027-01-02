@@ -3,6 +3,7 @@ package me.onvo.feature.studio
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import me.onvo.core.dispatcher.DispatcherProvider
+import me.onvo.domain.build.BuildSessionsLookup
 import me.onvo.domain.session.SessionScopedCache
 import me.onvo.feature.studio.chat.BuildDesk
 import me.onvo.feature.studio.connect.BuilderConnectViewModel
@@ -29,7 +30,7 @@ internal val studioModule =
                 session = get(),
                 scope = scope,
             )
-        } binds arrayOf(BuildDesk::class, SessionScopedCache::class)
+        } binds arrayOf(BuildDesk::class, BuildSessionsLookup::class, SessionScopedCache::class)
         viewModel { BuilderConnectViewModel(get()) }
         viewModel { CreateViewModel(get(), get()) }
         viewModel { PlanViewModel(get(), get(), get()) }

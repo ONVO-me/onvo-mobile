@@ -433,5 +433,8 @@
   "agents.idea.dragons.title": "Ejderha savaşı",
   "agents.idea.dragons.text": "Arkadaşlarımla ejderhalara binip bir kalenin üzerinde savaştığımız bir oyun yap.",
   "agents.idea.quiz.title": "Bizim hakkımızda quiz",
-  "agents.idea.quiz.text": "Arkadaşlarım hakkında bir quiz yap. Herkes üç soru yazsın, en hızlı doğru cevap kazansın."
+  "agents.idea.quiz.text": "Arkadaşlarım hakkında bir quiz yap. Herkes üç soru yazsın, en hızlı doğru cevap kazansın.",
+  "settings.devices.signOutOthers": "Diğer tüm cihazlardan çıkış yap",
+  "settings.devices.signOutOthersText": "Bu cihazda oturumun açık kalır.",
+  "settings.devices.othersSignedOut": "Diğer tüm cihazlarda oturum kapatıldı"
 }

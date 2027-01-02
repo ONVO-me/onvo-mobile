@@ -433,5 +433,8 @@
   "agents.idea.dragons.title": "Drachenkampf",
   "agents.idea.dragons.text": "Mach ein Spiel, in dem meine Freunde und ich auf Drachen reiten und über einer Burg kämpfen.",
   "agents.idea.quiz.title": "Quiz über uns",
-  "agents.idea.quiz.text": "Mach ein Quiz über meine Freunde. Alle schreiben drei Fragen, und die schnellste richtige Antwort gewinnt."
+  "agents.idea.quiz.text": "Mach ein Quiz über meine Freunde. Alle schreiben drei Fragen, und die schnellste richtige Antwort gewinnt.",
+  "settings.devices.signOutOthers": "Von allen anderen Geräten abmelden",
+  "settings.devices.signOutOthersText": "Auf diesem Gerät bleibst du angemeldet.",
+  "settings.devices.othersSignedOut": "Von allen anderen Geräten abgemeldet"
 }

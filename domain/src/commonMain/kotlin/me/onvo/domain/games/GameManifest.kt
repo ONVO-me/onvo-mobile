@@ -90,6 +90,36 @@ data class GamePlayerOptions(
     )
 }
 
+/** How a game is played: alone, in rooms, or through personal links. */
+enum class GameMode(
+    val wire: String,
+) {
+    Offline("offline"),
+    Online("online"),
+    Interactive("interactive"),
+    ;
+
+    companion object {
+        fun of(wire: String?): GameMode = entries.firstOrNull { it.wire == wire } ?: Offline
+    }
+}
+
+/** The button word of an interactive game. */
+enum class LinkAction(
+    val wire: String,
+) {
+    Create("create"),
+    Tree("tree"),
+    Quiz("quiz"),
+    Event("event"),
+    Challenge("challenge"),
+    ;
+
+    companion object {
+        fun of(wire: String?): LinkAction = entries.firstOrNull { it.wire == wire } ?: Create
+    }
+}
+
 /** What a creator says about a game. Store cards, drafts and builds all carry one. */
 data class GameManifest(
     val title: String = "",
@@ -97,6 +127,8 @@ data class GameManifest(
     val category: GameCategory = GameCategory.Other,
     /** Has rooms. */
     val online: Boolean = true,
+    val mode: GameMode = if (online) GameMode.Online else GameMode.Offline,
+    val linkAction: LinkAction = LinkAction.Create,
     val capacity: Int = 8,
     val minPlayers: Int = 1,
     /** What the creator chose. [Game.allowsGuests] says what it means for a visitor. */
@@ -114,6 +146,7 @@ data class GameManifest(
     val languages: ImmutableList<String> = persistentListOf(),
 ) {
     val cover: String? get() = images.firstOrNull()
+    val isInteractive: Boolean get() = mode == GameMode.Interactive
     val isMultiplayer: Boolean get() = online && capacity > 1
 
     /** Can not be played alone, so nothing may offer that. */

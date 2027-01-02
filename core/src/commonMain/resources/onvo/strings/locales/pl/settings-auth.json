@@ -441,5 +441,8 @@
   "agents.idea.dragons.title": "Walka smoków",
   "agents.idea.dragons.text": "Stwórz grę, w której ja i moi znajomi latamy na smokach i walczymy nad zamkiem.",
   "agents.idea.quiz.title": "Quiz o nas",
-  "agents.idea.quiz.text": "Stwórz quiz o moich znajomych. Każdy pisze trzy pytania, a wygrywa najszybsza poprawna odpowiedź."
+  "agents.idea.quiz.text": "Stwórz quiz o moich znajomych. Każdy pisze trzy pytania, a wygrywa najszybsza poprawna odpowiedź.",
+  "settings.devices.signOutOthers": "Wyloguj wszystkie inne urządzenia",
+  "settings.devices.signOutOthersText": "To urządzenie pozostanie zalogowane.",
+  "settings.devices.othersSignedOut": "Wylogowano wszystkie inne urządzenia"
 }

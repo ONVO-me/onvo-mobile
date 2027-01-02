@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import me.onvo.domain.live.LiveUpdates
 import me.onvo.domain.play.PlayCenter
 import me.onvo.domain.play.PlayStage
+import me.onvo.domain.play.openLink
 import me.onvo.domain.session.SessionState
 import me.onvo.domain.session.SessionStore
 import me.onvo.domain.session.isMember
@@ -72,6 +73,22 @@ class ShellViewModel(
         saved.setSavedStateProvider(SAVED) { savedState { putString(PLACE, router.place.value.encoded()) } }
         // Also for a game that is minimized already, because its room sheet can be open.
         router.makeRoom = { if (play.stage.value != PlayStage.None) play.minimize() }
+        router.isOwnProfile = { handle ->
+            val me = session.state.value.member
+            me != null && (
+                handle.equals(me.id, ignoreCase = true) ||
+                    me.author.username?.equals(handle, ignoreCase = true) == true
+            )
+        }
+        router.personalLink = { spot -> play.openLink(spot) }
+        router.expandRoomIfActive = { roomId ->
+            if (play.nowPlaying.value?.roomId == roomId) {
+                play.expand()
+                true
+            } else {
+                false
+            }
+        }
         viewModelScope.launch {
             combine(session.state, session.isRegionBlocked, ::Pair).collect { (state, isBlocked) -> show(state, isBlocked) }
         }

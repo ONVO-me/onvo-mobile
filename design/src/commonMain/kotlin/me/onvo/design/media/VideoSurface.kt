@@ -83,6 +83,13 @@ internal fun rememberIsInFront(): State<Boolean> {
     return rememberUpdatedState(lifecycle.isAtLeast(Lifecycle.State.STARTED))
 }
 
+/** Direct stretched video surface for custom-placed/clipped story video layers. */
+@Composable
+fun RawVideoSurface(
+    player: VideoPlayer,
+    modifier: Modifier = Modifier,
+) = PlatformVideoSurface(player, modifier)
+
 /** The system's view for moving pictures. It stretches the video to its size. */
 @Composable
 internal expect fun PlatformVideoSurface(

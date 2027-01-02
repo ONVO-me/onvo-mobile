@@ -2,15 +2,21 @@ package me.onvo.feature.player.ui
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -32,10 +38,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import me.onvo.design.controls.ButtonKind
+import me.onvo.design.controls.OnvoButton
+import me.onvo.design.controls.OnvoDialog
 import me.onvo.design.controls.OnvoSheetHost
 import me.onvo.design.controls.SystemBack
 import me.onvo.design.controls.ToastCenter
@@ -43,6 +53,7 @@ import me.onvo.design.haptics.rememberHaptics
 import me.onvo.design.media.RemoteImage
 import me.onvo.design.text.tr
 import me.onvo.design.theme.LocalLanguage
+import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.play.PlayStage
 import me.onvo.feature.player.controls.BarPull
@@ -56,6 +67,7 @@ import me.onvo.feature.player.launch.PlayerLaunchScreen
 import me.onvo.feature.player.notices.FloatingChat
 import me.onvo.feature.player.notices.PlayerAnnouncer
 import me.onvo.feature.player.notices.PlayerBannerView
+import me.onvo.feature.player.session.GameRun
 import me.onvo.feature.player.session.PlayPhase
 import me.onvo.feature.player.sheet.PlayerPanels
 import me.onvo.navigation.LocalPlayerOrigins
@@ -206,6 +218,34 @@ private fun PlayerStage(
                             }
                         Box(controlsModifier) {
                             WithTextUpTo(1.3f) { AroundGame(state, geometry, pull, onIntent) }
+                            PersonalLinkStage(state, geometry.safeArea.bottom, onIntent)
+                        }
+                    }
+                    state.session.warning?.let { warning ->
+                        val isArabic = LocalLanguage.current == "ar"
+                        val notice = PlayerSafetyNotice(arabic = isArabic)
+                        OnvoDialog(onDismiss = { onIntent(PlayerIntent.Close) }, label = notice.title) {
+                            Text(notice.title, style = OnvoTheme.type.title2, modifier = Modifier.semantics { heading() })
+                            Text(notice.message(warning), style = OnvoTheme.type.callout, color = OnvoTheme.colors.textSecondary)
+                            Row(
+                                Modifier.fillMaxWidth().padding(top = OnvoSpacing.sm),
+                                horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.sm),
+                            ) {
+                                OnvoButton(
+                                    title = notice.back,
+                                    onClick = { onIntent(PlayerIntent.Close) },
+                                    modifier = Modifier.weight(1f),
+                                    kind = ButtonKind.Secondary,
+                                    fullWidth = true,
+                                )
+                                OnvoButton(
+                                    title = notice.proceed,
+                                    onClick = { onIntent(PlayerIntent.AcceptWarning(warning.id)) },
+                                    modifier = Modifier.weight(1f),
+                                    kind = ButtonKind.Primary,
+                                    fullWidth = true,
+                                )
+                            }
                         }
                     }
                     PlayerPanels(state, geometry, isFullScreen, onIntent)
@@ -311,3 +351,23 @@ internal fun PlayerGeometry.Viewport.toContract(): GameViewport = GameViewport(
     layout = PlayGame.Layout.entries.first { it.name == layout.name },
     collapsed = isCollapsed,
 )
+
+// Only these two revisions of the safety notice are approved. Other locales
+// use the English notice until an approved translation is available.
+private class PlayerSafetyNotice(
+    private val arabic: Boolean,
+) {
+    val title: String get() = if (arabic) "قبل اللعب" else "Before you play"
+    val back: String get() = if (arabic) "رجوع" else "Go back"
+    val proceed: String get() = if (arabic) "متابعة" else "Continue"
+
+    fun message(warning: GameRun.LaunchWarning): String {
+        val publisher = "\u2066@${warning.creator}\u2069"
+        if (arabic) {
+            val review = if (warning.unreviewed) " لم يراجعه فريق ONVO." else ""
+            return "هذا الإصدار غير مدرج في متجر ONVO.$review\n\nلا تتابع إلا إذا كنت تثق بالناشر $publisher.\n\nلا تُدخل أبدًا معلوماتك الشخصية أو كلمات المرور أو بيانات بطاقتك داخل اللعبة."
+        }
+        val review = if (warning.unreviewed) " The ONVO team hasn’t reviewed it." else ""
+        return "This version isn’t in the ONVO Store.$review\n\nOnly continue if you trust the publisher, $publisher.\n\nNever enter personal information, passwords or card details in the game."
+    }
+}

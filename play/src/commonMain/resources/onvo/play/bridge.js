@@ -15,7 +15,7 @@ function run(mount) {
         const timer = setTimeout(() => {
           pending.delete(id);
           reject(Object.assign(new Error('timeout'), { code: 'timeout' }));
-        }, 8500);
+        }, type === 'instance' ? 65000 : 8500);
         pending.set(id, (error, result) => {
           clearTimeout(timer);
           pending.delete(id);
@@ -36,12 +36,12 @@ function run(mount) {
     let players = [],
       player,
       rosterKey;
-    // Keep profile data, handles and marks in the trusted parent. The game
-    // receives a room label or an explicitly chosen nickname, never a username.
+    // The host resolves the final display text. A sandbox never gets a profile
+    // object, account ID, auth token or the account behind a hidden seat.
     function playerView(next) {
       const row = (id) => {
         const identity = next.identities?.[id] ?? (next.online ? 'guest' : 'solo');
-        const label = identity === 'guest' ? 'Guest' : identity === 'anonymous' ? 'Anonymous' : 'Player';
+        const name = next.names[id];
         const gender = identity === 'public' && next.genders?.[id];
         return Object.freeze({
           id,
@@ -50,7 +50,8 @@ function run(mount) {
           isHost: id === next.host,
           country: next.countries?.[id] ?? null,
           ...(gender === 'male' || gender === 'female' ? { gender } : {}),
-          displayName: next.names?.[id] || label + ' ' + id.slice(-4).toUpperCase(),
+          name,
+          displayName: name,
           connected: next.connected && next.players.includes(id),
         });
       };
@@ -73,7 +74,31 @@ function run(mount) {
       player = players.find((p) => p.id === next.self) ?? row(next.self);
       for (const listener of listeners) listener(players);
     }
+    // Send only the age of the last trusted input to the host. Include the
+    // trailing input in a burst without increasing the 10s reporting cadence.
+    let lastReport = -Infinity, lastInput, inputTimer;
+    function reportInput() {
+      inputTimer = undefined;
+      lastReport = performance.now();
+      channel.postMessage({ type: 'input', ageMs: lastReport - lastInput });
+    }
+    function input(event) {
+      if (!event.isTrusted) return;
+      lastInput = performance.now();
+      const wait = 10000 - (lastInput - lastReport);
+      if (wait <= 0) {
+        clearTimeout(inputTimer);
+        reportInput();
+      } else inputTimer ??= setTimeout(reportInput, wait);
+    }
+    for (const event of ['pointermove','pointerdown','keydown','wheel'])
+      window.addEventListener(event,input,{capture:true,passive:true});
     const game = {
+      sponsors: {
+        list: () => Promise.resolve().then(()=>command('placement',{action:'list'})),
+        visible: (id) => command('placement',{action:'visible',id}),
+        open: (id) => command('placement',{action:'open',id}),
+      },
       get player() {
         return player;
       },
@@ -195,6 +220,39 @@ function run(mount) {
         storageMode = data.storageMode;
         if (!handlers) {
           try {
+            if (data.instance) {
+              let role = data.instance.role;
+              const call = (action, input) => Promise.resolve().then(() => command('instance', { action, input }));
+              game.instance = Object.freeze({
+                get role() { return role; },
+                preview: !!data.instance.preview,
+                read: () => call('read'),
+                async create(input) {
+                  const value = await call('create', input);
+                  role = value.role;
+                  return value;
+                },
+                submit: (data, answers) => call('submit', { data, answers }),
+                results: before => call('results', before),
+              });
+            }
+            if (data.milestones === true) {
+              const kinds = ['level.start', 'level.complete', 'level.fail', 'objective.complete', 'tutorial.complete'];
+              const sent = new Set();
+              game.milestone = (kind, milestone) => {
+                if (sent.size >= 32 || !kinds.includes(kind) ||
+                    !Number.isInteger(milestone) || milestone < 1 || milestone > 1024) return;
+                const key = kind + milestone;
+                if (sent.has(key)) return;
+                sent.add(key);
+                const session = view.session;
+                // A game can report its first level inside mount. Queue after
+                // ready without creating an acknowledgement or timeout.
+                queueMicrotask(() => {
+                  try { channel.postMessage({ type: 'milestone', session, kind, milestone }); } catch {}
+                });
+              };
+            }
             handlers = mount(document.body, game) || {};
             const graphics =
               typeof handlers.graphics === 'function' && Array.isArray(handlers.graphicsOptions)

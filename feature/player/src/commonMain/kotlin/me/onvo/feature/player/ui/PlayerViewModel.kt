@@ -12,9 +12,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import me.onvo.design.haptics.Haptic
 import me.onvo.design.haptics.Haptics
+import me.onvo.domain.games.PersonalLinkSpot
 import me.onvo.domain.people.FollowsRepository
 import me.onvo.domain.play.PlayRequest
 import me.onvo.domain.play.PlayStage
+import me.onvo.domain.play.openLink
 import me.onvo.feature.player.PlayCenterImpl
 import me.onvo.feature.player.session.PlayParts
 import me.onvo.mvi.MviViewModel
@@ -47,6 +49,11 @@ class PlayerViewModel(
             override fun expand() = center.expand()
 
             override fun close() = center.close()
+
+            override fun openLink(
+                spot: PersonalLinkSpot,
+                fresh: Boolean,
+            ) = center.openLink(spot, fresh = fresh)
         }
 
     init {

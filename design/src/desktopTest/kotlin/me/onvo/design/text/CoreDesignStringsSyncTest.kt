@@ -64,6 +64,17 @@ class CoreDesignStringsSyncTest {
                 "games.none.title",
                 "settings.inbox.requestsText",
                 "settings.home.appearance",
+                "links.tab.games",
+                "links.empty.title",
+                "links.action.create",
+                "links.delete",
+                "stories.composer.media",
+                "stories.video.trim",
+                "stories.video.tooLong",
+                "stories.video.uploadError",
+                "stories.video.tooLarge",
+                "settings.devices.signOutOthers",
+                "notice.game_response",
             )
         for (lang in listOf("en", "ar")) {
             for (key in requiredKeys) {

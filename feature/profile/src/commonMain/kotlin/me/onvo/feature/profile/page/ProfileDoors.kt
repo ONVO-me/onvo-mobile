@@ -14,6 +14,8 @@ import me.onvo.domain.games.Game
 import me.onvo.domain.people.Author
 import me.onvo.domain.people.Profile
 import me.onvo.domain.play.PlayCenter
+import me.onvo.domain.session.SessionStore
+import me.onvo.domain.session.member
 import me.onvo.feature.profile.page.ProfileContract.Presence
 import me.onvo.navigation.ComposeDraft
 import me.onvo.navigation.LocalNavigator
@@ -25,6 +27,7 @@ import me.onvo.navigation.SharePerson
 import me.onvo.navigation.Sheet
 import me.onvo.navigation.SignInReason
 import me.onvo.platform.system.Clipboard
+import org.koin.compose.koinInject
 
 /** Everything on a profile that leads somewhere else. The defaults do nothing, for pictures of the screen. */
 @Stable
@@ -55,13 +58,14 @@ internal fun rememberProfileDoors(
     clipboard: Clipboard,
     play: PlayCenter,
     address: PublicAddress,
+    session: SessionStore = koinInject(),
     onAsk: () -> Unit,
 ): ProfileDoors {
     val navigator = LocalNavigator.current
     val toasts = LocalToasts.current
     val haptics = rememberHaptics()
-    return remember(navigator, toasts, haptics, clipboard, play, address) {
-        profileDoors(navigator, toasts, haptics, clipboard, play, address, onAsk)
+    return remember(navigator, toasts, haptics, clipboard, play, address, session) {
+        profileDoors(navigator, toasts, haptics, clipboard, play, address, session, onAsk)
     }
 }
 
@@ -72,6 +76,7 @@ private fun profileDoors(
     clipboard: Clipboard,
     play: PlayCenter,
     address: PublicAddress,
+    session: SessionStore,
     onAsk: () -> Unit,
 ) = ProfileDoors(
     game = { navigator.open(Route.Game(it.id)) },
@@ -88,7 +93,10 @@ private fun profileDoors(
     },
     address = navigator::openUrl,
     web = { navigator.present(Sheet.Page(address.profile(it))) },
-    share = { navigator.present(Sheet.Share(it.shareItem(address.profile(it.username)))) },
+    share = {
+        val isOwn = session.state.value.member?.id == it.id
+        navigator.present(Sheet.Share(it.shareItem(address.profile(it.username), isOwn = isOwn)))
+    },
     copyLink = { username, says ->
         clipboard.copy(address.profile(username))
         haptics.play(Haptic.Success)
@@ -108,7 +116,10 @@ private fun profileDoors(
     publicUrl = address::profile,
 )
 
-internal fun Profile.shareItem(url: String) = ShareItem(
+internal fun Profile.shareItem(
+    url: String,
+    isOwn: Boolean = false,
+) = ShareItem(
     kind = ShareItem.Kind.Profile,
     author =
         SharePerson(
@@ -123,4 +134,5 @@ internal fun Profile.shareItem(url: String) = ShareItem(
         ),
     url = url,
     text = bio?.trim()?.ifEmpty { null },
+    isOwn = isOwn,
 )

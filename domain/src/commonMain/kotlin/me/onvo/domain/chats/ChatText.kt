@@ -88,22 +88,29 @@ object ChatText {
     }
 }
 
-/** What a bubble shows: the words, and a card for a shared or pasted game. */
+/** What a bubble shows: the words, and a card for a shared or pasted game, photo or page. */
 data class ChatContent(
     val text: String?,
     val card: GameRef?,
     val image: ChatImage? = null,
+    val page: PastedPage? = null,
 ) {
     companion object {
         /** [site] is the web address of ONVO, such as `https://onvo.me`. */
         fun of(
             message: ChatMessage,
             site: String = GameAddress.SITE,
+            parsePage: (String) -> PastedPage? = { null },
         ): ChatContent {
             val body = message.body?.takeUnless { it.isBlank() }
             if (message.game != null || message.image != null || body == null) return ChatContent(body, message.game, message.image)
-            val found = PastedGame.trailing(body, site) ?: return ChatContent(body, null, null)
-            return ChatContent(found.caption.ifEmpty { null }, found.game.ref, null)
+            PastedGame.trailing(body, site)?.let { found ->
+                return ChatContent(found.caption.ifEmpty { null }, found.game.ref, null)
+            }
+            PastedPage.trailing(body, parsePage)?.let { found ->
+                return ChatContent(found.caption.ifEmpty { null }, null, null, found.page)
+            }
+            return ChatContent(body, null, null)
         }
     }
 }

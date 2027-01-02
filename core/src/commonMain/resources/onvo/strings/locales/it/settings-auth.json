@@ -433,5 +433,8 @@
   "agents.idea.dragons.title": "Battaglia di draghi",
   "agents.idea.dragons.text": "Crea un gioco in cui io e i miei amici cavalchiamo draghi e combattiamo sopra un castello.",
   "agents.idea.quiz.title": "Quiz su di noi",
-  "agents.idea.quiz.text": "Crea un quiz sui miei amici. Ognuno scrive tre domande e vince la risposta giusta più veloce."
+  "agents.idea.quiz.text": "Crea un quiz sui miei amici. Ognuno scrive tre domande e vince la risposta giusta più veloce.",
+  "settings.devices.signOutOthers": "Scollega tutti gli altri dispositivi",
+  "settings.devices.signOutOthersText": "Questo dispositivo resta collegato.",
+  "settings.devices.othersSignedOut": "Tutti gli altri dispositivi sono stati scollegati"
 }
