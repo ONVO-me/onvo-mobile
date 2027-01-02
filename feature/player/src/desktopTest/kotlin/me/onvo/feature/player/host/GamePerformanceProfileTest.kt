@@ -17,7 +17,7 @@ class GamePerformanceProfileTest {
     fun lowRamDeviceGetsConstrainedWebGlBudget() {
         val profile = GamePerformanceProfile.resolve(isLowRam = true, totalRamBytes = 3 * gb, sdkInt = 33, density = 3.0f)
         assertEquals(1.0f, profile.maxPixelRatio)
-        assertEquals(0.75f, profile.maxWebGlPixelRatio)
+        assertEquals(1.0f, profile.maxWebGlPixelRatio)
         assertTrue(profile.disableWebGlAntialias)
         assertEquals(1, profile.maxWebGlAnisotropy)
         assertEquals(512, profile.maxWebGlTextureSize)
@@ -39,7 +39,7 @@ class GamePerformanceProfileTest {
                 hardware = "kirin710",
             )
         assertEquals(1.0f, profile.maxPixelRatio)
-        assertEquals(0.75f, profile.maxWebGlPixelRatio)
+        assertEquals(1.0f, profile.maxWebGlPixelRatio)
         assertTrue(profile.disableWebGlAntialias)
         assertEquals(1, profile.maxWebGlAnisotropy)
         assertEquals(512, profile.maxWebGlTextureSize)
@@ -56,7 +56,7 @@ class GamePerformanceProfileTest {
                 density = 3.0f,
                 hardware = "mt6768",
             )
-        assertEquals(0.75f, profile.maxWebGlPixelRatio)
+        assertEquals(1.0f, profile.maxWebGlPixelRatio)
         assertEquals(1, profile.maxWebGlAnisotropy)
         assertEquals(512, profile.maxWebGlTextureSize)
         assertTrue(profile.preferLowGraphics)

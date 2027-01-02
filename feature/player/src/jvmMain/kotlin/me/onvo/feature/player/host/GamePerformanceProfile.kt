@@ -84,7 +84,8 @@ data class GamePerformanceProfile(
         ): GamePerformanceProfile = when {
             // Budget / constrained mobile GPUs (<= 4.5 GB RAM, <= 6.5 GB on Android <= 11, Android <= 10,
             // or known entry/mid SoCs like Kirin 710 / Mali-G51, Helio G/P, Snapdragon 4xx/6xx):
-            // Keep 2D Canvas crisp at 1.0x, run 3D WebGL at 0.75x with 1x anisotropy and 512px textures.
+            // Keep both 2D Canvas and 3D WebGL sharp at 1.0x (9x fewer pixels than 3.0x native without
+            // sub-1x blockiness), with 1x anisotropy, 512px texture cap, and low default graphics.
             isLowRam ||
                 totalRamBytes <= 4_500_000_000L ||
                 sdkInt <= 29 ||
@@ -92,7 +93,7 @@ data class GamePerformanceProfile(
                 isConstrainedSoc(hardware, socModel) ->
                 GamePerformanceProfile(
                     maxPixelRatio = 1.0f,
-                    maxWebGlPixelRatio = 0.75f,
+                    maxWebGlPixelRatio = 1.0f,
                     disableWebGlAntialias = true,
                     maxWebGlAnisotropy = 1,
                     maxWebGlTextureSize = 512,

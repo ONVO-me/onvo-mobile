@@ -124,7 +124,7 @@
             const dbg = ctx.getExtension('WEBGL_debug_renderer_info');
             const renderer = dbg ? String(ctx.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
             if (weakGpuPattern.test(renderer)) {
-              activeDpr = Math.min(activeDpr, 0.75);
+              activeDpr = Math.min(activeDpr, 1.0);
               activeDisableAa = true;
               activeMaxAniso = activeMaxAniso > 0 ? Math.min(activeMaxAniso, 1) : 1;
               activeMaxTex = activeMaxTex > 0 ? Math.min(activeMaxTex, 512) : 512;
