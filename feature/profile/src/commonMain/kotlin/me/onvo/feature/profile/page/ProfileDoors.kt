@@ -58,8 +58,8 @@ internal fun rememberProfileDoors(
     clipboard: Clipboard,
     play: PlayCenter,
     address: PublicAddress,
-    onAsk: () -> Unit,
     session: SessionStore = koinInject(),
+    onAsk: () -> Unit,
 ): ProfileDoors {
     val navigator = LocalNavigator.current
     val toasts = LocalToasts.current
