@@ -451,5 +451,7 @@
   "studio.store.note.pending": "ONVO перевіряє цю версію. Після схвалення ти вирішиш, коли її опублікувати.",
   "studio.invite.note": "Друзі грають за приватним посиланням. У каталозі гри не видно.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Ігри"
+  "studio.insights.from.store": "Ігри",
+  "studio.project.edit": "Змінити з ШІ",
+  "studio.project.edit.note": "Відкрий чат, у якому створено цю гру"
 }

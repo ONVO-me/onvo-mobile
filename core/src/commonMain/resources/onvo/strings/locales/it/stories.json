@@ -242,5 +242,13 @@
   "rings.color.grape": "Uva",
   "rings.color.lava": "Lava",
   "rings.color.rainbow": "Arcobaleno",
-  "rings.color.ink": "Inchiostro"
+  "rings.color.ink": "Inchiostro",
+  "stories.composer.media": "Foto o video",
+  "stories.video.trim": "Taglia",
+  "stories.video.mute": "Disattiva audio",
+  "stories.video.unmute": "Attiva audio",
+  "stories.video.tooLong": "I video possono durare fino a {time}. Taglialo per condividerlo.",
+  "stories.video.openError": "Impossibile aprire quel video. Scegline un altro.",
+  "stories.video.uploadError": "Impossibile caricare il tuo video. Riprova.",
+  "stories.video.tooLarge": "Questo video è troppo grande. Taglialo e riprova."
 }

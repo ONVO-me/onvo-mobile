@@ -451,5 +451,7 @@
   "studio.store.note.pending": "ONVO проверяет эту версию. После одобрения ты решишь, когда её опубликовать.",
   "studio.invite.note": "Друзья играют по личной ссылке. В каталоге игры не видно.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Игры"
+  "studio.insights.from.store": "Игры",
+  "studio.project.edit": "Изменить с ИИ",
+  "studio.project.edit.note": "Открой чат, в котором создана эта игра"
 }

@@ -242,5 +242,13 @@
   "rings.color.grape": "Raisin",
   "rings.color.lava": "Lave",
   "rings.color.rainbow": "Arc-en-ciel",
-  "rings.color.ink": "Encre"
+  "rings.color.ink": "Encre",
+  "stories.composer.media": "Photo ou vidéo",
+  "stories.video.trim": "Raccourcir",
+  "stories.video.mute": "Couper le son",
+  "stories.video.unmute": "Activer le son",
+  "stories.video.tooLong": "Les vidéos peuvent durer jusqu’à {time}. Raccourcis-la pour la partager.",
+  "stories.video.openError": "Impossible d’ouvrir cette vidéo. Choisis-en une autre.",
+  "stories.video.uploadError": "Impossible d’envoyer ta vidéo. Réessaie.",
+  "stories.video.tooLarge": "Cette vidéo est trop volumineuse. Raccourcis-la et réessaie."
 }

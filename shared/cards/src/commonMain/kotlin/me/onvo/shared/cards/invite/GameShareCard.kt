@@ -38,7 +38,9 @@ import me.onvo.domain.games.GameManifest
 import me.onvo.domain.games.GameRef
 import me.onvo.domain.games.GameShareKind
 import me.onvo.domain.games.Lookup
+import me.onvo.domain.games.PersonalLinkSpot
 import me.onvo.domain.people.Author
+import me.onvo.domain.play.openLink
 import me.onvo.domain.play.play
 import me.onvo.domain.rooms.AnsweredInvite
 import me.onvo.domain.rooms.InviteAnswer
@@ -236,6 +238,19 @@ private class ShareCardTaps(
 
     private fun play(facts: ShareCardFacts) {
         val game = facts.game ?: return open(facts)
+        val linkId = facts.ref.link
+        if (linkId != null) {
+            val openLink = {
+                navigator.dismiss()
+                services.play.openLink(PersonalLinkSpot(game.id, linkId))
+            }
+            if (services.session.isMember || game.allowsGuests) {
+                openLink()
+            } else {
+                navigator.asMember(SignInReason.General) { services.play.openLink(PersonalLinkSpot(game.id, linkId)) }
+            }
+            return
+        }
         if (services.session.isMember || game.allowsGuests) {
             // The player lies below the sheets, so a sheet would hide the game.
             navigator.dismiss()

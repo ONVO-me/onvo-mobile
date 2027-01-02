@@ -429,5 +429,8 @@
   "agents.idea.dragons.title": "巨龍大戰",
   "agents.idea.dragons.text": "做一個遊戲，我和朋友們騎著龍，在城堡上空戰鬥。",
   "agents.idea.quiz.title": "關於我們的問答",
-  "agents.idea.quiz.text": "做一個關於我朋友們的問答遊戲。每個人寫三道題，最快答對的人獲勝。"
+  "agents.idea.quiz.text": "做一個關於我朋友們的問答遊戲。每個人寫三道題，最快答對的人獲勝。",
+  "settings.devices.signOutOthers": "在其他所有裝置上登出",
+  "settings.devices.signOutOthersText": "這台裝置會保持登入。",
+  "settings.devices.othersSignedOut": "已在其他所有裝置上登出"
 }

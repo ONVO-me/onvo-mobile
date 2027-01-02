@@ -17,6 +17,7 @@ class AndroidNetworkStatus(
 ) : NetworkStatus {
     private val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
     override val isOnline = MutableStateFlow(manager == null || manager.hasInternet(manager.activeNetwork))
+    override val isConstrained = MutableStateFlow(manager?.isActiveNetworkMetered == true)
 
     private val callback =
         object : ConnectivityManager.NetworkCallback() {
@@ -25,11 +26,16 @@ class AndroidNetworkStatus(
                 capabilities: NetworkCapabilities,
             ) {
                 isOnline.value = capabilities.reachesInternet()
+                isConstrained.value = !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
             }
 
             override fun onLost(network: Network) {
                 // A phone that moves from Wi-Fi to mobile data loses one network and has the next.
-                isOnline.value = manager?.let { it.hasInternet(it.activeNetwork?.takeIf { next -> next != network }) } ?: true
+                val next = manager?.activeNetwork?.takeIf { it != network }
+                isOnline.value = manager?.hasInternet(next) ?: true
+                isConstrained.value =
+                    next?.let { manager?.getNetworkCapabilities(it)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == false }
+                        ?: (manager?.isActiveNetworkMetered == true)
             }
         }
 

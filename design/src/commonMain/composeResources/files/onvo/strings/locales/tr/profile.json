@@ -320,5 +320,7 @@
   "looks.kind.storyNote": "Sayfanı paylaştığında hikayene giden resim.",
   "settings.profileForm.language": "Herkese açık profil dili",
   "settings.profileForm.accountLanguage": "Hesabımla aynı",
-  "public.useProfileLanguage": "Profil dilini kullan"
+  "public.useProfileLanguage": "Profil dilini kullan",
+  "share.profile.mine": "ONVO’daki profilime bak",
+  "share.profile.theirs": "{name} ONVO’da"
 }

@@ -238,5 +238,13 @@
   "rings.color.grape": "องุ่น",
   "rings.color.lava": "ลาวา",
   "rings.color.rainbow": "รุ้ง",
-  "rings.color.ink": "หมึก"
+  "rings.color.ink": "หมึก",
+  "stories.composer.media": "รูปภาพหรือวิดีโอ",
+  "stories.video.trim": "ตัด",
+  "stories.video.mute": "ปิดเสียง",
+  "stories.video.unmute": "เปิดเสียง",
+  "stories.video.tooLong": "วิดีโอยาวได้ไม่เกิน {time} ตัดให้สั้นลงเพื่อแชร์",
+  "stories.video.openError": "เปิดวิดีโอนั้นไม่ได้ เลือกอันอื่น",
+  "stories.video.uploadError": "อัปโหลดวิดีโอของคุณไม่ได้ ลองอีกครั้ง",
+  "stories.video.tooLarge": "วิดีโอนี้ใหญ่เกินไป ตัดให้สั้นลงแล้วลองอีกครั้ง"
 }

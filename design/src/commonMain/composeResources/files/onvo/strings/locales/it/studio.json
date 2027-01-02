@@ -449,5 +449,7 @@
   "studio.store.note.pending": "ONVO sta esaminando questa versione. Dopo l’approvazione, decidi tu quando pubblicarla.",
   "studio.invite.note": "Gli amici giocano con un link privato. Il tuo gioco non compare in Giochi.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Giochi"
+  "studio.insights.from.store": "Giochi",
+  "studio.project.edit": "Modifica con l’IA",
+  "studio.project.edit.note": "Apri la chat che ha creato questo gioco"
 }

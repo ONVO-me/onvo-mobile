@@ -2,14 +2,19 @@ package me.onvo.data.stories
 
 import kotlin.time.Instant
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.serialization.json.JsonObject
 import me.onvo.data.api.JsonRow
+import me.onvo.data.api.jsonBody
 import me.onvo.data.people.affiliation
 import me.onvo.data.people.author
 import me.onvo.data.posts.gameCard
 import me.onvo.domain.people.Author
 import me.onvo.domain.stories.Story
 import me.onvo.domain.stories.StoryComment
+import me.onvo.domain.stories.StoryPlacement
+import me.onvo.domain.stories.StoryVideo
 import me.onvo.domain.stories.StoryViewer
+import me.onvo.domain.stories.VideoShare
 
 /**
  * The author stands flat in the row.
@@ -36,6 +41,7 @@ fun JsonRow.story(guestAvatar: String? = null): Story {
                 affiliation = row("affiliation")?.let { try { it.affiliation() } catch (_: IllegalArgumentException) { null } },
             ),
         imageUrl = text("image_url")?.takeUnless { it == guestAvatar || NOBODY in it },
+        video = row("video")?.storyVideo(),
         game = game,
         caption = text("caption"),
         createdAt = date("created_at") ?: Instant.DISTANT_PAST,
@@ -80,5 +86,43 @@ fun JsonRow.storyComment(): StoryComment {
         liked = flag("liked", or = false),
         replies = list("replies") { it.storyComment() }.toImmutableList(),
         isAnonymous = isAnonymous,
+        canDelete = flag("can_delete", or = false),
     )
 }
+
+internal fun JsonRow.storyVideo(): StoryVideo? {
+    val url = text("url") ?: return null
+    return StoryVideo(
+        url = url,
+        lightUrl = text("light_url") ?: url,
+        width = int("width") ?: 0,
+        height = int("height") ?: 0,
+        duration = double("duration") ?: 0.0,
+        place = row("place")?.storyPlacement(),
+        overlayUrl = text("overlay_url"),
+    )
+}
+
+internal fun JsonRow.storyPlacement(): StoryPlacement = StoryPlacement(
+    scale = double("scale") ?: 1.0,
+    x = double("x") ?: 0.0,
+    y = double("y") ?: 0.0,
+    angle = double("angle") ?: 0.0,
+)
+
+internal fun StoryPlacement.body(): JsonObject = jsonBody(
+    "scale" to scale,
+    "x" to x,
+    "y" to y,
+    "angle" to angle,
+)
+
+internal fun VideoShare.body(): JsonObject = jsonBody(
+    "upload_id" to uploadId,
+    "poster_upload_id" to posterUploadId,
+    "width" to width,
+    "height" to height,
+    "duration" to duration,
+    "overlay_upload_id" to overlayUploadId,
+    "place" to place?.body(),
+)

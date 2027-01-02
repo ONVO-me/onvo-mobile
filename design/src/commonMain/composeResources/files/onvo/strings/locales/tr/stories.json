@@ -242,5 +242,13 @@
   "rings.color.grape": "Üzüm",
   "rings.color.lava": "Lav",
   "rings.color.rainbow": "Gökkuşağı",
-  "rings.color.ink": "Mürekkep"
+  "rings.color.ink": "Mürekkep",
+  "stories.composer.media": "Fotoğraf veya video",
+  "stories.video.trim": "Kırp",
+  "stories.video.mute": "Sesi kapat",
+  "stories.video.unmute": "Sesi aç",
+  "stories.video.tooLong": "Videolar en fazla {time} olabilir. Paylaşmak için kırp.",
+  "stories.video.openError": "Bu video açılamadı. Başka bir tane seç.",
+  "stories.video.uploadError": "Videon yüklenemedi. Tekrar dene.",
+  "stories.video.tooLarge": "Bu video çok büyük. Kırpıp tekrar dene."
 }

@@ -433,5 +433,8 @@
   "agents.idea.dragons.title": "Labanan ng mga dragon",
   "agents.idea.dragons.text": "Gumawa ng game kung saan nakasakay kami ng mga kaibigan ko sa dragon at naglalaban sa ibabaw ng kastilyo.",
   "agents.idea.quiz.title": "Quiz tungkol sa amin",
-  "agents.idea.quiz.text": "Gumawa ng quiz tungkol sa mga kaibigan ko. Tatlong tanong ang isusulat ng bawat isa, at panalo ang pinakamabilis na tamang sagot."
+  "agents.idea.quiz.text": "Gumawa ng quiz tungkol sa mga kaibigan ko. Tatlong tanong ang isusulat ng bawat isa, at panalo ang pinakamabilis na tamang sagot.",
+  "settings.devices.signOutOthers": "Mag-log out sa lahat ng ibang device",
+  "settings.devices.signOutOthersText": "Mananatili kang naka-log in sa device na ito.",
+  "settings.devices.othersSignedOut": "Naka-log out na sa lahat ng ibang device"
 }

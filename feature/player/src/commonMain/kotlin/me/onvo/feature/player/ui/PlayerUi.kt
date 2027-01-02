@@ -21,6 +21,7 @@ import me.onvo.design.haptics.Haptics
 import me.onvo.design.icons.OnvoIcon
 import me.onvo.domain.games.Game
 import me.onvo.domain.games.GamePlayerOptions
+import me.onvo.domain.games.PersonalLinkSpot
 import me.onvo.domain.play.PlayRequest
 import me.onvo.feature.player.room.Pasted
 import me.onvo.feature.player.room.RoomControlModel
@@ -63,6 +64,11 @@ class PlayerUi(
         fun expand()
 
         fun close()
+
+        fun openLink(
+            spot: PersonalLinkSpot,
+            fresh: Boolean = false,
+        ) = Unit
     }
 
     private val scope = CoroutineScope(parent.coroutineContext + SupervisorJob(parent.coroutineContext.job))
@@ -182,6 +188,23 @@ class PlayerUi(
             PlayerIntent.Reload -> {
                 session.setPanel(null)
                 session.reload()
+            }
+            is PlayerIntent.AcceptWarning -> session.acceptWarning(intent.id)
+            is PlayerIntent.DecideLink -> session.decideLink(intent.yes)
+            PlayerIntent.LinkShared -> session.markLinkShared()
+            PlayerIntent.DismissLinkOutdated -> session.dismissLinkOutdated()
+            PlayerIntent.OpenNewPersonalLink -> center.openLink(PersonalLinkSpot(session.gameId, null))
+            PlayerIntent.ReloadPersonalLink -> {
+                val spot = session.state.value.link?.spot ?: PersonalLinkSpot(session.gameId, null)
+                session.dismissLinkOutdated()
+                center.openLink(spot, fresh = true)
+            }
+            PlayerIntent.SharePersonalLink -> {
+                val link = session.state.value.link
+                val url = link?.address
+                if (url != null) {
+                    effect(PlayerEffect.ShareLink(url = url, title = link.title ?: session.title))
+                }
             }
             is PlayerIntent.Viewport -> session.setViewport(intent.viewport)
 

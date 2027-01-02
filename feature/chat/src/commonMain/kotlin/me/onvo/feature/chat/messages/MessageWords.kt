@@ -28,7 +28,10 @@ internal fun spokenMessage(
             message.reply?.let { add(tr("inbox.reply") + ": " + it.preview()) }
             row.content.text?.let(::add)
             row.content.card?.let { add(listOfNotNull(it.kind.label(), it.title).joinToString(" ")) }
-            if (row.content.text == null && row.content.card == null) add(tr("dm.attachment"))
+            if (message.image != null) add(tr("inbox.message.photo"))
+            if (row.content.text == null && row.content.card == null && row.content.page == null && message.image == null) {
+                add(tr("dm.attachment"))
+            }
             add(formatTime(message.createdAt))
             if (message.editedAt != null) add(tr("inbox.message.edited"))
             row.line.delivery?.let { add(it.spoken(scene.isGroup)) }

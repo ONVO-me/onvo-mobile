@@ -3,6 +3,7 @@ package me.onvo.feature.compose.story
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 import me.onvo.domain.games.SharePlan
+import me.onvo.domain.stories.StoryPlacement
 import me.onvo.feature.compose.logic.SavedGame
 
 /** One photo of a new story with what belongs to it. */
@@ -18,6 +19,8 @@ data class StoryPhoto(
     val fits: Boolean = false,
     /** What is in the frame. Null is its middle. */
     val part: PhotoPart? = null,
+    /** Freeform placement once moved, zoomed or turned. Overrides [fits] and [part]. */
+    val place: StoryPlacement? = null,
     /** Width through height. */
     val ratio: Float = 1f,
     val decor: StoryDecor = StoryDecor(),
@@ -77,7 +80,7 @@ data class StoryRoll(
     fun replaceCurrent(
         id: String,
         ratio: Float,
-    ): StoryRoll = change { copy(id = id, ratio = ratio, part = null) }.copy(selected = id)
+    ): StoryRoll = change { copy(id = id, ratio = ratio, part = null, place = null) }.copy(selected = id)
 
     fun select(id: String): StoryRoll = if (indexOf(id) < 0) this else copy(selected = id)
 

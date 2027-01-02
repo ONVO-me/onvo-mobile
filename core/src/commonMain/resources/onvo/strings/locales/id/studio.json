@@ -448,5 +448,7 @@
   "studio.store.note.pending": "ONVO sedang meninjau versi ini. Setelah disetujui, kamu yang menentukan kapan merilisnya.",
   "studio.invite.note": "Teman main lewat tautan pribadi. Game kamu tidak muncul di Toko.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Game"
+  "studio.insights.from.store": "Game",
+  "studio.project.edit": "Ubah dengan AI",
+  "studio.project.edit.note": "Buka chat yang membuat game ini"
 }

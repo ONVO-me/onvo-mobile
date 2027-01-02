@@ -460,7 +460,7 @@ class TestLauncher : PlayLauncher {
         card: Game?,
         needsCurrent: Boolean,
         isSignedIn: Boolean,
-        onResolved: (Game) -> Unit,
+        onResolved: suspend (Game) -> Unit,
         progress: (Double) -> Unit,
     ): PlayLaunch {
         launches += 1

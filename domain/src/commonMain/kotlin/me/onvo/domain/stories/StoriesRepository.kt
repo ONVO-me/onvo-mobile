@@ -84,13 +84,16 @@ interface StoriesRepository {
     /** The oldest first, each with its answers. */
     suspend fun comments(id: String): AppResult<ImmutableList<StoryComment>, AppError>
 
-    /** @param parentId a comment on the story itself. An answer to an answer is refused. */
+    /** @param parentId a top-level comment on the story. [replyToId] names a nested reply being answered. */
     suspend fun comment(
         id: String,
         body: String,
         parentId: String? = null,
+        replyToId: String? = null,
         isAnonymous: Boolean = false,
     ): AppResult<StoryComment, AppError>
+
+    suspend fun deleteComment(commentId: String): EmptyResult<AppError>
 
     suspend fun setCommentLiked(
         commentId: String,

@@ -242,5 +242,13 @@
   "rings.color.grape": "Traube",
   "rings.color.lava": "Lava",
   "rings.color.rainbow": "Regenbogen",
-  "rings.color.ink": "Tinte"
+  "rings.color.ink": "Tinte",
+  "stories.composer.media": "Foto oder Video",
+  "stories.video.trim": "Kürzen",
+  "stories.video.mute": "Ton aus",
+  "stories.video.unmute": "Ton an",
+  "stories.video.tooLong": "Videos können bis zu {time} lang sein. Kürze es zum Teilen.",
+  "stories.video.openError": "Das Video konnte nicht geöffnet werden. Wähle ein anderes.",
+  "stories.video.uploadError": "Dein Video konnte nicht hochgeladen werden. Versuch es noch einmal.",
+  "stories.video.tooLarge": "Dieses Video ist zu groß. Kürze es und versuch es noch einmal."
 }

@@ -1,6 +1,7 @@
 package me.onvo.feature.rooms.directory
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -67,6 +68,8 @@ import me.onvo.domain.games.Game
 import me.onvo.feature.rooms.directory.DirectoryContract.Intent
 import me.onvo.feature.rooms.directory.DirectoryContract.Phase
 import me.onvo.feature.rooms.directory.DirectoryContract.State
+import me.onvo.navigation.LocalRoomsSearch
+import me.onvo.navigation.RoomsSearchState
 import me.onvo.shared.cards.rooms.RoomCard
 import me.onvo.shared.cards.rooms.RoomCardSkeleton
 import me.onvo.shared.cards.rooms.RoomRow
@@ -86,6 +89,12 @@ internal fun DirectoryScreen(
     modifier: Modifier = Modifier,
     grid: LazyGridState = rememberLazyGridState(),
 ) {
+    val roomsSearch = LocalRoomsSearch.current
+    LaunchedEffect(roomsSearch.isEmbedded, roomsSearch.isSearching) {
+        if (roomsSearch.isEmbedded && !roomsSearch.isSearching && state.filter.text.isNotEmpty()) {
+            onIntent(Intent.Search(""))
+        }
+    }
     BoxWithConstraints(modifier.fillMaxSize().background(OnvoTheme.colors.canvas)) {
         // Wide windows keep the cards at a size that is nice to look at.
         val margin = maxOf(OnvoSpacing.page, (maxWidth - OnvoSize.wide) / 2)
@@ -97,11 +106,13 @@ internal fun DirectoryScreen(
                 GridCells.Adaptive(columnWidth(showsRows, available)),
                 Modifier.fillMaxSize(),
                 grid,
-                PaddingValues(margin, 0.dp, margin, bottom + OnvoSpacing.xl),
+                PaddingValues(margin, if (roomsSearch.isEmbedded) OnvoSpacing.lg else 0.dp, margin, bottom + OnvoSpacing.xl),
                 verticalArrangement = Arrangement.spacedBy(if (showsRows) OnvoSpacing.xs else OnvoSpacing.xl),
                 horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.xl),
             ) {
-                item("search", { GridItemSpan(maxLineSpan) }) { SearchRow(state, onIntent) }
+                if (!roomsSearch.isEmbedded || roomsSearch.isSearching) {
+                    item("search", { GridItemSpan(maxLineSpan) }) { SearchRow(state, roomsSearch, onIntent) }
+                }
                 stickyHeader("filters") { FilterBar(state, onIntent, margin, Modifier.bleed(margin)) }
                 rooms(state, showsRows, margin, onIntent, onHost, onIdeas)
             }
@@ -128,11 +139,12 @@ private fun columnWidth(
 @Composable
 private fun SearchRow(
     state: State,
+    roomsSearch: RoomsSearchState,
     onIntent: (Intent) -> Unit,
 ) {
     val focus = LocalFocusManager.current
     Row(
-        Modifier.fillMaxWidth().padding(top = OnvoSpacing.sm),
+        Modifier.fillMaxWidth().padding(top = if (roomsSearch.isEmbedded) 0.dp else OnvoSpacing.sm),
         Arrangement.spacedBy(OnvoSpacing.xs),
         Alignment.CenterVertically,
     ) {
@@ -144,7 +156,19 @@ private fun SearchRow(
             isLoading = state.isLoadingMore && state.filter.text.isNotEmpty(),
             onSearch = { focus.clearFocus() },
         )
-        IconButton(OnvoIcon.Link, tr("rooms.link.title"), { onIntent(Intent.JoinByLink(true)) }, surface = IconButtonSurface.Fill)
+        if (roomsSearch.isEmbedded) {
+            IconButton(
+                OnvoIcon.Close,
+                tr("common.cancel"),
+                {
+                    onIntent(Intent.Search(""))
+                    roomsSearch.setSearching(false)
+                },
+                surface = IconButtonSurface.Fill,
+            )
+        } else {
+            IconButton(OnvoIcon.Link, tr("rooms.link.title"), { onIntent(Intent.JoinByLink(true)) }, surface = IconButtonSurface.Fill)
+        }
     }
 }
 

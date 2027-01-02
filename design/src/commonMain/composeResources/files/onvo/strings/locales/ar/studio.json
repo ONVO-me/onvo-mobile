@@ -452,5 +452,7 @@
   "studio.store.note.pending": "يراجع فريق ONVO هذا الإصدار. بعد الموافقة، تختار أنت وقت النشر.",
   "studio.invite.note": "يلعب أصدقاؤك برابط خاص، ولا تظهر لعبتك في المتجر.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "الألعاب"
+  "studio.insights.from.store": "الألعاب",
+  "studio.project.edit": "عدّل بالذكاء الاصطناعي",
+  "studio.project.edit.note": "افتح المحادثة اللي صنعت اللعبة وكمّل منها"
 }

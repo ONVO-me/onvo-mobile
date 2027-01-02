@@ -55,6 +55,7 @@ internal fun StoryStripRow(
     onIntent: (StoryIntent) -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenPlans: (() -> Unit)? = null,
 ) {
     val strip = StoryStrip(roll.count, LocalLayoutDirection.current == LayoutDirection.Rtl)
     var held by remember { mutableStateOf<String?>(null) }
@@ -115,11 +116,12 @@ internal fun StoryStripRow(
                 Spinner(size = 18.dp)
             }
         }
-        if (canAdd) {
+        if (canAdd || onOpenPlans != null) {
             val label = tr("stories.composer.addPhotos")
+            val action = if (canAdd) onAdd else onOpenPlans!!
             Box(
                 Modifier
-                    .pressable(onAdd, shape = OnvoShape.md)
+                    .pressable(action, shape = OnvoShape.md)
                     .semantics { contentDescription = label }
                     .size(StoryStrip.THUMB_WIDTH.dp, StoryStrip.THUMB_HEIGHT.dp)
                     .background(OnvoTheme.colors.fill, OnvoShape.md),

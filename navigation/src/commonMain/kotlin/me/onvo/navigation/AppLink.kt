@@ -118,6 +118,13 @@ sealed interface AppLink {
         val id: String,
     ) : AppLink
 
+    /** A personal link of an interactive game (`/g/<game>/i/<id>`). */
+    @Serializable
+    data class PersonalLink(
+        val game: String,
+        val id: String,
+    ) : AppLink
+
     @Serializable
     data class Preview(
         val game: String,

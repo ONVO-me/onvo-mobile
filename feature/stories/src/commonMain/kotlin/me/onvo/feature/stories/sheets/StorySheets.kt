@@ -40,7 +40,15 @@ internal fun CommentsRoot(
     val clipboard = koinInject<Clipboard>()
     val toasts = LocalToasts.current
     val likeError = tr("stories.like.error")
-    LaunchedEffect(viewModel) { viewModel.effects.collect { toasts.error(likeError) } }
+    val deleteError = tr("feed.delete.failed")
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                CommentsEffect.LikeFailed -> toasts.error(likeError)
+                CommentsEffect.DeleteFailed -> toasts.error(deleteError)
+            }
+        }
+    }
     // Comments have no live updates.
     WhileOnScreen(viewModel) {
         viewModel.onIntent(CommentsIntent.Load)

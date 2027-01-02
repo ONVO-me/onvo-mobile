@@ -429,5 +429,8 @@
   "agents.idea.dragons.title": "ドラゴンバトル",
   "agents.idea.dragons.text": "友だちといっしょにドラゴンに乗って、お城の上空で戦うゲームを作って。",
   "agents.idea.quiz.title": "私たちのクイズ",
-  "agents.idea.quiz.text": "友だちについてのクイズを作って。みんなが3問ずつ書いて、いちばん早く正解した人の勝ち。"
+  "agents.idea.quiz.text": "友だちについてのクイズを作って。みんなが3問ずつ書いて、いちばん早く正解した人の勝ち。",
+  "settings.devices.signOutOthers": "ほかのすべてのデバイスからサインアウト",
+  "settings.devices.signOutOthersText": "このデバイスはサインインしたままです。",
+  "settings.devices.othersSignedOut": "ほかのすべてのデバイスからサインアウトしました"
 }

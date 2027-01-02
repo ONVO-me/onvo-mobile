@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
+import me.onvo.domain.games.PersonalLinkSpot
 
 /** How to open a game. */
 data class PlayRequest(
@@ -14,6 +15,10 @@ data class PlayRequest(
      * saves of its own.
      */
     val previewVersion: Int? = null,
+    /** Personal link spot for an interactive game (null [PersonalLinkSpot.id] means create one). */
+    val link: PersonalLinkSpot? = null,
+    /** Forces reloading the game card from the network before opening (e.g. after an outdated-build 409). */
+    val fresh: Boolean = false,
 )
 
 sealed interface PlayEntry {
@@ -188,3 +193,8 @@ fun PlayCenter.createRoom(
     options: RoomOptions,
     gameId: String,
 ) = open(PlayRequest(gameId, PlayEntry.Create(options)))
+
+fun PlayCenter.openLink(
+    spot: PersonalLinkSpot,
+    fresh: Boolean = false,
+) = open(PlayRequest(spot.game, link = spot, fresh = fresh))

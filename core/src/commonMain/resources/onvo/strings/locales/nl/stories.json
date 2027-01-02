@@ -242,5 +242,13 @@
   "rings.color.grape": "Druif",
   "rings.color.lava": "Lava",
   "rings.color.rainbow": "Regenboog",
-  "rings.color.ink": "Inkt"
+  "rings.color.ink": "Inkt",
+  "stories.composer.media": "Foto of video",
+  "stories.video.trim": "Inkorten",
+  "stories.video.mute": "Geluid uit",
+  "stories.video.unmute": "Geluid aan",
+  "stories.video.tooLong": "Video’s mogen maximaal {time} duren. Kort hem in om te delen.",
+  "stories.video.openError": "Die video kon niet worden geopend. Kies een andere.",
+  "stories.video.uploadError": "Je video kon niet worden geüpload. Probeer het opnieuw.",
+  "stories.video.tooLarge": "Deze video is te groot. Kort hem in en probeer het opnieuw."
 }

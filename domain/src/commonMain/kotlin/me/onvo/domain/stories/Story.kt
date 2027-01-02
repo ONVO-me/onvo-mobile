@@ -11,6 +11,8 @@ data class Story(
     val user: Author,
     /** Null when the story has no picture, or when the server put the guest avatar in its place. */
     val imageUrl: String? = null,
+    /** Video attached to this story, if any. */
+    val video: StoryVideo? = null,
     /** The game, invitation or room this story shares. */
     val game: GameRef? = null,
     val caption: String? = null,

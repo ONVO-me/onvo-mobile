@@ -60,6 +60,8 @@ import me.onvo.design.theme.OnvoSize
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.notifications.NotificationFilter
+import me.onvo.domain.play.PlayCenter
+import me.onvo.domain.play.openLink
 import me.onvo.domain.session.SessionStore
 import me.onvo.domain.session.member
 import me.onvo.feature.notifications.AlertMessage
@@ -75,6 +77,7 @@ import org.koin.compose.viewmodel.koinViewModel
 internal fun NotificationsRoot() {
     val model = koinViewModel<NotificationsViewModel>()
     val session = koinInject<SessionStore>()
+    val play = koinInject<PlayCenter>()
     val state by model.state.collectAsStateWithLifecycle()
     val guestAvatar by session.guestAvatarUrl.collectAsStateWithLifecycle()
     val account by session.state.collectAsStateWithLifecycle()
@@ -91,6 +94,7 @@ internal fun NotificationsRoot() {
                 is NotificationsEffect.Go ->
                     when (val target = effect.target) {
                         is NoticeTarget.Gift -> gift = target
+                        is NoticeTarget.Link -> play.openLink(target.spot)
                         is NoticeTarget.Page -> navigator.open(target.route)
                         is NoticeTarget.Viewer -> navigator.present(target.sheet)
                     }

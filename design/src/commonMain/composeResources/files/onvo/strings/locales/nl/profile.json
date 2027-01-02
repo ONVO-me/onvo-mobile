@@ -320,5 +320,7 @@
   "looks.kind.storyNote": "Wat er in je story komt als je je pagina deelt.",
   "settings.profileForm.language": "Taal van openbaar profiel",
   "settings.profileForm.accountLanguage": "Zoals mijn account",
-  "public.useProfileLanguage": "Profieltaal gebruiken"
+  "public.useProfileLanguage": "Profieltaal gebruiken",
+  "share.profile.mine": "Bekijk mijn profiel op ONVO",
+  "share.profile.theirs": "{name} op ONVO"
 }

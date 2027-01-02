@@ -448,5 +448,7 @@
   "studio.store.note.pending": "ONVOがこのバージョンを審査中です。承認後、好きなタイミングで公開できます。",
   "studio.invite.note": "友だちは非公開リンクで遊べます。ストアには表示されません。",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "ゲーム"
+  "studio.insights.from.store": "ゲーム",
+  "studio.project.edit": "AIで編集",
+  "studio.project.edit.note": "このゲームを作ったチャットを開く"
 }

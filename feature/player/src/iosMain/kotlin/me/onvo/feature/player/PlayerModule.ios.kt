@@ -109,6 +109,7 @@ internal actual val playerSystemModule: Module =
                 haptics = get(),
                 preferences = IosPlayPreferences(),
                 activity = getOrNull(),
+                links = getOrNull(),
                 transport = { IosLiveKitVoiceTransport() },
             )
         }
@@ -143,7 +144,7 @@ private class IosPlayLauncher(
         card: Game?,
         needsCurrent: Boolean,
         isSignedIn: Boolean,
-        onResolved: (Game) -> Unit,
+        onResolved: suspend (Game) -> Unit,
         progress: (Double) -> Unit,
     ): PlayLaunch {
         val isPreview = previewVersion != null
@@ -224,8 +225,12 @@ private class IosPlayLauncher(
                     val needsSignIn = answer.error is AppError.Auth || answer.error.refusal?.status == 401
                     throw PlayFailureException(if (needsSignIn) PlayFailure.SignIn else PlayFailure.of(answer.error))
                 }
-                is AppResult.Success ->
-                    when (val delivery = answer.value.delivery) {
+                is AppResult.Success -> {
+                    val pkg = answer.value
+                    if (pkg.game != game.id || pkg.version != game.version || pkg.sha256 != game.sha256) {
+                        throw PlayFailureException(PlayFailure.Service)
+                    }
+                    when (val delivery = pkg.delivery) {
                         is GamePackage.Delivery.Archive -> {
                             val archive =
                                 GameArchive(
@@ -243,6 +248,7 @@ private class IosPlayLauncher(
                             store.storeBundle(delivery.text.encodeToByteArray(), digest, game.title)
                         }
                     }
+                }
             }
         }
         // Published games: try archive manifest on CDN/web first (matching `BundleStore` + `GameDownload`),

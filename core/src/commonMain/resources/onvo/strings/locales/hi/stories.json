@@ -242,5 +242,13 @@
   "rings.color.grape": "अंगूर",
   "rings.color.lava": "लावा",
   "rings.color.rainbow": "इंद्रधनुष",
-  "rings.color.ink": "स्याही"
+  "rings.color.ink": "स्याही",
+  "stories.composer.media": "फ़ोटो या वीडियो",
+  "stories.video.trim": "छोटा करें",
+  "stories.video.mute": "म्यूट",
+  "stories.video.unmute": "अनम्यूट",
+  "stories.video.tooLong": "वीडियो ज़्यादा से ज़्यादा {time} का हो सकता है। शेयर करने के लिए इसे छोटा करें।",
+  "stories.video.openError": "वह वीडियो नहीं खुल सका। कोई दूसरा चुनें।",
+  "stories.video.uploadError": "आपका वीडियो अपलोड नहीं हो सका। फिर कोशिश करें।",
+  "stories.video.tooLarge": "यह वीडियो बहुत बड़ा है। इसे छोटा करके फिर कोशिश करें।"
 }

@@ -94,7 +94,6 @@ internal fun AnswerSheet(
             when (effect) {
                 is AnswerEffect.Published -> {
                     haptics.success()
-                    toasts.success(texts.published)
                     published(effect.postId)
                 }
                 AnswerEffect.Gone -> {

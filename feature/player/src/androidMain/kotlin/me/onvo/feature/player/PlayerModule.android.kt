@@ -42,6 +42,7 @@ internal actual val playerSystemModule: Module =
                 haptics = get(),
                 preferences = SharedPlayPreferences(context),
                 activity = getOrNull(),
+                links = getOrNull(),
                 transport = { scope -> LiveKitTransport(context, scope, farewells = get(PlayScope), permission = gate) },
                 defaultGraphics = GamePerformanceProfile.forContext(context).defaultGraphics,
             )

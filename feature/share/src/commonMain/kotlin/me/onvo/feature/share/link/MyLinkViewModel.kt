@@ -44,7 +44,7 @@ internal data class MyLinkState(
     val hasUsername: Boolean get() = !person?.username.isNullOrEmpty()
 
     /** The own profile, for a picture or a link of it. */
-    val profile: ShareItem? get() = person?.let { ShareItem(ShareItem.Kind.Profile, it.toSharePerson(), url, bio) }
+    val profile: ShareItem? get() = person?.let { ShareItem(ShareItem.Kind.Profile, it.toSharePerson(), url, bio, isOwn = true) }
 
     /** The page where everybody can write without a name. */
     val messageLink: ShareItem? get() = person?.let { ShareItem(ShareItem.Kind.MessageLink, it.toSharePerson(), messageUrl, bio) }

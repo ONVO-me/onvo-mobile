@@ -174,7 +174,7 @@ data class AgentLimits(
         /** A fresh project gets an ID that nobody else has. */
         fun newId(number: Int = Random.nextInt()): String = "game-" + number.toUInt().toString(16).padStart(8, '0')
 
-        /** An ID, or the address of a game page. */
+        /** An ID, or the address of a game page (`/games/<id>`, `/game/<id>`, `/g/<id>`). */
         fun gameIn(
             text: String,
             site: String = GameAddress.SITE,
@@ -185,7 +185,11 @@ data class AgentLimits(
                     typed
                 } else {
                     val address = if ("://" in typed) typed else "https://$typed"
-                    (GameAddress.parse(address, site) as? GameAddress.Page)?.game
+                    when (val parsed = GameAddress.parse(address, site)) {
+                        is GameAddress.Page -> parsed.game
+                        is GameAddress.Play -> parsed.game
+                        else -> null
+                    }
                 }
             return id?.takeIf { it !in RESERVED && !GameID.isLink(it) }
         }

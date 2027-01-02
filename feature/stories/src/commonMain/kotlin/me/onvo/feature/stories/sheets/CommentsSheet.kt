@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -30,7 +31,9 @@ import me.onvo.design.components.EmptyState
 import me.onvo.design.components.ErrorState
 import me.onvo.design.components.SkeletonList
 import me.onvo.design.components.SkeletonRow
+import me.onvo.design.controls.ConfirmDialog
 import me.onvo.design.controls.SheetHeader
+import me.onvo.design.haptics.rememberHaptics
 import me.onvo.design.icons.OnvoIcon
 import me.onvo.design.text.tr
 import me.onvo.design.text.trPlural
@@ -63,6 +66,8 @@ internal fun ColumnScope.CommentsSheet(
         tr("stories.comments"),
         subtitle = if (state.count > 0) trPlural("stories.commentsCount", state.count) else null,
     )
+    var deleting by remember { mutableStateOf<StoryComment?>(null) }
+    val haptics = rememberHaptics()
     val rows =
         CommentRows(
             story,
@@ -75,6 +80,7 @@ internal fun ColumnScope.CommentsSheet(
                     focus.requestFocus()
                 }
             },
+            requestDelete = { deleting = it },
         )
     Box(Modifier.weight(1f).fillMaxWidth()) {
         when (val comments = state.comments) {
@@ -95,6 +101,19 @@ internal fun ColumnScope.CommentsSheet(
         }
     }
     CommentBar(state, onIntent, focus, onSignIn = { exits.asMember {} })
+    deleting?.let { comment ->
+        ConfirmDialog(
+            title = tr("feed.delete.reply.title"),
+            message = tr("feed.delete.reply.text"),
+            confirmTitle = tr("confirm.delete"),
+            onConfirm = {
+                haptics.tap()
+                onIntent(CommentsIntent.Delete(comment))
+            },
+            onDismiss = { deleting = null },
+            isDestructive = true,
+        )
+    }
 }
 
 @Composable
@@ -126,12 +145,13 @@ private class CommentRows(
     val onIntent: (CommentsIntent) -> Unit,
     val exits: CommentsExits,
     val answer: (StoryComment) -> Unit,
+    val requestDelete: (StoryComment) -> Unit,
 ) {
     fun LazyListScope.show() {
         for (comment in state.rows) {
-            item(comment.id, "comment") { Row(comment, canAnswer = true, Modifier.animateItem()) }
-            // The server knows one level only, so an answer offers no answer.
-            items(comment.replies, { it.id }, { "answer" }) { Row(it, canAnswer = false, Modifier.animateItem().answer()) }
+            item(comment.id, "comment") { Row(comment, Modifier.animateItem()) }
+            // Server keeps one nesting level; replying to an answer routes below the same parent.
+            items(comment.replies, { it.id }, { "answer" }) { Row(it, Modifier.animateItem().answer()) }
             items(state.pending(comment.id), { "pending-${it.id}" }, { "pending" }) { Pending(it, Modifier.animateItem().answer()) }
         }
         items(state.pending(null), { "pending-${it.id}" }, { "pending" }) { Pending(it, Modifier.animateItem()) }
@@ -154,16 +174,16 @@ private class CommentRows(
     @Composable
     private fun Row(
         comment: StoryComment,
-        canAnswer: Boolean,
         modifier: Modifier,
     ) = CommentRow(
         comment = comment,
         isStoryOwner = comment.author.id == story.user.id && !comment.isAnonymous,
         canReport = comment.author.id != state.me?.id,
-        onAnswer = if (canAnswer && !state.isClosed) ({ answer(comment) }) else null,
+        onAnswer = if (!state.isClosed) ({ answer(comment) }) else null,
         onLike = { exits.asMember { onIntent(CommentsIntent.ToggleLike(comment)) } },
         exits = exits,
         modifier = modifier,
+        onDelete = if (comment.canDelete) ({ requestDelete(comment) }) else null,
     )
 
     @Composable

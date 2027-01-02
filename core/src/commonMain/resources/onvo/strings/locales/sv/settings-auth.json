@@ -433,5 +433,8 @@
   "agents.idea.dragons.title": "Drakstrid",
   "agents.idea.dragons.text": "Gör ett spel där jag och mina vänner rider på drakar och strider ovanför ett slott.",
   "agents.idea.quiz.title": "Quiz om oss",
-  "agents.idea.quiz.text": "Gör ett quiz om mina vänner. Alla skriver tre frågor, och det snabbaste rätta svaret vinner."
+  "agents.idea.quiz.text": "Gör ett quiz om mina vänner. Alla skriver tre frågor, och det snabbaste rätta svaret vinner.",
+  "settings.devices.signOutOthers": "Logga ut från alla andra enheter",
+  "settings.devices.signOutOthersText": "Den här enheten förblir inloggad.",
+  "settings.devices.othersSignedOut": "Utloggad från alla andra enheter"
 }

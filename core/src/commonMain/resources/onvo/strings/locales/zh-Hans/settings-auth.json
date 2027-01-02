@@ -429,5 +429,8 @@
   "agents.idea.dragons.title": "巨龙大战",
   "agents.idea.dragons.text": "做一个游戏，我和朋友们骑着龙，在城堡上空战斗。",
   "agents.idea.quiz.title": "关于我们的问答",
-  "agents.idea.quiz.text": "做一个关于我朋友们的问答游戏。每个人写三道题，最快答对的人获胜。"
+  "agents.idea.quiz.text": "做一个关于我朋友们的问答游戏。每个人写三道题，最快答对的人获胜。",
+  "settings.devices.signOutOthers": "在其他所有设备上退出登录",
+  "settings.devices.signOutOthersText": "这台设备会保持登录。",
+  "settings.devices.othersSignedOut": "已在其他所有设备上退出登录"
 }

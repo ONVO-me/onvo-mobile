@@ -348,5 +348,7 @@
   "looks.kind.storyNote": "To trafia do twojej relacji, gdy udostępniasz stronę.",
   "settings.profileForm.language": "Język profilu publicznego",
   "settings.profileForm.accountLanguage": "Jak na moim koncie",
-  "public.useProfileLanguage": "Użyj języka profilu"
+  "public.useProfileLanguage": "Użyj języka profilu",
+  "share.profile.mine": "Zobacz mój profil w ONVO",
+  "share.profile.theirs": "{name} w ONVO"
 }

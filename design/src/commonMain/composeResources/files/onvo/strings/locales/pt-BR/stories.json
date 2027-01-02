@@ -242,5 +242,13 @@
   "rings.color.grape": "Uva",
   "rings.color.lava": "Lava",
   "rings.color.rainbow": "Arco-íris",
-  "rings.color.ink": "Tinta"
+  "rings.color.ink": "Tinta",
+  "stories.composer.media": "Foto ou vídeo",
+  "stories.video.trim": "Cortar",
+  "stories.video.mute": "Silenciar",
+  "stories.video.unmute": "Ativar som",
+  "stories.video.tooLong": "Os vídeos podem ter até {time}. Corte para compartilhar.",
+  "stories.video.openError": "Não foi possível abrir esse vídeo. Escolha outro.",
+  "stories.video.uploadError": "Não foi possível enviar seu vídeo. Tente de novo.",
+  "stories.video.tooLarge": "Este vídeo é grande demais. Corte e tente de novo."
 }

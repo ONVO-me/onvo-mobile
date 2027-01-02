@@ -238,5 +238,13 @@
   "rings.color.grape": "포도",
   "rings.color.lava": "용암",
   "rings.color.rainbow": "무지개",
-  "rings.color.ink": "잉크"
+  "rings.color.ink": "잉크",
+  "stories.composer.media": "사진 또는 동영상",
+  "stories.video.trim": "자르기",
+  "stories.video.mute": "음소거",
+  "stories.video.unmute": "음소거 해제",
+  "stories.video.tooLong": "동영상은 최대 {time}까지 올릴 수 있어요. 잘라서 공유하세요.",
+  "stories.video.openError": "그 동영상을 열 수 없어요. 다른 것을 골라 주세요.",
+  "stories.video.uploadError": "동영상을 업로드하지 못했어요. 다시 시도해 주세요.",
+  "stories.video.tooLarge": "동영상이 너무 커요. 자른 뒤 다시 시도해 주세요."
 }

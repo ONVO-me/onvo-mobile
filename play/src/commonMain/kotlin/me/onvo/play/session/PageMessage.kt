@@ -4,6 +4,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import me.onvo.play.contract.GameViewport
 import me.onvo.play.contract.GraphicsValue
+import me.onvo.play.contract.PersonalLinkPort
 import me.onvo.play.contract.RoomDataChange
 import me.onvo.play.json.RawJSON
 
@@ -19,7 +20,23 @@ internal class PageMessage private constructor(
         fun view(
             view: RawJSON,
             storageMode: String,
-        ) = PageMessage(PageOutbox.Kind.View, "view", "payload" to view, "storageMode" to RawJSON.of(storageMode))
+            role: PersonalLinkPort.Role? = null,
+        ): PageMessage {
+            val instance =
+                role?.let {
+                    RawJSON.objectOf(
+                        "role" to RawJSON.of(it.wire),
+                        "preview" to RawJSON.of(false),
+                    )
+                }
+            return PageMessage(
+                PageOutbox.Kind.View,
+                "view",
+                "payload" to view,
+                "storageMode" to RawJSON.of(storageMode),
+                "instance" to instance,
+            )
+        }
 
         fun answer(
             id: Long,

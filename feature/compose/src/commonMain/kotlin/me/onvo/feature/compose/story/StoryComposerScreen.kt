@@ -70,7 +70,7 @@ import me.onvo.domain.stories.StoryProblem
 import me.onvo.navigation.Sheet
 
 /** What the composer asks the page around it for. */
-internal enum class StoryTool { Library, Camera, Replace, Game, Text, Stickers, Ink, Plans, ViewLive }
+internal enum class StoryTool { Library, Camera, Replace, Game, Text, Stickers, Ink, Trim, Plans, ViewLive }
 
 /** The table a story is made on. */
 @Composable
@@ -85,6 +85,8 @@ internal fun StoryComposerScreen(
     writing: String? = null,
     hasCamera: Boolean = true,
     onPresent: (Sheet) -> Unit = {},
+    clipLoop: StoryClipLoop? = null,
+    isTrimming: Boolean = false,
 ) {
     BoxWithConstraints(
         modifier
@@ -128,20 +130,22 @@ internal fun StoryComposerScreen(
                             onEdit,
                             Modifier.fillMaxHeight().padding(bottom = OnvoSpacing.sm).aspectRatio(StoryPainter.SHAPE, true),
                             writing,
+                            clipLoop = clipLoop,
+                            onTapCanvas = { onTool(StoryTool.Text) },
                         )
                         Column(
                             Modifier.widthIn(max = 520.dp).weight(1f, fill = false).fillMaxHeight(),
                             Arrangement.spacedBy(OnvoSpacing.sm, Alignment.Bottom),
                         ) {
                             Notice(state, onIntent, onTool)
-                            Tools(state, onIntent, onTool, isRow = true)
-                            Choices(state, onIntent, onTool, path)
+                            Tools(state, onIntent, onTool, isTrimming = isTrimming, isRow = true)
+                            Choices(state, onIntent, onTool, path, clipLoop, isTrimming)
                             CaptionRow(state, painter, onIntent)
                         }
                     }
                 else -> {
                     Notice(state, onIntent, onTool)
-                    Upright(state, painter, onIntent, onTool, onEdit, path, writing)
+                    Upright(state, painter, onIntent, onTool, onEdit, path, writing, clipLoop, isTrimming)
                 }
             }
         }
@@ -157,6 +161,8 @@ private fun ColumnScope.Upright(
     onEdit: (Sticker) -> Unit,
     path: (String) -> String,
     writing: String?,
+    clipLoop: StoryClipLoop?,
+    isTrimming: Boolean,
 ) {
     // Large letters leave a small picture. The tools would cover it then, so they stand below.
     var isSmall by remember { mutableStateOf(false) }
@@ -166,13 +172,39 @@ private fun ColumnScope.Upright(
         // Once below they stay there: the room they take away must not bring them back.
         LaunchedEffect(small) { if (small) isSmall = true }
         Box(Modifier.aspectRatio(StoryPainter.SHAPE, matchHeightConstraintsFirst = maxWidth / maxHeight > StoryPainter.SHAPE)) {
-            StoryStage(state, painter, onIntent, onEdit, Modifier.fillMaxSize(), writing)
-            if (!isSmall && !small) Tools(state, onIntent, onTool, Modifier.align(Alignment.TopEnd).padding(OnvoSpacing.sm))
+            StoryStage(
+                state,
+                painter,
+                onIntent,
+                onEdit,
+                Modifier.fillMaxSize(),
+                writing,
+                clipLoop = clipLoop,
+                onTapCanvas = { onTool(StoryTool.Text) },
+            )
+            if (!isSmall && !small) {
+                Tools(
+                    state,
+                    onIntent,
+                    onTool,
+                    isTrimming = isTrimming,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(OnvoSpacing.sm),
+                )
+            }
         }
     }
     Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), Arrangement.spacedBy(OnvoSpacing.sm)) {
-        if (isSmall) Tools(state, onIntent, onTool, Modifier.padding(horizontal = OnvoSpacing.sm), isRow = true)
-        Choices(state, onIntent, onTool, path)
+        if (isSmall) {
+            Tools(
+                state,
+                onIntent,
+                onTool,
+                isTrimming = isTrimming,
+                modifier = Modifier.padding(horizontal = OnvoSpacing.sm),
+                isRow = true,
+            )
+        }
+        Choices(state, onIntent, onTool, path, clipLoop, isTrimming)
         CaptionRow(state, painter, onIntent)
     }
 }
@@ -186,20 +218,37 @@ private fun Choices(
     onIntent: (StoryIntent) -> Unit,
     onTool: (StoryTool) -> Unit,
     path: (String) -> String,
+    clipLoop: StoryClipLoop?,
+    isTrimming: Boolean,
 ) {
+    if (isTrimming && state.clip != null && clipLoop != null) {
+        StoryTrimBar(
+            clip = state.clip!!,
+            longestClip = state.longestClip,
+            clipLoop = clipLoop,
+            onCut = { start, end -> onIntent(StoryIntent.CutClip(start, end)) },
+        )
+        return
+    }
     when (state.kind) {
-        SavedStory.Kind.Photo ->
-            if (state.roll.count + state.arriving > 1 || (state.room > 0 && state.places.hasSeveral)) {
+        SavedStory.Kind.Photo -> {
+            val offersPlus = !state.isPlus
+            val hasStrip =
+                !state.hasClip &&
+                    (state.roll.count + state.arriving > 1 || (state.roll.count > 0 && (state.places.hasSeveral || offersPlus)))
+            if (hasStrip) {
                 StoryStripRow(
-                    state.roll,
-                    state.arriving,
-                    state.room > 0,
-                    path,
-                    onIntent,
-                    { onTool(StoryTool.Library) },
-                    Modifier.padding(horizontal = OnvoSpacing.page),
+                    roll = state.roll,
+                    arriving = state.arriving,
+                    canAdd = state.room > 0,
+                    path = path,
+                    onIntent = onIntent,
+                    onAdd = { onTool(StoryTool.Library) },
+                    modifier = Modifier.padding(horizontal = OnvoSpacing.page),
+                    onOpenPlans = if (offersPlus) ({ onTool(StoryTool.Plans) }) else null,
                 )
             }
+        }
         SavedStory.Kind.Text -> Backgrounds(state.background, { onIntent(StoryIntent.ChooseBackground(it)) })
         SavedStory.Kind.Game -> GameChoices(state, onIntent)
     }
@@ -308,25 +357,42 @@ private fun Notice(
     onTool: (StoryTool) -> Unit,
 ) {
     val problem = state.problem ?: StoryProblem.Limit.takeIf { state.isFull }
-    AnimatedVisibility(problem != null || state.isRestored, enter = OnvoTheme.motion.unfold, exit = OnvoTheme.motion.fold) {
+    val clipTooLong = state.clipIsTooLong && state.longestClip != null
+    AnimatedVisibility(
+        problem != null || state.isRestored || clipTooLong,
+        enter = OnvoTheme.motion.unfold,
+        exit = OnvoTheme.motion.fold,
+    ) {
         Row(
             Modifier
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .padding(horizontal = OnvoSpacing.page, vertical = OnvoSpacing.xs)
-                .background(if (problem == null) OnvoTheme.colors.fill else OnvoTheme.colors.dangerSoft, OnvoShape.xl)
+                .background(if (problem == null && !clipTooLong) OnvoTheme.colors.fill else OnvoTheme.colors.dangerSoft, OnvoShape.xl)
                 .padding(start = OnvoSpacing.md, end = OnvoSpacing.xs, top = OnvoSpacing.xs, bottom = OnvoSpacing.xs),
             Arrangement.spacedBy(OnvoSpacing.sm),
             Alignment.CenterVertically,
         ) {
             val text =
                 when {
-                    problem == null -> tr("feed.composer.draft.restored")
-                    problem == StoryProblem.Limit && state.places.hasSeveral -> trPlural("stories.composer.full", state.places.live)
-                    else -> StoryProblems.text(problem)
+                    problem != null ->
+                        if (problem == StoryProblem.Limit && state.places.hasSeveral) {
+                            trPlural("stories.composer.full", state.places.live)
+                        } else {
+                            StoryProblems.text(problem)
+                        }
+                    clipTooLong -> tr("stories.video.tooLong", "time" to storyClock(state.longestClip!!))
+                    else -> tr("feed.composer.draft.restored")
                 }
             Text(text, Modifier.weight(1f).padding(vertical = 6.dp), style = OnvoTheme.type.meta)
             when {
+                problem == null && clipTooLong ->
+                    OnvoButton(
+                        tr("stories.video.trim"),
+                        { onTool(StoryTool.Trim) },
+                        kind = ButtonKind.Secondary,
+                        size = ButtonSize.Small,
+                    )
                 problem == null ->
                     OnvoButton(
                         tr("feed.composer.draft.discard"),
@@ -362,12 +428,13 @@ private fun Tools(
     state: StoryState,
     onIntent: (StoryIntent) -> Unit,
     onTool: (StoryTool) -> Unit,
+    isTrimming: Boolean = false,
     modifier: Modifier = Modifier,
     isRow: Boolean = false,
 ) {
     val photo = state.roll.current.takeIf { state.kind == SavedStory.Kind.Photo }
     if (state.kind == SavedStory.Kind.Photo && photo == null) return
-    val tools: @Composable () -> Unit = { ToolButtons(state, photo, onIntent, onTool) }
+    val tools: @Composable () -> Unit = { ToolButtons(state, photo, isTrimming, onIntent, onTool) }
     if (isRow) {
         Row(modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) { tools() }
     } else {
@@ -379,6 +446,7 @@ private fun Tools(
 private fun ToolButtons(
     state: StoryState,
     photo: StoryPhoto?,
+    isTrimming: Boolean,
     onIntent: (StoryIntent) -> Unit,
     onTool: (StoryTool) -> Unit,
 ) {
@@ -390,11 +458,14 @@ private fun ToolButtons(
         Tool(OnvoIcon.Sticker, tr("compose.story.stickers")) { onTool(StoryTool.Stickers) }
         Tool(OnvoIcon.Brush, tr("compose.tool.drawing")) { onTool(StoryTool.Ink) }
         if (photo != null) {
+            if (state.clip != null) {
+                Tool(OnvoIcon.Crop, tr("stories.video.trim"), isOn = isTrimming) { onTool(StoryTool.Trim) }
+            }
             Tool(
-                if (photo.fits) OnvoIcon.Expand else OnvoIcon.Minimize,
-                tr(if (photo.fits) "stories.composer.fill" else "stories.composer.fit"),
+                if (state.showsWholePhoto) OnvoIcon.Expand else OnvoIcon.Minimize,
+                tr(if (state.showsWholePhoto) "stories.composer.fill" else "stories.composer.fit"),
             ) {
-                onIntent(StoryIntent.SetFits(!photo.fits))
+                onIntent(StoryIntent.ToggleWholePhoto)
             }
             Tool(OnvoIcon.Games, tr("stories.composer.pickGame"), isOn = photo.game != null) {
                 if (photo.game == null) onTool(StoryTool.Game) else onIntent(StoryIntent.RemoveGame)

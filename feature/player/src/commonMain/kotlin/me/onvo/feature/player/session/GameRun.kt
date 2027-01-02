@@ -1,7 +1,10 @@
 package me.onvo.feature.player.session
 
 import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import me.onvo.domain.games.Game
+import me.onvo.domain.games.LinksRepository
+import me.onvo.domain.games.PersonalLinkSpot
 import me.onvo.domain.play.PlayActivityApi
 import me.onvo.feature.player.host.GameDocument
 import me.onvo.feature.player.host.GameHost
@@ -39,10 +44,20 @@ class GameRun(
     private val time: PlayTime = PlayTime(),
     private val activityApi: PlayActivityApi? = null,
     private val fromRoom: Boolean = false,
+    private val linkSpot: PersonalLinkSpot? = null,
+    private val links: LinksRepository? = null,
 ) {
+    @OptIn(ExperimentalUuidApi::class)
+    data class LaunchWarning(
+        val id: String = Uuid.random().toString(),
+        val creator: String,
+        val unreviewed: Boolean,
+    )
+
     data class State(
         /** A restart for a new release replaces it. Null until the card is there. */
         val game: Game? = null,
+        val warning: LaunchWarning? = null,
         val phase: PlayPhase = PlayPhase.Preparing(),
         val host: GameHost? = null,
         val hasAccount: Boolean = false,
@@ -53,9 +68,14 @@ class GameRun(
     private val current = MutableStateFlow(State(game = card))
     val state: StateFlow<State> = current.asStateFlow()
     val game: Game? get() = current.value.game
+    val warning: LaunchWarning? get() = current.value.warning
     val phase: PlayPhase get() = current.value.phase
     val host: GameHost? get() = current.value.host
     val isPreview: Boolean get() = previewVersion != null
+
+    private val currentLink = MutableStateFlow<PersonalLinkDesk?>(null)
+    val link: StateFlow<PersonalLinkDesk?> = currentLink.asStateFlow()
+    private var permission: CompletableDeferred<Unit>? = null
 
     /** Room and interface events. `Ready` arrives after the game was set up. */
     var onEvent: (SessionEvent) -> Unit = {}
@@ -155,11 +175,47 @@ class GameRun(
                 game,
                 needsCurrent,
                 isSignedIn = sessionID != null,
-                onResolved = ::beginActivity,
+                onResolved = { release ->
+                    confirmIfNeeded(release)
+                    beginActivity(release)
+                },
             ) { fraction ->
                 scope.launch { downloaded(fraction) }
             }
         begin(launch, accountID)
+    }
+
+    /** Only the fresh release may ask; an old dialog cannot admit a replacement launch. */
+    private suspend fun confirmIfNeeded(release: Game) {
+        if (!release.needsStoreWarning) return
+        if (release.creator.isBlank()) throw PlayFailureException(PlayFailure.Service)
+        val notice = LaunchWarning(creator = release.creator, unreviewed = release.storeStatus == "unlisted")
+        val deferred = CompletableDeferred<Unit>()
+        permission?.cancel()
+        permission = deferred
+        change { copy(game = release, warning = notice) }
+        try {
+            deferred.await()
+        } finally {
+            if (permission === deferred) {
+                permission = null
+                change { copy(warning = null) }
+            }
+        }
+    }
+
+    fun accept(warningId: String) {
+        if (current.value.warning?.id != warningId) return
+        change { copy(warning = null) }
+        permission?.complete(Unit)
+        permission = null
+    }
+
+    private fun cancelLaunch() {
+        launching?.cancel()
+        change { copy(warning = null) }
+        permission?.cancel()
+        permission = null
     }
 
     private fun beginActivity(game: Game) {
@@ -199,7 +255,7 @@ class GameRun(
     private fun prepare(work: suspend () -> Unit) {
         starting?.cancel()
         setPhase(PlayPhase.Preparing())
-        launching?.cancel()
+        cancelLaunch()
         launching =
             scope.launch {
                 try {
@@ -219,7 +275,7 @@ class GameRun(
         change { copy(phase = PlayPhase.Preparing(fraction)) }
     }
 
-    private fun begin(
+    private suspend fun begin(
         launch: PlayLaunch,
         accountID: String?,
     ) {
@@ -234,6 +290,24 @@ class GameRun(
         host.onStop = ::pageStopped
         change { copy(game = launch.game, host = host) }
         sendViewport()
+        if (launch.game.isInteractive && !isPreview && links != null) {
+            val desk =
+                PersonalLinkDesk(
+                    game = launch.game,
+                    initialSpot = linkSpot ?: PersonalLinkSpot(launch.game.id, null),
+                    links = links,
+                    nowMs = time.now,
+                )
+            currentLink.value = desk
+            // Whose link it is must be known before the page starts so its first view gets the role.
+            desk.prepare()
+            desk.onRole = {
+                scope.launch { engine.session.setPersonalLink(desk.port) }
+            }
+            engine.session.setPersonalLink(desk.port)
+        } else {
+            currentLink.value = null
+        }
         if (launch.isOffline) onOffline()
         show(launch.document, host)
     }
@@ -318,7 +392,9 @@ class GameRun(
     fun end(): Job {
         activity?.end()
         activity = null
-        launching?.cancel()
+        cancelLaunch()
+        currentLink.value?.cancel()
+        currentLink.value = null
         starting?.cancel()
         listening?.cancel()
         host?.tearDown()

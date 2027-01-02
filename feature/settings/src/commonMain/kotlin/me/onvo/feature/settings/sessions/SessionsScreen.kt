@@ -92,6 +92,7 @@ fun SessionsScreen(
     // IDs outlive a change of the device's settings, whole devices would not.
     var shown by rememberSaveable { mutableStateOf<String?>(null) }
     var asked by rememberSaveable { mutableStateOf<String?>(null) }
+    var asksForOthers by rememberSaveable { mutableStateOf(false) }
     var asksForAll by rememberSaveable { mutableStateOf(false) }
 
     fun find(id: String?) = id?.let { (state.others + listOfNotNull(state.current)).firstOrNull { device -> device.id == it } }
@@ -121,6 +122,16 @@ fun SessionsScreen(
                     for (device in state.others) key(device.id) { DeviceRow(device, now, { shown = device.id }, { asked = device.id }) }
                 }
                 GroupedSection {
+                    if (state.others.isNotEmpty()) {
+                        ActionRow(
+                            title = tr("settings.devices.signOutOthers"),
+                            onClick = { asksForOthers = true },
+                            modifier = Modifier.setting("settings.devices.signOutOthers"),
+                            icon = OnvoIcon.SignOut,
+                            isDestructive = true,
+                            isLoading = state.isEndingOthers,
+                        )
+                    }
                     ActionRow(
                         title = tr("settings.devices.signOutAll"),
                         onClick = { asksForAll = true },
@@ -160,6 +171,16 @@ fun SessionsScreen(
             confirmTitle = tr("settings.sessions.logOut"),
             onConfirm = { if (device.isCurrent) onLeave(false) else onIntent(SessionsIntent.SignOut(device)) },
             onDismiss = { asked = null },
+            isDestructive = true,
+        )
+    }
+    if (asksForOthers) {
+        ConfirmDialog(
+            title = tr("settings.devices.signOutOthers"),
+            message = tr("settings.devices.signOutOthersText"),
+            confirmTitle = tr("settings.devices.signOutOthers"),
+            onConfirm = { onIntent(SessionsIntent.SignOutOthers) },
+            onDismiss = { asksForOthers = false },
             isDestructive = true,
         )
     }

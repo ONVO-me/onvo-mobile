@@ -449,5 +449,7 @@
   "studio.store.note.pending": "ONVO prüft diese Version. Nach der Freigabe entscheidest du, wann du sie veröffentlichst.",
   "studio.invite.note": "Freunde spielen über einen privaten Link. Im Store ist dein Spiel nicht zu sehen.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Spiele"
+  "studio.insights.from.store": "Spiele",
+  "studio.project.edit": "Mit KI bearbeiten",
+  "studio.project.edit.note": "Öffne den Chat, in dem das Spiel entstanden ist"
 }

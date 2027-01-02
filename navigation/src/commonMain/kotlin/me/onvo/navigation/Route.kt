@@ -90,6 +90,10 @@ sealed interface Route : NavKey {
         val category: String,
     ) : Route
 
+    /** The games that everybody makes a link of their own from. */
+    @Serializable
+    data object InteractiveGames : Route
+
     /** The room directory, for one game or for all of them. */
     @Serializable
     data class Rooms(

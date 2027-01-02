@@ -83,6 +83,8 @@ class FakeStories(
         AppResult.success(StoryComment("saved-$body", author("me"), body, epoch))
     }
     var likeAnswer: suspend (Boolean) -> EmptyResult<AppError> = { AppResult.success(Unit) }
+    var deleteCommentAnswer: EmptyResult<AppError> = AppResult.success(Unit)
+    val deletedComments = mutableListOf<String>()
     val commentLikes = mutableListOf<Boolean>()
 
     fun edit(
@@ -164,10 +166,16 @@ class FakeStories(
         id: String,
         body: String,
         parentId: String?,
+        replyToId: String?,
         isAnonymous: Boolean,
     ): AppResult<StoryComment, AppError> {
         sentComments += body
         return commentAnswer(body, parentId, isAnonymous)
+    }
+
+    override suspend fun deleteComment(commentId: String): EmptyResult<AppError> {
+        deletedComments += commentId
+        return deleteCommentAnswer
     }
 
     override suspend fun setCommentLiked(

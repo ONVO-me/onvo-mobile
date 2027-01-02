@@ -37,6 +37,7 @@ data class AppNotification(
         StoryView,
         StoryComment,
         GameComment,
+        GameResponse,
         RoomReady,
         PlusGift,
         CrewInvite,
@@ -70,6 +71,12 @@ data class AppNotification(
         data class Game(
             val id: String,
             val comment: String,
+        ) : Destination
+
+        data class Link(
+            val game: String,
+            val id: String,
+            val title: String,
         ) : Destination
     }
 

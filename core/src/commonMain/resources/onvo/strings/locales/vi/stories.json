@@ -238,5 +238,13 @@
   "rings.color.grape": "Nho",
   "rings.color.lava": "Dung nham",
   "rings.color.rainbow": "Cầu vồng",
-  "rings.color.ink": "Mực"
+  "rings.color.ink": "Mực",
+  "stories.composer.media": "Ảnh hoặc video",
+  "stories.video.trim": "Cắt",
+  "stories.video.mute": "Tắt tiếng",
+  "stories.video.unmute": "Bật tiếng",
+  "stories.video.tooLong": "Video dài tối đa {time}. Hãy cắt bớt để chia sẻ.",
+  "stories.video.openError": "Không mở được video đó. Hãy chọn video khác.",
+  "stories.video.uploadError": "Không tải được video của bạn lên. Hãy thử lại.",
+  "stories.video.tooLarge": "Video này quá lớn. Hãy cắt bớt rồi thử lại."
 }

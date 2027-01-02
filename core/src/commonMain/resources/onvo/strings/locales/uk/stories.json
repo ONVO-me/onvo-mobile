@@ -250,5 +250,13 @@
   "rings.color.grape": "Виноград",
   "rings.color.lava": "Лава",
   "rings.color.rainbow": "Веселка",
-  "rings.color.ink": "Чорнило"
+  "rings.color.ink": "Чорнило",
+  "stories.composer.media": "Фото або відео",
+  "stories.video.trim": "Обрізати",
+  "stories.video.mute": "Без звуку",
+  "stories.video.unmute": "Зі звуком",
+  "stories.video.tooLong": "Відео може тривати до {time}. Обріж його, щоб поділитися.",
+  "stories.video.openError": "Не вдалося відкрити це відео. Вибери інше.",
+  "stories.video.uploadError": "Не вдалося завантажити відео. Спробуй ще раз.",
+  "stories.video.tooLarge": "Це відео завелике. Обріж його і спробуй ще раз."
 }

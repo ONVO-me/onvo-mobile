@@ -115,12 +115,12 @@ internal fun StoryStart(
                 .padding(horizontal = OnvoSpacing.page, vertical = OnvoSpacing.md),
             verticalArrangement = Arrangement.spacedBy(OnvoSpacing.md),
         ) {
-            // 1. Large Lemon Photo Tile
+            // 1. Large Lemon Photo/Video Tile
             Box(
                 Modifier
                     .fillMaxWidth()
                     .height(tall)
-                    .pressable(onLibrary, shape = OnvoShape.card, label = tr("stories.composer.photo"))
+                    .pressable(onLibrary, shape = OnvoShape.card, label = tr("stories.composer.media"))
                     .clip(OnvoShape.card)
                     .background(OnvoColors.Lemon),
             ) {
@@ -138,7 +138,7 @@ internal fun StoryStart(
                     modifier = Modifier.align(Alignment.TopStart).padding(18.dp),
                 )
                 Text(
-                    text = tr("stories.composer.photo"),
+                    text = tr("stories.composer.media"),
                     style = OnvoTheme.type.title2,
                     color = colors.onAction,
                     maxLines = 1,

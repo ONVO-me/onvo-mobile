@@ -85,8 +85,14 @@ internal fun StoryCard(
     var hasArt by remember(story.id) { mutableStateOf(false) }
     var attempt by remember(story.id) { mutableIntStateOf(0) }
     val isCurrent = story.id == playback.current
+    var videoReady by remember(story.id) { mutableStateOf(false) }
     // The neighbour that slides in may have its picture long before its time begins.
-    LaunchedEffect(isCurrent, hasArt, hasNoArt) { if (isCurrent && (hasArt || hasNoArt)) actions.onReady(story.id) }
+    // Video stories hold the progress timer until the video is ready to play (or fails).
+    LaunchedEffect(isCurrent, hasArt, hasNoArt, videoReady, story.video) {
+        if (!isCurrent) return@LaunchedEffect
+        val ready = if (story.video != null) videoReady || hasNoArt else hasArt || hasNoArt
+        if (ready) actions.onReady(story.id)
+    }
     val shape = OnvoShape.card
     Box(modifier.clip(shape).background(Color.Black)) {
         key(story.id) {
@@ -102,6 +108,16 @@ internal fun StoryCard(
                 onFailure = { hasNoArt = true },
                 modifier = Modifier.fillMaxSize(),
             )
+            story.video?.takeIf { !isOver }?.let { video ->
+                StoryFilm(
+                    video = video,
+                    playback = playback,
+                    storyId = story.id,
+                    clock = clock,
+                    onReady = { videoReady = true },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
         Box(Modifier.fillMaxSize().background(StoryShadeTop).background(StoryShadeBottom))
         Box(Modifier.fillMaxSize().storySpeech(story, ref, words, playback, actions))

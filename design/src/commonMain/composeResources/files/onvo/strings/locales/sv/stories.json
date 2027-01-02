@@ -242,5 +242,13 @@
   "rings.color.grape": "Druva",
   "rings.color.lava": "Lava",
   "rings.color.rainbow": "Regnbåge",
-  "rings.color.ink": "Bläck"
+  "rings.color.ink": "Bläck",
+  "stories.composer.media": "Foto eller video",
+  "stories.video.trim": "Trimma",
+  "stories.video.mute": "Ljud av",
+  "stories.video.unmute": "Ljud på",
+  "stories.video.tooLong": "Videor kan vara upp till {time} långa. Trimma den för att dela.",
+  "stories.video.openError": "Det gick inte att öppna videon. Välj en annan.",
+  "stories.video.uploadError": "Det gick inte att ladda upp din video. Försök igen.",
+  "stories.video.tooLarge": "Den här videon är för stor. Trimma den och försök igen."
 }

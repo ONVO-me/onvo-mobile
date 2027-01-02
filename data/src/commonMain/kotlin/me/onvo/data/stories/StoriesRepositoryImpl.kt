@@ -311,11 +311,21 @@ class StoriesRepositoryImpl(
         id: String,
         body: String,
         parentId: String?,
+        replyToId: String?,
         isAnonymous: Boolean,
     ): AppResult<StoryComment, AppError> {
-        val request = jsonBody("body" to body.trim(), "parent_comment_id" to parentId?.toLongOrNull(), "is_anonymous" to isAnonymous)
+        val request =
+            jsonBody(
+                "body" to body.trim(),
+                "parent_comment_id" to parentId?.toLongOrNull(),
+                "reply_to_comment_id" to replyToId?.toLongOrNull(),
+                "is_anonymous" to isAnonymous,
+            )
         return requests.tapped { api.post("stories/$id/comments", request) { it.storyComment() } }
     }
+
+    override suspend fun deleteComment(commentId: String): EmptyResult<AppError> =
+        requests.tapped { api.delete("stories/comments/$commentId") }
 
     override suspend fun setCommentLiked(
         commentId: String,

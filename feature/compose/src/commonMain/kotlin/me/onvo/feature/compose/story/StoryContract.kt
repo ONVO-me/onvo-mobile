@@ -9,8 +9,10 @@ import me.onvo.domain.games.GameRef
 import me.onvo.domain.games.GameShareKind
 import me.onvo.domain.people.Author
 import me.onvo.domain.stories.Story
+import me.onvo.domain.stories.StoryPlacement
 import me.onvo.domain.stories.StoryPlaces
 import me.onvo.domain.stories.StoryProblem
+import me.onvo.domain.stories.StorySize
 import me.onvo.navigation.StoryDraft
 
 @Immutable
@@ -26,6 +28,12 @@ data class StoryState(
     /** The live game, for its pictures and to know if it can be played together. */
     val liveGame: Game? = null,
     val roll: StoryRoll = StoryRoll(),
+    /** Videos backing photos in the roll, keyed by photo id. */
+    val clips: ImmutableMap<String, StoryClipDraft> = persistentMapOf(),
+    /** Longest video duration in seconds permitted by the server. */
+    val longestClip: Double? = null,
+    /** A picked video is currently being inspected and decoded. */
+    val isReadingClip: Boolean = false,
     /** Photos that are still being read. */
     val arriving: Int = 0,
     /** The photo on the table, and a tiny copy to lie blurred behind it. */
@@ -38,6 +46,7 @@ data class StoryState(
     val textDecor: StoryDecor = StoryDecor(),
     val days: Int = 1,
     val places: StoryPlaces = StoryPlaces(live = 0, limit = 1),
+    val isPlus: Boolean = false,
     /** The own story that is live now, the last one to end. */
     val live: Story? = null,
     val problem: StoryProblem? = null,
@@ -47,6 +56,38 @@ data class StoryState(
     val asksAboutLeaving: Boolean = false,
     val asksAboutReplacing: Boolean = false,
 ) {
+    val clip: StoryClipDraft? get() = roll.selected?.let { clips[it] }
+
+    val hasClip: Boolean get() = clips.isNotEmpty() || isReadingClip
+
+    val clipIsTooLong: Boolean
+        get() = clip?.let { c -> longestClip?.let { c.length > it + 0.25 } ?: false } ?: false
+
+    val placement: StoryPlacement
+        get() {
+            val current = roll.current ?: return StoryPlacement.FILLED
+            current.place?.let { return it }
+            val bmp = photo ?: return StoryPlacement.FILLED
+            val photoSize = StorySize(bmp.width.toDouble(), bmp.height.toDouble())
+            if (current.fits) return StoryPlacement.fitted(photoSize, StoryAlignment.CANVAS)
+            val part = current.part ?: return StoryPlacement.FILLED
+            return StoryPlacement.showing(
+                part.left.toDouble(),
+                part.top.toDouble(),
+                part.width.toDouble(),
+                part.height.toDouble(),
+                photoSize,
+                StoryAlignment.CANVAS,
+            )
+        }
+
+    val showsWholePhoto: Boolean
+        get() {
+            val bmp = photo ?: return false
+            val fit = StoryPlacement.fitted(StorySize(bmp.width.toDouble(), bmp.height.toDouble()), StoryAlignment.CANVAS)
+            return placement.scale <= fit.scale * 1.01
+        }
+
     val decor: StoryDecor get() = if (kind == SavedStory.Kind.Photo) roll.current?.decor ?: StoryDecor() else textDecor
 
     val caption: String get() = if (kind == SavedStory.Kind.Photo) roll.current?.caption ?: words else words
@@ -64,7 +105,7 @@ data class StoryState(
     val isBlank: Boolean
         get() =
             when (kind) {
-                SavedStory.Kind.Photo -> roll.isEmpty && arriving == 0
+                SavedStory.Kind.Photo -> roll.isEmpty && arriving == 0 && !isReadingClip
                 SavedStory.Kind.Game -> game == null
                 SavedStory.Kind.Text -> false
             }
@@ -76,7 +117,12 @@ data class StoryState(
                 me != null &&
                 when (kind) {
                     SavedStory.Kind.Game -> game != null && left >= 0
-                    SavedStory.Kind.Photo -> !roll.isEmpty && arriving == 0 && roll.photos.all { it.left >= 0 }
+                    SavedStory.Kind.Photo ->
+                        !roll.isEmpty &&
+                            arriving == 0 &&
+                            !isReadingClip &&
+                            !clipIsTooLong &&
+                            roll.photos.all { it.left >= 0 }
                     SavedStory.Kind.Text -> (words.isNotBlank() || !textDecor.isEmpty) && left >= 0
                 }
 
@@ -104,6 +150,15 @@ sealed interface StoryIntent {
     /** Files as the phone has them, in the order they were chosen. */
     class AddPhotos(
         val photos: List<suspend () -> ByteArray?>,
+    ) : StoryIntent
+
+    data class AddVideo(
+        val uri: String,
+    ) : StoryIntent
+
+    data class CutClip(
+        val start: Double,
+        val end: Double,
     ) : StoryIntent
 
     /** For the place of the photo on the table. */
@@ -136,6 +191,12 @@ sealed interface StoryIntent {
     data class SetFits(
         val fits: Boolean,
     ) : StoryIntent
+
+    data class SetPlacement(
+        val place: StoryPlacement,
+    ) : StoryIntent
+
+    data object ToggleWholePhoto : StoryIntent
 
     /** Changes a sticker, or puts a new one on top. */
     data class PutSticker(

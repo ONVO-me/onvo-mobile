@@ -159,4 +159,5 @@ internal val GameQuery.Mode.titleKey: String
             GameQuery.Mode.All -> "games.filters.mode.all"
             GameQuery.Mode.Online -> "games.filters.multiplayer"
             GameQuery.Mode.Solo -> "games.filters.mode.solo"
+            GameQuery.Mode.Interactive -> "games.filters.mode.interactive"
         }

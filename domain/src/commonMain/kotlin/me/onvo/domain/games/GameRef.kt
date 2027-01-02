@@ -34,9 +34,11 @@ data class GameRef(
     val image: String? = null,
     /** A username. */
     val creator: String? = null,
+    /** Personal link ID for an interactive game card. */
+    val link: String? = null,
 ) {
     /** What the server has to be told to attach the same card again. */
-    val share: GameShare get() = GameShare(id, kind, room, shot.takeIf { it > 0 })
+    val share: GameShare get() = GameShare(id, kind, room.takeIf { kind == GameShareKind.Room }, shot.takeIf { it > 0 }, link)
 
     companion object {
         /** The card for a composer, before the server has made its own. */
@@ -45,6 +47,7 @@ data class GameRef(
             kind: GameShareKind = GameShareKind.Game,
             room: String? = null,
             shot: Int = 0,
+            link: String? = null,
         ): GameRef = GameRef(
             id = game.id,
             kind = kind,
@@ -54,6 +57,7 @@ data class GameRef(
             title = game.title,
             image = game.images.getOrNull(shot),
             creator = game.creator,
+            link = link,
         )
     }
 }
@@ -66,6 +70,8 @@ data class GameShare(
     val room: String? = null,
     /** Which image of the game to use, 0 to 7. It must exist. */
     val shot: Int? = null,
+    /** Personal link ID (`instance_id`), omitted when null. */
+    val link: String? = null,
 )
 
 /** An ONVO address of a game or a room that somebody pasted. */
@@ -99,6 +105,7 @@ data class PastedGame(
 
             is GameAddress.Play -> PastedGame(GameRef(id = address.game))
             is GameAddress.Room -> PastedGame(GameRef(id = address.game, kind = GameShareKind.Room, room = address.room))
+            is GameAddress.PersonalLink -> PastedGame(GameRef(id = address.game, link = address.id))
             null -> null
         }
 

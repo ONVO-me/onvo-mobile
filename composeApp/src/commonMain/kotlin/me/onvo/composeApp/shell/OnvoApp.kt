@@ -33,6 +33,7 @@ import me.onvo.design.controls.OnvoSheetHost
 import me.onvo.design.controls.ToastCenter
 import me.onvo.design.theme.OnvoMotion
 import me.onvo.design.theme.OnvoTheme
+import me.onvo.domain.games.GameLinksStore
 import me.onvo.domain.games.GamesRepository
 import me.onvo.domain.live.AccountBadges
 import me.onvo.domain.media.MusicPlayer
@@ -64,6 +65,7 @@ internal fun OnvoApp(
     network: NetworkStatus = koinInject(),
     toasts: ToastCenter = koinInject(),
     games: GamesRepository = koinInject(),
+    gameLinks: GameLinksStore = koinInject(),
     gifts: GiftsRepository = koinInject(),
     buildDesk: BuildDesk = koinInject(),
 ) {
@@ -118,6 +120,10 @@ internal fun OnvoApp(
                                 }
                             }
                             val deskState by buildDesk.state.collectAsStateWithLifecycle()
+                            val linksState by gameLinks.state.collectAsStateWithLifecycle()
+                            LaunchedEffect(state.member?.id, counts.notificationBadge) {
+                                if (state.member != null) gameLinks.refreshQuietly()
+                            }
                             AppShell(
                                 router = router,
                                 screens = screens,
@@ -126,6 +132,7 @@ internal fun OnvoApp(
                                         me = state.member?.author,
                                         counts = counts,
                                         buildBadge = if (deskState.sessions.isEmpty()) 0 else buildDesk.badge,
+                                        linkBadge = if (state.member != null) linksState.totalNew else 0,
                                         stage = playStage,
                                         hasMusic = hasMusic,
                                         isOnline = isOnline,

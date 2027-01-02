@@ -429,5 +429,8 @@
   "agents.idea.dragons.title": "Pertarungan naga",
   "agents.idea.dragons.text": "Bina game di mana saya dan kawan-kawan menunggang naga dan berlawan di atas istana.",
   "agents.idea.quiz.title": "Kuiz tentang kami",
-  "agents.idea.quiz.text": "Bina kuiz tentang kawan-kawan saya. Setiap orang menulis tiga soalan, dan jawapan betul yang paling pantas menang."
+  "agents.idea.quiz.text": "Bina kuiz tentang kawan-kawan saya. Setiap orang menulis tiga soalan, dan jawapan betul yang paling pantas menang.",
+  "settings.devices.signOutOthers": "Daftar keluar dari semua peranti lain",
+  "settings.devices.signOutOthersText": "Peranti ini kekal didaftar masuk.",
+  "settings.devices.othersSignedOut": "Sudah daftar keluar dari semua peranti lain"
 }

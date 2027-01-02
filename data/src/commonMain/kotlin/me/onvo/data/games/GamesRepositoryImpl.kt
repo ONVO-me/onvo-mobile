@@ -386,6 +386,7 @@ internal fun ApiRequest.Companion.games(
     "category" to query.category?.wire,
     "online" to if (query.mode == GameQuery.Mode.Online) true else null,
     "solo" to if (query.mode == GameQuery.Mode.Solo) true else null,
+    "mode" to if (query.mode == GameQuery.Mode.Interactive) "interactive" else null,
     // A shelf keeps its own order only when no sort is sent.
     "sort" to
         when (query.sort) {

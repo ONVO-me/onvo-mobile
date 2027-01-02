@@ -70,11 +70,16 @@ data class Game(
     val publicRooms: Int? = null,
     /** Null means that the room service did not answer, not zero. */
     val playersOnline: Int? = null,
+    /** "listed", "unlisted", or null on older responses. */
+    val storeStatus: String? = null,
 ) {
     val title: String get() = manifest.title
     val description: String get() = manifest.description
     val category: GameCategory get() = manifest.category
     val online: Boolean get() = manifest.online
+    val mode: GameMode get() = manifest.mode
+    val linkAction: LinkAction get() = manifest.linkAction
+    val isInteractive: Boolean get() = manifest.isInteractive
     val capacity: Int get() = manifest.capacity
     val minPlayers: Int get() = manifest.minPlayers
     val player: GamePlayerOptions get() = manifest.player
@@ -87,6 +92,9 @@ data class Game(
 
     /** Shared by its creator with a private link, not in the Store. */
     val isLink: Boolean get() = GameID.isLink(id)
+
+    /** True for unlisted or non-store releases requiring a safety warning before launch. */
+    val needsStoreWarning: Boolean get() = storeStatus != "listed" && (isLink || storeStatus != null)
 
     /** A signed-out visitor can play. A Store game lets guests in through its rooms only. */
     val allowsGuests: Boolean get() = manifest.guests && (isLink || manifest.online)

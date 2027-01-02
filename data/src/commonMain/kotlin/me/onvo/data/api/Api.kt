@@ -219,6 +219,9 @@ class Api(
 
     suspend fun answer(request: ApiRequest): AppResult<ApiAnswer, AppError> = withContext(work) { ask(request) }
 
+    /** Raw HTTP response body with envelope untouched, for game code that preserves exact JSON formatting. */
+    suspend fun raw(request: ApiRequest): AppResult<String, AppError> = withContext(work) { exchange(request) }
+
     /** Deletes every saved answer, for the end of a login. */
     suspend fun forgetSaved() = saved.clear()
 
@@ -322,7 +325,7 @@ internal fun HttpRequestBuilder.describe(request: ApiRequest) {
         appendEncodedPathSegments(parts.map(WebAddress::encode))
         request.query.forEach { (key, value) -> parameters.append(key, value) }
     }
-    val body = request.body?.toString()
+    val body = request.rawBody ?: request.body?.toString()
     if (body != null) setBody(TextContent(body, ContentType.Application.Json))
     val isPatient = request.isSlow || (body?.length ?: 0) > LARGE_BODY
     timeout {

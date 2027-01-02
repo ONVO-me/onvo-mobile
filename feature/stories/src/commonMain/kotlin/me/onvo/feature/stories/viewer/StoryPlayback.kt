@@ -60,6 +60,8 @@ data class StoryPlayback(
     val isReady: Boolean = false,
     /** Another number is another stretch of time without a pause, which needs a new timer. */
     val run: Int = 0,
+    /** How long the current story plays in milliseconds (photos use [LENGTH]; videos use their clip duration). */
+    val durationMs: Long = LENGTH,
     private val played: Long = 0,
     private val startedAt: Long? = null,
 ) {
@@ -69,6 +71,9 @@ data class StoryPlayback(
         fun skips(id: String): Boolean = false
 
         fun isSeen(id: String): Boolean = false
+
+        /** Duration of [id] in milliseconds. Video stories override [LENGTH]. */
+        fun lengthOf(id: String): Long = LENGTH
 
         companion object {
             val None = object : Rules {}
@@ -114,9 +119,11 @@ data class StoryPlayback(
     fun elapsed(now: Long): Long = played + (startedAt?.let { (now - it).coerceAtLeast(0) } ?: 0)
 
     /** From 0 to 1. */
-    fun progress(now: Long): Float = (elapsed(now).toFloat() / LENGTH).coerceIn(0f, 1f)
+    fun progress(now: Long): Float = (elapsed(now).toFloat() / durationMs.coerceAtLeast(1L)).coerceIn(0f, 1f)
 
-    fun remaining(now: Long): Long = (LENGTH - elapsed(now)).coerceAtLeast(0)
+    fun remaining(now: Long): Long = (durationMs - elapsed(now)).coerceAtLeast(0)
+
+    fun withDuration(ms: Long): StoryPlayback = if (ms == durationMs) this else copy(durationMs = ms.coerceAtLeast(1L))
 
     /** The picture is visible or failed. Before that no time passes. */
     fun ready(
@@ -151,25 +158,25 @@ data class StoryPlayback(
     fun next(
         now: Long,
         rules: Rules,
-    ): StoryPlayback = placeAfter(rules)?.let { goTo(it, now) } ?: over(now)
+    ): StoryPlayback = placeAfter(rules)?.let { goTo(it, now, rules) } ?: over(now)
 
     /** On the first story it starts again. */
     fun back(
         now: Long,
         rules: Rules,
-    ): StoryPlayback = placeBefore(rules)?.let { goTo(it, now) } ?: restart(now)
+    ): StoryPlayback = placeBefore(rules)?.let { goTo(it, now, rules) } ?: restart(now)
 
     /** A swipe leaves the person on screen, however many stories are left. */
     fun nextPerson(
         now: Long,
         rules: Rules,
-    ): StoryPlayback = placeOfNextPerson(rules)?.let { goTo(it, now) } ?: over(now)
+    ): StoryPlayback = placeOfNextPerson(rules)?.let { goTo(it, now, rules) } ?: over(now)
 
     /** Before the first person there is nobody, so the story starts again. */
     fun previousPerson(
         now: Long,
         rules: Rules,
-    ): StoryPlayback = placeOfPreviousPerson(rules)?.let { goTo(it, now) } ?: restart(now)
+    ): StoryPlayback = placeOfPreviousPerson(rules)?.let { goTo(it, now, rules) } ?: restart(now)
 
     /** Where [next] leads, so that the picture can be there before. */
     fun peekNext(rules: Rules): StoryStop? = placeAfter(rules)?.let(order::get)
@@ -214,16 +221,26 @@ data class StoryPlayback(
     private fun goTo(
         place: Int,
         now: Long,
-    ): StoryPlayback = fresh(place, isReady = false).settled(now)
+        rules: Rules,
+    ): StoryPlayback = fresh(place, isReady = false, durationMs = rules.lengthOf(order[place].id)).settled(now)
 
-    private fun restart(now: Long): StoryPlayback = fresh(index, isReady).settled(now)
+    private fun restart(now: Long): StoryPlayback = fresh(index, isReady, durationMs = durationMs).settled(now)
 
     /** What belonged to the last picture is gone. A finger, an unsent answer and a closed app stay. */
     private fun fresh(
         place: Int,
         isReady: Boolean,
+        durationMs: Long,
     ): StoryPlayback =
-        copy(index = place, isReady = isReady, played = 0, startedAt = null, run = run + 1, pauses = pauses.remove(StoryPause.Drag))
+        copy(
+            index = place,
+            isReady = isReady,
+            durationMs = durationMs.coerceAtLeast(1L),
+            played = 0,
+            startedAt = null,
+            run = run + 1,
+            pauses = pauses.remove(StoryPause.Drag),
+        )
 
     private fun over(now: Long): StoryPlayback = copy(isOver = true).settled(now)
 
@@ -235,12 +252,13 @@ data class StoryPlayback(
         fun of(
             order: List<StoryStop>,
             start: String,
+            durationMs: Long = LENGTH,
         ): StoryPlayback {
             val place = order.indexOfFirst { it.id == start }
             return if (place < 0) {
-                StoryPlayback(persistentListOf(StoryStop(start, start)))
+                StoryPlayback(persistentListOf(StoryStop(start, start)), durationMs = durationMs.coerceAtLeast(1L))
             } else {
-                StoryPlayback(order.toImmutableList(), place)
+                StoryPlayback(order.toImmutableList(), place, durationMs = durationMs.coerceAtLeast(1L))
             }
         }
     }

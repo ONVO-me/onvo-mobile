@@ -28,11 +28,13 @@ import me.onvo.domain.media.UploadKind
 import me.onvo.domain.media.UploadsRepository
 import me.onvo.domain.session.SessionGeneration
 import me.onvo.domain.stories.Story
+import me.onvo.domain.stories.StoryClip
 import me.onvo.domain.stories.StoryFrame
 import me.onvo.domain.stories.StoryParcel
 import me.onvo.domain.stories.StoryProblem
 import me.onvo.domain.stories.StoryPublishResult
 import me.onvo.domain.stories.StoryPublishing
+import me.onvo.domain.stories.VideoShare
 
 /** Publishes own stories, one parcel at a time. */
 internal class StoryPublisher(
@@ -62,6 +64,9 @@ internal class StoryPublisher(
     /** File ids of the frames that are up already, for a second attempt. */
     private val files = MutableStateFlow<Map<String, String>>(emptyMap())
 
+    /** Videos that are up already, for a second attempt. */
+    private val films = MutableStateFlow<Map<String, VideoShare>>(emptyMap())
+
     /** What went out already in this login. The tray may not know it yet. */
     private val sent = MutableStateFlow<Set<String>>(emptySet())
 
@@ -80,6 +85,9 @@ internal class StoryPublisher(
         try {
             (parcel.content as? StoryParcel.Content.Pictures)?.let { pictures ->
                 uploadAll(pictures.frames)?.let { return StoryPublishResult.Failed(it) }
+            }
+            (parcel.content as? StoryParcel.Content.Video)?.let { video ->
+                uploadVideo(video.clip)?.let { return StoryPublishResult.Failed(it) }
             }
             val request = request(parcel) ?: return StoryPublishResult.Failed(StoryProblem.UploadFailed)
             // A story that was still uploading must not appear under the next account.
@@ -105,6 +113,15 @@ internal class StoryPublisher(
                 jsonBody("media" to content.share.body(), "caption" to content.caption, "duration_days" to parcel.days),
                 content.share.kind,
             )
+
+        is StoryParcel.Content.Video -> {
+            val share = films.value[content.clip.id] ?: return null
+            Request(
+                "stories",
+                jsonBody("video" to share.body(), "caption" to content.clip.caption, "duration_days" to parcel.days),
+                null,
+            )
+        }
 
         is StoryParcel.Content.Pictures -> {
             val photos =
@@ -135,13 +152,17 @@ internal class StoryPublisher(
         if (ids != null) {
             sent.update { it + ids }
             files.value = emptyMap()
+            films.value = emptyMap()
             tray.refresh()
             return StoryPublishResult.Published(ids.toImmutableList())
         }
         val error = (answer as? AppResult.Failure)?.error ?: return StoryPublishResult.Failed(StoryProblem.Other)
         val problem = publishProblem(error, request.kind)
         // An upload the server does not know has to go up again.
-        if (problem == StoryProblem.UploadFailed) files.value = emptyMap()
+        if (problem == StoryProblem.UploadFailed) {
+            files.value = emptyMap()
+            films.value = emptyMap()
+        }
         // Somebody published on another device. Then the composer can say how many places are left.
         if (problem == StoryProblem.Limit || problem is StoryProblem.TooMany) tray.refresh()
         return StoryPublishResult.Failed(problem)
@@ -227,8 +248,23 @@ internal class StoryPublisher(
         }
     }
 
+    private suspend fun uploadVideo(clip: StoryClip): StoryProblem? {
+        if (clip.id in films.value) return null
+        shown.value = StoryPublishing.Uploading(0f, 0, 1)
+        return when (val answer = clip.upload { share -> shown.value = StoryPublishing.Uploading(share.coerceIn(0f, 0.98f), 0, 1) }) {
+            is AppResult.Success -> {
+                films.update { it + (clip.id to answer.value) }
+                shown.value = StoryPublishing.Uploading(1f, 1, 1)
+                null
+            }
+
+            is AppResult.Failure -> answer.error
+        }
+    }
+
     fun clear() {
         files.value = emptyMap()
+        films.value = emptyMap()
         sent.value = emptySet()
     }
 }

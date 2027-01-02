@@ -8,12 +8,16 @@ internal object StoryProblems {
     private val simple =
         listOf(
             StoryProblem.UploadFailed,
+            StoryProblem.VideoUploadFailed,
+            StoryProblem.VideoTooLarge,
+            StoryProblem.VideoUnreadable,
             StoryProblem.Limit,
             StoryProblem.NeedsPlan,
             StoryProblem.RoomGone,
             StoryProblem.RoomClosed,
             StoryProblem.GameGone,
             StoryProblem.SoloOnly,
+            StoryProblem.RoomsDown,
             StoryProblem.TooFast,
             StoryProblem.Offline,
             StoryProblem.Other,
@@ -42,12 +46,16 @@ internal object StoryProblems {
 
     private fun key(problem: StoryProblem): String = when (problem) {
         StoryProblem.UploadFailed -> "stories.composer.uploadError"
+        StoryProblem.VideoUploadFailed -> "stories.video.uploadError"
+        StoryProblem.VideoTooLarge -> "stories.video.tooLarge"
+        StoryProblem.VideoUnreadable -> "stories.video.openError"
         StoryProblem.Limit -> "stories.composer.limitUnknown"
         StoryProblem.NeedsPlan -> "stories.composer.needsPlan"
         StoryProblem.RoomGone -> "stories.composer.roomGone"
         StoryProblem.RoomClosed -> "stories.composer.roomClosed"
         StoryProblem.GameGone -> "stories.composer.gameGone"
         StoryProblem.SoloOnly -> "stories.composer.soloOnly"
+        StoryProblem.RoomsDown -> "stories.composer.roomsDown"
         StoryProblem.TooFast -> "compose.problem.tooFast"
         StoryProblem.Offline -> "stories.composer.offline"
         else -> "stories.composer.error"
@@ -56,4 +64,10 @@ internal object StoryProblems {
 
 /** Sending it again as it is can only work when time alone may help. */
 internal val StoryProblem.canRetry: Boolean
-    get() = !needsOtherGame && this !is StoryProblem.TooMany && this != StoryProblem.Limit && this != StoryProblem.NeedsPlan
+    get() =
+        !needsOtherGame &&
+            this !is StoryProblem.TooMany &&
+            this != StoryProblem.Limit &&
+            this != StoryProblem.NeedsPlan &&
+            this != StoryProblem.VideoTooLarge &&
+            this != StoryProblem.VideoUnreadable

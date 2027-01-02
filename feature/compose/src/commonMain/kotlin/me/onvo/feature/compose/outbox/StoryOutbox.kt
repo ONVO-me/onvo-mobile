@@ -13,9 +13,11 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import me.onvo.domain.media.UploadsRepository
 import me.onvo.domain.session.SessionStore
 import me.onvo.domain.session.me
 import me.onvo.domain.stories.StoriesRepository
+import me.onvo.domain.stories.StoryClip
 import me.onvo.domain.stories.StoryFrame
 import me.onvo.domain.stories.StoryParcel
 import me.onvo.domain.stories.StoryProblem
@@ -26,8 +28,10 @@ import me.onvo.feature.compose.store.Status
 import me.onvo.feature.compose.store.isInLine
 import me.onvo.feature.compose.story.SavedParcel
 import me.onvo.feature.compose.story.SavedStory
+import me.onvo.feature.compose.story.StoryFilmUpload
 import me.onvo.feature.compose.story.StoryProblems
 import me.onvo.feature.compose.story.StoryWords
+import me.onvo.platform.media.PlatformMedia
 
 sealed interface StoryNews {
     data class Published(
@@ -55,6 +59,7 @@ class StoryOutbox(
     private val scope: CoroutineScope,
     private val runner: OutboxRunner,
     private val now: () -> Instant = { Clock.System.now() },
+    private val uploads: UploadsRepository? = null,
 ) {
     private val newsFlow = MutableSharedFlow<StoryNews>(extraBufferCapacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val news: SharedFlow<StoryNews> = newsFlow.asSharedFlow()
@@ -140,13 +145,14 @@ class StoryOutbox(
         }
     }
 
-    private fun captions(story: SavedStory): List<String?> = if (story.kind == SavedStory.Kind.Game) {
-        listOf(StoryWords.joined(story.words))
-    } else {
-        story.parcel
-            ?.frames
-            .orEmpty()
-            .map { it.caption }
+    private fun captions(story: SavedStory): List<String?> = when {
+        story.kind == SavedStory.Kind.Game -> listOf(StoryWords.joined(story.words))
+        story.parcel?.video != null -> listOf(story.parcel.video.caption)
+        else ->
+            story.parcel
+                ?.frames
+                .orEmpty()
+                .map { it.caption }
     }
 
     private fun count(parcel: SavedParcel): Int = parcel.frames.size.coerceAtLeast(1)
@@ -155,13 +161,31 @@ class StoryOutbox(
         story: SavedStory,
         finished: SavedParcel,
     ): StoryParcel? {
+        val video = finished.video
         val content =
-            if (story.kind == SavedStory.Kind.Game) {
-                StoryParcel.Content.Game((story.game ?: return null).ref.share, StoryWords.joined(story.words))
-            } else {
-                StoryParcel.Content.Pictures(
-                    finished.frames.map { frame -> StoryFrame(frame.file, frame.caption) { shelf.read(frame.file) } }.toImmutableList(),
-                )
+            when {
+                story.kind == SavedStory.Kind.Game ->
+                    StoryParcel.Content.Game((story.game ?: return null).ref.share, StoryWords.joined(story.words))
+                video != null -> {
+                    val repo = uploads ?: return null
+                    StoryParcel.Content.Video(
+                        StoryClip(video.id, video.caption) { onProgress ->
+                            StoryFilmUpload.send(
+                                clip = video,
+                                posterBytes = { video.posterFile?.let { shelf.read(it) } },
+                                overlayBytes = { video.overlayFile?.let { shelf.read(it) } },
+                                uploads = repo,
+                                onProgress = onProgress,
+                            )
+                        },
+                    )
+                }
+                else ->
+                    StoryParcel.Content.Pictures(
+                        finished.frames
+                            .map { frame -> StoryFrame(frame.file, frame.caption) { shelf.read(frame.file) } }
+                            .toImmutableList(),
+                    )
             }
         return StoryParcel(content, finished.days, finished.replaces)
     }
@@ -170,6 +194,7 @@ class StoryOutbox(
         id: String,
         count: Int,
     ): Boolean {
+        shelf[id]?.content?.parcel?.video?.file?.let { PlatformMedia.files.deleteFile(it) }
         shelf.remove(id)
         newsFlow.tryEmit(StoryNews.Published(count))
         return true

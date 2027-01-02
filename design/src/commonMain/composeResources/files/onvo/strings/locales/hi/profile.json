@@ -320,5 +320,7 @@
   "looks.kind.storyNote": "पेज शेयर करने पर आपकी स्टोरी में यह जाता है।",
   "settings.profileForm.language": "सार्वजनिक प्रोफ़ाइल की भाषा",
   "settings.profileForm.accountLanguage": "मेरे खाते की भाषा",
-  "public.useProfileLanguage": "प्रोफ़ाइल की भाषा का उपयोग करें"
+  "public.useProfileLanguage": "प्रोफ़ाइल की भाषा का उपयोग करें",
+  "share.profile.mine": "ONVO पर मेरी प्रोफ़ाइल देखें",
+  "share.profile.theirs": "ONVO पर {name}"
 }

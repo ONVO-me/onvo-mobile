@@ -24,7 +24,7 @@ object QuestionsFeature : Feature {
         listOf(
             module {
                 // On the main thread, because every change ends with a message on the screen.
-                single { QuestionDesk(get(), CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) }
+                single { QuestionDesk(get(), CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), get(), get()) }
                 single { UnsentAttachments() } bind SessionScopedCache::class
                 viewModel { parameters -> QuestionViewModel(parameters.get(), get(), get()) }
                 viewModel { parameters ->

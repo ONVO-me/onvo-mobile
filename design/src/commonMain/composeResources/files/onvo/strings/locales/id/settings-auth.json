@@ -429,5 +429,8 @@
   "agents.idea.dragons.title": "Pertarungan naga",
   "agents.idea.dragons.text": "Bikin game tempat aku dan teman-temanku menunggang naga dan bertarung di atas kastel.",
   "agents.idea.quiz.title": "Kuis tentang kami",
-  "agents.idea.quiz.text": "Bikin kuis tentang teman-temanku. Semua orang menulis tiga pertanyaan, dan jawaban benar yang paling cepat menang."
+  "agents.idea.quiz.text": "Bikin kuis tentang teman-temanku. Semua orang menulis tiga pertanyaan, dan jawaban benar yang paling cepat menang.",
+  "settings.devices.signOutOthers": "Keluar dari semua perangkat lain",
+  "settings.devices.signOutOthersText": "Di perangkat ini kamu tetap masuk.",
+  "settings.devices.othersSignedOut": "Sudah keluar dari semua perangkat lain"
 }

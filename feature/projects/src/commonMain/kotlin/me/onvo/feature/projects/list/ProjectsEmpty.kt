@@ -1,12 +1,16 @@
 package me.onvo.feature.projects.list
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,8 +36,11 @@ import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.build.Project
 import me.onvo.feature.projects.StudioText
+import me.onvo.navigation.AppLink
 import me.onvo.navigation.AppLink.ProjectFilter
 import me.onvo.navigation.AppLink.ProjectSection
+import me.onvo.navigation.LocalNavigator
+import me.onvo.navigation.Route
 
 /** For somebody who is not signed in. */
 @Composable
@@ -50,13 +57,87 @@ internal fun ProjectsEmpty(
     state: ProjectsState,
     onIntent: (ProjectsIntent) -> Unit,
 ) {
+    val navigator = LocalNavigator.current
     val create = @Composable { OnvoButton(tr("studio.list.new"), { onIntent(ProjectsIntent.NewGame) }, icon = OnvoIcon.Plus) }
     when {
         state.board.projects.isEmpty() ->
-            EmptyState(tr("studio.empty.all.title"), art = EmptyArt.Games, message = tr("studio.empty.all.body"), action = create)
+            Column(
+                Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(OnvoSpacing.xl),
+            ) {
+                EmptyState(tr("studio.empty.all.title"), art = EmptyArt.Games, message = tr("studio.empty.all.body"))
+                Column(
+                    Modifier.widthIn(max = OnvoSize.readable).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(OnvoSpacing.md),
+                ) {
+                    StartWayCard(
+                        title = tr("studio.list.builder.title"),
+                        note = tr("studio.create.prompt"),
+                        icon = OnvoIcon.Sparkles,
+                        isMain = true,
+                        onClick = { onIntent(ProjectsIntent.NewGame) },
+                    )
+                    StartWayCard(
+                        title = tr("studio.create.remix.title"),
+                        note = tr("studio.create.remix.note"),
+                        icon = OnvoIcon.Shuffle,
+                        onClick = { navigator.open(AppLink.Store(category = null)) },
+                    )
+                    StartWayCard(
+                        title = tr("studio.create.upload"),
+                        note = null,
+                        icon = OnvoIcon.Upload,
+                        onClick = { onIntent(ProjectsIntent.NewGame) },
+                    )
+                    StartWayCard(
+                        title = tr("agents.connect.title"),
+                        note = null,
+                        icon = OnvoIcon.Plug,
+                        onClick = { navigator.open(Route.Settings(AppLink.SettingsSection.Agents)) },
+                    )
+                }
+            }
         state.filter == ProjectFilter.Drafts || state.filter == ProjectFilter.All ->
             EmptyState(tr("studio.empty.drafts.title"), icon = OnvoIcon.Pencil, message = tr("studio.empty.all.body"), action = create)
         else -> Suggestions(state, onIntent)
+    }
+}
+
+@Composable
+private fun StartWayCard(
+    title: String,
+    note: String?,
+    icon: OnvoIcon,
+    isMain: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val colors = OnvoTheme.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .pressable(onClick, shape = OnvoShape.xxl, scale = 0.98f)
+            .semantics(mergeDescendants = true) {}
+            .cardSurface(OnvoShape.xxl)
+            .padding(OnvoSpacing.md),
+        horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(44.dp)
+                .background(if (isMain) colors.action else colors.fill, RoundedCornerShape(OnvoRadius.md)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, null, size = 22.dp, tint = if (isMain) colors.onAction else colors.text)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = OnvoTheme.type.label, color = colors.text)
+            if (note != null) {
+                Text(note, style = OnvoTheme.type.meta, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Icon(OnvoIcon.ChevronRight, null, size = 18.dp, tint = colors.textTertiary)
     }
 }
 

@@ -306,5 +306,7 @@
   "looks.kind.storyNote": "Những gì vào story khi bạn chia sẻ trang.",
   "settings.profileForm.language": "Ngôn ngữ hồ sơ công khai",
   "settings.profileForm.accountLanguage": "Giống tài khoản của tôi",
-  "public.useProfileLanguage": "Dùng ngôn ngữ hồ sơ"
+  "public.useProfileLanguage": "Dùng ngôn ngữ hồ sơ",
+  "share.profile.mine": "Xem trang cá nhân của mình trên ONVO",
+  "share.profile.theirs": "{name} trên ONVO"
 }

@@ -8,18 +8,22 @@ import me.onvo.core.dispatcher.AppCoroutineScope
 import me.onvo.data.games.GameBook
 import me.onvo.data.games.GameCommentsRepositoryImpl
 import me.onvo.data.games.GameLists
+import me.onvo.data.games.GameLinksStoreImpl
 import me.onvo.data.games.GameReleases
 import me.onvo.data.games.GameSearchHistoryImpl
 import me.onvo.data.games.GamesRepositoryImpl
 import me.onvo.data.games.GamesSession
 import me.onvo.data.games.LibraryRepositoryImpl
+import me.onvo.data.games.LinksRepositoryImpl
 import me.onvo.data.games.RatingsRepositoryImpl
 import me.onvo.data.rooms.InvitesRepositoryImpl
 import me.onvo.data.rooms.RoomsRepositoryImpl
 import me.onvo.domain.games.GameCommentsRepository
+import me.onvo.domain.games.GameLinksStore
 import me.onvo.domain.games.GameSearchHistory
 import me.onvo.domain.games.GamesRepository
 import me.onvo.domain.games.LibraryRepository
+import me.onvo.domain.games.LinksRepository
 import me.onvo.domain.games.RatingsRepository
 import me.onvo.domain.rooms.InvitesRepository
 import me.onvo.domain.rooms.RoomsRepository
@@ -71,6 +75,10 @@ val gamesModule =
             LibraryRepositoryImpl(api = get(), book = get(), lists = get(), scope = get<AppCoroutineScope>().scope)
         } bind LibraryRepository::class
         single { GameSearchHistoryImpl(get()) } binds arrayOf(GameSearchHistory::class, SessionScopedCache::class)
+        single { LinksRepositoryImpl(api = get()) } bind LinksRepository::class
+        single {
+            GameLinksStoreImpl(links = get(), games = get(), store = get(), me = memberId())
+        } binds arrayOf(GameLinksStore::class, SessionScopedCache::class)
         single {
             RoomsRepositoryImpl(
                 api = get(),

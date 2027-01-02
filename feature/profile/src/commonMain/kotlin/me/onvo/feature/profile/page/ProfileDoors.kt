@@ -123,4 +123,5 @@ internal fun Profile.shareItem(url: String) = ShareItem(
         ),
     url = url,
     text = bio?.trim()?.ifEmpty { null },
+    isOwn = isSelf,
 )

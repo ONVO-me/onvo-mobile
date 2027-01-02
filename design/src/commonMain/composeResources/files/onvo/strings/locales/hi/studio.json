@@ -449,5 +449,7 @@
   "studio.store.note.pending": "ONVO इस वर्शन की समीक्षा कर रहा है। मंज़ूरी मिलने पर आप तय करेंगे कि इसे कब पब्लिश करना है।",
   "studio.invite.note": "दोस्त प्राइवेट लिंक से खेलते हैं। गेम स्टोर में नहीं दिखता।",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "गेम"
+  "studio.insights.from.store": "गेम",
+  "studio.project.edit": "AI से बदलें",
+  "studio.project.edit.note": "वह चैट खोलें जिसमें यह गेम बना"
 }

@@ -11,16 +11,24 @@ import androidx.compose.foundation.gestures.calculateRotation
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -52,6 +61,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
+import kotlin.math.min
 import kotlin.math.roundToInt
 import me.onvo.design.controls.Spinner
 import me.onvo.design.icons.Icon
@@ -60,15 +71,23 @@ import me.onvo.design.media.Avatar
 import me.onvo.design.media.CoverAspect
 import me.onvo.design.media.CoverBackdrop
 import me.onvo.design.media.GameCover
+import me.onvo.design.media.RawVideoSurface
 import me.onvo.design.media.artScrim
 import me.onvo.design.text.Label
 import me.onvo.design.text.tr
+import me.onvo.design.theme.OnvoColors
 import me.onvo.design.theme.OnvoRadius
 import me.onvo.design.theme.OnvoShape
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.games.GameRef
 import me.onvo.domain.games.GameShareKind
+import me.onvo.domain.stories.StoryFrameShape
+import me.onvo.domain.stories.StoryGuide
+import me.onvo.domain.stories.StoryPlacement
+import me.onvo.domain.stories.StoryPoint
+import me.onvo.domain.stories.StoryRect
+import me.onvo.domain.stories.StorySize
 
 /** Where the bin for stickers is, as a share of the picture. */
 private const val BIN_TOP = 0.86f
@@ -90,14 +109,39 @@ internal fun StoryStage(
     showsWords: Boolean = true,
     /** Off while the pen draws, which shows its lines itself. */
     showsInk: Boolean = true,
+    clipLoop: StoryClipLoop? = null,
+    onTapCanvas: () -> Unit = {},
 ) {
     var size by remember { mutableStateOf(IntSize.Zero) }
     var held by remember { mutableStateOf<String?>(null) }
     var isOverBin by remember { mutableStateOf(false) }
+    var settledLines by remember { mutableStateOf<Set<StoryLine>>(emptySet()) }
+    var guides by remember { mutableStateOf<Set<StoryGuide>>(emptySet()) }
     val now by rememberUpdatedState(state)
     val edit by rememberUpdatedState(onEdit)
+    val tapCanvas by rememberUpdatedState(onTapCanvas)
     val haptics = LocalHapticFeedback.current
     val preview = tr("stories.composer.preview")
+
+    fun alignment(
+        besides: String?,
+        edges: Boolean,
+    ): StoryAlignment {
+        val space = StoryAlignment.CANVAS
+        val boxes =
+            now.decor.stickers
+                .filter { it.id != besides }
+                .map { item ->
+                    val sz = painter.size(item, StoryPainter.WIDE)
+                    StoryAlignment.box(
+                        center = StoryPoint(item.x * space.width, item.y * space.height),
+                        size = StorySize(sz.width.toDouble(), sz.height.toDouble()),
+                        angleRadians = item.shownRotation * PI / 180.0,
+                    )
+                }.toMutableList()
+        if (edges) boxes += StoryRect(0.0, 0.0, space.width, space.height)
+        return StoryAlignment(space, boxes)
+    }
 
     Box(
         modifier
@@ -111,6 +155,8 @@ internal fun StoryStage(
                     val canvas = Size(this.size.width.toFloat(), this.size.height.toFloat())
                     val touched = painter.hit(now.decor, down.position, canvas, reach = 24.dp.toPx())
                     var hasMoved = false
+                    var loosePlace: StoryPlacement? = null
+                    var looseSticker: Sticker? = touched
                     if (touched != null) onIntent(StoryIntent.RaiseSticker(touched.id))
                     do {
                         val event = awaitPointerEvent()
@@ -129,12 +175,26 @@ internal fun StoryStage(
                         }
                         if (hasMoved) {
                             if (touched != null) {
-                                now.decor.stickers.firstOrNull { it.id == touched.id }?.let { sticker ->
-                                    onIntent(
-                                        StoryIntent.PutSticker(
-                                            sticker.moved(pan.x / canvas.width, pan.y / canvas.height).resized(zoom).turned(turn),
-                                        ),
-                                    )
+                                val base = looseSticker ?: now.decor.stickers.firstOrNull { it.id == touched.id }
+                                if (base != null) {
+                                    val moved =
+                                        base.moved(pan.x / canvas.width, pan.y / canvas.height).resized(zoom).turned(turn)
+                                    looseSticker = moved
+                                    val sz = painter.size(moved, StoryPainter.WIDE)
+                                    val aligned =
+                                        moved.aligned(
+                                            sz.width,
+                                            sz.height,
+                                            StoryAlignment.CANVAS,
+                                            alignment(besides = touched.id, edges = false),
+                                        )
+                                    val upright = if (aligned.isUpright) setOf(StoryGuide.Upright) else emptySet()
+                                    if ((aligned.lines - settledLines).isNotEmpty() || (upright - guides).isNotEmpty()) {
+                                        haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                    }
+                                    settledLines = aligned.lines
+                                    guides = upright
+                                    onIntent(StoryIntent.PutSticker(aligned.sticker))
                                 }
                                 val finger = event.calculateCentroid(useCurrent = true)
                                 val isIn =
@@ -143,19 +203,37 @@ internal fun StoryStage(
                                         finger.x / canvas.width in 0.35f..0.65f
                                 if (isIn && !isOverBin) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                                 if (event.changes.any { it.pressed }) isOverBin = isIn
-                            } else if (now.kind == SavedStory.Kind.Photo && (pan != Offset.Zero || zoom != 1f)) {
-                                val at =
-                                    event.calculateCentroid(useCurrent = true).takeIf { it != Offset.Unspecified }
-                                        ?: Offset(canvas.width / 2, canvas.height / 2)
-                                onIntent(
-                                    StoryIntent.Frame(
-                                        pan.x / canvas.width,
-                                        pan.y / canvas.height,
-                                        zoom,
-                                        at.x / canvas.width,
-                                        at.y / canvas.height,
-                                    ),
-                                )
+                            } else if (
+                                now.kind == SavedStory.Kind.Photo &&
+                                now.photo != null &&
+                                (pan != Offset.Zero || zoom != 1f || turn != 0f)
+                            ) {
+                                val bmp = now.photo!!
+                                val base = loosePlace ?: now.placement
+                                val next =
+                                    base.copy(
+                                        x = base.x + pan.x / canvas.width,
+                                        y = base.y + pan.y / canvas.height,
+                                        scale =
+                                            (base.scale * zoom).coerceIn(
+                                                StoryPlacement.SCALES.start,
+                                                StoryPlacement.SCALES.endInclusive,
+                                            ),
+                                        angle = base.angle + turn * PI / 180.0,
+                                    )
+                                loosePlace = next
+                                val settled =
+                                    next.aligned(
+                                        photo = StorySize(bmp.width.toDouble(), bmp.height.toDouble()),
+                                        space = StoryAlignment.CANVAS,
+                                        alignment = alignment(besides = null, edges = true),
+                                    )
+                                if ((settled.guides - guides).isNotEmpty() || (settled.lines - settledLines).isNotEmpty()) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                }
+                                guides = settled.guides
+                                settledLines = settled.lines
+                                onIntent(StoryIntent.SetPlacement(settled.place))
                             }
                             event.changes.forEach { if (it.positionChanged()) it.consume() }
                         }
@@ -166,15 +244,20 @@ internal fun StoryStage(
                         } else if (isOverBin) {
                             onIntent(StoryIntent.RemoveSticker(touched.id))
                         }
+                    } else if (!hasMoved && now.kind == SavedStory.Kind.Photo && now.photo != null) {
+                        tapCanvas()
                     }
                     held = null
                     isOverBin = false
+                    settledLines = emptySet()
+                    guides = emptySet()
                 }
             },
     ) {
-        Picture(state, painter, writing, showsInk)
+        Picture(state, painter, writing, showsInk, clipLoop)
         if (state.kind == SavedStory.Kind.Game && state.game != null) GameArt(state.game)
         if (showsWords) Front(state, size)
+        SnapGuides(settledLines, size)
         StickerActions(state.decor, painter, size, onIntent, onEdit)
         AnimatedVisibility(
             held != null,
@@ -195,36 +278,120 @@ internal fun StoryStage(
 }
 
 @Composable
+private fun SnapGuides(
+    lines: Set<StoryLine>,
+    size: IntSize,
+) {
+    if (lines.isEmpty() || size == IntSize.Zero) return
+    val scale = size.width / StoryPainter.WIDE
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(Modifier.fillMaxSize()) {
+            for (line in lines) {
+                when (line) {
+                    is StoryLine.Vertical ->
+                        Box(
+                            Modifier
+                                .offset { IntOffset((line.x * scale).roundToInt(), 0) }
+                                .width(1.5.dp)
+                                .fillMaxHeight()
+                                .background(OnvoColors.Lemon),
+                        )
+                    is StoryLine.Horizontal ->
+                        Box(
+                            Modifier
+                                .offset { IntOffset(0, (line.y * scale).roundToInt()) }
+                                .fillMaxWidth()
+                                .height(1.5.dp)
+                                .background(OnvoColors.Lemon),
+                        )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun Picture(
     state: StoryState,
     painter: StoryPainter,
     hidden: String?,
     showsInk: Boolean,
+    clipLoop: StoryClipLoop?,
 ) {
     fun StoryDecor.shown() = if (showsInk) this else copy(ink = emptyList())
-    Canvas(Modifier.fillMaxSize()) {
-        with(painter) {
-            when (state.kind) {
-                SavedStory.Kind.Game -> drawBackground(StoryBackground.Ink)
-                SavedStory.Kind.Text -> {
-                    drawBackground(state.background)
-                    drawDecor(state.textDecor.shown(), state.covers, hidden)
-                }
-                SavedStory.Kind.Photo -> {
-                    val current = state.roll.current
-                    val photo = state.photo
-                    if (current == null || photo == null) {
-                        drawBackground(StoryBackground.Ink)
-                    } else {
-                        drawPhoto(photo, state.behind, current.part, current.fits)
-                        drawDecor(current.decor.shown(), state.covers, hidden)
+    val activeClip = state.clip.takeIf { state.kind == SavedStory.Kind.Photo }
+    if (clipLoop != null) {
+        LaunchedEffect(activeClip) { clipLoop.show(activeClip) }
+        DisposableEffect(clipLoop) { onDispose { clipLoop.show(null) } }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        // 1. Background / Photo base canvas
+        Canvas(Modifier.fillMaxSize()) {
+            with(painter) {
+                when (state.kind) {
+                    SavedStory.Kind.Game -> drawBackground(StoryBackground.Ink)
+                    SavedStory.Kind.Text -> {
+                        drawBackground(state.background)
+                        drawDecor(state.textDecor.shown(), state.covers, hidden)
+                    }
+                    SavedStory.Kind.Photo -> {
+                        val current = state.roll.current
+                        val photo = state.photo
+                        if (current == null || photo == null) {
+                            drawBackground(StoryBackground.Ink)
+                        } else {
+                            drawPhoto(photo, state.behind, current.part, current.fits, current.place)
+                            if (activeClip == null || clipLoop == null) {
+                                drawDecor(current.decor.shown(), state.covers, hidden)
+                            }
+                        }
                     }
                 }
             }
         }
-    }
-    if (state.kind == SavedStory.Kind.Photo && state.photo == null && !state.isBlank) {
-        Box(Modifier.fillMaxSize(), Alignment.Center) { Spinner(size = 28.dp, color = Color.White) }
+
+        // 2. Live placed video surface over the photo poster when editing a video story
+        if (activeClip != null && clipLoop != null && state.photo != null) {
+            val bmp = state.photo
+            val place = state.placement
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
+                    val density = LocalDensity.current
+                    val space = StorySize(with(density) { maxWidth.toPx().toDouble() }, with(density) { maxHeight.toPx().toDouble() })
+                    val photoSize = StorySize(bmp.width.toDouble(), bmp.height.toDouble())
+                    val drawn = place.size(photoSize, space)
+                    val center = place.center(space)
+                    val covers = place.covers(space, photoSize)
+                    val radiusDp =
+                        if (covers) 0.dp else with(density) { (StoryFrameShape.radius(space) * min(1.0, place.scale)).toFloat().toDp() }
+                    val drawnW = with(density) { drawn.width.toFloat().coerceAtLeast(1f).toDp() }
+                    val drawnH = with(density) { drawn.height.toFloat().coerceAtLeast(1f).toDp() }
+                    Box(
+                        Modifier
+                            .requiredSize(drawnW, drawnH)
+                            .graphicsLayer {
+                                translationX = (center.x - space.width / 2.0).toFloat()
+                                translationY = (center.y - space.height / 2.0).toFloat()
+                                rotationZ = (place.angle * 180.0 / PI).toFloat()
+                            }.clip(RoundedCornerShape(radiusDp)),
+                    ) {
+                        RawVideoSurface(clipLoop.player, Modifier.fillMaxSize())
+                    }
+                }
+            }
+            // 3. Stickers & ink drawn on top of the playing video
+            val current = state.roll.current
+            if (current != null) {
+                Canvas(Modifier.fillMaxSize()) {
+                    with(painter) { drawDecor(current.decor.shown(), state.covers, hidden) }
+                }
+            }
+        }
+
+        if (state.kind == SavedStory.Kind.Photo && state.photo == null && (!state.isBlank || state.isReadingClip)) {
+            Box(Modifier.fillMaxSize(), Alignment.Center) { Spinner(size = 28.dp, color = Color.White) }
+        }
     }
 }
 

@@ -306,5 +306,7 @@
   "looks.kind.storyNote": "สิ่งที่อยู่ในสตอรี่เมื่อคุณแชร์หน้าของคุณ",
   "settings.profileForm.language": "ภาษาของโปรไฟล์สาธารณะ",
   "settings.profileForm.accountLanguage": "เหมือนกับบัญชีของฉัน",
-  "public.useProfileLanguage": "ใช้ภาษาของโปรไฟล์"
+  "public.useProfileLanguage": "ใช้ภาษาของโปรไฟล์",
+  "share.profile.mine": "ดูโปรไฟล์ของฉันบน ONVO",
+  "share.profile.theirs": "{name} บน ONVO"
 }

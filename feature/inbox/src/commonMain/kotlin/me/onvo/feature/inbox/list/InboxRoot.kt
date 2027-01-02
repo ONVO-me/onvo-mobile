@@ -36,12 +36,14 @@ import me.onvo.navigation.AppTab
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.PublicAddress
 import me.onvo.navigation.Route
+import me.onvo.navigation.ShareItem
 import me.onvo.navigation.ShareRoom
 import me.onvo.navigation.Sheet
 import me.onvo.navigation.SignInReason
 import me.onvo.platform.system.Clipboard
 import me.onvo.shared.cards.picker.GamePicker
 import me.onvo.shared.people.handle
+import me.onvo.shared.people.toSharePerson
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -93,7 +95,24 @@ private fun InboxHome() {
             InboxDoors(
                 onWrite = { sheet = InboxSheet.NewMessage },
                 onNewGroup = { sheet = InboxSheet.NewGroup },
-                onShareLink = { navigator.present(Sheet.MyLink) },
+                onShareLink = {
+                    val viewer = state.viewer
+                    val username = viewer?.username?.takeIf { it.isNotEmpty() }
+                    if (viewer != null && username != null) {
+                        navigator.present(
+                            Sheet.Share(
+                                ShareItem(
+                                    kind = ShareItem.Kind.MessageLink,
+                                    author = viewer.toSharePerson(),
+                                    url = addresses.ask(username),
+                                    text = viewer.bio,
+                                ),
+                            ),
+                        )
+                    } else {
+                        navigator.present(Sheet.MyLink)
+                    }
+                },
                 onCopyLink = {
                     state.viewer?.username?.takeIf { it.isNotEmpty() }?.let { name ->
                         clipboard.copy(addresses.ask(name))

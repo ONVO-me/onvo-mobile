@@ -246,5 +246,13 @@
   "rings.color.grape": "Hrozen",
   "rings.color.lava": "Láva",
   "rings.color.rainbow": "Duha",
-  "rings.color.ink": "Inkoust"
+  "rings.color.ink": "Inkoust",
+  "stories.composer.media": "Fotka nebo video",
+  "stories.video.trim": "Zkrátit",
+  "stories.video.mute": "Ztlumit",
+  "stories.video.unmute": "Zapnout zvuk",
+  "stories.video.tooLong": "Video může být dlouhé nejvýš {time}. Zkrať ho a pak sdílej.",
+  "stories.video.openError": "To video se nepodařilo otevřít. Vyber jiné.",
+  "stories.video.uploadError": "Video se nepodařilo nahrát. Zkus to znovu.",
+  "stories.video.tooLarge": "Tohle video je moc velké. Zkrať ho a zkus to znovu."
 }

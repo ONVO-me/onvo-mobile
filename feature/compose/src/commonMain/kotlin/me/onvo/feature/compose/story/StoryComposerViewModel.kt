@@ -3,6 +3,8 @@ package me.onvo.feature.compose.story
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
@@ -20,17 +22,23 @@ import me.onvo.domain.games.GameRef
 import me.onvo.domain.games.GameShareKind
 import me.onvo.domain.games.GamesRepository
 import me.onvo.domain.games.PastedGame
+import me.onvo.domain.media.UploadKind
+import me.onvo.domain.media.UploadsRepository
+import me.onvo.domain.media.VideoFile
 import me.onvo.domain.session.SessionStore
 import me.onvo.domain.session.me
 import me.onvo.domain.session.member
 import me.onvo.domain.stories.StoriesRepository
 import me.onvo.domain.stories.StoryParcel
+import me.onvo.domain.stories.StoryPlacement
 import me.onvo.domain.stories.StoryPlaces
 import me.onvo.domain.stories.StoryProblem
+import me.onvo.domain.stories.StorySize
 import me.onvo.feature.compose.logic.SavedGame
 import me.onvo.feature.compose.outbox.StoryOutbox
 import me.onvo.feature.compose.picture.decodePicture
 import me.onvo.feature.compose.picture.encodeJpeg
+import me.onvo.feature.compose.picture.encodePng
 import me.onvo.feature.compose.store.Saved
 import me.onvo.feature.compose.store.Shelf
 import me.onvo.feature.compose.store.Status
@@ -39,6 +47,7 @@ import me.onvo.mvi.MviViewModel
 import me.onvo.navigation.Handover
 import me.onvo.navigation.ShareKind
 import me.onvo.navigation.StoryDraft
+import me.onvo.platform.media.PlatformMedia
 
 /** Loads the cover of a sticker, so that it can be drawn into the picture. */
 fun interface CoverLoader {
@@ -60,6 +69,7 @@ class StoryComposerViewModel(
     private val afterwards: CoroutineScope,
     private val worker: CoroutineDispatcher,
     private val saved: SavedStateHandle = SavedStateHandle(),
+    private val uploads: UploadsRepository? = null,
 ) : MviViewModel<StoryState, StoryIntent, StoryEffect>(StoryState()) {
     private var id = Shelf.newId()
     private var hasStarted = false
@@ -89,13 +99,25 @@ class StoryComposerViewModel(
                         ?.stories
                         .orEmpty()
                 val isPlus = member?.permissions?.isPlus == true
-                Triple(
-                    member?.author,
-                    own.lastOrNull(),
-                    StoryPlaces(own.size, if (isPlus) PLUS_PLACES else 1, if (isPlus) PLUS_DAYS else null),
+                Pair(
+                    Triple(
+                        member?.author,
+                        own.lastOrNull(),
+                        StoryPlaces(own.size, if (isPlus) PLUS_PLACES else 1, if (isPlus) PLUS_DAYS else null),
+                    ),
+                    isPlus,
                 )
-            }.collect { (me, live, places) ->
-                update { copy(me = me ?: this.me, live = live, places = places, days = days.coerceIn(1, places.days ?: 1)) }
+            }.collect { (triple, isPlus) ->
+                val (me, live, places) = triple
+                update {
+                    copy(
+                        me = me ?: this.me,
+                        live = live,
+                        places = places,
+                        isPlus = isPlus,
+                        days = days.coerceIn(1, places.days ?: 1),
+                    )
+                }
             }
         }
         viewModelScope.launch { stories.refresh() }
@@ -107,6 +129,8 @@ class StoryComposerViewModel(
             is StoryIntent.ChooseKind -> change { copy(kind = intent.kind, problem = null) }
             is StoryIntent.Write -> write(intent.text)
             is StoryIntent.AddPhotos -> add(intent.photos)
+            is StoryIntent.AddVideo -> addVideo(intent.uri)
+            is StoryIntent.CutClip -> cutClip(intent.start, intent.end)
             is StoryIntent.ReplacePhoto -> replace(intent.photo)
             is StoryIntent.SelectPhoto -> {
                 change { copy(roll = roll.select(intent.id), textEdition = textEdition + 1) }
@@ -115,7 +139,9 @@ class StoryComposerViewModel(
             is StoryIntent.RemovePhoto -> removePhoto(intent.id)
             is StoryIntent.MovePhoto -> change { copy(roll = roll.move(intent.id, intent.place), problem = null) }
             is StoryIntent.Frame -> frame(intent)
-            is StoryIntent.SetFits -> change { copy(roll = roll.change { copy(fits = intent.fits) }) }
+            is StoryIntent.SetFits -> change { copy(roll = roll.change { copy(fits = intent.fits, place = null) }) }
+            is StoryIntent.SetPlacement -> setPlacement(intent.place)
+            StoryIntent.ToggleWholePhoto -> toggleWholePhoto()
             is StoryIntent.PutSticker -> {
                 decorate { with(intent.sticker) }
                 loadCovers()
@@ -317,15 +343,131 @@ class StoryComposerViewModel(
         }
     }
 
+    private fun addVideo(uri: String) {
+        if (!state.value.roll.isEmpty || state.value.isReadingClip || isOver) return
+        update { copy(kind = SavedStory.Kind.Photo, isReadingClip = true, problem = null) }
+        viewModelScope.launch {
+            val file = PlatformMedia.files.copyVideoToTemp(uri)
+            if (file == null) {
+                update { copy(isReadingClip = false) }
+                send(StoryEffect.Say("stories.video.openError"))
+                return@launch
+            }
+            val facts = PlatformMedia.video.inspect(file)
+            val firstFrame = if (facts != null) PlatformMedia.video.frame(file, atSeconds = 0.1, maxPixels = 1920) else null
+            val photo = if (firstFrame != null) keep { firstFrame } else null
+            if (facts == null || photo == null || isOver) {
+                PlatformMedia.files.deleteFile(file)
+                update { copy(isReadingClip = false) }
+                if (!isOver) send(StoryEffect.Say("stories.video.openError"))
+                return@launch
+            }
+            val longest = state.value.longestClip
+            val initialEnd = if (longest != null) min(facts.durationSec, longest) else facts.durationSec
+            val draft =
+                StoryClipDraft(
+                    file = file,
+                    width = facts.width,
+                    height = facts.height,
+                    duration = facts.durationSec,
+                    start = 0.0,
+                    end = initialEnd,
+                )
+            update {
+                val added = roll.add(listOf(photo), caption = words)
+                copy(
+                    roll = added,
+                    clips = (clips + (photo.id to draft)).toPersistentMap(),
+                    isReadingClip = false,
+                    textEdition = textEdition + 1,
+                )
+            }
+            showCurrent()
+            askClipLimit(file, facts.fileName, facts.mime, facts.bytes, facts.durationSec, facts.width, facts.height)
+        }
+    }
+
+    private fun askClipLimit(
+        file: String,
+        name: String,
+        mime: String,
+        bytes: Long,
+        duration: Double,
+        width: Int,
+        height: Int,
+    ) {
+        val repo = uploads ?: return
+        viewModelScope.launch {
+            val req = VideoFile(name = name, size = max(1L, bytes), mime = mime, duration = duration, width = width, height = height)
+            val rules = (repo.permitVideo(req, UploadKind.StoryVideo) as? AppResult.Success)?.value?.video ?: return@launch
+            val limit = rules.maxSeconds.toDouble()
+            update {
+                val updatedClips =
+                    clips.mapValues { (_, clip) ->
+                        if (clip.length > limit) clip.copy(end = min(clip.duration, clip.start + limit)) else clip
+                    }.toPersistentMap()
+                copy(longestClip = limit, clips = updatedClips)
+            }
+        }
+    }
+
+    private fun cutClip(
+        start: Double,
+        end: Double,
+    ) {
+        val selected = state.value.roll.selected ?: return
+        val existing = state.value.clips[selected] ?: return
+        val clampedStart = max(0.0, min(start, existing.duration - StoryClipDraft.SHORTEST))
+        var clampedEnd = min(existing.duration, max(end, clampedStart + StoryClipDraft.SHORTEST))
+        val longest = state.value.longestClip
+        if (longest != null && clampedEnd - clampedStart > longest) {
+            clampedEnd = min(existing.duration, clampedStart + longest)
+        }
+        val next = existing.copy(start = clampedStart, end = clampedEnd)
+        update { copy(clips = (clips + (selected to next)).toPersistentMap()) }
+    }
+
+    private fun setPlacement(place: StoryPlacement) {
+        val clamped =
+            place.copy(
+                scale = place.scale.coerceIn(StoryPlacement.SCALES.start, StoryPlacement.SCALES.endInclusive),
+                x = place.x.coerceIn(-0.95, 0.95),
+                y = place.y.coerceIn(-0.95, 0.95),
+            )
+        if (state.value.roll.current == null || state.value.roll.current?.place == clamped) return
+        change { copy(roll = roll.change { copy(place = clamped) }) }
+    }
+
+    private fun toggleWholePhoto() {
+        val bmp = state.value.photo ?: return
+        val photoSize = StorySize(bmp.width.toDouble(), bmp.height.toDouble())
+        val next = if (state.value.showsWholePhoto) StoryPlacement.FILLED else StoryPlacement.fitted(photoSize, StoryAlignment.CANVAS)
+        setPlacement(next)
+    }
+
     private fun replace(source: suspend () -> ByteArray?) {
-        if (state.value.roll.current == null) return add(listOf(source))
+        val currentId = state.value.roll.current?.id ?: return add(listOf(source))
         replacing?.cancel()
         replacing =
             viewModelScope.launch {
                 val photo = keep(source) ?: return@launch send(StoryEffect.Say("stories.composer.photoError"))
+                dropClip(currentId)
                 change { copy(roll = roll.replaceCurrent(photo.id, photo.ratio), problem = null) }
                 showCurrent()
             }
+    }
+
+    private fun dropClip(id: String) {
+        val clip = state.value.clips[id] ?: return
+        update { copy(clips = (clips - id).toPersistentMap()) }
+        afterwards.launch { PlatformMedia.files.deleteFile(clip.file) }
+    }
+
+    private fun dropAllClips() {
+        val all = state.value.clips.values.toList()
+        if (all.isEmpty()) return
+        update { copy(clips = persistentMapOf()) }
+        afterwards.launch { all.forEach { PlatformMedia.files.deleteFile(it.file) } }
     }
 
     /** Writes a chosen photo to a file, upright and without what the camera noted about the place. */
@@ -341,6 +483,7 @@ class StoryComposerViewModel(
     }
 
     private fun removePhoto(id: String) {
+        dropClip(id)
         change {
             // The last one leaves its words here.
             val words = if (roll.count == 1) roll.current?.caption?.ifBlank { null } ?: words else words
@@ -412,7 +555,7 @@ class StoryComposerViewModel(
 
     private fun change(make: StoryState.() -> StoryState) {
         update(make)
-        if (state.value.isLoading || isOver) return
+        if (state.value.isLoading || isOver || state.value.hasClip) return
         saving?.cancel()
         saving =
             viewModelScope.launch {
@@ -422,7 +565,7 @@ class StoryComposerViewModel(
     }
 
     private fun saveNow() {
-        if (state.value.isLoading || isOver) return
+        if (state.value.isLoading || isOver || state.value.hasClip) return
         saving?.cancel()
         val id = id
         val content = content
@@ -443,12 +586,21 @@ class StoryComposerViewModel(
     private fun startOver() {
         val old = id
         saving?.cancel()
+        dropAllClips()
         id = Shelf.newId()
         saved[ENTRY] = id
         kept = null
         given = SavedStory()
         update {
-            StoryState(me = me, isLoading = false, places = places, live = live, covers = persistentMapOf(), textEdition = textEdition + 1)
+            StoryState(
+                me = me,
+                isLoading = false,
+                places = places,
+                isPlus = isPlus,
+                live = live,
+                covers = persistentMapOf(),
+                textEdition = textEdition + 1,
+            )
         }
         showCurrent()
         viewModelScope.launch { shelf.remove(old) }
@@ -478,7 +630,58 @@ class StoryComposerViewModel(
         update { copy(isPreparing = true, problem = null) }
         val story = content
         val covers = state.value.covers
+        val activeClips = state.value.clips
+        val resolvedPlace = state.value.placement
         viewModelScope.launch {
+            val singlePhoto = story.roll.photos.singleOrNull()
+            val singleClip = if (story.kind == SavedStory.Kind.Photo && singlePhoto != null) activeClips[singlePhoto.id] else null
+            if (singlePhoto != null && singleClip != null) {
+                val posterFile =
+                    shelf.read(singlePhoto.id)?.let { bytes ->
+                        draw {
+                            val large = decodePicture(bytes, LONGEST) ?: return@draw null
+                            val needsBehind =
+                                singlePhoto.place?.let {
+                                    !it.covers(StoryAlignment.CANVAS, StorySize(large.width.toDouble(), large.height.toDouble()))
+                                } ?: singlePhoto.fits
+                            painter.picture(
+                                large,
+                                if (needsBehind) decodePicture(bytes, StoryPainter.TINY) else null,
+                                singlePhoto,
+                                covers,
+                            )
+                        }
+                    } ?: return@launch prepareFailed(StoryProblem.VideoUploadFailed)
+                val overlayFile =
+                    if (!singlePhoto.decor.isEmpty) {
+                        val png = withContext(worker) { painter.overlay(singlePhoto.decor, covers)?.encodePng() }
+                        if (png != null && png.isNotEmpty()) shelf.addFile(png, "png") else null
+                    } else {
+                        null
+                    }
+                val videoParcel =
+                    SavedVideoParcel(
+                        id = "${singlePhoto.id}/${singleClip.start}/${singleClip.end}",
+                        file = singleClip.file,
+                        width = singleClip.width,
+                        height = singleClip.height,
+                        duration = singleClip.duration,
+                        start = singleClip.start,
+                        end = singleClip.end,
+                        place = resolvedPlace,
+                        posterFile = posterFile,
+                        overlayFile = overlayFile,
+                        caption = singlePhoto.sentCaption,
+                    )
+                // Ownership of the video file transfers to StoryOutbox.
+                update { copy(clips = persistentMapOf()) }
+                isOver = true
+                val parcel = SavedParcel(days = story.days.takeIf { it > 1 }, replaces = replaces, video = videoParcel)
+                val entry = Saved(id, session.me?.id, content = story.copy(parcel = parcel))
+                afterwards.launch { outbox.send(entry) }
+                send(StoryEffect.Sent)
+                return@launch
+            }
             val frames =
                 when (story.kind) {
                     SavedStory.Kind.Game -> emptyList()
@@ -494,9 +697,16 @@ class StoryComposerViewModel(
                                 shelf.read(photo.id)?.let { bytes ->
                                     draw {
                                         val large = decodePicture(bytes, LONGEST) ?: return@draw null
+                                        val needsBehind =
+                                            photo.place?.let {
+                                                !it.covers(
+                                                    StoryAlignment.CANVAS,
+                                                    StorySize(large.width.toDouble(), large.height.toDouble()),
+                                                )
+                                            } ?: photo.fits
                                         painter.picture(
                                             large,
-                                            if (photo.fits) decodePicture(bytes, StoryPainter.TINY) else null,
+                                            if (needsBehind) decodePicture(bytes, StoryPainter.TINY) else null,
                                             photo,
                                             covers,
                                         )
@@ -540,6 +750,7 @@ class StoryComposerViewModel(
     private fun discard() {
         isOver = true
         saving?.cancel()
+        dropAllClips()
         update { copy(asksAboutLeaving = false) }
         val id = id
         afterwards.launch { shelf.remove(id) }
@@ -547,6 +758,7 @@ class StoryComposerViewModel(
     }
 
     override fun onCleared() {
+        if (!isOver && state.value.hasClip) dropAllClips()
         saveNow()
     }
 

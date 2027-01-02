@@ -242,5 +242,13 @@
   "rings.color.grape": "Ubas",
   "rings.color.lava": "Lava",
   "rings.color.rainbow": "Bahaghari",
-  "rings.color.ink": "Tinta"
+  "rings.color.ink": "Tinta",
+  "stories.composer.media": "Larawan o video",
+  "stories.video.trim": "I-trim",
+  "stories.video.mute": "I-mute",
+  "stories.video.unmute": "I-unmute",
+  "stories.video.tooLong": "Hanggang {time} lang ang haba ng video. I-trim ito para maibahagi.",
+  "stories.video.openError": "Hindi mabuksan ang video na iyon. Pumili ng iba.",
+  "stories.video.uploadError": "Hindi ma-upload ang video mo. Subukan ulit.",
+  "stories.video.tooLarge": "Masyadong malaki ang video na ito. I-trim ito at subukan ulit."
 }

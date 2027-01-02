@@ -1,13 +1,20 @@
 package me.onvo.feature.questions
 
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.onvo.core.error.AppError
 import me.onvo.core.error.isOffline
 import me.onvo.core.error.status
 import me.onvo.core.result.AppResult
 import me.onvo.core.result.EmptyResult
+import me.onvo.domain.posts.PostChange
+import me.onvo.domain.posts.PostsRepository
 import me.onvo.domain.questions.QuestionsRepository
+import me.onvo.navigation.PublicAddress
+import me.onvo.navigation.ShareItem
+import me.onvo.shared.people.toSharePerson
 
 /** What came of a change, for the one message that people see. */
 sealed interface QuestionOutcome {
@@ -40,7 +47,44 @@ sealed interface QuestionOutcome {
 class QuestionDesk(
     private val questions: QuestionsRepository,
     private val scope: CoroutineScope,
+    private val posts: PostsRepository? = null,
+    private val address: PublicAddress? = null,
 ) {
+    /**
+     * After publishing an answer, fetches the created post in a scope that outlives the question page,
+     * waits at least 450ms for the answer sheet to finish dismissing, then presents the share sheet
+     * (or falls back to a toast offering to view the post).
+     */
+    fun afterAnswerPublished(
+        postId: String,
+        onShare: (ShareItem) -> Unit,
+        onFallback: () -> Unit,
+    ) {
+        scope.launch {
+            val started = TimeSource.Monotonic.markNow()
+            val stored = posts?.let { (it.load(postId) as? AppResult.Success)?.value }
+            if (stored != null) posts?.announce(PostChange.Arrived(stored))
+            val remainingMs = 450L - started.elapsedNow().inWholeMilliseconds
+            if (remainingMs > 0L) delay(remainingMs)
+            val author = stored?.author
+            val postUrl = stored?.publicId?.takeIf { it.isNotBlank() }?.let { address?.post(it) }
+            if (stored != null && author != null && postUrl != null) {
+                onShare(
+                    ShareItem(
+                        kind = ShareItem.Kind.Post,
+                        author = author.toSharePerson(),
+                        url = postUrl,
+                        text = stored.body,
+                        question = stored.question?.body,
+                        art = stored.mediaUrl,
+                    ),
+                )
+            } else {
+                onFallback()
+            }
+        }
+    }
+
     fun setArchived(
         id: String,
         archived: Boolean,

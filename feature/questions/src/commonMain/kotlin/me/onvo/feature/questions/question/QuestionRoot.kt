@@ -101,9 +101,18 @@ fun QuestionRoot(messageId: String) {
             onDismiss = { isAnswering = false },
             onPublished = { post ->
                 isAnswering = false
-                // The question became this post, so the way back leads past it.
+                // Back to the inbox; sharing the answer comes next.
                 navigator.back()
-                navigator.open(Route.Thread(post))
+                desk.afterAnswerPublished(
+                    postId = post,
+                    onShare = { item -> navigator.present(Sheet.Share(item)) },
+                    onFallback = {
+                        toasts.success(
+                            Strings.text("inbox.published"),
+                            Toast.Action(Strings.text("inbox.question.viewPost")) { navigator.open(Route.Thread(post)) },
+                        )
+                    },
+                )
             },
             onGone = {
                 isAnswering = false

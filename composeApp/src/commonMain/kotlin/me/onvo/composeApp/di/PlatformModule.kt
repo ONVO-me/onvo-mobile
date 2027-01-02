@@ -22,6 +22,7 @@ import me.onvo.platform.media.MediaFiles
 import me.onvo.platform.media.PlatformMedia
 import me.onvo.platform.media.VideoPlayer
 import me.onvo.platform.media.VideoPlayerFactory
+import me.onvo.platform.media.VideoTools
 import me.onvo.platform.network.NetworkStatus
 import me.onvo.platform.network.NetworkStatusFactory
 import me.onvo.platform.push.NotificationChannels
@@ -63,6 +64,7 @@ val platformModule =
         single<VideoPlayer> { VideoPlayerFactory().create() }
         single<MediaFiles> { PlatformMedia.files }
         single<MediaExporter> { PlatformMedia.exporter }
+        single<VideoTools> { PlatformMedia.video }
         single<NetworkStatus> { NetworkStatusFactory().create() }
         single { ActivityProvider() }
         single { HapticsFactory().create() }

@@ -28,6 +28,7 @@ data class StoryComment(
     val liked: Boolean = false,
     val replies: ImmutableList<StoryComment> = persistentListOf(),
     val isAnonymous: Boolean = false,
+    val canDelete: Boolean = false,
 ) {
     /** The comment after a tap on its heart or on the heart of one of its answers. */
     fun with(

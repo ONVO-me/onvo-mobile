@@ -1,5 +1,6 @@
 package me.onvo.feature.studio
 
+import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import me.onvo.feature.studio.chat.BuildChatRoot
 import me.onvo.feature.studio.chat.BuildSessionsRoot
@@ -13,10 +14,18 @@ import me.onvo.navigation.Route
 import me.onvo.navigation.Sheet
 import me.onvo.navigation.SheetScope
 import me.onvo.navigation.SheetStyle
+import me.onvo.navigation.Slot
 
 /** Making games: the Build screen under Games, MindWire AI Builder chats, new games, their files and connected agents. */
 object StudioFeature : Feature {
     override val modules = listOf(studioModule, studioPlatformModule)
+
+    override val slots: Map<Slot, @Composable () -> Unit> =
+        mapOf(
+            Slot.GamesCreate to { BuildEmbedded() },
+            Slot.GamesBuildMenu to { BuildMenuButton() },
+            Slot.BuildShortcut to { BuildShortcut() },
+        )
 
     override fun EntryProviderScope<Route>.screens() {
         entry<Route.Create> { BuildRoot() }

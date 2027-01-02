@@ -450,5 +450,7 @@
   "studio.store.note.pending": "ONVO verifică această versiune. După aprobare, tu decizi când o publici.",
   "studio.invite.note": "Prietenii joacă printr-un link privat. Jocul nu apare în magazin.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Jocuri"
+  "studio.insights.from.store": "Jocuri",
+  "studio.project.edit": "Editează cu AI",
+  "studio.project.edit.note": "Deschide conversația în care a fost creat jocul"
 }

@@ -7,11 +7,15 @@ import me.onvo.domain.games.GamesRepository
 import me.onvo.domain.games.PastedGame
 import me.onvo.domain.rooms.RoomCheck
 import me.onvo.domain.rooms.RoomsRepository
+import me.onvo.domain.session.SessionScopedCache
+import me.onvo.feature.chat.messages.PageCards
 import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.binds
 import org.koin.dsl.module
 
 internal val chatModule =
     module {
+        single { PageCards(people = get(), posts = get()) } binds arrayOf(PageCards::class, SessionScopedCache::class)
         viewModel { (target: ChatTarget) ->
             val games = get<GamesRepository>()
             val rooms = get<RoomsRepository>()

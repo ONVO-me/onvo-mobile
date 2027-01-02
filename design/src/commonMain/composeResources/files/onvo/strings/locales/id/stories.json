@@ -238,5 +238,13 @@
   "rings.color.grape": "Anggur",
   "rings.color.lava": "Lava",
   "rings.color.rainbow": "Pelangi",
-  "rings.color.ink": "Tinta"
+  "rings.color.ink": "Tinta",
+  "stories.composer.media": "Foto atau video",
+  "stories.video.trim": "Potong",
+  "stories.video.mute": "Bisukan",
+  "stories.video.unmute": "Bunyikan",
+  "stories.video.tooLong": "Video bisa sepanjang {time}. Potong dulu untuk membagikannya.",
+  "stories.video.openError": "Video itu tidak bisa dibuka. Pilih yang lain.",
+  "stories.video.uploadError": "Videomu tidak bisa diunggah. Coba lagi.",
+  "stories.video.tooLarge": "Video ini terlalu besar. Potong lalu coba lagi."
 }

@@ -250,5 +250,13 @@
   "rings.color.grape": "Winogrono",
   "rings.color.lava": "Lawa",
   "rings.color.rainbow": "Tęcza",
-  "rings.color.ink": "Atrament"
+  "rings.color.ink": "Atrament",
+  "stories.composer.media": "Zdjęcie lub film",
+  "stories.video.trim": "Przytnij",
+  "stories.video.mute": "Wycisz",
+  "stories.video.unmute": "Włącz dźwięk",
+  "stories.video.tooLong": "Film może trwać najwyżej {time}. Przytnij go, żeby udostępnić.",
+  "stories.video.openError": "Nie udało się otworzyć tego filmu. Wybierz inny.",
+  "stories.video.uploadError": "Nie udało się przesłać filmu. Spróbuj ponownie.",
+  "stories.video.tooLarge": "Ten film jest za duży. Przytnij go i spróbuj ponownie."
 }

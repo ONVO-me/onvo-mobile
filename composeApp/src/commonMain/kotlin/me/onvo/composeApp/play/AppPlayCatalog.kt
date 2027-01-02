@@ -42,8 +42,9 @@ internal class AppPlayCatalog(
             version = build.version,
             sha256 = build.sha256,
             manifest = build.manifest,
-            creator = published?.creator.orEmpty(),
+            creator = build.creator ?: published?.creator.orEmpty(),
             creatorProfile = published?.creatorProfile ?: GameCreator(id = ""),
+            storeStatus = build.storeStatus,
         )
     }
 

@@ -254,5 +254,13 @@
   "rings.color.grape": "بنفسجي",
   "rings.color.lava": "ناري",
   "rings.color.rainbow": "قوس قزح",
-  "rings.color.ink": "أسود"
+  "rings.color.ink": "أسود",
+  "stories.composer.media": "صورة أو فيديو",
+  "stories.video.trim": "قص",
+  "stories.video.mute": "كتم الصوت",
+  "stories.video.unmute": "تشغيل الصوت",
+  "stories.video.tooLong": "أقصى مدة للفيديو {time}. قصّه لتشاركه.",
+  "stories.video.openError": "تعذّر فتح هذا الفيديو. اختر غيره.",
+  "stories.video.uploadError": "تعذّر رفع الفيديو. حاول من جديد.",
+  "stories.video.tooLarge": "هذا الفيديو كبير جدًا. قصّه وحاول من جديد."
 }

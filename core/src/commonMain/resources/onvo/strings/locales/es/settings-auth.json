@@ -433,5 +433,8 @@
   "agents.idea.dragons.title": "Pelea de dragones",
   "agents.idea.dragons.text": "Crea un juego en el que mis amigos y yo montemos dragones y luchemos sobre un castillo.",
   "agents.idea.quiz.title": "Quiz sobre nosotros",
-  "agents.idea.quiz.text": "Crea un quiz sobre mis amigos. Cada persona escribe tres preguntas y gana la respuesta correcta más rápida."
+  "agents.idea.quiz.text": "Crea un quiz sobre mis amigos. Cada persona escribe tres preguntas y gana la respuesta correcta más rápida.",
+  "settings.devices.signOutOthers": "Cerrar sesión en todos los demás dispositivos",
+  "settings.devices.signOutOthersText": "En este dispositivo tu sesión sigue abierta.",
+  "settings.devices.othersSignedOut": "Se cerró la sesión en todos los demás dispositivos"
 }

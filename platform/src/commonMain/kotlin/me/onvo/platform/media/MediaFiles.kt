@@ -35,6 +35,12 @@ interface MediaFiles {
     /** An empty file for the camera app to write into. */
     fun newCameraFile(): CameraFile?
 
+    /** Copies a picked video URI into an app-owned temp file path for stable playback, trimming and upload. */
+    suspend fun copyVideoToTemp(uri: String): String? = null
+
+    /** Deletes a temporary file created by [copyVideoToTemp] or video export. */
+    suspend fun deleteFile(path: String) = Unit
+
     /** Deletes files of earlier picks. Call it at the start of the app. */
     suspend fun clean()
 }
@@ -77,11 +83,14 @@ interface MediaExporter {
 object PlatformMedia {
     val files: MediaFiles by lazy { createMediaFiles() }
     val exporter: MediaExporter by lazy { createMediaExporter() }
+    val video: VideoTools by lazy { createVideoTools() }
 }
 
 internal expect fun createMediaFiles(): MediaFiles
 
 internal expect fun createMediaExporter(): MediaExporter
+
+internal expect fun createVideoTools(): VideoTools
 
 /** A file name without anything that could leave its folder, with the ending that fits its type. */
 internal fun safeFileName(

@@ -242,5 +242,13 @@
   "rings.color.grape": "আঙুর",
   "rings.color.lava": "লাভা",
   "rings.color.rainbow": "রংধনু",
-  "rings.color.ink": "কালি"
+  "rings.color.ink": "কালি",
+  "stories.composer.media": "ছবি বা ভিডিও",
+  "stories.video.trim": "ছাঁটুন",
+  "stories.video.mute": "মিউট",
+  "stories.video.unmute": "আনমিউট",
+  "stories.video.tooLong": "ভিডিও সর্বোচ্চ {time} লম্বা হতে পারে। শেয়ার করতে ছেঁটে নিন।",
+  "stories.video.openError": "ভিডিওটি খোলা যায়নি। অন্য একটি বেছে নিন।",
+  "stories.video.uploadError": "আপনার ভিডিও আপলোড করা যায়নি। আবার চেষ্টা করুন।",
+  "stories.video.tooLarge": "ভিডিওটি খুব বড়। ছেঁটে আবার চেষ্টা করুন।"
 }

@@ -242,5 +242,13 @@
   "rings.color.grape": "انگور",
   "rings.color.lava": "لاوا",
   "rings.color.rainbow": "قوس قزح",
-  "rings.color.ink": "سیاہی"
+  "rings.color.ink": "سیاہی",
+  "stories.composer.media": "تصویر یا ویڈیو",
+  "stories.video.trim": "کاٹیں",
+  "stories.video.mute": "آواز بند",
+  "stories.video.unmute": "آواز کھولیں",
+  "stories.video.tooLong": "ویڈیو زیادہ سے زیادہ {time} کی ہو سکتی ہے۔ شیئر کرنے کے لیے اسے چھوٹا کریں۔",
+  "stories.video.openError": "وہ ویڈیو نہیں کھل سکی۔ کوئی اور منتخب کریں۔",
+  "stories.video.uploadError": "آپ کی ویڈیو اپ لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
+  "stories.video.tooLarge": "یہ ویڈیو بہت بڑی ہے۔ اسے چھوٹا کر کے دوبارہ کوشش کریں۔"
 }

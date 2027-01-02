@@ -320,5 +320,7 @@
   "looks.kind.storyNote": "What goes into your story when you share your page.",
   "settings.profileForm.language": "Public profile language",
   "settings.profileForm.accountLanguage": "Same as my account",
-  "public.useProfileLanguage": "Use profile language"
+  "public.useProfileLanguage": "Use profile language",
+  "share.profile.mine": "View my profile on ONVO",
+  "share.profile.theirs": "{name} on ONVO"
 }

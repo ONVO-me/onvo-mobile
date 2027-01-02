@@ -306,5 +306,7 @@
   "looks.kind.storyNote": "페이지를 공유하면 스토리에 이렇게 올라가요.",
   "settings.profileForm.language": "공개 프로필 언어",
   "settings.profileForm.accountLanguage": "내 계정과 동일",
-  "public.useProfileLanguage": "프로필 언어 사용"
+  "public.useProfileLanguage": "프로필 언어 사용",
+  "share.profile.mine": "ONVO에서 내 프로필 보기",
+  "share.profile.theirs": "ONVO의 {name}"
 }

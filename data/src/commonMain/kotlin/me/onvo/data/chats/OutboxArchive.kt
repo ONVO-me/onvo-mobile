@@ -76,6 +76,7 @@ internal class OutboxArchive(
         val title: String? = null,
         val image: String? = null,
         val creator: String? = null,
+        val link: String? = null,
     )
 
     val state: OutboxState
@@ -181,8 +182,8 @@ internal class OutboxArchive(
         private fun Quote.quote() = ChatQuote(id, senderId, author, body, title, image)
 
         private fun game(game: GameRef) =
-            Game(game.id, game.kind.wire, game.version, game.room, game.shot, game.title, game.image, game.creator)
+            Game(game.id, game.kind.wire, game.version, game.room, game.shot, game.title, game.image, game.creator, game.link)
 
-        private fun Game.ref() = GameRef(id, GameShareKind.of(kind), version, room, shot, title, image, creator)
+        private fun Game.ref() = GameRef(id, GameShareKind.of(kind), version, room, shot, title, image, creator, link)
     }
 }

@@ -17,6 +17,9 @@ interface DevicesRepository {
     /** Signs that place out. The row leaves at once and comes back when the server refuses. */
     suspend fun revoke(id: String): EmptyResult<AppError>
 
+    /** Signs out every other device while keeping this one signed in. */
+    suspend fun revokeOthers(): EmptyResult<AppError>
+
     /** Tells the server about this device. A null [pushToken] keeps the one it has. */
     suspend fun register(pushToken: String? = null): EmptyResult<AppError>
 }

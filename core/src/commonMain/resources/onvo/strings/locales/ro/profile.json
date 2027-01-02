@@ -334,5 +334,7 @@
   "looks.kind.storyNote": "Ce ajunge în story când îți distribui pagina.",
   "settings.profileForm.language": "Limba profilului public",
   "settings.profileForm.accountLanguage": "Ca în contul meu",
-  "public.useProfileLanguage": "Folosește limba profilului"
+  "public.useProfileLanguage": "Folosește limba profilului",
+  "share.profile.mine": "Vezi profilul meu pe ONVO",
+  "share.profile.theirs": "{name} pe ONVO"
 }

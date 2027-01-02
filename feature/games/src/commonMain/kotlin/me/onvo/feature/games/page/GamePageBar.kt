@@ -84,7 +84,9 @@ internal fun GamePageBar(
                     isOn = game.isSaved,
                 )
             }
-            IconButton(OnvoIcon.Share, tr("games.share"), { navigator.present(Sheet.ShareGame(game.id)) }, surface = surface)
+            if (state.isCreator) {
+                IconButton(OnvoIcon.Share, tr("games.share"), { navigator.present(Sheet.ShareGame(game.id)) }, surface = surface)
+            }
             if (state.canReport) MoreButton(state, game, surface)
         }
     }

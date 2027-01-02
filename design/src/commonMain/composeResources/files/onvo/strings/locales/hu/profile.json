@@ -320,5 +320,7 @@
   "looks.kind.storyNote": "Ez kerül a sztoridba, amikor megosztod az oldalad.",
   "settings.profileForm.language": "Nyilvános profil nyelve",
   "settings.profileForm.accountLanguage": "A fiókom nyelve",
-  "public.useProfileLanguage": "Profil nyelvének használata"
+  "public.useProfileLanguage": "Profil nyelvének használata",
+  "share.profile.mine": "Nézd meg a profilomat az ONVO-n",
+  "share.profile.theirs": "{name} az ONVO-n"
 }

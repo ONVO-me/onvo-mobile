@@ -24,6 +24,7 @@ data class SessionsState(
     val others: ImmutableList<Device> = persistentListOf(),
     val error: AppError? = null,
     val isRefreshing: Boolean = false,
+    val isEndingOthers: Boolean = false,
 )
 
 sealed interface SessionsIntent {
@@ -33,6 +34,9 @@ sealed interface SessionsIntent {
     data class SignOut(
         val device: Device,
     ) : SessionsIntent
+
+    /** Signs out every other device while keeping this device signed in. */
+    data object SignOutOthers : SessionsIntent
 }
 
 class SessionsViewModel(
@@ -69,6 +73,18 @@ class SessionsViewModel(
                 viewModelScope.launch {
                     if (save("settings.devices.signOutError") { devices.revoke(intent.device.id) }) {
                         say(Words("settings.devices.signedOut", "device" to intent.device.words()))
+                    }
+                }
+            SessionsIntent.SignOutOthers ->
+                viewModelScope.launch {
+                    if (state.value.isEndingOthers) return@launch
+                    update { copy(isEndingOthers = true) }
+                    try {
+                        if (save("settings.devices.signOutError") { devices.revokeOthers() }) {
+                            say(Words("settings.devices.othersSignedOut"))
+                        }
+                    } finally {
+                        update { copy(isEndingOthers = false) }
                     }
                 }
         }

@@ -433,5 +433,8 @@
   "agents.idea.dragons.title": "Dragon fight",
   "agents.idea.dragons.text": "Make a game where my friends and I ride dragons and fight above a castle.",
   "agents.idea.quiz.title": "Quiz about us",
-  "agents.idea.quiz.text": "Make a quiz about my friends. Everybody writes three questions, and the fastest right answer wins."
+  "agents.idea.quiz.text": "Make a quiz about my friends. Everybody writes three questions, and the fastest right answer wins.",
+  "settings.devices.signOutOthers": "Log out of all other devices",
+  "settings.devices.signOutOthersText": "This device stays signed in.",
+  "settings.devices.othersSignedOut": "Logged out of all other devices"
 }

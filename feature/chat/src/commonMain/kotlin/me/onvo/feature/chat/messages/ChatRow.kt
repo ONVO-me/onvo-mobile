@@ -8,7 +8,9 @@ import kotlinx.datetime.toLocalDateTime
 import me.onvo.domain.chats.ChatContent
 import me.onvo.domain.chats.ChatLine
 import me.onvo.domain.chats.ChatThreadState
+import me.onvo.domain.chats.PastedPage
 import me.onvo.domain.people.Author
+import me.onvo.navigation.AppLink
 
 /** Everything the list of a chat draws, one item each. */
 @Immutable
@@ -115,11 +117,24 @@ class ChatRows(
                 val content =
                     old?.content?.takeIf {
                         old.line.message.body == line.message.body &&
-                            old.line.message.game == line.message.game
+                            old.line.message.game == line.message.game &&
+                            old.line.message.image == line.message.image
                     }
-                ChatRow.Message(line, content ?: ChatContent.of(line.message, site), author, day)
+                ChatRow.Message(
+                    line,
+                    content ?: ChatContent.of(line.message, site, parsePage = ::parsePage),
+                    author,
+                    day,
+                )
             }
         next[line.id] = row
         return row
     }
+
+    private fun parsePage(url: String): PastedPage? =
+        when (val link = AppLink.parse(url, site)) {
+            is AppLink.Profile -> if (link.section == null) PastedPage.Profile(link.handle) else null
+            is AppLink.Thread -> if (link.message == null) PastedPage.Post(link.post) else null
+            else -> null
+        }
 }

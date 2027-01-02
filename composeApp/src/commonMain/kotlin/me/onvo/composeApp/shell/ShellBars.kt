@@ -71,7 +71,7 @@ private fun tabItems(status: ShellStatus): List<TabItem> = AppTab.entries.map { 
         AppTab.Home -> TabItem(title, OnvoIcon.Home)
         AppTab.Games -> TabItem(title, OnvoIcon.Games, badge = status.buildBadge)
         AppTab.Inbox -> TabItem(title, OnvoIcon.Mail, badge = status.counts.inboxBadge)
-        AppTab.Link -> TabItem(title, OnvoIcon.Link)
+        AppTab.Link -> TabItem(title, OnvoIcon.Link, badge = status.linkBadge)
         AppTab.You ->
             TabItem(
                 title = title,
@@ -163,7 +163,7 @@ private fun RailTab(
 ) {
     val colors = OnvoTheme.colors
     val interactions = remember { MutableInteractionSource() }
-    val tint = if (isOpen) colors.accent else colors.text
+    val tint = colors.text
     Column(
         Modifier
             .pressScale(interactions, 0.94f)

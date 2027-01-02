@@ -111,6 +111,23 @@ internal class AndroidMediaFiles(
         null
     }
 
+    override suspend fun copyVideoToTemp(uri: String): String? = reading {
+        val address = Uri.parse(uri)
+        val mime = resolver.getType(address) ?: typeOfFile(address) ?: "video/mp4"
+        val ext = if (mime == "video/quicktime") "mov" else "mp4"
+        val out = File(folder(PICKS), "onvo-video-${UUID.randomUUID()}.$ext")
+        val input = resolver.openInputStream(address) ?: return@reading null
+        input.use { src -> out.outputStream().use { dst -> src.copyTo(dst, CHUNK) } }
+        out.absolutePath
+    }
+
+    override suspend fun deleteFile(path: String) {
+        reading {
+            File(path).delete()
+            Unit
+        }
+    }
+
     override suspend fun clean() {
         reading {
             val old = System.currentTimeMillis() - KEEP_MILLIS

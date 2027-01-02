@@ -11,6 +11,7 @@ import me.onvo.design.media.PhotoPicker
 import me.onvo.design.media.rememberCamera
 import me.onvo.design.media.rememberPhotoPicker
 import me.onvo.platform.media.PhotoSpec
+import me.onvo.platform.media.PickTypes
 import me.onvo.platform.media.PickedMedia
 import me.onvo.platform.media.PlatformMedia
 
@@ -31,10 +32,11 @@ internal class PictureSource(
 @Composable
 internal fun rememberPictureSource(
     most: Int = 1,
+    types: PickTypes = PickTypes.Images,
     onPicked: (List<PickedMedia>) -> Unit,
 ): PictureSource {
     val latest by rememberUpdatedState(onPicked)
-    val picker = rememberPhotoPicker(max = most.coerceAtLeast(1)) { latest(it) }
+    val picker = rememberPhotoPicker(max = most.coerceAtLeast(1), types = types) { latest(it) }
     val camera = rememberCamera { latest(listOf(it)) }
     return remember(picker, camera) { PictureSource(picker, camera) }
 }

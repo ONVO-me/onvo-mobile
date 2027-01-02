@@ -433,5 +433,8 @@
   "agents.idea.dragons.title": "Luta de dragões",
   "agents.idea.dragons.text": "Crie um jogo em que meus amigos e eu montamos dragões e lutamos em cima de um castelo.",
   "agents.idea.quiz.title": "Quiz sobre a gente",
-  "agents.idea.quiz.text": "Crie um quiz sobre meus amigos. Cada pessoa escreve três perguntas, e a resposta certa mais rápida vence."
+  "agents.idea.quiz.text": "Crie um quiz sobre meus amigos. Cada pessoa escreve três perguntas, e a resposta certa mais rápida vence.",
+  "settings.devices.signOutOthers": "Sair de todos os outros dispositivos",
+  "settings.devices.signOutOthersText": "Neste dispositivo você continua conectado.",
+  "settings.devices.othersSignedOut": "Você saiu da conta em todos os outros dispositivos"
 }

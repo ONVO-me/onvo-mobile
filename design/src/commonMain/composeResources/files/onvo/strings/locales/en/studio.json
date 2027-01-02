@@ -449,5 +449,7 @@
   "studio.store.note.pending": "ONVO is reviewing this version. Once approved, you decide when to publish.",
   "studio.invite.note": "Friends play with a private link. Your game stays out of the Store.",
   "studio.insights.from.search": "Search",
-  "studio.insights.from.store": "Games"
+  "studio.insights.from.store": "Games",
+  "studio.project.edit": "Edit with AI",
+  "studio.project.edit.note": "Open the chat that built this game"
 }

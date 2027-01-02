@@ -433,5 +433,8 @@
   "agents.idea.dragons.title": "ड्रैगन की लड़ाई",
   "agents.idea.dragons.text": "ऐसा गेम बनाओ जिसमें मैं और मेरे दोस्त ड्रैगन पर बैठकर किले के ऊपर लड़ें।",
   "agents.idea.quiz.title": "हम पर क्विज़",
-  "agents.idea.quiz.text": "मेरे दोस्तों पर एक क्विज़ बनाओ। सब लोग तीन-तीन सवाल लिखें, और सबसे तेज़ सही जवाब जीते।"
+  "agents.idea.quiz.text": "मेरे दोस्तों पर एक क्विज़ बनाओ। सब लोग तीन-तीन सवाल लिखें, और सबसे तेज़ सही जवाब जीते।",
+  "settings.devices.signOutOthers": "बाकी सभी डिवाइस से साइन आउट करें",
+  "settings.devices.signOutOthersText": "इस डिवाइस पर आप साइन इन रहेंगे।",
+  "settings.devices.othersSignedOut": "बाकी सभी डिवाइस से साइन आउट हो गया"
 }
