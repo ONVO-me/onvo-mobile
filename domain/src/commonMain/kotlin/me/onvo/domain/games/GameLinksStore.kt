@@ -1,6 +1,5 @@
 package me.onvo.domain.games
 
-import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.StateFlow
@@ -10,7 +9,6 @@ import me.onvo.core.state.LoadState
 import me.onvo.core.state.value
 
 /** Snapshot of the signed-in member's personal game links and unread response counts. */
-@Immutable
 data class GameLinksState(
     val links: LoadState<ImmutableList<PersonalLink>> = LoadState.Idle,
     val next: Int? = null,

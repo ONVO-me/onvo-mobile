@@ -1,7 +1,6 @@
 package me.onvo.domain.stories
 
 import kotlinx.collections.immutable.ImmutableList
-import me.onvo.core.result.AppResult
 import me.onvo.domain.games.GameShare
 
 /** A finished story on its way. */
@@ -37,12 +36,23 @@ data class StoryParcel(
     }
 }
 
+/** Outcome of uploading a story video, its poster, and optional overlay. */
+sealed interface StoryClipUploadResult {
+    data class Success(
+        val share: VideoShare,
+    ) : StoryClipUploadResult
+
+    data class Failed(
+        val problem: StoryProblem,
+    ) : StoryClipUploadResult
+}
+
 /** A video that uploads itself when its turn comes to go live. */
 class StoryClip(
     /** Two clips with the same id upload once and reuse the receipt on retry. */
     val id: String,
     val caption: String? = null,
-    val upload: suspend (onProgress: (Float) -> Unit) -> AppResult<VideoShare, StoryProblem>,
+    val upload: suspend (onProgress: (Float) -> Unit) -> StoryClipUploadResult,
 )
 
 /** A photo or a background that is drawn when its turn comes to go up. */

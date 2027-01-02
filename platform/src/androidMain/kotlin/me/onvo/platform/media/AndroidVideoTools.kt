@@ -167,7 +167,7 @@ private class AndroidVideoTools(
                 }
                 val videoEffects =
                     if (shortSide != null) {
-                        listOf<Effect>(Presentation.createForShortSide(shortSide))
+                        listOf<Effect>(Presentation.createForHeight(shortSide))
                     } else {
                         emptyList()
                     }

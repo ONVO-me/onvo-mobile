@@ -29,6 +29,7 @@ import me.onvo.domain.media.UploadsRepository
 import me.onvo.domain.session.SessionGeneration
 import me.onvo.domain.stories.Story
 import me.onvo.domain.stories.StoryClip
+import me.onvo.domain.stories.StoryClipUploadResult
 import me.onvo.domain.stories.StoryFrame
 import me.onvo.domain.stories.StoryParcel
 import me.onvo.domain.stories.StoryProblem
@@ -252,13 +253,13 @@ internal class StoryPublisher(
         if (clip.id in films.value) return null
         shown.value = StoryPublishing.Uploading(0f, 0, 1)
         return when (val answer = clip.upload { share -> shown.value = StoryPublishing.Uploading(share.coerceIn(0f, 0.98f), 0, 1) }) {
-            is AppResult.Success -> {
-                films.update { it + (clip.id to answer.value) }
+            is StoryClipUploadResult.Success -> {
+                films.update { it + (clip.id to answer.share) }
                 shown.value = StoryPublishing.Uploading(1f, 1, 1)
                 null
             }
 
-            is AppResult.Failure -> answer.error
+            is StoryClipUploadResult.Failed -> answer.problem
         }
     }
 

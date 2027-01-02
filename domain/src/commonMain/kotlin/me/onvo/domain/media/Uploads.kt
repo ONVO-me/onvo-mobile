@@ -134,7 +134,7 @@ interface UploadsRepository {
     suspend fun permitVideo(
         file: VideoFile,
         kind: UploadKind = UploadKind.StoryVideo,
-    ): AppResult<VideoPermit, AppError> = AppResult.failure(AppError.Network.ServerError())
+    ): AppResult<VideoPermit, AppError> = AppResult.failure(AppError.Network.ServerError(500))
 
     /** Streams a local video file from [path] directly to the CDN without loading it into RAM. */
     suspend fun uploadFile(
@@ -144,5 +144,5 @@ interface UploadsRepository {
         permit: VideoPermit,
         tries: Int = 80,
         onProgress: (Float) -> Unit = {},
-    ): AppResult<UploadedFile, AppError> = AppResult.failure(AppError.Network.ServerError())
+    ): AppResult<UploadedFile, AppError> = AppResult.failure(AppError.Network.ServerError(500))
 }

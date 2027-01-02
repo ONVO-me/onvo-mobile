@@ -10,6 +10,7 @@ import me.onvo.core.result.AppResult
 import me.onvo.domain.media.UploadKind
 import me.onvo.domain.media.UploadsRepository
 import me.onvo.domain.media.VideoFile
+import me.onvo.domain.stories.StoryClipUploadResult
 import me.onvo.domain.stories.StoryProblem
 import me.onvo.domain.stories.VideoShare
 import me.onvo.platform.media.PlatformMedia
@@ -30,11 +31,11 @@ internal object StoryFilmUpload {
         uploads: UploadsRepository,
         videoTools: VideoTools = PlatformMedia.video,
         onProgress: (Float) -> Unit = {},
-    ): AppResult<VideoShare, StoryProblem> {
+    ): StoryClipUploadResult {
         val made = mutableListOf<String>()
         try {
             var file = clip.file
-            var facts = videoTools.inspect(file) ?: return AppResult.failure(StoryProblem.VideoUnreadable)
+            var facts = videoTools.inspect(file) ?: return StoryClipUploadResult.Failed(StoryProblem.VideoUnreadable)
             val clipLength = (clip.end - clip.start).coerceIn(0.1, facts.durationSec)
             val initialPart = min(1.0, clipLength / max(facts.durationSec, 0.1))
             val initialFile =
@@ -49,9 +50,9 @@ internal object StoryFilmUpload {
             var permit =
                 when (val answer = uploads.permitVideo(initialFile, UploadKind.StoryVideo)) {
                     is AppResult.Success -> answer.value
-                    is AppResult.Failure -> return AppResult.failure(mapError(answer.error))
+                    is AppResult.Failure -> return StoryClipUploadResult.Failed(mapError(answer.error))
                 }
-            val rules = permit.video ?: return AppResult.failure(StoryProblem.VideoUploadFailed)
+            val rules = permit.video ?: return StoryClipUploadResult.Failed(StoryProblem.VideoUploadFailed)
             val isCut = clip.start > 0.05 || clip.end < facts.durationSec - 0.05
             val estimate = (facts.bytes * initialPart).toLong()
             val shrinks = rules.compress || estimate > rules.maxBytes
@@ -76,7 +77,7 @@ internal object StoryFilmUpload {
             }
 
             if (file != clip.file) {
-                facts = videoTools.inspect(file) ?: return AppResult.failure(StoryProblem.VideoUnreadable)
+                facts = videoTools.inspect(file) ?: return StoryClipUploadResult.Failed(StoryProblem.VideoUnreadable)
                 val updatedFile =
                     VideoFile(
                         name = facts.fileName,
@@ -89,10 +90,10 @@ internal object StoryFilmUpload {
                 permit =
                     when (val answer = uploads.permitVideo(updatedFile, UploadKind.StoryVideo)) {
                         is AppResult.Success -> answer.value
-                        is AppResult.Failure -> return AppResult.failure(mapError(answer.error))
+                        is AppResult.Failure -> return StoryClipUploadResult.Failed(mapError(answer.error))
                     }
             }
-            if (facts.bytes > rules.maxBytes) return AppResult.failure(StoryProblem.VideoTooLarge)
+            if (facts.bytes > rules.maxBytes) return StoryClipUploadResult.Failed(StoryProblem.VideoTooLarge)
 
             return coroutineScope {
                 val posterTask =
@@ -120,12 +121,12 @@ internal object StoryFilmUpload {
                         is AppResult.Failure -> {
                             posterTask.cancel()
                             overlayTask.cancel()
-                            return@coroutineScope AppResult.failure(mapError(uploadedVideo.error))
+                            return@coroutineScope StoryClipUploadResult.Failed(mapError(uploadedVideo.error))
                         }
                     }
-                val posterId = posterTask.await() ?: return@coroutineScope AppResult.failure(StoryProblem.VideoUploadFailed)
+                val posterId = posterTask.await() ?: return@coroutineScope StoryClipUploadResult.Failed(StoryProblem.VideoUploadFailed)
                 val overlayId = overlayTask.await()
-                AppResult.success(
+                StoryClipUploadResult.Success(
                     VideoShare(
                         uploadId = videoFile.id,
                         posterUploadId = posterId,
@@ -143,9 +144,9 @@ internal object StoryFilmUpload {
                     VideoProblem.TooLarge -> StoryProblem.VideoTooLarge
                     VideoProblem.Unreadable -> StoryProblem.VideoUnreadable
                 }
-            return AppResult.failure(problem)
+            return StoryClipUploadResult.Failed(problem)
         } catch (_: Throwable) {
-            return AppResult.failure(StoryProblem.VideoUploadFailed)
+            return StoryClipUploadResult.Failed(StoryProblem.VideoUploadFailed)
         } finally {
             for (path in made) PlatformMedia.files.deleteFile(path)
         }

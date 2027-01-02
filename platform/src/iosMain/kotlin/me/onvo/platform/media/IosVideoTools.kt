@@ -33,8 +33,10 @@ import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.AVMetadataItemFilter
 import platform.AVFoundation.AVURLAsset
 import platform.AVFoundation.duration
+import platform.AVFoundation.metadataItemFilter
 import platform.AVFoundation.naturalSize
 import platform.AVFoundation.preferredTransform
+import platform.AVFoundation.timeRange
 import platform.AVFoundation.tracksWithMediaType
 import platform.CoreGraphics.CGImageRelease
 import platform.CoreGraphics.CGSizeApplyAffineTransform
