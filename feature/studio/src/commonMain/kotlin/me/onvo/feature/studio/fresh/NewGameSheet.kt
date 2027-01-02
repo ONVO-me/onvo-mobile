@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,6 +25,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withTimeoutOrNull
 import me.onvo.design.components.ActionRow
 import me.onvo.design.components.GroupedSection
 import me.onvo.design.components.Hint
@@ -93,10 +97,19 @@ internal fun ColumnScope.NewGameSheet(
     onFiles: () -> Unit,
 ) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(state.isNaming) { if (state.isNaming) focus.requestFocus() }
+    val scroll = rememberScrollState()
+    LaunchedEffect(state.isNaming) {
+        if (!state.isNaming) return@LaunchedEffect
+        focus.requestFocus()
+        // Follow AnimatedVisibility and IME opening so both the title field and Create button scroll clear of the keyboard.
+        withTimeoutOrNull(800.milliseconds) {
+            snapshotFlow { scroll.maxValue }
+                .collectLatest { max -> if (max > 0) scroll.animateScrollTo(max) }
+        }
+    }
     SheetHeader(tr("studio.new.title"))
     Column(
-        Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()),
+        Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(scroll),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.readable().padding(bottom = OnvoSpacing.xl), Arrangement.spacedBy(OnvoSpacing.md)) {

@@ -8,10 +8,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -168,5 +170,42 @@ class ControlsBehaviourTest {
         rule.onNodeWithText("Saved").performTouchInput { swipeUp(startY = centerY, endY = centerY - 300f, durationMillis = 100) }
         rule.mainClock.advanceTimeBy(800)
         assertEquals(null, toasts.current)
+    }
+
+    @Test
+    fun `a tall sheet entrance is not frozen by focus bring-into-view pre-scroll`() {
+        lateinit var state: SheetState
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            val scope = rememberCoroutineScope()
+            state = remember { SheetState(scope, SheetStyle.Tall, reduceMotion = false) }
+        }
+        rule.runOnIdle { state.onSheet(2000f) }
+        rule.mainClock.advanceTimeBy(80)
+        assertTrue(state.translation > 0f, "Expected entrance animation to still be in flight")
+
+        // Simulate Compose TextField focus bring-into-view dispatching UserInput pre-scroll mid-entrance.
+        var consumed = Offset.Zero
+        rule.runOnIdle {
+            consumed = state.nestedScroll.onPreScroll(Offset(0f, -150f), NestedScrollSource.UserInput)
+        }
+        assertEquals(Offset.Zero, consumed)
+
+        rule.mainClock.advanceTimeBy(1200)
+        assertEquals(0f, state.translation, 0.5f)
+
+        // User-initiated pull-down followed by push-up still works once entrance settles.
+        var pulled = Offset.Zero
+        var pushed = Offset.Zero
+        rule.runOnIdle {
+            pulled = state.nestedScroll.onPostScroll(Offset.Zero, Offset(0f, 180f), NestedScrollSource.UserInput)
+        }
+        rule.mainClock.advanceTimeBy(16)
+        assertTrue(pulled.y > 0f && state.translation > 0f)
+        rule.runOnIdle {
+            pushed = state.nestedScroll.onPreScroll(Offset(0f, -80f), NestedScrollSource.UserInput)
+        }
+        rule.mainClock.advanceTimeBy(16)
+        assertTrue(pushed.y < 0f)
     }
 }

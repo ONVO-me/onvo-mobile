@@ -57,6 +57,7 @@ internal class SheetState(
     private val offset = Animatable(0f)
     private val fade = Animatable(0f)
     private var movement: Job? = null
+    private var isNestedDragging = false
 
     /** False until the first size is known, so that the sheet does not flash at its final place. */
     private var isPlaced by mutableStateOf(false)
@@ -128,6 +129,7 @@ internal class SheetState(
         velocity: Float,
         canHide: Boolean = true,
     ) {
+        isNestedDragging = false
         val anchors = anchors ?: return
         val target = anchors.target(offset.value, velocity, canHide)
         if (target == anchors.hidden) requestClose(velocity) else move { animateTo(target, velocity) }
@@ -162,6 +164,7 @@ internal class SheetState(
     }
 
     suspend fun hide() {
+        isNestedDragging = false
         val anchors = anchors ?: return
         val leaving = movement
         if (offset.value < anchors.hidden && offset.targetValue != anchors.hidden) leaving?.cancel()
@@ -177,6 +180,7 @@ internal class SheetState(
     }
 
     private fun move(block: suspend CoroutineScope.() -> Unit) {
+        isNestedDragging = false
         movement?.cancel()
         movement = scope.launch(block = block)
     }
@@ -190,8 +194,12 @@ internal class SheetState(
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
-                val full = anchors?.full ?: return Offset.Zero
-                if (available.y >= 0f || source != NestedScrollSource.UserInput || offset.value <= full) return Offset.Zero
+                val anchors = anchors ?: return Offset.Zero
+                if (available.y >= 0f || source != NestedScrollSource.UserInput || offset.value <= anchors.full) return Offset.Zero
+                // Programmatic focus bring-into-view dispatches UserInput pre-scroll while an entrance animation is in flight.
+                // Never cancel an active animation or hijack a non-Half sheet that the user has not started dragging.
+                if (!isNestedDragging && (anchors.half == null || movement?.isActive == true)) return Offset.Zero
+                isNestedDragging = true
                 return Offset(0f, drag(available.y))
             }
 
@@ -201,13 +209,17 @@ internal class SheetState(
                 source: NestedScrollSource,
             ): Offset {
                 if (available.y <= 0f || source != NestedScrollSource.UserInput) return Offset.Zero
+                if (!isNestedDragging && movement?.isActive == true) return Offset.Zero
+                isNestedDragging = true
                 return Offset(0f, drag(available.y))
             }
 
             override suspend fun onPreFling(available: Velocity): Velocity {
+                val wasDragging = isNestedDragging
+                isNestedDragging = false
                 val anchors = anchors ?: return Velocity.Zero
                 val isResting = offset.value == anchors.full || offset.value == anchors.half
-                if (isResting) return Velocity.Zero
+                if (isResting || (!wasDragging && movement?.isActive == true)) return Velocity.Zero
                 settle(available.y)
                 return available
             }
