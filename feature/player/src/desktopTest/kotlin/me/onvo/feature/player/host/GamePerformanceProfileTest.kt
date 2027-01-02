@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import me.onvo.feature.player.session.GraphicsOption
-import me.onvo.feature.player.session.PlayPreferences
+import me.onvo.feature.player.session.MemoryPreferences
 import me.onvo.feature.player.session.PlaySettings
 import me.onvo.feature.player.session.PlaySettingsStore
 import me.onvo.play.contract.GraphicsValue
@@ -97,18 +97,7 @@ class GamePerformanceProfileTest {
 
     @Test
     fun settingsStoreAppliesLowGraphicsDefaultsUnlessPlayerOverrodeThem() {
-        val backing = mutableMapOf<String, String>()
-        val prefs =
-            object : PlayPreferences {
-                override fun get(key: String): String? = backing[key]
-
-                override fun set(
-                    key: String,
-                    value: String,
-                ) {
-                    backing[key] = value
-                }
-            }
+        val prefs = MemoryPreferences()
         val defaults =
             mapOf(
                 "resolution" to GraphicsValue.Choice("low"),
