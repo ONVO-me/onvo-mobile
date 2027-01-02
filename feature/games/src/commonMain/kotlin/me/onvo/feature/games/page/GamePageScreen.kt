@@ -77,6 +77,7 @@ import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.ReportKind
 import me.onvo.navigation.Sheet
 import me.onvo.navigation.SignInReason
+import me.onvo.domain.build.BuildSessionsLookup
 import me.onvo.navigation.coverDestination
 import me.onvo.shared.cards.game.GameWords
 
@@ -88,6 +89,7 @@ internal fun GamePageScreen(
     onBack: () -> Unit,
     onCopy: (String) -> Unit,
     scroll: ScrollState = rememberScrollState(),
+    buildSessions: BuildSessionsLookup? = null,
 ) {
     val scope = rememberCoroutineScope()
     val marks = remember { PageMarks() }
@@ -113,7 +115,7 @@ internal fun GamePageScreen(
                 }
             }
         val isOnArt by remember(bar, hasArt) { derivedStateOf { hasArt && bar.scrolled <= 0.5f } }
-        val content = PageContent(state, onIntent, taps, focus, viewer, marks, scroll)
+        val content = PageContent(state, onIntent, taps, focus, viewer, marks, scroll, buildSessions)
         OnvoPage(
             topBar = { GamePageBar(state, bar, marks.isAbove(marks.title), isOnArt, onBack, onIntent) },
             bottomBar = { PlayBar(state, marks) { onIntent(GamePageIntent.Play) } },
@@ -208,6 +210,7 @@ private class PageContent(
     private val viewer: MediaViewerState,
     private val marks: PageMarks,
     private val scroll: ScrollState,
+    private val buildSessions: BuildSessionsLookup?,
 ) {
     @Composable
     fun Tall(
@@ -225,7 +228,7 @@ private class PageContent(
             Column(side, Arrangement.spacedBy(OnvoSpacing.lg)) {
                 GameTitleBlock(state, game, marks.bottomOf(marks.title))
                 if (!state.isOnline) SavedNote()
-                if (!state.isGone) GameActions(state, game, onIntent, play = marks.bottomOf(marks.play))
+                if (!state.isGone) GameActions(state, game, onIntent, play = marks.bottomOf(marks.play), buildSessions = buildSessions)
             }
             if (state.isGone) {
                 GameGoneNote(state.isLink, side)
@@ -273,7 +276,11 @@ private class PageContent(
                 )
                 Column(Modifier.weight(1f), Arrangement.spacedBy(OnvoSpacing.lg)) {
                     GameTitleBlock(state, game, marks.bottomOf(marks.title))
-                    if (state.isGone) GameGoneNote(state.isLink) else GameActions(state, game, onIntent, play = marks.bottomOf(marks.play))
+                    if (state.isGone) {
+                        GameGoneNote(state.isLink)
+                    } else {
+                        GameActions(state, game, onIntent, play = marks.bottomOf(marks.play), buildSessions = buildSessions)
+                    }
                 }
             }
         }

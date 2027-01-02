@@ -34,7 +34,6 @@ import me.onvo.navigation.Route
 import me.onvo.navigation.Sheet
 import me.onvo.navigation.SignInReason
 import me.onvo.shared.cards.game.GameWords
-import org.koin.compose.koinInject
 
 internal fun PlayAction.titleKey(game: Game): String = when {
     this == PlayAction.Back -> "player.bar.back"
@@ -57,14 +56,14 @@ internal fun GameActions(
     onIntent: (GamePageIntent) -> Unit,
     modifier: Modifier = Modifier,
     play: Modifier = Modifier,
-    buildSessions: BuildSessionsLookup = koinInject(),
+    buildSessions: BuildSessionsLookup? = null,
 ) {
     val navigator = LocalNavigator.current
-    val sessions by buildSessions.sessions.collectAsStateWithLifecycle()
+    val sessions = buildSessions?.sessions?.collectAsStateWithLifecycle()?.value.orEmpty()
     val buildChat = sessions.firstOrNull { it.game == game.id }
 
-    LaunchedEffect(state.isCreator) {
-        if (state.isCreator) buildSessions.load()
+    LaunchedEffect(state.isCreator, buildSessions) {
+        if (state.isCreator) buildSessions?.load()
     }
 
     Column(modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {

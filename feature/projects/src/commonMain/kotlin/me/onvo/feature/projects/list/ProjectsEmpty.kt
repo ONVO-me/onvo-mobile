@@ -36,11 +36,8 @@ import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.build.Project
 import me.onvo.feature.projects.StudioText
-import me.onvo.navigation.AppLink
 import me.onvo.navigation.AppLink.ProjectFilter
 import me.onvo.navigation.AppLink.ProjectSection
-import me.onvo.navigation.LocalNavigator
-import me.onvo.navigation.Route
 
 /** For somebody who is not signed in. */
 @Composable
@@ -56,8 +53,9 @@ internal fun ProjectsSignedOut(
 internal fun ProjectsEmpty(
     state: ProjectsState,
     onIntent: (ProjectsIntent) -> Unit,
+    onOpenStore: () -> Unit = {},
+    onOpenAgents: () -> Unit = {},
 ) {
-    val navigator = LocalNavigator.current
     val create = @Composable { OnvoButton(tr("studio.list.new"), { onIntent(ProjectsIntent.NewGame) }, icon = OnvoIcon.Plus) }
     when {
         state.board.projects.isEmpty() ->
@@ -82,7 +80,7 @@ internal fun ProjectsEmpty(
                         title = tr("studio.create.remix.title"),
                         note = tr("studio.create.remix.note"),
                         icon = OnvoIcon.Shuffle,
-                        onClick = { navigator.open(AppLink.Store(category = null)) },
+                        onClick = onOpenStore,
                     )
                     StartWayCard(
                         title = tr("studio.create.upload"),
@@ -94,7 +92,7 @@ internal fun ProjectsEmpty(
                         title = tr("agents.connect.title"),
                         note = null,
                         icon = OnvoIcon.Plug,
-                        onClick = { navigator.open(Route.Settings(AppLink.SettingsSection.Agents)) },
+                        onClick = onOpenAgents,
                     )
                 }
             }

@@ -73,7 +73,7 @@ class CoreDesignStringsSyncTest {
                 "stories.video.tooLong",
                 "stories.video.uploadError",
                 "stories.video.tooLarge",
-                "settings.sessions.signOutOthers",
+                "settings.devices.signOutOthers",
                 "notice.game_response",
             )
         for (lang in listOf("en", "ar")) {

@@ -65,6 +65,8 @@ internal fun ProjectsScreen(
     padding: PaddingValues = PaddingValues(),
     grid: LazyGridState = rememberLazyGridState(),
     onAnalytics: () -> Unit = {},
+    onOpenStore: () -> Unit = {},
+    onOpenAgents: () -> Unit = {},
     onScrolled: (Float) -> Unit = {},
 ) {
     LaunchedEffect(grid) {
@@ -118,7 +120,15 @@ internal fun ProjectsScreen(
                                 )
                             }
                         }
-                    ProjectBoardState.Phase.Loaded -> games(state, onIntent, onAnalytics, isWide = this@BoxWithConstraints.maxWidth >= WIDE)
+                    ProjectBoardState.Phase.Loaded ->
+                        games(
+                            state,
+                            onIntent,
+                            onAnalytics,
+                            onOpenStore = onOpenStore,
+                            onOpenAgents = onOpenAgents,
+                            isWide = this@BoxWithConstraints.maxWidth >= WIDE,
+                        )
                 }
             }
         }
@@ -157,6 +167,8 @@ private fun LazyGridScope.games(
     state: ProjectsState,
     onIntent: (ProjectsIntent) -> Unit,
     onAnalytics: () -> Unit,
+    onOpenStore: () -> Unit,
+    onOpenAgents: () -> Unit,
     isWide: Boolean,
 ) {
     val games = state.found
@@ -183,7 +195,7 @@ private fun LazyGridScope.games(
                     OnvoButton(tr("studio.empty.search.clear"), { onIntent(ProjectsIntent.Search("")) }, kind = ButtonKind.Secondary)
                 }
             }
-        else -> whole("empty") { ProjectsEmpty(state, onIntent) }
+        else -> whole("empty") { ProjectsEmpty(state, onIntent, onOpenStore = onOpenStore, onOpenAgents = onOpenAgents) }
     }
     whole("more") { WaysToStart(onIntent, onAnalytics, showsNew = games.isNotEmpty()) }
 }
