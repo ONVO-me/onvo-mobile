@@ -1,7 +1,9 @@
 package me.onvo.feature.player
 
 import android.content.Context
+import me.onvo.feature.player.host.GamePerformanceProfile
 import me.onvo.feature.player.host.WebGameHosts
+import me.onvo.feature.player.host.forContext
 import me.onvo.feature.player.service.AndroidPlaySystem
 import me.onvo.feature.player.session.DevicePlayLauncher
 import me.onvo.feature.player.session.PlayFiles
@@ -41,6 +43,7 @@ internal actual val playerSystemModule: Module =
                 preferences = SharedPlayPreferences(context),
                 activity = getOrNull(),
                 transport = { scope -> LiveKitTransport(context, scope, farewells = get(PlayScope), permission = gate) },
+                defaultGraphics = GamePerformanceProfile.forContext(context).defaultGraphics,
             )
         }
     }

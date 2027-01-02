@@ -176,6 +176,7 @@ internal class WebGameHost(
         if (isStuck) terminate(webView)
         webView.onDetached = {}
         webView.isInteractive = false
+        webView.onPause()
         webView.stopLoading()
         (webView.parent as? ViewGroup)?.removeView(webView)
         webView.setHostContext(app)

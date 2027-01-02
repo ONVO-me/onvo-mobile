@@ -15,7 +15,10 @@ internal class GameScripts(
         template(context, "page")
             .replace("__BRIDGE__", name)
             .replace("__MAX_DPR__", profile.maxPixelRatio.toString())
+            .replace("__MAX_WEBGL_DPR__", profile.maxWebGlPixelRatio.toString())
             .replace("__DISABLE_WEBGL_AA__", profile.disableWebGlAntialias.toString())
+            .replace("__MAX_WEBGL_ANISO__", profile.maxWebGlAnisotropy.toString())
+            .replace("__MAX_WEBGL_TEX__", profile.maxWebGlTextureSize.toString())
 
     /** Runs in the page itself. */
     val relay = template(context, "relay").replace("__BRIDGE__", name)

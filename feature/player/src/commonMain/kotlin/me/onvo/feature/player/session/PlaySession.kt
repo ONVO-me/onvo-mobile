@@ -37,6 +37,7 @@ import me.onvo.feature.player.voice.afterReturn
 import me.onvo.platform.system.Haptics
 import me.onvo.play.contract.GamePanelRequest
 import me.onvo.play.contract.GameViewport
+import me.onvo.play.contract.GraphicsValue
 import me.onvo.play.contract.PlayError
 import me.onvo.play.contract.ReleaseNotice
 import me.onvo.play.contract.RoomBenefits
@@ -104,6 +105,7 @@ class PlayParts(
     val transport: (CoroutineScope) -> VoiceTransport,
     val time: PlayTime = PlayTime(),
     val activity: PlayActivityApi? = null,
+    val defaultGraphics: Map<String, GraphicsValue> = emptyMap(),
 )
 
 /**
@@ -118,7 +120,7 @@ class PlaySession(
     private val parent: CoroutineScope,
 ) {
     private val scope = CoroutineScope(parent.coroutineContext + SupervisorJob(parent.coroutineContext[Job]))
-    private val store = PlaySettingsStore(parts.preferences)
+    private val store = PlaySettingsStore(parts.preferences, parts.defaultGraphics)
     val gameId: String get() = request.gameId
     val isPreview: Boolean get() = request.previewVersion != null
 

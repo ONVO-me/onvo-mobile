@@ -7,16 +7,23 @@ import me.onvo.play.contract.GraphicsValue
 /** Keeps the player's choices for each game on this device. */
 class PlaySettingsStore(
     private val preferences: PlayPreferences,
+    private val defaultGraphics: Map<String, GraphicsValue> = emptyMap(),
 ) {
     fun load(game: String): PlaySettings {
-        val text = preferences[key(game)] ?: return PlaySettings()
-        return try {
-            json.decodeFromString(PlaySettings.serializer(), text)
-        } catch (_: SerializationException) {
-            PlaySettings()
-        } catch (_: IllegalArgumentException) {
-            PlaySettings()
-        }
+        val text = preferences[key(game)]
+        val saved =
+            if (text == null) {
+                PlaySettings()
+            } else {
+                try {
+                    json.decodeFromString(PlaySettings.serializer(), text)
+                } catch (_: SerializationException) {
+                    PlaySettings()
+                } catch (_: IllegalArgumentException) {
+                    PlaySettings()
+                }
+            }
+        return if (defaultGraphics.isEmpty()) saved else saved.copy(graphics = defaultGraphics + saved.graphics)
     }
 
     fun save(

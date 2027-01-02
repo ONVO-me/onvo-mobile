@@ -19,10 +19,14 @@ internal fun GamePerformanceProfile.Companion.forContext(context: Context): Game
         }
     val isLowRam = activityManager?.isLowRamDevice == true
     val density = app.resources.displayMetrics.density
+    val hardware = "${Build.HARDWARE} ${Build.BOARD}"
+    val socModel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Build.SOC_MODEL.orEmpty() else ""
     return resolve(
         isLowRam = isLowRam,
         totalRamBytes = totalRamBytes,
         sdkInt = Build.VERSION.SDK_INT,
         density = density,
+        hardware = hardware,
+        socModel = socModel,
     )
 }
