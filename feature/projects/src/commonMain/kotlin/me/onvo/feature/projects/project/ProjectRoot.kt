@@ -23,6 +23,7 @@ import me.onvo.design.controls.SheetStyle
 import me.onvo.design.controls.ToastCenter
 import me.onvo.design.haptics.rememberHaptics
 import me.onvo.design.text.tr
+import me.onvo.domain.build.BuildSessionsLookup
 import me.onvo.domain.build.ProjectBoard
 import me.onvo.domain.play.PlayCenter
 import me.onvo.domain.play.PlayRequest
@@ -64,11 +65,20 @@ private fun MemberProject(
     val model = koinViewModel<ProjectViewModel>(key = target.toString()) { parametersOf(target) }
     val state by model.state.collectAsStateWithLifecycle()
     val board = koinInject<ProjectBoard>()
+    val buildSessions = koinInject<BuildSessionsLookup>()
     val places = rememberProjectPlaces()
     Effects(model, navigator, places)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.onIntent(ProjectIntent.Visible(true)) }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { model.onIntent(ProjectIntent.Visible(false)) }
-    ProjectScreen(state, model::onIntent, navigator::back, places = places, onAnalytics = { navigator.open(Route.Analytics(it)) })
+    ProjectScreen(
+        state,
+        model::onIntent,
+        navigator::back,
+        places = places,
+        onAnalytics = { navigator.open(Route.Analytics(it)) },
+        buildSessions = buildSessions,
+        onOpenBuildChat = { navigator.open(Route.BuildChat(it)) },
+    )
     ProjectSheets(state, model::onIntent) { board.pictureAddress(target.id, it) }
 }
 

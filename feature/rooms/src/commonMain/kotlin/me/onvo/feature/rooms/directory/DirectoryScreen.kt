@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -103,20 +104,32 @@ internal fun DirectoryScreen(
         val available = maxWidth - margin * 2
         val showsRows = state.showsRows && !isLargeText()
         val bottom = LocalBottomInset.current
-        PullToRefresh(state.isRefreshing, { onIntent(Intent.Refresh) }, enabled = state.phase != Phase.Loading) {
-            LazyVerticalGrid(
-                GridCells.Adaptive(columnWidth(showsRows, available)),
-                Modifier.fillMaxSize(),
-                grid,
-                PaddingValues(margin, if (isEmbedded) OnvoSpacing.lg else 0.dp, margin, bottom + OnvoSpacing.xl),
-                verticalArrangement = Arrangement.spacedBy(if (showsRows) OnvoSpacing.xs else OnvoSpacing.xl),
-                horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.xl),
-            ) {
-                if (!isEmbedded || isSearching) {
-                    item("search", { GridItemSpan(maxLineSpan) }) { SearchRow(state, roomsSearch, onIntent) }
+        Column(Modifier.fillMaxSize()) {
+            AnimatedVisibility(isEmbedded && isSearching) {
+                Box(Modifier.fillMaxWidth().padding(start = margin, end = margin, top = OnvoSpacing.sm, bottom = OnvoSpacing.xs)) {
+                    SearchRow(state, roomsSearch, onIntent)
                 }
-                stickyHeader("filters") { FilterBar(state, onIntent, margin, Modifier.bleed(margin)) }
-                rooms(state, showsRows, margin, onIntent, onHost, onIdeas)
+            }
+            PullToRefresh(
+                state.isRefreshing,
+                { onIntent(Intent.Refresh) },
+                Modifier.weight(1f),
+                enabled = state.phase != Phase.Loading,
+            ) {
+                LazyVerticalGrid(
+                    GridCells.Adaptive(columnWidth(showsRows, available)),
+                    Modifier.fillMaxSize(),
+                    grid,
+                    PaddingValues(margin, if (isEmbedded && !isSearching) OnvoSpacing.lg else 0.dp, margin, bottom + OnvoSpacing.xl),
+                    verticalArrangement = Arrangement.spacedBy(if (showsRows) OnvoSpacing.xs else OnvoSpacing.xl),
+                    horizontalArrangement = Arrangement.spacedBy(OnvoSpacing.xl),
+                ) {
+                    if (!isEmbedded) {
+                        item("search", { GridItemSpan(maxLineSpan) }) { SearchRow(state, roomsSearch, onIntent) }
+                    }
+                    stickyHeader("filters") { FilterBar(state, onIntent, margin, Modifier.bleed(margin)) }
+                    rooms(state, showsRows, margin, onIntent, onHost, onIdeas)
+                }
             }
         }
         GridReports(state, grid, onIntent)

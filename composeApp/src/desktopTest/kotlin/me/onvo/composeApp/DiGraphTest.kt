@@ -98,6 +98,8 @@ private class SampleParameters : ParametersHolder() {
         type == Boolean::class.java || type == java.lang.Boolean::class.java -> false
         type == Int::class.java || type == Integer::class.java -> 1
         type == Long::class.java || type == java.lang.Long::class.java -> 1L
+        type == Float::class.java || type == java.lang.Float::class.java -> 0f
+        type == Double::class.java || type == java.lang.Double::class.java -> 0.0
         type == Instant::class.java -> Instant.fromEpochSeconds(0)
         type.isEnum -> type.enumConstants.first()
         List::class.java.isAssignableFrom(type) -> persistentListOf<Any>()

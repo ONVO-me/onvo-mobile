@@ -72,9 +72,6 @@ import me.onvo.domain.build.Project
 import me.onvo.domain.build.ProjectFailure
 import me.onvo.feature.projects.StudioText
 import me.onvo.feature.projects.list.bleed
-import me.onvo.navigation.LocalNavigator
-import me.onvo.navigation.Route
-import org.koin.compose.koinInject
 
 /** Where the parts of the page are, for links that lead to one of them. */
 @Stable
@@ -112,6 +109,8 @@ internal fun ProjectScreen(
     modifier: Modifier = Modifier,
     places: ProjectPlaces = rememberProjectPlaces(),
     onAnalytics: (String) -> Unit = {},
+    buildSessions: BuildSessionsLookup? = null,
+    onOpenBuildChat: (String) -> Unit = {},
 ) {
     val phase = state.model.phase
     // Also when it was here a moment ago.
@@ -146,7 +145,17 @@ internal fun ProjectScreen(
                 val width = maxWidth
                 Column(Modifier.fillMaxSize().verticalScroll(places.scroll)) {
                     if (project != null) {
-                        Content(state, project, width, padding, places, onIntent, onTitleEnd = { titleEnd = it })
+                        Content(
+                            state,
+                            project,
+                            width,
+                            padding,
+                            places,
+                            onIntent,
+                            onTitleEnd = { titleEnd = it },
+                            buildSessions = buildSessions,
+                            onOpenBuildChat = onOpenBuildChat,
+                        )
                     } else {
                         Waiting(phase, padding, onIntent, onBack)
                     }
@@ -181,12 +190,12 @@ private fun Content(
     places: ProjectPlaces,
     onIntent: (ProjectIntent) -> Unit,
     onTitleEnd: (Float) -> Unit,
-    buildSessions: BuildSessionsLookup = koinInject(),
+    buildSessions: BuildSessionsLookup?,
+    onOpenBuildChat: (String) -> Unit,
 ) {
-    val navigator = LocalNavigator.current
-    val sessions by buildSessions.sessions.collectAsStateWithLifecycle()
+    val sessions = buildSessions?.sessions?.collectAsStateWithLifecycle()?.value.orEmpty()
     val buildChat = sessions.firstOrNull { it.game == project.id }
-    LaunchedEffect(Unit) { buildSessions.load() }
+    LaunchedEffect(buildSessions) { buildSessions?.load() }
 
     val images = project.listing.images
     val viewer = rememberMediaViewer()
@@ -226,7 +235,7 @@ private fun Content(
                 GroupedSection {
                     ActionRow(
                         title = tr("studio.project.edit"),
-                        onClick = { navigator.open(Route.BuildChat(chat.id)) },
+                        onClick = { onOpenBuildChat(chat.id) },
                         detail = tr("studio.project.edit.note"),
                         icon = OnvoIcon.Sparkles,
                         accessory = RowAccessory.Chevron,
