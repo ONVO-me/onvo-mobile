@@ -11,6 +11,7 @@ import me.onvo.domain.chats.ChatThreadState
 import me.onvo.domain.chats.PastedPage
 import me.onvo.domain.people.Author
 import me.onvo.navigation.AppLink
+import me.onvo.navigation.parse
 
 /** Everything the list of a chat draws, one item each. */
 @Immutable

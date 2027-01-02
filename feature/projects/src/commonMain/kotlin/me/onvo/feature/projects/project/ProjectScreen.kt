@@ -146,7 +146,7 @@ internal fun ProjectScreen(
                 val width = maxWidth
                 Column(Modifier.fillMaxSize().verticalScroll(places.scroll)) {
                     if (project != null) {
-                        Content(state, project, width, padding, places, onIntent) { titleEnd = it }
+                        Content(state, project, width, padding, places, onIntent, onTitleEnd = { titleEnd = it })
                     } else {
                         Waiting(phase, padding, onIntent, onBack)
                     }

@@ -48,6 +48,7 @@ import me.onvo.domain.chats.PastedPage
 import me.onvo.domain.people.Author
 import me.onvo.domain.people.PeopleRepository
 import me.onvo.domain.posts.Post
+import me.onvo.domain.posts.PostMedia
 import me.onvo.domain.posts.PostsRepository
 import me.onvo.domain.session.SessionScopedCache
 import me.onvo.navigation.LocalNavigator
@@ -239,7 +240,14 @@ private fun PostContent(post: Post) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        val picture = post.mediaUrl
+        val picture =
+            when (val media = post.media) {
+                is PostMedia.Image -> media.url.takeIf { it.isNotBlank() }
+                is PostMedia.Drawing -> media.url.takeIf { it.isNotBlank() }
+                is PostMedia.Movie -> media.poster ?: media.backdrop
+                is PostMedia.Song -> media.artwork
+                else -> null
+            }
         if (picture != null && post.game == null) {
             RemoteImage(
                 url = picture,

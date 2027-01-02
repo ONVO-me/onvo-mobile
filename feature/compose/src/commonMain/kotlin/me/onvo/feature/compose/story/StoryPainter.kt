@@ -401,7 +401,7 @@ class StoryPainter(
         look: StoryPhoto,
         pictures: Map<String, ImageBitmap>,
     ): ImageBitmap = paint {
-        drawPhoto(photo, behind, look.part, look.fits, look.place)
+        drawPhoto(photo, behind, look.part, look.fits, look.place?.toDomain())
         drawDecor(look.decor, pictures)
     }
 

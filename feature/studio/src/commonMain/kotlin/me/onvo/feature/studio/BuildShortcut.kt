@@ -27,7 +27,7 @@ import me.onvo.design.theme.OnvoSize
 import me.onvo.design.theme.OnvoSpacing
 import me.onvo.design.theme.OnvoTheme
 import me.onvo.domain.build.BuildSession
-import me.onvo.domain.build.ProjectsRepository
+import me.onvo.domain.build.ProjectBoard
 import me.onvo.domain.session.SessionStore
 import me.onvo.domain.session.member
 import me.onvo.feature.studio.chat.BuildDesk
@@ -46,13 +46,13 @@ internal fun BuildShortcut(
     modifier: Modifier = Modifier,
     sessionStore: SessionStore = koinInject(),
     desk: BuildDesk = koinInject(),
-    projects: ProjectsRepository = koinInject(),
+    projects: ProjectBoard = koinInject(),
 ) {
     val sessionState by sessionStore.state.collectAsStateWithLifecycle()
     val member = sessionState.member
     val deskState by desk.state.collectAsStateWithLifecycle()
     val closed by desk.closedShortcut.collectAsStateWithLifecycle()
-    val projectList by projects.projects.collectAsStateWithLifecycle()
+    val boardState by projects.state.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
 
     LaunchedEffect(member?.id) {
@@ -96,7 +96,7 @@ internal fun BuildShortcut(
                 BuildSessionRow(
                     session = chat,
                     state = state,
-                    project = projectList.firstOrNull { it.id == chat.game },
+                    project = boardState.projects.firstOrNull { it.id == chat.game },
                     onClick = { navigator.open(Route.BuildChat(chat.id), AppTab.Games) },
                     modifier = Modifier.weight(1f),
                 )

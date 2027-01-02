@@ -66,7 +66,7 @@ data class StoryState(
     val placement: StoryPlacement
         get() {
             val current = roll.current ?: return StoryPlacement.FILLED
-            current.place?.let { return it }
+            current.place?.let { return it.toDomain() }
             val bmp = photo ?: return StoryPlacement.FILLED
             val photoSize = StorySize(bmp.width.toDouble(), bmp.height.toDouble())
             if (current.fits) return StoryPlacement.fitted(photoSize, StoryAlignment.CANVAS)

@@ -429,10 +429,12 @@ class StoryComposerViewModel(
 
     private fun setPlacement(place: StoryPlacement) {
         val clamped =
-            place.copy(
-                scale = place.scale.coerceIn(StoryPlacement.SCALES.start, StoryPlacement.SCALES.endInclusive),
-                x = place.x.coerceIn(-0.95, 0.95),
-                y = place.y.coerceIn(-0.95, 0.95),
+            SavedPlacement.of(
+                place.copy(
+                    scale = place.scale.coerceIn(StoryPlacement.SCALES.start, StoryPlacement.SCALES.endInclusive),
+                    x = place.x.coerceIn(-0.95, 0.95),
+                    y = place.y.coerceIn(-0.95, 0.95),
+                ),
             )
         if (state.value.roll.current == null || state.value.roll.current?.place == clamped) return
         change { copy(roll = roll.change { copy(place = clamped) }) }
@@ -641,7 +643,7 @@ class StoryComposerViewModel(
                         draw {
                             val large = decodePicture(bytes, LONGEST) ?: return@draw null
                             val needsBehind =
-                                singlePhoto.place?.let {
+                                singlePhoto.place?.toDomain()?.let {
                                     !it.covers(StoryAlignment.CANVAS, StorySize(large.width.toDouble(), large.height.toDouble()))
                                 } ?: singlePhoto.fits
                             painter.picture(
@@ -668,7 +670,7 @@ class StoryComposerViewModel(
                         duration = singleClip.duration,
                         start = singleClip.start,
                         end = singleClip.end,
-                        place = resolvedPlace,
+                        place = SavedPlacement.of(resolvedPlace),
                         posterFile = posterFile,
                         overlayFile = overlayFile,
                         caption = singlePhoto.sentCaption,
@@ -698,7 +700,7 @@ class StoryComposerViewModel(
                                     draw {
                                         val large = decodePicture(bytes, LONGEST) ?: return@draw null
                                         val needsBehind =
-                                            photo.place?.let {
+                                            photo.place?.toDomain()?.let {
                                                 !it.covers(
                                                     StoryAlignment.CANVAS,
                                                     StorySize(large.width.toDouble(), large.height.toDouble()),

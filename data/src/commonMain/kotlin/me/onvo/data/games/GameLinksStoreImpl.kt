@@ -51,8 +51,8 @@ class GameLinksStoreImpl(
 
     override suspend fun load() {
         ensureAccount()
-        val existing = current.value.links.value
-        current.update { it.copy(links = LoadState.Loading(existing)) }
+        val hasExisting = current.value.links is LoadState.Loaded
+        if (!hasExisting) current.update { it.copy(links = LoadState.Loading) }
         when (val result = links.mine()) {
             is AppResult.Success -> {
                 val items = result.value.items
@@ -73,7 +73,7 @@ class GameLinksStoreImpl(
                 }
             }
             is AppResult.Failure -> {
-                current.update { it.copy(links = LoadState.Failed(result.error, existing)) }
+                if (!hasExisting) current.update { it.copy(links = LoadState.Failed(result.error)) }
             }
         }
     }

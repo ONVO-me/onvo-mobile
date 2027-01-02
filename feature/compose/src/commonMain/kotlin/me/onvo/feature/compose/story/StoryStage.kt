@@ -341,7 +341,7 @@ private fun Picture(
                         if (current == null || photo == null) {
                             drawBackground(StoryBackground.Ink)
                         } else {
-                            drawPhoto(photo, state.behind, current.part, current.fits, current.place)
+                            drawPhoto(photo, state.behind, current.part, current.fits, current.place?.toDomain())
                             if (activeClip == null || clipLoop == null) {
                                 drawDecor(current.decor.shown(), state.covers, hidden)
                             }

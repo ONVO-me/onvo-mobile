@@ -51,7 +51,6 @@ import me.onvo.core.format.OnvoFormat
 import me.onvo.core.result.AppResult
 import me.onvo.core.state.LoadState
 import me.onvo.design.components.ErrorState
-import me.onvo.design.components.OnvoSpinner
 import me.onvo.design.components.PullToRefresh
 import me.onvo.design.components.SkeletonBox
 import me.onvo.design.components.SkeletonLine
@@ -63,6 +62,7 @@ import me.onvo.design.controls.LocalToasts
 import me.onvo.design.controls.MenuEntry
 import me.onvo.design.controls.OnvoButton
 import me.onvo.design.controls.OnvoMenu
+import me.onvo.design.controls.Spinner
 import me.onvo.design.controls.pressable
 import me.onvo.design.haptics.Haptic
 import me.onvo.design.haptics.LocalHaptics
@@ -153,97 +153,23 @@ internal fun GameLinksView(
         ) {
             when (val loaded = state.links) {
                 is LoadState.Idle, is LoadState.Loading -> {
-                    val existing = (loaded as? LoadState.Loading)?.previous
-                    if (existing != null) {
-                        gameLinksBody(
-                            links = existing,
-                            state = state,
-                            onBrowse = browseInteractive,
-                            onOpenGame = { navigator.open(Route.Game(it.id)) },
-                            onOpenLink = { link ->
-                                store.sawResults(link)
-                                play.openLink(PersonalLinkSpot(link.game, link.id))
-                            },
-                            onShare = { link ->
-                                scope.launch {
-                                    shareLauncher.share("${link.title}\n${link.address}", title = link.title)
-                                }
-                            },
-                            onTogglePause = { link ->
-                                scope.launch {
-                                    when (val res = store.setPaused(!link.paused, link)) {
-                                        is AppResult.Success -> haptics?.play(Haptic.Success)
-                                        is AppResult.Failure -> toasts.error(res.error.text())
-                                    }
-                                }
-                            },
-                            onCompose = { link ->
-                                navigator.present(Sheet.Compose(ComposeDraft(text = link.address)))
-                            },
-                            onCopy = { link ->
-                                clipboard.setText(AnnotatedString(link.address))
-                                haptics?.play(Haptic.Success)
-                                toasts.success(copiedText)
-                            },
-                            onDelete = { deleting = it },
-                            onLoadMore = { scope.launch { store.loadMore() } },
-                        )
-                    } else {
-                        item(key = "skeleton") {
-                            GameLinksSkeleton(Modifier.widthIn(max = 560.dp).fillMaxWidth())
-                        }
+                    item(key = "skeleton") {
+                        GameLinksSkeleton(Modifier.widthIn(max = 560.dp).fillMaxWidth())
                     }
                 }
                 is LoadState.Failed -> {
-                    val existing = loaded.previous
-                    if (existing != null) {
-                        gameLinksBody(
-                            links = existing,
-                            state = state,
-                            onBrowse = browseInteractive,
-                            onOpenGame = { navigator.open(Route.Game(it.id)) },
-                            onOpenLink = { link ->
-                                store.sawResults(link)
-                                play.openLink(PersonalLinkSpot(link.game, link.id))
-                            },
-                            onShare = { link ->
-                                scope.launch {
-                                    shareLauncher.share("${link.title}\n${link.address}", title = link.title)
-                                }
-                            },
-                            onTogglePause = { link ->
-                                scope.launch {
-                                    when (val res = store.setPaused(!link.paused, link)) {
-                                        is AppResult.Success -> haptics?.play(Haptic.Success)
-                                        is AppResult.Failure -> toasts.error(res.error.text())
-                                    }
-                                }
-                            },
-                            onCompose = { link ->
-                                navigator.present(Sheet.Compose(ComposeDraft(text = link.address)))
-                            },
-                            onCopy = { link ->
-                                clipboard.setText(AnnotatedString(link.address))
-                                haptics?.play(Haptic.Success)
-                                toasts.success(copiedText)
-                            },
-                            onDelete = { deleting = it },
-                            onLoadMore = { scope.launch { store.loadMore() } },
+                    item(key = "error") {
+                        ErrorState(
+                            error = loaded.problem,
+                            onRetry = { scope.launch { store.load() } },
+                            message = tr("links.failed"),
+                            modifier = Modifier.padding(top = OnvoSpacing.xxl),
                         )
-                    } else {
-                        item(key = "error") {
-                            ErrorState(
-                                error = loaded.error,
-                                onRetry = { scope.launch { store.load() } },
-                                message = tr("links.failed"),
-                                modifier = Modifier.padding(top = OnvoSpacing.xxl),
-                            )
-                        }
                     }
                 }
                 is LoadState.Loaded -> {
                     gameLinksBody(
-                        links = loaded.value,
+                        links = loaded.content,
                         state = state,
                         onBrowse = browseInteractive,
                         onOpenGame = { navigator.open(Route.Game(it.id)) },
@@ -349,7 +275,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.gameLinksBody(
         item(key = "more") {
             LaunchedEffect(state.next) { onLoadMore() }
             Box(Modifier.fillMaxWidth().padding(OnvoSpacing.md), contentAlignment = Alignment.Center) {
-                OnvoSpinner()
+                Spinner()
             }
         }
     }

@@ -103,7 +103,7 @@ internal fun BoxScope.PersonalLinkStage(
                     tr(if (state.game?.allowsGuests == true) "links.ask.create.guests" else "links.ask.create.members")
                 listOfNotNull(question.title?.let { "“$it”" }, audience).joinToString("\n\n")
             }
-        OnvoDialog(onDismiss = { onIntent(PlayerIntent.DecideLink(false)) }, title = title) {
+        OnvoDialog(onDismiss = { onIntent(PlayerIntent.DecideLink(false)) }, label = title) {
             Text(title, style = OnvoTheme.type.title2, modifier = Modifier.semantics { heading() })
             Text(message, style = OnvoTheme.type.callout, color = OnvoTheme.colors.textSecondary)
             Row(

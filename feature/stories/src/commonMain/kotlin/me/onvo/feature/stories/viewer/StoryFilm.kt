@@ -2,6 +2,7 @@ package me.onvo.feature.stories.viewer
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredSize
@@ -33,12 +34,10 @@ import kotlin.math.roundToInt
 import me.onvo.design.media.ImagePlaceholder
 import me.onvo.design.media.RawVideoSurface
 import me.onvo.design.media.RemoteImage
-import me.onvo.design.media.VideoSurface
 import me.onvo.domain.stories.StoryFrameShape
 import me.onvo.domain.stories.StorySize
 import me.onvo.domain.stories.StoryVideo
 import me.onvo.platform.media.VideoPlayerFactory
-import me.onvo.platform.media.VideoState
 import me.onvo.platform.network.NetworkStatus
 import org.koin.compose.koinInject
 
@@ -75,21 +74,20 @@ internal fun StoryFilm(
         val address = if (constrained) video.lightUrl else video.url
         player.load(address.ifBlank { video.url })
         player.state.collect { state ->
-            when (state) {
-                VideoState.Ready, VideoState.Playing, VideoState.Paused, VideoState.Ended -> {
+            when {
+                state.hasFrame -> {
                     isShown = true
                     if (!readySent) {
                         readySent = true
                         onReady()
                     }
                 }
-                VideoState.Failed -> {
+                state.hasFailed -> {
                     if (!readySent) {
                         readySent = true
                         onReady()
                     }
                 }
-                else -> Unit
             }
         }
     }
@@ -154,10 +152,9 @@ internal fun StoryFilm(
                     if (fills) {
                         RawVideoSurface(player = player, modifier = Modifier.fillMaxSize())
                     } else {
-                        VideoSurface(
+                        RawVideoSurface(
                             player = player,
-                            aspectRatio = aspect,
-                            modifier = Modifier.align(Alignment.Center),
+                            modifier = Modifier.align(Alignment.Center).aspectRatio(aspect),
                         )
                     }
                 }

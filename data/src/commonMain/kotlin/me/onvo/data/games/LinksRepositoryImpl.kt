@@ -37,7 +37,7 @@ class LinksRepositoryImpl(
     }
 
     override suspend fun read(spot: PersonalLinkSpot): AppResult<String, AppError> {
-        val id = spot.id ?: return AppResult.failure(AppError.Network.Http(404))
+        val id = spot.id ?: return AppResult.failure(AppError.Network.ClientError(404))
         return api.raw(ApiRequest.get("games/${spot.game}/instances/$id")).flatMap(::extractData)
     }
 
@@ -50,7 +50,7 @@ class LinksRepositoryImpl(
         spot: PersonalLinkSpot,
         body: String,
     ): AppResult<String, AppError> {
-        val id = spot.id ?: return AppResult.failure(AppError.Network.Http(404))
+        val id = spot.id ?: return AppResult.failure(AppError.Network.ClientError(404))
         return api.raw(ApiRequest.postRaw("games/${spot.game}/instances/$id/responses", body)).flatMap(::extractData)
     }
 
@@ -58,8 +58,9 @@ class LinksRepositoryImpl(
         spot: PersonalLinkSpot,
         before: Int?,
     ): AppResult<String, AppError> {
-        val id = spot.id ?: return AppResult.failure(AppError.Network.Http(404))
-        return api.raw(ApiRequest.get("games/${spot.game}/instances/$id/responses", "before" to before, "limit" to 20)).flatMap(::extractData)
+        val id = spot.id ?: return AppResult.failure(AppError.Network.ClientError(404))
+        val req = ApiRequest.get("games/${spot.game}/instances/$id/responses", "before" to before, "limit" to 20)
+        return api.raw(req).flatMap(::extractData)
     }
 
     override suspend fun setPaused(

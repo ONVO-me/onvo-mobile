@@ -330,14 +330,15 @@ private fun GameTitle(
             val host =
                 state.room?.takeIf { !it.isHost }?.hostID?.let { seat -> state.session.people[seat] }
             if (host != null) {
+                val hostName = host.displayName?.takeIf { it.isNotBlank() } ?: host.username
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Avatar(host.avatarUrl, host.name, size = 24.dp)
+                    Avatar(host.avatarUrl, hostName, size = 24.dp)
                     Text(tr("rooms.host.by"), color = OnvoTheme.colors.textSecondary, style = OnvoTheme.type.label, maxLines = 1)
                     Text(
-                        "\u2068${host.name}\u2069",
+                        "\u2068$hostName\u2069",
                         color = OnvoTheme.colors.text,
                         style = OnvoTheme.type.label.copy(fontWeight = FontWeight.SemiBold),
                         maxLines = 1,

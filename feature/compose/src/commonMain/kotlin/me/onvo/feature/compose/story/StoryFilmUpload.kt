@@ -134,7 +134,7 @@ internal object StoryFilmUpload {
                         height = facts.height,
                         duration = facts.durationSec,
                         overlayUploadId = overlayId,
-                        place = clip.place,
+                        place = clip.place?.toDomain(),
                     ),
                 )
             }

@@ -264,7 +264,7 @@ class PersonalLinkDesk(
     private fun take(raw: String): RawJSON {
         val obj = parseElement(raw) as? JsonObject ?: throw PlayError("unavailable")
         val roleWire = (obj["role"] as? JsonPrimitive)?.takeIf { it.isString }?.content
-        val part = roleWire?.let(PersonalLinkPort.Role::fromWire) ?: throw PlayError("unavailable")
+        val part = roleWire?.let(PersonalLinkPort.Role::of) ?: throw PlayError("unavailable")
         if (part == PersonalLinkPort.Role.Setup) throw PlayError("unavailable")
         val title = (obj["title"] as? JsonPrimitive)?.takeIf { it.isString }?.content
         val paused = (obj["paused"] as? JsonPrimitive)?.booleanOrNull ?: false

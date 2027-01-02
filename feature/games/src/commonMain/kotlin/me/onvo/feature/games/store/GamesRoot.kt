@@ -17,12 +17,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.onvo.design.controls.OnvoPage
 import me.onvo.design.haptics.Haptic
 import me.onvo.design.haptics.LocalHaptics
-import me.onvo.domain.build.ProjectsRepository
+import me.onvo.domain.build.ProjectBoard
 import me.onvo.navigation.AppLink
 import me.onvo.navigation.AppTab
 import me.onvo.navigation.LocalNavigator
 import me.onvo.navigation.LocalRoomsSearch
-import me.onvo.navigation.RoomsSearchState
 import me.onvo.navigation.Route
 import me.onvo.navigation.Sheet
 import me.onvo.navigation.SignInReason
@@ -35,21 +34,21 @@ internal enum class GamesPart { Games, Create, Rooms }
 /** The Games tab: Games, Build, and Rooms side by side in the bar, matching `GamesView.swift`. */
 @Composable
 fun GamesRoot(
-    projects: ProjectsRepository = koinInject(),
+    projects: ProjectBoard = koinInject(),
 ) {
     val navigator = LocalNavigator.current
     val haptics = LocalHaptics.current
     val isMember by navigator.isMember.collectAsStateWithLifecycle()
-    val projectList by projects.projects.collectAsStateWithLifecycle()
+    val boardState by projects.state.collectAsStateWithLifecycle()
     var part by rememberSaveable { mutableStateOf(GamesPart.Games) }
-    var isSearchingRooms by rememberSaveable { mutableStateOf(false) }
+    val roomsSearch = rememberSaveable { mutableStateOf(false) }
     val header = remember { GamesHeaderState() }
 
     LaunchedEffect(isMember) {
         if (isMember) projects.load()
     }
     LaunchedEffect(part) {
-        isSearchingRooms = false
+        roomsSearch.value = false
         if (part != GamesPart.Games) {
             header.isOnArt = { false }
             header.isCovering = { false }
@@ -65,15 +64,7 @@ fun GamesRoot(
         }
     }
 
-    val hasGames = isMember && projectList.isNotEmpty()
-    val roomsSearch =
-        remember(isSearchingRooms) {
-            RoomsSearchState(
-                isEmbedded = true,
-                isSearching = isSearchingRooms,
-                setSearching = { isSearchingRooms = it },
-            )
-        }
+    val hasGames = isMember && boardState.projects.isNotEmpty()
 
     OnvoPage(
         topBar = {
@@ -89,7 +80,7 @@ fun GamesRoot(
                 },
                 onSearchGames = { navigator.open(Route.GameSearch()) },
                 onAnalytics = { navigator.asMember(SignInReason.Build) { navigator.open(Route.Analytics(null), AppTab.Games) } },
-                onToggleRoomsSearch = { isSearchingRooms = !isSearchingRooms },
+                onToggleRoomsSearch = { roomsSearch.value = !roomsSearch.value },
                 onCreateRoom = { navigator.asMember(SignInReason.Host) { navigator.present(Sheet.CreateRoom()) } },
                 onLibrary = { navigator.open(AppLink.Library(AppLink.LibraryShelf.Saved)) },
                 onProjects = { navigator.open(AppLink.Projects(AppLink.ProjectFilter.All)) },

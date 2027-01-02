@@ -10,6 +10,7 @@ import me.onvo.core.error.status
 import me.onvo.core.result.AppResult
 import me.onvo.core.result.EmptyResult
 import me.onvo.domain.posts.PostChange
+import me.onvo.domain.posts.PostMedia
 import me.onvo.domain.posts.PostsRepository
 import me.onvo.domain.questions.QuestionsRepository
 import me.onvo.navigation.PublicAddress
@@ -67,7 +68,16 @@ class QuestionDesk(
             val remainingMs = 450L - started.elapsedNow().inWholeMilliseconds
             if (remainingMs > 0L) delay(remainingMs)
             val author = stored?.author
-            val postUrl = stored?.publicId?.takeIf { it.isNotBlank() }?.let { address?.post(it) }
+            val postUrl = stored?.postId?.takeIf { it.isNotBlank() }?.let { address?.post(it) }
+            val picture =
+                when (val media = stored?.media) {
+                    is PostMedia.Image -> media.url.takeIf { it.isNotBlank() }
+                    is PostMedia.Drawing -> media.url.takeIf { it.isNotBlank() }
+                    is PostMedia.Game -> media.ref.image
+                    is PostMedia.Movie -> media.poster ?: media.backdrop
+                    is PostMedia.Song -> media.artwork
+                    else -> null
+                }
             if (stored != null && author != null && postUrl != null) {
                 onShare(
                     ShareItem(
@@ -76,7 +86,7 @@ class QuestionDesk(
                         url = postUrl,
                         text = stored.body,
                         question = stored.question?.body,
-                        art = stored.mediaUrl,
+                        picture = picture,
                     ),
                 )
             } else {

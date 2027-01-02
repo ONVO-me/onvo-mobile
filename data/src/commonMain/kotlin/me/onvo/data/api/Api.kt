@@ -104,7 +104,7 @@ class Api(
         vararg query: Pair<String, Any?>,
         auth: Auth = Auth.User,
         read: (JsonRow) -> T?,
-    ): AppResult<T, AppError> = load(ApiRequest(HttpMethod.Delete, path, query.asList(), body, auth), read)
+    ): AppResult<T, AppError> = load(ApiRequest(HttpMethod.Delete, path, query.asList(), body, auth = auth), read)
 
     // Calls whose answer nobody reads
 
@@ -134,7 +134,7 @@ class Api(
         body: JsonElement? = null,
         vararg query: Pair<String, Any?>,
         auth: Auth = Auth.User,
-    ): EmptyResult<AppError> = send(ApiRequest(HttpMethod.Delete, path, query.asList(), body, auth))
+    ): EmptyResult<AppError> = send(ApiRequest(HttpMethod.Delete, path, query.asList(), body, auth = auth))
 
     suspend fun send(request: ApiRequest): EmptyResult<AppError> = answer(request).map { }
 

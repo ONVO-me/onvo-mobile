@@ -20,7 +20,7 @@ data class StoryPhoto(
     /** What is in the frame. Null is its middle. */
     val part: PhotoPart? = null,
     /** Freeform placement once moved, zoomed or turned. Overrides [fits] and [part]. */
-    val place: StoryPlacement? = null,
+    val place: SavedPlacement? = null,
     /** Width through height. */
     val ratio: Float = 1f,
     val decor: StoryDecor = StoryDecor(),
@@ -31,6 +31,23 @@ data class StoryPhoto(
     val left: Int get() = StoryWords.left(caption, decor.mentions, link)
 
     val sentCaption: String? get() = StoryWords.joined(caption, decor.mentions, link)
+}
+
+/** Serializable counterpart of [StoryPlacement] stored inside story drafts and outbox parcels. */
+@Immutable
+@Serializable
+data class SavedPlacement(
+    val scale: Double = 1.0,
+    val x: Double = 0.0,
+    val y: Double = 0.0,
+    val angle: Double = 0.0,
+) {
+    fun toDomain(): StoryPlacement = StoryPlacement(scale = scale, x = x, y = y, angle = angle)
+
+    companion object {
+        fun of(place: StoryPlacement): SavedPlacement =
+            SavedPlacement(scale = place.scale, x = place.x, y = place.y, angle = place.angle)
+    }
 }
 
 /** A part of a photo, in shares of its width and height. */

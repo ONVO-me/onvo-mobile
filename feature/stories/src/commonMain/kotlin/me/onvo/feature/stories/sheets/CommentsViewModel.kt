@@ -134,7 +134,7 @@ class CommentsViewModel(
     }
 
     private suspend fun deliver(comment: PendingComment) {
-        when (val answer = stories.comment(storyId, comment.body, comment.parentId, comment.isAnonymous, comment.replyToId)) {
+        when (val answer = stories.comment(storyId, comment.body, comment.parentId, comment.replyToId, comment.isAnonymous)) {
             is AppResult.Success -> {
                 discard(comment.id)
                 insert(answer.value, comment.parentId)

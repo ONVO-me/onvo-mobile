@@ -7,7 +7,6 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.round
 import kotlin.math.sin
-import kotlinx.serialization.Serializable
 
 /** Canonical 2D size / point / rect helpers shared across domain & story placement math. */
 data class StorySize(
@@ -57,7 +56,6 @@ object StoryFrameShape {
 }
 
 /** Freeform placement of a photo or video inside a 9:16 story canvas. */
-@Serializable
 data class StoryPlacement(
     val scale: Double = 1.0,
     val x: Double = 0.0,

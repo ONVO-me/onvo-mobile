@@ -224,7 +224,7 @@ private fun PlayerStage(
                     state.session.warning?.let { warning ->
                         val isArabic = LocalLanguage.current == "ar"
                         val notice = PlayerSafetyNotice(arabic = isArabic)
-                        OnvoDialog(onDismiss = { onIntent(PlayerIntent.Close) }, title = notice.title) {
+                        OnvoDialog(onDismiss = { onIntent(PlayerIntent.Close) }, label = notice.title) {
                             Text(notice.title, style = OnvoTheme.type.title2, modifier = Modifier.semantics { heading() })
                             Text(notice.message(warning), style = OnvoTheme.type.callout, color = OnvoTheme.colors.textSecondary)
                             Row(

@@ -2,7 +2,6 @@ package me.onvo.feature.compose.story
 
 import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
-import me.onvo.domain.stories.StoryPlacement
 import me.onvo.feature.compose.logic.SavedGame
 
 /** A story that is not published yet, as it lies on this device. */
@@ -48,7 +47,7 @@ data class SavedVideoParcel(
     val duration: Double,
     val start: Double,
     val end: Double,
-    val place: StoryPlacement? = null,
+    val place: SavedPlacement? = null,
     val posterFile: String? = null,
     val overlayFile: String? = null,
     val caption: String? = null,
